@@ -70,16 +70,19 @@
   }
 
   // ── The referral link card ────────────────────────────────────────────────
+  // The link and its actions, the code on one quiet line, the Tadween tile on
+  // the end side; the terms run along the bottom as a row of facts split by
+  // hairlines (no boxes inside the card)
   .tdw-ref-hero {
     display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     border-radius: var(--radius-lg);
     background: var(--card);
     box-shadow: var(--shadow-sm);
     overflow: hidden;
     min-width: 0;
   }
-  .tdw-ref-hero-main { display: grid; align-content: start; gap: var(--space-3); padding: var(--space-6); min-width: 0; }
+  .tdw-ref-hero-main { display: grid; align-content: center; gap: var(--space-4); padding: var(--space-6); min-width: 0; }
   .tdw-ref-hero-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
   .tdw-ref-terms {
     display: inline-flex; align-items: center; gap: 4px;
@@ -94,41 +97,50 @@
     font-size: 15px; font-weight: 500; color: var(--foreground);
     > .tdw-ref-num { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   }
+  .tdw-ref-linkactions { display: flex; gap: var(--space-2); flex: none; }
   // the label swaps to "Copied" without the button changing width
   .tdw-ref-copy { min-width: 96px; }
-  .tdw-ref-perks {
-    border-radius: var(--radius-md);
-    background: var(--muted);
-    box-shadow: inset 0 0 0 1px var(--border);
-    overflow: hidden;
-    ul {
-      display: grid; margin: 0; padding: 4px var(--space-4); list-style: none;
-      border-radius: var(--radius-md); background: var(--card); box-shadow: 0 0 0 1px var(--border);
-    }
-    li {
-      display: flex; align-items: flex-start; gap: var(--space-3); padding: 12px 0;
-      font-size: 15px; line-height: 22px; color: var(--foreground);
-      > .pz-icon { margin-top: 2px; color: var(--muted-foreground); }
-      > span { display: grid; gap: 2px; min-width: 0; }
-      + li { border-top: 1px solid var(--border); }
-    }
-  }
-  .tdw-ref-perk-sub { font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
-  .tdw-ref-perks-foot {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 10px var(--space-4);
+  .tdw-ref-copy.pz-btn-sm { min-width: 76px; }
+
+  // "Referral code  K7M2QX9P [Copy]  For friends who sign up without the link."
+  .tdw-ref-coderow {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
     font-size: 13px; line-height: 18px; color: var(--muted-foreground);
-    strong { font-weight: 600; color: var(--foreground); }
   }
+  .tdw-ref-code-label { font-weight: 500; }
+  .tdw-ref-code {
+    display: inline-flex; align-items: center; gap: 2px; padding-inline: 10px 2px;
+    border-radius: var(--radius-md); background: var(--muted);
+    > .tdw-ref-num { font-family: var(--font-mono); font-size: 14px; font-weight: 600; letter-spacing: 0.08em; color: var(--foreground); }
+  }
+
+  // the program's terms: label, value, a short note; split by hairlines
+  .tdw-ref-facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: var(--space-4) var(--space-6);
+    border-top: 1px solid var(--border);
+    > div { display: grid; align-content: start; gap: 2px; min-width: 0; padding-inline: var(--space-5); }
+    > div:first-child { padding-inline-start: 0; }
+    > div + div { border-inline-start: 1px solid var(--border); }
+    dt { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted-foreground); }
+    dd { margin: 0; }
+  }
+  .tdw-ref-fact-value { margin-top: 2px !important; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--foreground); }
+  .tdw-ref-fact-sub { font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
   .tdw-ref-term {
     border-radius: 4px; cursor: help;
+    text-decoration: underline dotted; text-underline-offset: 3px;
     &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   }
-  .tdw-ref-term-label { text-decoration: underline dotted; text-underline-offset: 3px; }
 
   // the end side: a soft grid fading out, a Nile glow and the Tadween tile
   .tdw-ref-hero-art {
     position: relative;
-    min-height: 220px;
+    min-height: 200px;
     border-inline-start: 1px solid var(--border);
     background:
       radial-gradient(60% 70% at 55% 50%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 70%),
@@ -192,22 +204,9 @@
   .tdw-ref-chart-tip-value { font-family: var(--font-mono); font-weight: 600; }
   .tdw-ref-chart-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; line-height: 14px; color: var(--muted-foreground); }
 
-  .tdw-ref-activity-empty {
-    position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; min-height: 210px; padding-top: var(--space-4);
-    text-align: center;
-    h4 { position: relative; margin: 6px 0 0; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--foreground); }
-    p { position: relative; margin: 0; max-width: 320px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-  }
-  .tdw-ref-activity-ghost {
-    position: absolute; inset-inline: 0; inset-block-end: 0; width: 100%; height: 36%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-    path { fill: none; stroke: var(--border); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  }
-  .tdw-ref-activity-empty-icon {
-    position: relative; display: grid; place-items: center; width: 40px; height: 40px;
-    border-radius: 12px; background: var(--card); color: var(--muted-foreground); box-shadow: 0 0 0 1px var(--border);
-  }
+  // the app's empty state (TadweenEmptyState) sits in the card's free space
+  .tdw-ref-activity > .tdw-empty { align-self: center; padding-block: var(--space-6); }
+  .tdw-ref-tablecard > .tdw-empty { padding-inline: var(--space-6); }
 
   // ── Earnings (upcoming and paid) ──────────────────────────────────────────
   .tdw-ref-earn { padding: var(--space-5) var(--space-6); grid-template-rows: auto auto 1fr; }
@@ -507,6 +506,9 @@
 @container tdw-ref (max-width: 760px) {
   .tdw-ui .tdw-ref-hero { grid-template-columns: minmax(0, 1fr); }
   .tdw-ui .tdw-ref-hero-art { display: none; }
+  // the facts two by two, the hairline only between the two in a row
+  .tdw-ui .tdw-ref-facts { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--space-4); }
+  .tdw-ui .tdw-ref-facts > div:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
 }
 
 // Phones: cards padded 16px, the link's Copy under the field, payout rows
@@ -521,10 +523,8 @@
   .tdw-ui .tdw-ref-faq { padding-block: 0; }
   .tdw-ui .tdw-ref-linkrow { flex-direction: column; }
   .tdw-ui .tdw-ref-linkfield { flex: none; }
-  .tdw-ui .tdw-ref-perks-foot { display: grid; justify-items: start; }
-  .tdw-ui .tdw-ref-perks-dot { display: none; }
-  .tdw-ui .tdw-ref-linkrow > .pz-btn { width: 100%; }
-  .tdw-ui .tdw-ref-perks li { font-size: 14px; line-height: 20px; }
+  .tdw-ui .tdw-ref-linkactions > .pz-btn { flex: 1; }
+  .tdw-ui .tdw-ref-facts { padding: var(--space-4); }
   .tdw-ui .tdw-ref-lb .pz-table { min-width: 0; }
   .tdw-ui .tdw-ref-lb .pz-table :is(th, td) { padding-inline: 10px; }
   .tdw-ui .tdw-ref-method { flex-wrap: wrap; }

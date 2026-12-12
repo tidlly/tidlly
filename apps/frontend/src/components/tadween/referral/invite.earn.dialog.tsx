@@ -18,11 +18,11 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import {
   Banner,
   Dialog,
-  EmptyState,
   Icon,
   Skeleton,
   Tabs,
 } from '@gitroom/frontend/components/tadween/ui';
+import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import {
   programTerms,
   usePartnerMe,
@@ -179,7 +179,7 @@ export const InviteEarnDialog: FC<{ open: boolean; onClose: () => void }> = ({ o
           <Skeleton height={180} radius={12} />
         </div>
       ) : error || !data ? (
-        <EmptyState
+        <TadweenEmptyState
           size="sm"
           icon="gift"
           title={t('tdw_ref_off_title', "Invite & earn isn't available")}

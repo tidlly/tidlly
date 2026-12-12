@@ -122,6 +122,24 @@ const paths: Record<string, ReactNode> = {
       <path d="m20 20-4.4-4.4" />
     </>
   ),
+  gift: (
+    <>
+      <rect x="3.5" y="8" width="17" height="4" rx="1" />
+      <path d="M12 8v12.5M19 12v6.5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V12" />
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+    </>
+  ),
+  trophy: (
+    <>
+      <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+      <path d="M7 6.5H4.5a3 3 0 0 0 3 3.3M17 6.5h2.5a3 3 0 0 1-3 3.3M12 14v4M8 20.5h8" />
+    </>
+  ),
+  wallet: (
+    <>
+      <path d="M19 7.5V5a1.5 1.5 0 0 0-1.5-1.5H6a2.5 2.5 0 0 0 0 5h13.5A1.5 1.5 0 0 1 21 10v3h-3a2 2 0 0 0 0 4h3v2a1.5 1.5 0 0 1-1.5 1.5H6A2.5 2.5 0 0 1 3.5 18V6" />
+    </>
+  ),
 };
 
 export const TadweenEmptyState: FC<{

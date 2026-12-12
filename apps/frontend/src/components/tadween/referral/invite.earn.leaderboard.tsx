@@ -12,12 +12,12 @@
 import React, { FC } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
-  EmptyState,
   Icon,
   Pill,
   Skeleton,
   Table,
 } from '@gitroom/frontend/components/tadween/ui';
+import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import { formatUsd } from '@gitroom/frontend/components/tadween/billing/pricing';
 import {
   PartnerLeaderboardRow,
@@ -118,7 +118,7 @@ export const InviteLeaderboard: FC = () => {
   if (error || !data?.visible || !data.rows.length) {
     return (
       <div className="tdw-ref-panel">
-        <EmptyState
+        <TadweenEmptyState
           icon="trophy"
           title={t(
             'tdw_ref_lb_empty',
