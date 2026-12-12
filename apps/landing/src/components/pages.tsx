@@ -135,51 +135,187 @@ export async function PricingPage({ t }: { t: Dict }) {
   );
 }
 
-/** /partners, Tadween Partners (only when REFERRAL_PROGRAM is on; the routes 404 otherwise):
-    what partners and their friends get, an estimate from today's plan prices, how it works, the
-    rate ladder, the rules, questions (FAQPage data) and the way in. Every button goes to Invite
-    & earn in the app, through sign-up for a new visitor (PARTNER_START_URL). */
+/** The partners hero's example card: the loop from a link to a monthly commission, for one
+    friend on `plan` (the popular plan at today's monthly price) at the first rung's rate. Its
+    rows play in when it scrolls in (the chat card's data-step sequence). */
+function PartnerFlow({ t, plan }: { t: Dict; plan?: { name: string; monthly: number } }) {
+  const f = t.referral.page.flow;
+  const fmt = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd = (n: number) => (
+    <bdi dir="ltr" className="pz-usd">
+      ${fmt.format(n)}
+    </bdi>
+  );
+  const cents = (n: number) => Math.round(n * 100) / 100;
+  const commission = plan ? cents((plan.monthly * t.referral.rungs[0].percent) / 100) : 0;
+  const delay = (i: number) => ({ ['--d' as string]: `${250 + i * 450}ms` });
+  return (
+    <div className="pz-chat pz-pflow" data-art>
+      <div className="pz-chat-top">
+        <span className="pz-tile-ic is-smart">
+          <Icon name="gift" size={16} />
+        </span>
+        {f.title}
+        <span>{f.example}</span>
+      </div>
+      <div className="pz-pflow-row" data-step style={delay(0)}>
+        <span className="pz-pflow-label">{f.link}</span>
+        <div className="pz-pflow-link">
+          <code dir="ltr">tadween.app/?ref={f.code}</code>
+          <span className="pz-tile-ic" aria-hidden="true">
+            <Icon name="copy" size={14} />
+          </span>
+        </div>
+      </div>
+      <div className="pz-pflow-row" data-step style={delay(1)}>
+        <span className="pz-pflow-label">{f.friend}</span>
+        <div className="pz-pflow-gets">
+          {f.friendGets.map((g) => (
+            <span key={g} className="pz-pflow-chip">
+              <Icon name="gift" size={14} />
+              {g}
+            </span>
+          ))}
+        </div>
+      </div>
+      {plan ? (
+        <>
+          <p className="pz-pflow-label" data-step style={delay(2)}>
+            {fillAll(f.subscribes, { plan: <strong>{plan.name}</strong>, price: usd(plan.monthly) })}
+          </p>
+          <div className="pz-pflow-earn" data-step style={delay(3)}>
+            <span>{f.earn}</span>
+            <strong>{usd(commission)}</strong>
+            <span>{f.every}</span>
+            <span className="pz-pflow-bal">{fillAll(f.balance, { amount: usd(cents(commission * REFERRAL_BALANCE_TIMES)) })}</span>
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+/** /partners, Tadween Partners (only when REFERRAL_PROGRAM is on; the routes 404 otherwise).
+    Each section has one job: the hero shows the loop on an example (PartnerFlow), then what each
+    side gets, how it works, the estimate with the rate ladder, what Invite & earn gives you, who
+    it suits, the main rules (the rest are in the Terms), questions (FAQPage data) and the way in.
+    Every button goes to Invite & earn in the app, through sign-up for a new visitor
+    (PARTNER_START_URL). */
 export async function PartnersPage({ t }: { t: Dict }) {
   const r = t.referral;
   const p = r.page;
   const pricing = await loadPricing();
   const plans = pricing.plans.filter((plan) => plan.usd.monthly > 0).map((plan) => ({ key: plan.key, name: plan.name, monthly: plan.usd.monthly, popular: plan.popular }));
+  const example = plans.find((plan) => plan.popular) ?? plans[0];
+  const terms = `${localePath(t.lang, PATHS.terms)}#referral`;
   const crumbs = trail(t, { name: r.name, href: localePath(t.lang, PATHS.partners) });
   return (
     <Shell t={t} path={PATHS.partners} jsonLd={[trailLd(crumbs), faqPage(p.faq)]}>
-      <PageHead t={t} crumbs={crumbs} title={p.title} sub={p.sub} eyebrow={<Eyebrow icon="users">{r.name}</Eyebrow>}>
-        <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} secondaryHref="#how" secondary={p.howLink} />
-        <p className="pz-fine pz-phead-note">{p.startNote}</p>
-      </PageHead>
+      <section className="pz-hero" aria-labelledby="partners-title">
+        <div className="pz-container pz-hero-grid">
+          <div className="pz-hero-copy">
+            <nav className="pz-crumbs is-start" aria-label={t.nav.breadcrumb}>
+              <ol>
+                {crumbs.map((c, i) => (
+                  <li key={c.href}>{i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+                ))}
+              </ol>
+            </nav>
+            <span data-hero-in>
+              <Eyebrow icon="gift" smart>
+                {r.name}
+              </Eyebrow>
+            </span>
+            <h1 id="partners-title" className="t-hero" data-hero-in="rise">
+              {p.title}
+            </h1>
+            <p className="t-lead" data-hero-in="rise">
+              {p.sub}
+            </p>
+            <div className="pz-hero-cta-stack" data-hero-in>
+              {plans.length ? <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} secondaryHref="#estimate" secondary={p.estimateLink} /> : <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} />}
+              <p className="pz-fine">{p.startNote}</p>
+            </div>
+          </div>
+          <div data-hero-in>
+            <PartnerFlow t={t} plan={example} />
+          </div>
+        </div>
+      </section>
       <section className="pz-sec is-tight" aria-labelledby="offer-title">
         <div className="pz-container">
-          <SectionHead id="offer-title" title={p.offerTitle} />
+          <SectionHead id="offer-title" title={p.offerTitle} sub={p.offerSub} />
+          <div className="pz-offer" data-stagger>
+            {(['you', 'friend'] as const).map((side) => (
+              <div key={side} className={cx('pz-offer-card', `is-${side}`)}>
+                <h3>
+                  <span className="pz-tile-ic">
+                    <Icon name={side === 'you' ? 'wallet' : 'gift'} size={20} />
+                  </span>
+                  {p.offer[side].title}
+                </h3>
+                <ul>
+                  {p.offer[side].items.map((item) => (
+                    <li key={item}>
+                      <Icon name="check" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <Steps t={t} id="how" title={p.stepsTitle} items={p.steps} />
+      {/* The estimate needs the plans; the ladder shows either way. */}
+      <section className="pz-sec is-band" id="estimate" aria-labelledby={plans.length ? 'estimate-title' : 'ladder-title'}>
+        <div className="pz-container">
+          {plans.length ? (
+            <>
+              <SectionHead id="estimate-title" title={p.estimate.title} sub={p.estimate.sub} />
+              <EarningsEstimate copy={p.estimate} plans={plans} rungs={r.rungs} numberLocale={t.numberLocale} balanceTimes={REFERRAL_BALANCE_TIMES} />
+            </>
+          ) : null}
+          <div className={cx('pz-ladder-head', !plans.length && 'is-first')} data-reveal>
+            <h3 id="ladder-title" className="t-h3">
+              {p.ladderTitle}
+            </h3>
+            <p>{p.ladderSub}</p>
+          </div>
+          <ReferralLadder t={t} />
+        </div>
+      </section>
+      <section className="pz-sec" aria-labelledby="tools-title">
+        <div className="pz-container">
+          <SectionHead id="tools-title" title={p.toolsTitle} sub={p.toolsSub} />
           <ul className="pz-checks" data-stagger>
-            {p.offers.map((o) => (
-              <li key={o.title}>
+            {p.tools.map((c) => (
+              <li key={c.title}>
                 <span className="pz-tile-ic">
-                  <Icon name={o.icon} size={20} />
+                  <Icon name={c.icon} size={20} />
                 </span>
-                <strong>{o.title}</strong>
-                <p>{o.body}</p>
+                <strong>{c.title}</strong>
+                <p>{c.body}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
-      {plans.length ? (
-        <section className="pz-sec is-band" aria-labelledby="estimate-title">
-          <div className="pz-container">
-            <SectionHead id="estimate-title" title={p.estimate.title} sub={p.estimate.sub} />
-            <EarningsEstimate copy={p.estimate} plans={plans} rungs={r.rungs} numberLocale={t.numberLocale} balanceTimes={REFERRAL_BALANCE_TIMES} />
-          </div>
-        </section>
-      ) : null}
-      <Steps t={t} id="how" title={p.stepsTitle} items={p.steps} />
-      <section className="pz-sec is-band" aria-labelledby="ladder-title">
+      <section className="pz-sec is-band" aria-labelledby="who-title">
         <div className="pz-container">
-          <SectionHead id="ladder-title" title={p.ladderTitle} sub={p.ladderSub} />
-          <ReferralLadder t={t} />
+          <SectionHead id="who-title" title={p.whoTitle} sub={p.whoSub} />
+          <ul className="pz-who" data-stagger>
+            {p.who.map((w) => (
+              <li key={w.title}>
+                <span className="pz-tile-ic">
+                  <Icon name={w.icon} size={20} />
+                </span>
+                <strong>{w.title}</strong>
+                <p>{w.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
       <section className="pz-sec" aria-labelledby="rules-title">
@@ -188,10 +324,16 @@ export async function PartnersPage({ t }: { t: Dict }) {
           <div data-reveal>
             <CheckList items={p.rules} />
           </div>
+          <p className="pz-center-text">
+            <a className="pz-more-link" href={terms}>
+              {p.rulesMore}
+              <Icon name="arrow-right" className="pz-flip-rtl" />
+            </a>
+          </p>
         </div>
       </section>
       <FaqSection id="faq" title={p.faqTitle} items={p.faq} className="is-tight" />
-      <CTA t={t} title={p.ctaTitle} body={p.ctaBody} primary={p.start} primaryHref={PARTNER_START_URL} secondary={{ href: `${localePath(t.lang, PATHS.terms)}#referral`, label: p.ctaTerms }} />
+      <CTA t={t} title={p.ctaTitle} body={p.ctaBody} primary={p.start} primaryHref={PARTNER_START_URL} secondary={{ href: terms, label: p.ctaTerms }} />
     </Shell>
   );
 }
