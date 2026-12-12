@@ -408,12 +408,37 @@ export interface ReferralCopy {
     sub: string;
     /** The main button: Invite & earn in the app, through sign-up for a new visitor. */
     start: string;
-    /** The second button, to the steps. */
-    howLink: string;
+    /** The second button, to the estimate. */
+    estimateLink: string;
     /** Under the buttons. */
     startNote: string;
+    /** The hero's example card: one friend through the link on the most popular plan.
+        "{plan}" and "{price}" come from the live plans; "{amount}" is the balance value of the
+        first rung's commission. `code` is a made-up referral code for the example link. */
+    flow: {
+      title: string;
+      example: string;
+      link: string;
+      code: string;
+      friend: string;
+      friendGets: string[];
+      subscribes: string;
+      earn: string;
+      every: string;
+      balance: string;
+    };
+    /** What each side gets. */
     offerTitle: string;
-    offers: { icon: IconName; title: string; body: string }[];
+    offerSub: string;
+    offer: { you: { title: string; items: string[] }; friend: { title: string; items: string[] } };
+    /** What Invite & earn in the app gives a partner. */
+    toolsTitle: string;
+    toolsSub: string;
+    tools: { icon: IconName; title: string; body: string }[];
+    /** Who the program suits. */
+    whoTitle: string;
+    whoSub: string;
+    who: { icon: IconName; title: string; body: string }[];
     /** The earnings estimate: a plan and a number of paying customers give 12 months of
         commission at today's monthly prices. "{n}" is the count, "{percent}" the rate and
         "{amount}" the balance value; `customers` is by plural form (Intl.PluralRules). */
@@ -434,6 +459,8 @@ export interface ReferralCopy {
     ladderSub: string;
     rulesTitle: string;
     rules: string[];
+    /** Under the rules, to the Terms' program section. */
+    rulesMore: string;
     faqTitle: string;
     faq: Faq[];
     ctaTitle: string;

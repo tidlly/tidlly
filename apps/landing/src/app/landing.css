@@ -513,20 +513,73 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-ladder-n strong { font-size: 28px; line-height: 32px; }
 }
 
-/* Partners page: the note under the hero buttons, and the earnings estimate (the controls on
-   the reading start, the result beside them; stacked on narrow screens). The range track fills
-   up to --fill from the reading start. */
-.pz-phead-note { margin-top: 14px; }
+/* Partners page. The hero's example card (a chat card, so its rows play in with data-step):
+   the link, the friend's gifts, the plan and the monthly commission on a primary panel. */
+.pz-hero-cta-stack { display: grid; gap: 14px; }
+.pz-pflow { width: 100%; max-width: 500px; margin-inline: auto; gap: 18px; }
+.pz-pflow-row { display: grid; gap: 8px; }
+.pz-pflow-label { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 20px; font-weight: 500; }
+.pz-pflow-label strong { color: var(--foreground); }
+.pz-pflow-link { display: flex; align-items: center; gap: 10px; padding-block: 6px; padding-inline: 14px 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
+.pz-pflow-link code { flex: 1; min-width: 0; overflow: hidden; font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
+.pz-pflow-link .pz-tile-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: var(--primary-foreground); }
+.pz-pflow-gets { display: flex; flex-wrap: wrap; gap: 8px; }
+.pz-pflow-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background: var(--smart-soft); font-size: 13px; line-height: 18px; font-weight: 500; }
+.pz-pflow-chip .pz-icon { color: var(--smart); }
+.pz-pflow-earn { display: grid; gap: 2px; justify-items: start; padding: 20px 22px; border-radius: 16px; background: var(--primary); color: var(--primary-foreground); }
+.pz-pflow-earn > span:first-child, .pz-pflow-bal { font-size: 13px; line-height: 18px; opacity: 0.85; }
+.pz-pflow-earn strong { font-size: 44px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+.pz-pflow-bal { margin-top: 8px; }
+
+/* What each side gets: the partner on primary, the friend on the gift colour */
+.pz-offer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.pz-offer-card { display: grid; gap: 22px; align-content: start; padding: clamp(28px, 3.5vw, 40px); border-radius: 24px; }
+.pz-offer-card.is-you { background: var(--primary); color: var(--primary-foreground); }
+.pz-offer-card.is-friend { background: var(--smart-soft); }
+.pz-offer-card h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; }
+.pz-offer-card.is-you .pz-tile-ic { background: color-mix(in oklab, var(--primary-foreground) 16%, transparent); color: inherit; }
+.pz-offer-card.is-friend .pz-tile-ic { background: var(--background); color: var(--smart); }
+.pz-offer-card ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pz-offer-card li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 24px; }
+.pz-offer-card li .pz-icon { flex: none; margin-top: 4px; }
+.pz-offer-card.is-friend li .pz-icon { color: var(--smart); }
+
+/* Who it suits: four cards on the band */
+.pz-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.pz-who li { display: grid; gap: 10px; align-content: start; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--background); }
+.pz-who li > .pz-tile-ic { margin-bottom: 6px; }
+.pz-who strong { font-size: 17px; line-height: 23px; }
+.pz-who p { margin: 0; color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
+
+/* The rate ladder's heading under the estimate */
+.pz-ladder-head { display: grid; gap: 10px; justify-items: center; max-width: var(--container-narrow); margin: clamp(56px, 7vw, 88px) auto 32px; text-align: center; }
+.pz-ladder-head.is-first { margin-top: 0; }
+.pz-ladder-head h3, .pz-ladder-head p { margin: 0; }
+.pz-ladder-head p { color: var(--muted-foreground); font-size: 16px; line-height: 25px; }
+
+@media (max-width: 960px) {
+  .pz-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .pz-offer { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .pz-who { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The earnings estimate: the controls on the reading start, the result beside them; stacked on
+   narrow screens. The range track fills up to --fill from the reading start. */
 .pz-estimate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; max-width: 920px; margin: 0 auto; padding: clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--background); border: 1px solid var(--border); }
 .pz-estimate-controls { display: grid; gap: 28px; align-content: center; min-width: 0; }
 .pz-estimate-field { display: grid; gap: 10px; justify-items: start; min-width: 0; }
 .pz-estimate-label { color: var(--muted-foreground); font-size: 13px; line-height: 18px; font-weight: 500; }
 .pz-estimate-count { font-size: 18px; line-height: 24px; font-weight: 600; }
 .pz-estimate-result { display: grid; gap: 8px; align-content: center; justify-items: center; padding: 32px 24px; border-radius: var(--radius-xl); background: var(--primary); color: var(--primary-foreground); text-align: center; }
-/* Amounts in the Latin face in both languages: a monospace comma takes a whole cell, and the
-   Arabic face's comma reads as a point */
+/* Partners amounts in the Latin face in both languages: a monospace comma takes a whole cell,
+   and the Arabic face's comma reads as a point */
 .pz-estimate-total { font-size: clamp(44px, 6vw, 64px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-.pz-estimate-result .pz-usd { font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: inherit; font-weight: inherit; }
+:is(.pz-estimate, .pz-pflow) .pz-usd { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+:is(.pz-estimate-result, .pz-pflow-earn) .pz-usd { color: inherit; font-weight: inherit; }
 .pz-estimate-balance { font-size: 14px; line-height: 20px; opacity: 0.85; }
 .pz-estimate-note { grid-column: 1 / -1; text-align: center; }
 .pz-range { width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
@@ -1378,7 +1431,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .is-ar .display { line-height: 1.3; }
 .is-ar .t-h2 { line-height: 1.35; }
 .is-ar .t-h3 { line-height: 1.4; }
-.is-ar :is(.t-lead, .t-body, .pz-acc-body, .pz-card-body p, .pz-pw h3 + p, .pz-steps p, .pz-checks p, .pz-plan-list) { line-height: 1.75; }
+.is-ar :is(.t-lead, .t-body, .pz-acc-body, .pz-card-body p, .pz-pw h3 + p, .pz-steps p, .pz-checks p, .pz-plan-list, .pz-who p, .pz-offer-card li, .pz-ladder-head p) { line-height: 1.75; }
 .is-ar .t-lead { font-size: calc(var(--fs-lead) + 1px); }
 .is-ar .pz-tier-flag, .is-ar .pz-btn, .is-ar .pz-save { font-family: var(--font-arabic); }
 .is-ar .pz-tier-row, .is-ar .pz-includes-list { line-height: 1.6; }
