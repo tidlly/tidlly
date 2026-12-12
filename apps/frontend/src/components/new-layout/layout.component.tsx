@@ -5,6 +5,7 @@ import { tadweenFont as jakartaSans } from '@gitroom/frontend/app/fonts';
 import {
   SidebarGlide,
   SidebarHeader,
+  useOrganizations,
   useSidebarCollapsed,
 } from '@gitroom/frontend/components/tadween/shell/sidebar';
 import { AccountMenu } from '@gitroom/frontend/components/tadween/shell/account.menu';
@@ -110,8 +111,22 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     setSentryUser(
       user ? { id: user.id, email: user.email, orgId: user.orgId } : null
     );
-    setPostHogUser(user);
   }, [user]);
+
+  // PostHog's person gets the current workspace's name, from the list the
+  // sidebar's selector loads: once that list is in (or failed), so a load
+  // updates the person once
+  const { data: organizations, error: organizationsError } =
+    useOrganizations();
+  const organizationsSettled = !!organizations || !!organizationsError;
+  const workspace: string | undefined = Array.isArray(organizations)
+    ? organizations.find((org: { id: string }) => org.id === user?.orgId)?.name
+    : undefined;
+  useEffect(() => {
+    if (organizationsSettled) {
+      setPostHogUser(user, workspace);
+    }
+  }, [user, workspace, organizationsSettled]);
 
   // As Postiz: a workspace without a plan sees the first billing screen in
   // place of the app; super admins never, and neither does a workspace on

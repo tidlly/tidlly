@@ -314,7 +314,7 @@ export const legalEn: LegalCopy = {
               'AI providers ({aiProviders}): process prompts and content when you use AI features.',
               'Email delivery ({emailProvider}): sends account and service emails.',
               'Hosting and storage ({hostingProvider}): hosts our servers, databases and the media you upload.',
-              'Analytics and error monitoring ({analytics}): help us fix errors and understand how the Service is used, including recordings of app sessions in which the text you type and your content are hidden.',
+              'Analytics and error monitoring ({analytics}): help us fix errors and understand how the Service is used, including recordings of app sessions in which the text you type and your content are hidden. These tools receive your account’s email address, name, workspace name, plan and role, so that we can tell which account an error or a recording belongs to when we help you.',
               'Support chat (Crisp): runs the chat on our website and in the app and stores the messages you send us. When you are signed in, it also receives your name, email address and basic account details so we can help you.',
             ],
           },
