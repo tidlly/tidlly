@@ -571,6 +571,59 @@ export interface GuidesDict {
   items: Record<string, GuideCopy>;
 }
 
+/** One blog post, written in one language (lib/posts.ts says which and when). Its sections
+    take the same parts as a guide's. */
+export interface PostCopy {
+  title: string;
+  description: string;
+  h1: string;
+  /** The opening paragraph, under the heading. */
+  intro: string;
+  /** One or two sentences for the post's card on the blog. */
+  excerpt: string;
+  /** The few words set large on the post's cover (lib/posts.ts gives its colour); not the
+      title, which sits beside or above it. */
+  cover: string;
+  /** What a reader should take away, before the sections. */
+  takeaways?: string[];
+  sections: GuideCopy['sections'];
+  faq?: Faq[];
+}
+
+export interface PostsDict {
+  /** The blog index. */
+  meta: PageMeta;
+  index: Head & {
+    /** Above the newest post's card. */
+    latest: string;
+    /** Above the cards of the other posts. */
+    all: string;
+    /** Above the guides the blog also links to, with the link to all of them. */
+    guides: Head & { all: string };
+  };
+  /** Labels every post shares; "{date}" is a formatted date. */
+  page: {
+    crumb: string;
+    /** The author's name as this language writes it (FOUNDER in lib/config.ts, as /about
+        names them). */
+    author: string;
+    /** The author's role, after their name. */
+    role: string;
+    updated: string;
+    kinds: { news: string; article: string };
+    takeaways: string;
+    contents: string;
+    sources: string;
+    checked: string;
+    faqTitle: string;
+    /** Above the links to the other posts. */
+    more: string;
+    /** The card beside a post that says what Tadween does, with its sign-up button. */
+    pitch: Head & { points: string[]; cta: string };
+  };
+  items: Record<string, PostCopy>;
+}
+
 export interface Dict {
   lang: Lang;
   dir: 'ltr' | 'rtl';
@@ -595,6 +648,7 @@ export interface Dict {
     channels: string;
     agent: string;
     pricing: string;
+    blog: string;
     signIn: string;
     startTrial: string;
     home: string;

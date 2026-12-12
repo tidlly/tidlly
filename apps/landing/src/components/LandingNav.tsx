@@ -24,6 +24,7 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
     { href: lp(PATHS.channels), label: t.nav.channels },
     { href: lp(PATHS.agent), label: t.nav.agent },
     { href: lp(PATHS.pricing), label: t.nav.pricing },
+    { href: lp(PATHS.blog), label: t.nav.blog },
   ];
   const clients = ALL_AI_CLIENTS.map((c) => ({ slug: c.slug, href: lp(clientHref(c.slug)), name: c.name, icon: c.icon }));
   // The networks the Channels page lists, in its order, that customers can connect now

@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react';
-import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuidesDict, Lang, LegalBlock, LegalSection, LegalValueKey } from '@/content/types';
+import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuideCopy, GuidesDict, Lang, LegalBlock, LegalSection, LegalValueKey, PostsDict } from '@/content/types';
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, networkName, otherNetworks, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
-import { DOCS_API_URL, DOCS_PUBLIC_API_URL, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SOURCE_URL } from '@/lib/config';
+import { DOCS_API_URL, DOCS_PUBLIC_API_URL, FOUNDER, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn, withYear } from '@/lib/guides';
 import { aboutPage, article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView, type Pricing } from '@/lib/plans';
-import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, type LegalPageKey } from '@/lib/routes';
+import { postBySlug, postsIn, type PostFacts } from '@/lib/posts';
+import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, BLOG_LANGS, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, postPath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
 import { CopyButton } from './CopyButton';
 import { fillAll } from './fill';
@@ -17,6 +18,7 @@ import { JsonLd } from './JsonLd';
 import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
+import { LogoMark } from './Logo';
 import { PricingTable } from './PricingTable';
 import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons } from './sections';
 import { Shot } from './Shot';
@@ -1773,6 +1775,59 @@ export function ArabicSchedulerPage({ t, c }: { t: Dict; c: ArabicSchedulerCopy 
   );
 }
 
+/** The sections of a guide or a blog post, in reading order. A section can hold paragraphs,
+    numbered steps, a list, and a table whose first column labels the rows; `id` is its anchor. */
+function ArticleSections({ sections }: { sections: GuideCopy['sections'] }) {
+  return (
+    <>
+      {sections.map((s) => (
+        <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
+          <h2 id={`${s.id}-title`}>{s.title}</h2>
+          {s.body?.map((para) => (
+            <p key={para}>{para}</p>
+          ))}
+          {s.steps ? (
+            <ol>
+              {s.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          ) : null}
+          {s.points ? (
+            <ul>
+              {s.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          ) : null}
+          {s.table ? <CompareTable head={s.table.head} rows={s.table.rows.map(([label, ...cells]) => ({ label, cells }))} /> : null}
+        </section>
+      ))}
+    </>
+  );
+}
+
+/** The pages a guide or a blog post took its facts from, each with the date it was read
+    (`checked` holds "{date}"). */
+function SourceList({ title, checked, sources, day }: { title: string; checked: string; sources: { label: string; url: string; checked: string }[]; day: (d: string) => string }) {
+  return (
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">{title}</h2>
+      <ul>
+        {sources.map((src) => (
+          <li key={src.url}>
+            <a href={src.url} rel="nofollow noopener" target="_blank" lang="en" dir="ltr">
+              {src.label}
+            </a>
+            {' · '}
+            {checked.replace('{date}', day(src.checked))}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** The guides index for one language: a card per guide written in it. `g` is that language's
     guides copy (Dict.guides), passed in like the Arabic scheduler page's. */
 export function GuidesIndexPage({ t, g }: { t: Dict; g: GuidesDict }) {
@@ -1833,43 +1888,8 @@ export function GuidePage({ t, g, slug }: { t: Dict; g: GuidesDict; slug: string
               </ol>
             </nav>
             <div className="pz-legal-body">
-              {copy.sections.map((s) => (
-                <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`}>
-                  <h2 id={`${s.id}-title`}>{s.title}</h2>
-                  {s.body?.map((para) => (
-                    <p key={para}>{para}</p>
-                  ))}
-                  {s.steps ? (
-                    <ol>
-                      {s.steps.map((step) => (
-                        <li key={step}>{step}</li>
-                      ))}
-                    </ol>
-                  ) : null}
-                  {s.points ? (
-                    <ul>
-                      {s.points.map((point) => (
-                        <li key={point}>{point}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                  {s.table ? <CompareTable head={s.table.head} rows={s.table.rows.map(([label, ...cells]) => ({ label, cells }))} /> : null}
-                </section>
-              ))}
-              <section id="sources" aria-labelledby="sources-title">
-                <h2 id="sources-title">{g.page.sources}</h2>
-                <ul>
-                  {facts.sources.map((src) => (
-                    <li key={src.url}>
-                      <a href={src.url} rel="nofollow noopener" target="_blank" lang="en" dir="ltr">
-                        {src.label}
-                      </a>
-                      {' · '}
-                      {g.page.checked.replace('{date}', day(src.checked))}
-                    </li>
-                  ))}
-                </ul>
-              </section>
+              <ArticleSections sections={copy.sections} />
+              <SourceList title={g.page.sources} checked={g.page.checked} sources={facts.sources} day={day} />
             </div>
             {facts.channels ? (
               <aside>
@@ -1887,6 +1907,225 @@ export function GuidePage({ t, g, slug }: { t: Dict; g: GuidesDict; slug: string
         </section>
         <FaqSection id="faq" title={g.page.faqTitle} items={copy.faq} />
       </article>
+      <CTA t={t} />
+    </Shell>
+  );
+}
+
+
+/** The author line of a post: the founder's initials, name and role (linking to /about), and
+    the day it was published. */
+function PostByline({ t, b, post }: { t: Dict; b: PostsDict; post: PostFacts }) {
+  const date = new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(post.published));
+  return (
+    <p className="pz-post-byline">
+      <span className="pz-post-avatar" aria-hidden="true">
+        {FOUNDER.split(' ').map((w) => w[0]).join('')}
+      </span>
+      <span>
+        <a href={localePath(t.lang, PATHS.about)}>{b.page.author}</a>
+        {`, ${b.page.role}`}
+      </span>
+      <span aria-hidden="true">·</span>
+      <time dateTime={post.published}>{date}</time>
+    </p>
+  );
+}
+
+/** A post's cover, drawn on the page in its colours (PostFacts.cover) with the copy's cover
+    words, so an Arabic post's cover is in Arabic: the brand, the post's kind, the words set
+    large, and a week of tiles like the Open Graph cards'. Decorative; the title is in the text. */
+function PostCover({ t, b, post }: { t: Dict; b: PostsDict; post: PostFacts }) {
+  return (
+    <div className={cx('pz-cover', `is-${post.cover}`)} aria-hidden="true">
+      <span className="pz-cover-brand">
+        <LogoMark size={26} />
+        {t.nav.crumbHome}
+      </span>
+      <span className="pz-cover-kind">{b.page.kinds[post.kind]}</span>
+      <strong className="pz-cover-words">{b.items[post.slug].cover}</strong>
+      <span className="pz-cover-week">
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+          <i key={i} />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+/** A post's card on the blog: its cover, title, author line and excerpt; the title's link
+    covers the card. `feature` lays the newest post out wide, cover beside the words, under the
+    blog's "latest" label; its title is the h2 of its section, the others' sit under one. */
+function PostCard({ t, b, post, feature }: { t: Dict; b: PostsDict; post: PostFacts; feature?: boolean }) {
+  const copy = b.items[post.slug];
+  const Title = feature ? 'h2' : 'h3';
+  return (
+    <article className={cx('pz-post-card', feature && 'is-feature')}>
+      <PostCover t={t} b={b} post={post} />
+      <div className="pz-post-text">
+        {feature ? <span className="pz-post-latest">{b.index.latest}</span> : null}
+        <Title className={feature ? 't-h2' : 't-h3'}>
+          <a href={localePath(t.lang, postPath(post.slug))}>{copy.h1}</a>
+        </Title>
+        {feature ? <p className="pz-muted">{copy.excerpt}</p> : null}
+        <PostByline t={t} b={b} post={post} />
+        {feature ? null : <p className="pz-muted">{copy.excerpt}</p>}
+      </div>
+    </article>
+  );
+}
+
+/** The blog for one language: the newest post wide, the others in a grid, then the guides in
+    that language. `b` is that language's posts copy, passed in like the guides'. */
+export function BlogIndexPage({ t, b, g }: { t: Dict; b: PostsDict; g: GuidesDict }) {
+  const crumbs = trail(t, { name: b.page.crumb, href: localePath(t.lang, PATHS.blog) });
+  const [latest, ...rest] = postsIn(t.lang);
+  const guides = guidesIn(t.lang).slice(0, 6);
+  const listed = postsIn(t.lang).map((p) => ({ name: b.items[p.slug].h1, path: localePath(t.lang, postPath(p.slug)) }));
+  return (
+    <Shell t={t} path={PATHS.blog} langs={BLOG_LANGS} jsonLd={[itemList(listed), trailLd(crumbs)]}>
+      <PageHead t={t} crumbs={crumbs} title={b.index.title} sub={b.index.sub} />
+      {latest ? (
+        <section className="pz-sec is-tight" aria-label={b.index.latest}>
+          <div className="pz-container" data-reveal>
+            <PostCard t={t} b={b} post={latest} feature />
+          </div>
+        </section>
+      ) : null}
+      {rest.length ? (
+        <section className="pz-sec is-tight" aria-labelledby="blog-all">
+          <div className="pz-container">
+            <h2 id="blog-all" className="pz-group-title t-h3">
+              {b.index.all}
+            </h2>
+            <ul className="pz-posts" data-stagger>
+              {rest.map((post) => (
+                <li key={post.slug}>
+                  <PostCard t={t} b={b} post={post} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
+      <section className="pz-sec is-tight" aria-labelledby="blog-guides">
+        <div className="pz-container">
+          <h2 id="blog-guides" className="pz-group-title t-h3">
+            {b.index.guides.title}
+          </h2>
+          <p className="pz-group-sub pz-muted">{b.index.guides.sub}</p>
+          <ul className="pz-chcards" data-stagger>
+            {guides.map((guide) => (
+              <li key={guide.slug}>
+                <LinkCard href={localePath(t.lang, guidePath(guide.slug))} title={g.items[guide.slug].h1} body={g.items[guide.slug].blurb} />
+              </li>
+            ))}
+          </ul>
+          <p className="pz-post-all">
+            <a className="pz-more-link" href={localePath(t.lang, PATHS.resources)}>
+              {b.index.guides.all}
+              <Icon name="arrow-right" className="pz-flip-rtl" />
+            </a>
+          </p>
+        </div>
+      </section>
+      <CTA t={t} />
+    </Shell>
+  );
+}
+
+/** One blog post: its heading, author line and cover at the start of the reading column, then
+    the key takeaways, the sections and any sources; beside it, a card about Tadween and the
+    contents, which stay in view as you read. Then its FAQ, and the other posts in its language. */
+export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }) {
+  const post = postBySlug(slug)!;
+  const copy = b.items[slug];
+  const path = postPath(slug);
+  const crumbs = trail(t, { name: b.page.crumb, href: localePath(t.lang, PATHS.blog) }, { name: copy.h1, href: localePath(t.lang, path) });
+  const day = (d: string) => new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d));
+  const others = postsIn(t.lang).filter((p) => p.slug !== slug).slice(0, 3);
+  const ld = article({ path: localePath(t.lang, path), headline: copy.h1, description: copy.description, lang: post.lang, published: post.published, updated: post.updated, image: `/og/post-${slug}.png`, type: 'BlogPosting', author: { name: FOUNDER, path: localePath(t.lang, PATHS.about) } });
+  return (
+    <Shell t={t} path={path} langs={[post.lang]} jsonLd={[ld, ...(copy.faq ? [faqPage(copy.faq)] : []), trailLd(crumbs)]}>
+      <article>
+        <div className="pz-container pz-post-layout">
+          <div className="pz-post-main">
+            <header className="pz-post-head">
+              <nav className="pz-crumbs is-start" aria-label={t.nav.breadcrumb}>
+                <ol>
+                  {crumbs.map((c, i) => (
+                    <li key={c.href}>{i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+                  ))}
+                </ol>
+              </nav>
+              <h1 className="display" data-hero-in="rise">
+                {copy.h1}
+              </h1>
+              <p className="t-lead pz-muted" data-hero-in="rise">
+                {copy.intro}
+              </p>
+              <div data-hero-in>
+                <PostByline t={t} b={b} post={post} />
+              </div>
+            </header>
+            <div data-hero-in>
+              <PostCover t={t} b={b} post={post} />
+            </div>
+            {post.updated !== post.published ? <p className="pz-legal-updated">{b.page.updated.replace('{date}', day(post.updated))}</p> : null}
+            {copy.takeaways ? (
+              <section className="pz-post-takeaways" aria-labelledby="post-takeaways">
+                <h2 id="post-takeaways">{b.page.takeaways}</h2>
+                <CheckList items={copy.takeaways} />
+              </section>
+            ) : null}
+            <div className="pz-legal-body pz-post-body">
+              <ArticleSections sections={copy.sections} />
+              {post.sources?.length ? <SourceList title={b.page.sources} checked={b.page.checked} sources={post.sources} day={day} /> : null}
+            </div>
+          </div>
+          <aside className="pz-post-side" aria-label={b.page.pitch.title}>
+            <div className="pz-post-pitch">
+              <LogoMark size={44} />
+              <h2 className="t-h3">{b.page.pitch.title}</h2>
+              <p>{b.page.pitch.sub}</p>
+              <CheckList items={b.page.pitch.points} />
+              <a className="pz-btn pz-btn-primary" href={SIGN_UP_URL}>
+                {b.page.pitch.cta}
+                <Icon name="arrow-right" className="pz-flip-rtl" />
+              </a>
+            </div>
+            {copy.sections.length > 2 ? (
+              <nav className="pz-post-toc" aria-labelledby="post-toc">
+                <h2 id="post-toc">{b.page.contents}</h2>
+                <ol>
+                  {copy.sections.map((s) => (
+                    <li key={s.id}>
+                      <a href={`#${s.id}`}>{s.title}</a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            ) : null}
+          </aside>
+        </div>
+        {copy.faq ? <FaqSection id="faq" title={b.page.faqTitle} items={copy.faq} /> : null}
+      </article>
+      {others.length ? (
+        <section className="pz-sec" aria-labelledby="post-more">
+          <div className="pz-container">
+            <h2 id="post-more" className="pz-group-title t-h3">
+              {b.page.more}
+            </h2>
+            <ul className="pz-posts">
+              {others.map((p) => (
+                <li key={p.slug}>
+                  <PostCard t={t} b={b} post={p} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
       <CTA t={t} />
     </Shell>
   );
