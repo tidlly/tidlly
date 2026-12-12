@@ -16,7 +16,7 @@ export const viewport: Viewport = {
     Open Graph and Twitter cards. `path` has no language prefix ('' is the home page),
     `og` names the generated card in app/og/[card], and `langs` lists the languages the page
     exists in (both by default), so a page without a twin declares only its own language.
-    `article` makes it an Open Graph article (a guide) with its publish and update days. */
+    `article` makes it an Open Graph article (a guide or a blog post) with its publish and update days. */
 export function pageMetadata(t: Dict, { path, title, description, og, langs = LANGS, article }: { path: string; title: string; description: string; og: string; langs?: Lang[]; article?: { published: string; updated: string } }): Metadata {
   const languages = Object.fromEntries(langs.map((lang) => [lang, localePath(lang, path)]));
   const url = localePath(t.lang, path);

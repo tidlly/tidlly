@@ -1107,6 +1107,92 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-formats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(32px, 5vw, 72px); }
 .pz-formats :is(h2, h3) { margin: 0 0 16px; }
 
+/* ── Blog (/blog) ────────────────────────────────────── */
+/* A post's card: its cover, then its title, author line and excerpt. The title's link stretches
+   over the card and draws its focus ring there, like the power grid's cards; the author link
+   sits above it. The newest post's card puts the cover beside the words, under a "latest" label. */
+.pz-posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.pz-post-card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); transition: box-shadow var(--duration-base) ease, transform var(--duration-base) var(--ease-out); }
+.pz-post-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.pz-post-card > .pz-cover { border-radius: 0; }
+.pz-post-text { display: grid; align-content: start; justify-items: start; gap: 10px; padding: 20px 22px 22px; }
+.pz-post-text p { margin: 0; }
+.pz-post-text :is(h2, h3) a { color: var(--foreground); text-decoration: none; }
+.pz-post-text :is(h2, h3) a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-xl); }
+.pz-post-text :is(h2, h3) a:focus-visible { outline: none; }
+/* inside the edge, since the card clips what spills over its rounded corners */
+.pz-post-text :is(h2, h3) a:focus-visible::after { outline: 2px solid var(--ring); outline-offset: -2px; }
+.pz-post-latest { color: var(--primary); font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.is-ar .pz-post-latest { letter-spacing: 0; }
+.pz-post-card.is-feature { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+.pz-post-card.is-feature > .pz-cover { aspect-ratio: auto; min-height: 100%; }
+.pz-post-card.is-feature .pz-post-text { align-content: center; gap: 14px; padding: clamp(24px, 4vw, 48px); }
+.pz-post-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 20px; }
+.pz-post-byline a { position: relative; z-index: 1; color: var(--foreground); font-weight: 500; text-decoration: none; }
+.pz-post-byline a:hover { text-decoration: underline; }
+.pz-post-avatar { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; }
+.pz-post-all { margin: 20px 0 0; }
+
+/* A post's cover: its words set large on the brand's colours, sized to the cover's width
+   (container units), with the brand and the post's kind on top and a week of tiles below, like
+   the Open Graph cards. The green is the AI pages' band (.pz-aipage). */
+.pz-cover { --cover-bg: linear-gradient(140deg, #0b7062 0%, #075a4f 46%, #04372f 100%); --cover-ink: #ffffff; --cover-tile: rgba(255, 255, 255, 0.18); --cover-tile-on: #3fcfb4; position: relative; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; grid-template-areas: 'brand kind' 'words words' 'week week'; gap: 12px; aspect-ratio: 1200 / 630; padding: 6%; border-radius: var(--radius-xl); background: var(--cover-bg); color: var(--cover-ink); overflow: hidden; isolation: isolate; }
+.pz-cover.is-gold { --cover-bg: linear-gradient(140deg, #8a520a 0%, #6e4107 50%, #4a2b03 100%); --cover-ink: #fff8ec; --cover-tile: rgba(255, 255, 255, 0.2); --cover-tile-on: #f2b54a; }
+.pz-cover.is-ink { --cover-bg: linear-gradient(140deg, #2a2a2e 0%, #161618 55%, #0b0b0c 100%); --cover-ink: #f5f5f7; --cover-tile: rgba(255, 255, 255, 0.12); --cover-tile-on: #3fcfb4; }
+.pz-cover::after { content: ''; position: absolute; z-index: -1; inset-block-start: -45%; inset-inline-end: -15%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent); }
+.pz-cover-brand { grid-area: brand; display: inline-flex; align-items: center; gap: 0.5em; font-size: clamp(13px, 3.4cqi, 24px); font-weight: 600; letter-spacing: -0.02em; }
+.pz-cover-brand .pz-mark { width: 1.6em; height: 1.6em; border-radius: 24%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.pz-cover-kind { grid-area: kind; align-self: center; padding: 0.3em 0.9em; border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.16); font-size: clamp(11px, 2.6cqi, 18px); font-weight: 600; }
+.pz-cover-words { grid-area: words; align-self: center; max-width: 11ch; font-size: clamp(28px, 11cqi, 104px); line-height: 0.98; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
+.is-ar .pz-cover-words { max-width: none; font-family: var(--font-arabic); line-height: 1.3; letter-spacing: 0; }
+.is-ar :is(.pz-cover-brand, .pz-cover-kind) { font-family: var(--font-arabic); letter-spacing: 0; }
+.pz-cover-week { grid-area: week; justify-self: end; display: flex; gap: 1.2cqi; }
+.pz-cover-week i { width: 5.4cqi; height: 3.6cqi; border-radius: 1cqi; background: var(--cover-tile); }
+.pz-cover-week i:nth-child(even) { background: var(--cover-tile-on); }
+.pz-cover-week i:nth-child(4) { background: #f2b54a; }
+
+/* A post: the reading column (heading, author line, cover, key takeaways, sections) and, beside
+   it, a card about Tadween and the contents, which stay in view while you read. */
+.pz-post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(40px, 6vw, 88px); align-items: start; padding-block: clamp(40px, 6vw, 72px) var(--sec-y); }
+.pz-post-main { max-width: 720px; }
+.pz-post-head { display: grid; gap: 18px; margin-bottom: 32px; }
+.pz-post-head .display { font-size: clamp(32px, 3.6vw, 48px); line-height: 1.12; }
+.pz-post-head .t-lead { margin: 0; }
+.pz-post-main .pz-cover { margin-bottom: 32px; box-shadow: var(--shadow-md); }
+.pz-post-takeaways { margin: 0 0 40px; padding: 22px 24px; border-radius: var(--radius-xl); background: var(--primary-soft); }
+.pz-post-takeaways h2 { margin: 0 0 12px; font-size: 17px; line-height: 24px; font-weight: 600; }
+.pz-post-takeaways .pz-plan-list { font-size: 16px; line-height: 24px; }
+.pz-post-body { font-size: 18px; line-height: 30px; }
+.pz-post-side { position: sticky; top: calc(var(--nav-h) + 24px); display: grid; gap: 16px; max-height: calc(100dvh - var(--nav-h) - 48px); overflow-y: auto; }
+.pz-post-pitch { display: grid; justify-items: start; gap: 14px; padding: 26px 24px; border-radius: var(--radius-xl); background: linear-gradient(140deg, #0b7062 0%, #075a4f 46%, #04372f 100%); color: #ffffff; box-shadow: var(--shadow-md); }
+.pz-post-pitch .pz-mark { border-radius: 24%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.pz-post-pitch .t-h3 { font-size: 22px; line-height: 28px; }
+.pz-post-pitch p { margin: 0; font-size: 15px; line-height: 22px; opacity: 0.88; }
+.pz-post-pitch .pz-plan-list { gap: 8px; font-size: 14px; line-height: 20px; }
+.pz-post-pitch .pz-plan-list .pz-icon { color: #f2b54a; }
+.pz-post-pitch .pz-btn-primary { justify-self: stretch; justify-content: center; margin-top: 4px; background: #ffffff; color: #0b7062; box-shadow: none; }
+.pz-post-pitch .pz-btn-primary:hover { background: #e2f3ef; }
+.pz-post-pitch .pz-btn-primary:focus-visible { outline-color: #ffffff; }
+.pz-post-toc { padding: 20px 22px; border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); }
+.pz-post-toc h2 { margin: 0 0 10px; color: var(--muted-foreground); font-size: 13px; line-height: 18px; font-weight: 600; }
+.pz-post-toc ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 20px; }
+.pz-post-toc a { color: var(--foreground); text-decoration: none; }
+.pz-post-toc a:hover { color: var(--primary); text-decoration: underline; }
+@media (max-width: 960px) {
+  .pz-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pz-post-card.is-feature { grid-template-columns: minmax(0, 1fr); }
+  .pz-post-card.is-feature > .pz-cover { aspect-ratio: 1200 / 630; min-height: 0; }
+  /* one column: the card about Tadween follows the post, and the contents aren't needed */
+  .pz-post-layout { grid-template-columns: minmax(0, 1fr); }
+  .pz-post-main { max-width: none; }
+  .pz-post-side { position: static; max-height: none; overflow: visible; }
+  .pz-post-toc { display: none; }
+}
+@media (max-width: 640px) {
+  .pz-posts { grid-template-columns: minmax(0, 1fr); }
+  .pz-post-body { font-size: 17px; line-height: 28px; }
+}
+
 /* ── CTA band and footer ─────────────────────────────── */
 .pz-cta { position: relative; display: grid; justify-items: center; gap: 18px; padding: clamp(56px, 7vw, 96px) 24px; border-radius: 32px; background: var(--primary); color: var(--primary-foreground); text-align: center; overflow: hidden; isolation: isolate; }
 .pz-cta::after { content: ''; position: absolute; inset: auto -10% -60% -10%; z-index: -1; height: 120%; background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, 0.18), transparent 70%); }
@@ -1284,13 +1370,13 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-consent.is-bitten .pz-consent-cookie, .pz-consent.is-bitten .pz-consent-crumb, .pz-consent.is-bitten .pz-consent-crumb circle { animation: none; }
   .pz-consent.is-gone, .pz-consent.is-declined { transform: none; }
   .cd-chip, .cd-cell, .cd-pill, .cd-card { transition-duration: 1ms !important; }
-  .pz-chat [data-step], .pz-pw-win [data-step], .pz-flow [data-step], .pz-shot-zoom img, .pz-card, .pz-pw, .pz-chcard { transition: none !important; }
+  .pz-chat [data-step], .pz-pw-win [data-step], .pz-flow [data-step], .pz-shot-zoom img, .pz-card, .pz-pw, .pz-chcard, .pz-post-card { transition: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .pz-nav { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  .pz-tier, .pz-card, .pz-pw, .pz-acc, .pz-chcard, .pz-ladder li { box-shadow: 0 0 0 1px var(--input); }
+  .pz-tier, .pz-card, .pz-pw, .pz-acc, .pz-chcard, .pz-post-card, .pz-ladder li { box-shadow: 0 0 0 1px var(--input); }
 }
 
 /* ── Responsive ──────────────────────────────────────── */

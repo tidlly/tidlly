@@ -2,6 +2,8 @@ import { ar } from '@/content/ar';
 import { arabicSchedulerEn } from '@/content/arabicScheduler.en';
 import { guidesAr } from '@/content/guides.ar';
 import { guidesEn } from '@/content/guides.en';
+import { postsAr } from '@/content/posts.ar';
+import { postsEn } from '@/content/posts.en';
 import { en } from '@/content/en';
 import type { Dict } from '@/content/types';
 import { AI_CLIENTS } from '@/lib/aiClients';
@@ -9,7 +11,8 @@ import { CHANNELS } from '@/lib/channels';
 import { COMPETITORS } from '@/lib/compare';
 import { APP_URL } from '@/lib/config';
 import { guidesIn } from '@/lib/guides';
-import { ARABIC_SCHEDULER_PATH, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, siteUrl } from '@/lib/routes';
+import { postsIn } from '@/lib/posts';
+import { ARABIC_SCHEDULER_PATH, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, postPath, siteUrl } from '@/lib/routes';
 
 // /llms.txt (llmstxt.org): a short map of the site for AI assistants and agents, built from
 // the same page titles and routes as the pages themselves. No prices: those change in
@@ -48,6 +51,11 @@ export function GET() {
     ...COMPETITORS.map((c) => link(name(en.compare.items[c.slug].title), url(en, comparePath(c.slug)), en.compare.items[c.slug].description)),
     ...guidesIn('en').map((g) => link(name(guidesEn.items[g.slug].title), url(en, guidePath(g.slug)), guidesEn.items[g.slug].description)),
     '',
+    '## Blog',
+    '',
+    link(name(postsEn.meta.title), url(en, PATHS.blog), postsEn.meta.description),
+    ...postsIn('en').map((p) => link(name(postsEn.items[p.slug].title), url(en, postPath(p.slug)), postsEn.items[p.slug].description)),
+    '',
     '## Connect an AI tool',
     '',
     ...AI_CLIENTS.filter((c) => c.tier === 'documented').map((c) => link(name(en.aiClients.items[c.slug].title), url(en, clientPath(c.slug)))),
@@ -69,6 +77,8 @@ export function GET() {
     link(name(ar.meta.pricingTitle), url(ar, PATHS.pricing)),
     ...COMPETITORS.map((c) => link(name(ar.compare.items[c.slug].title), url(ar, comparePath(c.slug)))),
     ...guidesIn('ar').map((g) => link(name(guidesAr.items[g.slug].title), url(ar, guidePath(g.slug)))),
+    link(name(postsAr.meta.title), url(ar, PATHS.blog)),
+    ...postsIn('ar').map((p) => link(name(postsAr.items[p.slug].title), url(ar, postPath(p.slug)))),
     '',
     '## Optional',
     '',

@@ -118,12 +118,13 @@ export function aboutPage(t: Dict) {
   };
 }
 
-/** A guide: written and published by the organization, in one language. `path` is the page's
-    own URL path; `image` its Open Graph card. */
-export function article({ path, headline, description, lang, published, updated, image }: { path: string; headline: string; description: string; lang: string; published: string; updated: string; image: string }) {
+/** A guide or a blog post, in one language. `path` is the page's own URL path; `image` its Open
+    Graph card. A guide is written by the organization; a blog post (`type: 'BlogPosting'`) names
+    its `author`, a person whose page is at `author.path`. */
+export function article({ path, headline, description, lang, published, updated, image, type = 'Article', author }: { path: string; headline: string; description: string; lang: string; published: string; updated: string; image: string; type?: 'Article' | 'BlogPosting'; author?: { name: string; path: string } }) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': type,
     headline,
     description,
     inLanguage: lang,
@@ -133,7 +134,7 @@ export function article({ path, headline, description, lang, published, updated,
     mainEntityOfPage: siteUrl(path),
     image: siteUrl(image),
     // The page's Organization node has the full details; these name it by @id.
-    author: { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
+    author: author ? { '@type': 'Person', name: author.name, url: siteUrl(author.path) } : { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
     publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
   };
 }

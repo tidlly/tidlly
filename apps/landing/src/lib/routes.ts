@@ -4,6 +4,7 @@ import { CHANNELS } from './channels';
 import { COMPETITORS } from './compare';
 import { LEGAL_UPDATED, REFERRAL_PROGRAM, SITE_URL } from './config';
 import { GUIDES } from './guides';
+import { POSTS } from './posts';
 
 /** Paths of the pages, without the /ar prefix. Most exist in both languages; ALL_PAGES lists the
     languages of those that don't. */
@@ -24,6 +25,8 @@ export const PATHS = {
   compare: '/compare',
   /** Guides; each is written in one language (lib/guides.ts). */
   resources: '/resources',
+  /** News and articles; each post is written in one language (lib/posts.ts). */
+  blog: '/blog',
   /** Invite & earn; only built when REFERRAL_PROGRAM is on. */
   referral: '/referral',
 } as const;
@@ -40,10 +43,14 @@ export type FeatureSlug = (typeof FEATURE_SLUGS)[number];
 export const channelPath = (slug: string) => `${PATHS.channels}/${slug}`;
 export const comparePath = (slug: string) => `${PATHS.compare}/${slug}`;
 export const guidePath = (slug: string) => `${PATHS.resources}/${slug}`;
+export const postPath = (slug: string) => `${PATHS.blog}/${slug}`;
 
 /** The languages with a guides index (and a dictionary `guides`). Add one only together with
     its index route and its first guide, or the sitemap would list a missing page. */
 export const GUIDE_LANGS: Lang[] = ['en', 'ar'];
+/** The languages with a blog index (and a posts file). Like GUIDE_LANGS, add one only together
+    with its routes and its first post. */
+export const BLOG_LANGS: Lang[] = ['en', 'ar'];
 
 /** The page about writing and scheduling in Arabic. English only: Arabic speakers search for a
     scheduler in Arabic, which is what /ar is for. */
@@ -69,7 +76,7 @@ export const clientHref = (slug: string) => (AI_CLIENTS.some((c) => c.slug === s
 
 /** The sitemaps, one per kind of page in each language (/sitemaps/sitemap/en-compare.xml…), so
     Search Console reports how each kind is indexed. /sitemap.xml is their index. */
-export const SITEMAP_KINDS = ['pages', 'channels', 'ai', 'compare', 'guides'] as const;
+export const SITEMAP_KINDS = ['pages', 'channels', 'ai', 'compare', 'guides', 'blog'] as const;
 export type SitemapKind = (typeof SITEMAP_KINDS)[number];
 
 /** Every page, for the sitemaps; `langs` lists the languages a page exists in (both when unset),
@@ -90,6 +97,8 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; update
   ...COMPETITORS.map((c) => ({ path: comparePath(c.slug), priority: 0.7, updated: c.source.checked, sitemap: 'compare' as const })),
   { path: PATHS.resources, priority: 0.6, langs: GUIDE_LANGS, sitemap: 'guides' },
   ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated, sitemap: 'guides' as const })),
+  { path: PATHS.blog, priority: 0.6, langs: BLOG_LANGS, sitemap: 'blog' },
+  ...POSTS.map((p) => ({ path: postPath(p.slug), priority: 0.6, langs: [p.lang], updated: p.updated, sitemap: 'blog' as const })),
   ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
   { path: PATHS.about, priority: 0.5 },
   // /contact shows no date
