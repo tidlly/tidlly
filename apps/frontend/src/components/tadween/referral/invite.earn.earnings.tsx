@@ -5,16 +5,17 @@
 // `affiliate.stats`), then the reward ledger (`rewards`: commission rows and
 // any credits or free months from the old ladder), the friends invited
 // (`referrals`: initials only, never names) and the payouts sent. With
-// nothing yet, one empty state. Styles: app/tadween/referral.scss.
+// nothing yet, one empty state; otherwise an empty block says so itself
+// (the app's TadweenEmptyState, like Today and the calendar). Styles: app/tadween/referral.scss.
 import React, { FC, ReactNode } from 'react';
 import dayjs from 'dayjs';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
-  EmptyState,
   Pill,
   StatTile,
   Table,
 } from '@gitroom/frontend/components/tadween/ui';
+import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import { formatUsd } from '@gitroom/frontend/components/tadween/billing/pricing';
 import { useMethodLabel } from '@gitroom/frontend/components/tadween/referral/payout.preference.card';
 import type {
@@ -114,7 +115,7 @@ export const InviteEarnings: FC<{ data: PartnerMe }> = ({ data }) => {
   if (!data.rewards.length && !data.referrals.length && !payouts.length) {
     return (
       <div className="tdw-ref-panel">
-        <EmptyState
+        <TadweenEmptyState
           icon="gift"
           title={t('tdw_ref_earn_empty', 'No earnings yet')}
           body={t(
@@ -146,8 +147,8 @@ export const InviteEarnings: FC<{ data: PartnerMe }> = ({ data }) => {
         </div>
       ) : null}
 
-      {data.rewards.length ? (
-        <Block title={t('tdw_ref_earn_rewards', 'Commission and rewards')}>
+      <Block title={t('tdw_ref_earn_rewards', 'Commission and rewards')}>
+        {data.rewards.length ? (
           <Table
             rowKey={(r) => r.id}
             rows={data.rewards}
@@ -171,11 +172,18 @@ export const InviteEarnings: FC<{ data: PartnerMe }> = ({ data }) => {
               },
             ]}
           />
-        </Block>
-      ) : null}
+        ) : (
+          <TadweenEmptyState
+            size="sm"
+            icon="gift"
+            title={t('tdw_ref_earn_rewards_empty', 'No commission yet')}
+            body={t('tdw_ref_earn_rewards_empty_body', "It shows up here after a friend's first payment.")}
+          />
+        )}
+      </Block>
 
-      {data.referrals.length ? (
-        <Block title={t('tdw_ref_earn_friends', 'Friends you invited')}>
+      <Block title={t('tdw_ref_earn_friends', 'Friends you invited')}>
+        {data.referrals.length ? (
           <Table
             rowKey={(r) => r.id}
             rows={data.referrals}
@@ -212,8 +220,15 @@ export const InviteEarnings: FC<{ data: PartnerMe }> = ({ data }) => {
               },
             ]}
           />
-        </Block>
-      ) : null}
+        ) : (
+          <TadweenEmptyState
+            size="sm"
+            icon="users"
+            title={t('tdw_ref_earn_friends_empty', 'No friends have joined yet')}
+            body={t('tdw_ref_earn_friends_empty_body', "Share your link and they'll show up here.")}
+          />
+        )}
+      </Block>
 
       {payouts.length && affiliate ? (
         <Block title={t('tdw_partners_history_title', 'Payout history')}>

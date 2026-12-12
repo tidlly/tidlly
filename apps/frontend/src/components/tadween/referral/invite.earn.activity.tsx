@@ -5,13 +5,15 @@
 // pick the series; the chart is an inline SVG area in Nile, like the
 // analytics tiles' sparkline (analytics.parts.tsx), with a hover guide that
 // shows the day. Time runs left to right in Arabic too (the chart sets
-// `direction: ltr` in CSS: global.scss turns a dir="ltr" attribute back to rtl). With no activity (or
-// an API without the endpoint) a faint line sits behind "No activity yet".
+// `direction: ltr` in CSS: global.scss turns a dir="ltr" attribute back to
+// rtl). With no activity (or an API without the endpoint) the app's empty
+// state (TadweenEmptyState).
 // Styles: app/tadween/referral.scss.
 import React, { FC, useId, useState } from 'react';
 import dayjs from 'dayjs';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { cx, Icon, Skeleton } from '@gitroom/frontend/components/tadween/ui';
+import { cx, Skeleton } from '@gitroom/frontend/components/tadween/ui';
+import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import {
   PartnerActivityDay,
   usePartnerActivity,
@@ -118,18 +120,12 @@ export const InviteActivity: FC = () => {
       {isLoading ? (
         <Skeleton height={176} radius={12} />
       ) : empty ? (
-        <div className="tdw-ref-activity-empty">
-          <svg className="tdw-ref-activity-ghost" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true">
-            <path d="M0 70 L40 62 L80 44 L120 58 L160 50 L200 60 L240 30 L300 18" />
-          </svg>
-          <span className="tdw-ref-activity-empty-icon" aria-hidden="true">
-            <Icon name="mouse-pointer-click" size={20} />
-          </span>
-          <h4>{t('tdw_ref_activity_empty', 'No activity yet')}</h4>
-          <p>
-            {t('tdw_ref_activity_empty_body', 'Clicks and sign-ups from your link will show here.')}
-          </p>
-        </div>
+        <TadweenEmptyState
+          size="sm"
+          icon="chart"
+          title={t('tdw_ref_activity_empty', 'No activity yet')}
+          body={t('tdw_ref_activity_empty_body', 'Clicks and sign-ups from your link will show here.')}
+        />
       ) : (
         <>
           <div className="tdw-ref-metrics" role="group" aria-label={t('tdw_ref_activity_title', 'Activity')}>

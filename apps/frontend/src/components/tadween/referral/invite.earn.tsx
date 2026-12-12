@@ -6,16 +6,19 @@
 // minimum payout and the hold, a Tadween tile on the end side), then the
 // link's activity beside the earnings so far (upcoming and paid). Below,
 // tabs: Quickstart, Earnings, Leaderboard, FAQ, Resources and Settings
-// (payout method, and "Who invited you?" in the first days). `?tab=` opens a
-// tab (the old /partners page redirects to `?tab=earnings`).
+// (payout method, and "Who invited you?" in the first days). The tab lives
+// in the URL (`?tab=earnings`), so reload, back and a copied link keep it,
+// like Settings (layout/settings.component.tsx); the old /partners page
+// redirects to `?tab=earnings`. Inside Settings, which has its own `tab`,
+// it is kept in state.
 // Shown in the sidebar (/invite) and in Settings (`embedded`), while the
 // `affiliate` switch is on. While payments are off (/user/self →
 // paymentsEnabled) a banner says rewards start when paid plans launch, and
 // the friend's side promises only skipping the waitlist.
 // Styles: app/tadween/referral.scss.
-import React, { FC, useState } from 'react';
+import React, { FC, useCallback, useState } from 'react';
 import dayjs from 'dayjs';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -24,13 +27,13 @@ import {
   Banner,
   Button,
   cx,
-  EmptyState,
   Icon,
   Skeleton,
   Tabs,
   TadweenScope,
   Tooltip,
 } from '@gitroom/frontend/components/tadween/ui';
+import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
 import { formatUsd } from '@gitroom/frontend/components/tadween/billing/pricing';
 import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
@@ -53,14 +56,17 @@ import {
   useTierSteps,
 } from '@gitroom/frontend/components/tadween/referral/invite.earn.faq';
 import { PayoutMethodCard } from '@gitroom/frontend/components/tadween/referral/payout.preference.card';
+import { InviteEarnDialog } from '@gitroom/frontend/components/tadween/referral/invite.earn.dialog';
 
 type InviteTab = 'quickstart' | 'earnings' | 'leaderboard' | 'faq' | 'resources' | 'settings';
 const TABS: InviteTab[] = ['quickstart', 'earnings', 'leaderboard', 'faq', 'resources', 'settings'];
 
 const usd = (cents: number) => formatUsd(cents / 100);
 
-// The referral link card: the link and Copy, the two rewards, the payout
-// terms, and a Tadween tile on the end side (hidden in narrow containers)
+// The referral link card: the link first, with Copy and Share (the top
+// bar's Gift a friend dialog), then the code on its own for friends who sign
+// up without the link, a Tadween tile on the end side (hidden in narrow
+// containers), and the program's terms as one light row of facts
 const ReferralCard: FC<{ data: PartnerMe; link: string; prelaunch: boolean }> = ({
   data,
   link,
@@ -68,10 +74,11 @@ const ReferralCard: FC<{ data: PartnerMe; link: string; prelaunch: boolean }> = 
 }) => {
   const t = useT();
   const { termsUrl } = useBrandLinks();
+  const [sharing, setSharing] = useState(false);
   const terms = programTerms(data);
   const steps = useTierSteps();
-  const n = data.friendCredits.toLocaleString('en-US');
-  const higher = terms.tiers.filter((x) => x.minPaying > 0);
+  const base = terms.tiers[0]?.rate ?? terms.rate;
+  const top = terms.tiers.length ? terms.tiers[terms.tiers.length - 1].rate : terms.rate;
 
   return (
     <section className="tdw-ref-hero" aria-labelledby="tdw-ref-hero-title">
@@ -100,68 +107,22 @@ const ReferralCard: FC<{ data: PartnerMe; link: string; prelaunch: boolean }> = 
               <Skeleton width="60%" height={14} />
             )}
           </span>
-          <CopyButton value={link} size="lg" />
+          <div className="tdw-ref-linkactions">
+            <CopyButton value={link} size="lg" />
+            <Button size="lg" icon="share-2" onClick={() => setSharing(true)}>
+              {t('tdw_ref_share', 'Share')}
+            </Button>
+          </div>
         </div>
-        <div className="tdw-ref-perks">
-          <ul>
-            <li>
-              <Icon name="receipt" size={18} />
-              <span>
-                {t('tdw_ref_perk_rate', '{{rate}}% of what each friend pays, for {{months}} months', {
-                  rate: terms.tiers[0]?.rate ?? terms.rate,
-                  months: terms.months,
-                })}
-                {higher.length ? (
-                  <span className="tdw-ref-perk-sub">
-                    {steps(higher)}
-                  </span>
-                ) : null}
-              </span>
-            </li>
-            <li>
-              <Icon name="gift" size={18} />
-              <span>
-                {prelaunch
-                  ? t('tdw_ref_perk_friend_prelaunch', 'Friends who join now skip the waitlist')
-                  : data.trialDays
-                  ? t(
-                      'tdw_ref_perk_friend_trial',
-                      'Friends get a {{days}}-day free trial and {{n}} AI credits on their first payment',
-                      { n, days: data.trialDays }
-                    )
-                  : t('tdw_ref_perk_friend', 'Friends get {{n}} AI credits on their first payment', { n })}
-              </span>
-            </li>
-          </ul>
-          <p className="tdw-ref-perks-foot">
-            {terms.minimum ? (
-              <>
-                <Tooltip
-                  label={t('tdw_ref_min_payout_tip', 'Cash goes out once a month from {{min}} available.', {
-                    min: terms.minimum,
-                  })}
-                >
-                  <span className="tdw-ref-term" tabIndex={0}>
-                    <span className="tdw-ref-term-label">{t('tdw_ref_min_payout', 'Minimum payout')}</span>{' '}
-                    <strong className="tdw-ref-num">{terms.minimum}</strong>
-                  </span>
-                </Tooltip>
-                <span className="tdw-ref-perks-dot" aria-hidden="true">·</span>
-              </>
-            ) : null}
-            <Tooltip
-              label={t(
-                'tdw_ref_hold_tip',
-                'Each commission waits {{days}} days after the payment before it can be paid out.',
-                { days: terms.holdDays }
-              )}
-            >
-              <span className="tdw-ref-term" tabIndex={0}>
-                <span className="tdw-ref-term-label">{t('tdw_ref_hold', 'Holding period')}</span>{' '}
-                <strong>{t('tdw_ref_days', '{{n}} days', { n: terms.holdDays })}</strong>
-              </span>
-            </Tooltip>
-          </p>
+        <div className="tdw-ref-coderow">
+          <span className="tdw-ref-code-label">{t('tdw_ref_code_title', 'Referral code')}</span>
+          <span className="tdw-ref-code">
+            <span className="tdw-ref-num">{data.code}</span>
+            <CopyButton value={data.code} variant="ghost" size="sm" />
+          </span>
+          <span className="tdw-ref-code-hint">
+            {t('tdw_ref_code_hint', 'For friends who sign up without the link.')}
+          </span>
         </div>
       </div>
       <div className="tdw-ref-hero-art" aria-hidden="true">
@@ -177,6 +138,53 @@ const ReferralCard: FC<{ data: PartnerMe; link: string; prelaunch: boolean }> = 
           </span>
         </span>
       </div>
+      <dl className="tdw-ref-facts">
+        <div>
+          <dt>{t('tdw_ref_fact_rate', 'You earn')}</dt>
+          <dd className="tdw-ref-fact-value">
+            {t('tdw_gift_rate', '{{rate}}% for {{months}} months', { rate: base, months: terms.months })}
+          </dd>
+          {top > base ? (
+            <dd className="tdw-ref-fact-sub">
+              <Tooltip label={steps(terms.tiers)}>
+                <span className="tdw-ref-term" tabIndex={0}>
+                  {t('tdw_ref_fact_rate_sub', 'Up to {{top}}% as more friends pay', { top })}
+                </span>
+              </Tooltip>
+            </dd>
+          ) : null}
+        </div>
+        <div>
+          <dt>
+            {prelaunch ? t('tdw_ref_fact_friend_prelaunch', 'Your friend') : t('tdw_ref_fact_friend', 'Your friend gets')}
+          </dt>
+          <dd className="tdw-ref-fact-value">
+            {prelaunch
+              ? t('tdw_ref_fact_friend_waitlist', 'Skips the waitlist')
+              : t('tdw_gift_credits', '{{n}} AI credits', { n: data.friendCredits.toLocaleString('en-US') })}
+          </dd>
+          {!prelaunch && data.trialDays ? (
+            <dd className="tdw-ref-fact-sub">
+              {t('tdw_ref_fact_friend_trial', 'and a {{days}}-day free trial', { days: data.trialDays })}
+            </dd>
+          ) : null}
+        </div>
+        {terms.minimum ? (
+          <div>
+            <dt>{t('tdw_ref_min_payout', 'Minimum payout')}</dt>
+            <dd className="tdw-ref-fact-value">
+              <bdi className="tdw-ref-num">{terms.minimum}</bdi>
+            </dd>
+            <dd className="tdw-ref-fact-sub">{t('tdw_ref_fact_min_sub', 'Cash, once a month')}</dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>{t('tdw_ref_hold', 'Holding period')}</dt>
+          <dd className="tdw-ref-fact-value">{t('tdw_ref_days', '{{n}} days', { n: terms.holdDays })}</dd>
+          <dd className="tdw-ref-fact-sub">{t('tdw_ref_fact_hold_sub', 'After each payment')}</dd>
+        </div>
+      </dl>
+      <InviteEarnDialog open={sharing} onClose={() => setSharing(false)} />
     </section>
   );
 };
@@ -344,7 +352,7 @@ const SettingsTab: FC<{ data: PartnerMe; prelaunch: boolean; onSaved: () => void
         <PayoutMethodCard affiliate={data.affiliate} onSaved={onSaved} />
       ) : (
         <div className="tdw-ref-panel">
-          <EmptyState
+          <TadweenEmptyState
             size="sm"
             icon="wallet"
             title={t('tdw_ref_payout_title', 'Payout method')}
@@ -381,9 +389,30 @@ export const InviteEarn: FC<{ embedded?: boolean }> = ({ embedded }) => {
   const t = useT();
   const user = useUser();
   const params = useSearchParams();
-  // Settings has a `tab` of its own: only the /invite page reads it
-  const asked = embedded ? null : (params?.get('tab') as InviteTab | null);
-  const [tab, setTab] = useState<InviteTab>(asked && TABS.includes(asked) ? asked : 'quickstart');
+  const pathname = usePathname();
+  // Settings has a `tab` of its own: there the tab is kept in state
+  const [embeddedTab, setEmbeddedTab] = useState<InviteTab>('quickstart');
+  const asked = params?.get('tab') as InviteTab | null;
+  const tab = embedded ? embeddedTab : asked && TABS.includes(asked) ? asked : 'quickstart';
+  // the URL changes without a navigation (Next keeps useSearchParams in step),
+  // so the page stays where it is
+  const setTab = useCallback(
+    (next: InviteTab) => {
+      if (embedded) {
+        setEmbeddedTab(next);
+        return;
+      }
+      const query = new URLSearchParams(params?.toString());
+      if (next === 'quickstart') {
+        query.delete('tab');
+      } else {
+        query.set('tab', next);
+      }
+      const search = query.toString();
+      window.history.pushState(null, '', search ? `${pathname}?${search}` : pathname);
+    },
+    [embedded, params, pathname]
+  );
   const { data, error, isLoading, mutate } = usePartnerMe();
   const link = useInviteLink(data?.code || '');
   // payments off: no payment yet, so no credits, trial or commission
@@ -404,7 +433,7 @@ export const InviteEarn: FC<{ embedded?: boolean }> = ({ embedded }) => {
   if (error || !data) {
     return (
       <Shell embedded={embedded}>
-        <EmptyState
+        <TadweenEmptyState
           icon="gift"
           title={t('tdw_ref_off_title', "Invite & earn isn't available")}
           body={t('tdw_ref_off_body', "The referral program isn't switched on for this workspace yet.")}
@@ -452,7 +481,9 @@ export const InviteEarn: FC<{ embedded?: boolean }> = ({ embedded }) => {
           onChange={setTab}
           tabs={TABS.map((value) => ({ value, label: labels[value] }))}
         />
-        <div className="pz-tabs-panel" role="tabpanel" aria-label={labels[tab]} key={tab}>
+        {/* not keyed by the tab: remounting the whole panel on each switch
+            sent the page back to the top while the clicked tab had focus */}
+        <div className="pz-tabs-panel" role="tabpanel" aria-label={labels[tab]}>
           {tab === 'quickstart' ? (
             <InviteQuickstart link={link} multiplier={multiplier} onTab={setTab} />
           ) : tab === 'earnings' ? (
