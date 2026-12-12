@@ -11,16 +11,36 @@ import {
 } from '@gitroom/react/translation/i18n.config';
 
 // The same id the backend sends its events with (sign-up, scheduled posts,
-// trial and payment), so they join the browser's pageviews. An admin who
-// impersonates a customer keeps their own identity.
+// trial and payment), so they join the browser's pageviews. The person gets
+// the account's email and name, and the workspace's name, plan and the
+// user's role in it, so recordings and events show which customer they are
+// (posthog-js sends them again only when they change). A super admin
+// impersonating a customer is never identified as them: PostHog keeps the
+// identity it had before.
 export const setPostHogUser = (
-  user?: { id: string; orgId: string; impersonate?: boolean } | null
+  user?: {
+    id: string;
+    orgId: string;
+    email?: string;
+    name?: string | null;
+    lastName?: string | null;
+    tier?: string;
+    role?: string;
+    impersonate?: boolean;
+  } | null,
+  workspace?: string
 ) => {
   try {
     if (!posthog.__loaded || !user?.id || user.impersonate) {
       return;
     }
-    posthog.identify(user.id);
+    posthog.identify(user.id, {
+      email: user.email,
+      name: [user.name, user.lastName].filter(Boolean).join(' ') || undefined,
+      workspace,
+      plan: user.tier,
+      role: user.role,
+    });
     posthog.register({ organization_id: user.orgId });
   } catch (err) {
     /* never let analytics break the app */
