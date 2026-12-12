@@ -29,7 +29,7 @@ const PAGES: Record<string, { eyebrow: string; title: string }> = {
   contact: { eyebrow: 'Contact', title: en.legal.contact.sub },
   about: { eyebrow: 'About', title: 'A social media scheduler with an AI agent, made in the United States' },
   'delete-account': { eyebrow: 'Account', title: en.legal.deleteAccount.title },
-  referral: { eyebrow: en.referral.name, title: en.referral.title },
+  partners: { eyebrow: en.referral.name, title: en.referral.title },
   compare: { eyebrow: en.compare.page.crumb, title: en.compare.index.title },
   resources: { eyebrow: 'Guides', title: 'Step-by-step guides to scheduling social media posts' },
   blog: { eyebrow: 'Blog', title: 'News and articles from the Tadween team' },

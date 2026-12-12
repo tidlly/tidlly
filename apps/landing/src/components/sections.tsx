@@ -65,10 +65,10 @@ export function Eyebrow({ icon, children, smart }: { icon: IconName; children: R
   );
 }
 
-export function TrialButtons({ t, primary, secondaryHref, secondary }: { t: Dict; primary?: string; secondaryHref?: string; secondary?: string }) {
+export function TrialButtons({ t, primary, primaryHref = SIGN_UP_URL, secondaryHref, secondary }: { t: Dict; primary?: string; primaryHref?: string; secondaryHref?: string; secondary?: string }) {
   return (
     <div className="pz-cta-row">
-      <a className="pz-btn pz-btn-primary pz-btn-lg" href={SIGN_UP_URL}>
+      <a className="pz-btn pz-btn-primary pz-btn-lg" href={primaryHref}>
         {primary ?? t.hero.primary}
         <Icon name="arrow-right" className="pz-flip-rtl" />
       </a>
@@ -584,9 +584,9 @@ export function AllFeatures({ t, title, sub, more }: { t: Dict; title?: string; 
   );
 }
 
-export function Steps({ t, title, items }: { t: Dict; title: string; items: { title: string; body: string }[] }) {
+export function Steps({ t, id, title, items }: { t: Dict; id?: string; title: string; items: { title: string; body: string }[] }) {
   return (
-    <section className="pz-sec" aria-labelledby="steps-title">
+    <section className="pz-sec" id={id} aria-labelledby="steps-title">
       <div className="pz-container">
         <SectionHead id="steps-title" title={title} />
         <ol className="pz-steps" data-stagger>
@@ -623,7 +623,7 @@ export function ReferralLadder({ t }: { t: Dict }) {
   const fmt = new Intl.NumberFormat(t.numberLocale);
   return (
     <div className="pz-ladder-wrap" data-reveal>
-      <ol className="pz-ladder" aria-label={r.ladderLabel}>
+      <ol className="pz-ladder" aria-label={r.ladderLabel} style={{ ['--n' as string]: r.rungs.length }}>
         {r.rungs.map((rung, i) => (
           <li key={rung.n} className={cx(i === r.rungs.length - 1 && 'is-top')} style={{ ['--i' as string]: i }}>
             <span className="pz-ladder-n">
@@ -642,7 +642,7 @@ export function ReferralLadder({ t }: { t: Dict }) {
   );
 }
 
-/** The home page's Invite & earn section: the ladder and a link to /referral. */
+/** The home page's Tadween Partners section: the ladder and a link to /partners. */
 export function ReferralSection({ t }: { t: Dict }) {
   const r = t.referral;
   return (
@@ -651,7 +651,7 @@ export function ReferralSection({ t }: { t: Dict }) {
         <SectionHead id="invite-title" title={r.title} sub={r.sub} eyebrow={<Eyebrow icon="users">{r.name}</Eyebrow>} />
         <ReferralLadder t={t} />
         <p className="pz-center-text">
-          <a className="pz-more-link" href={localePath(t.lang, PATHS.referral)}>
+          <a className="pz-more-link" href={localePath(t.lang, PATHS.partners)}>
             {r.more}
             <Icon name="arrow-right" className="pz-flip-rtl" />
           </a>
@@ -712,8 +712,8 @@ export function PageHead({ t, title, sub, eyebrow, crumbs, badge, children }: { 
 
 
 /** The closing call to action. With `visual`, the copy sits on the reading start and the
-    visual beside it. `secondary` replaces the sign-in button. */
-export function CTA({ t, title, body, visual, primary, secondary }: { t: Dict; title?: string; body?: string; visual?: ReactNode; primary?: string; secondary?: { href: string; label: string } }) {
+    visual beside it. `primaryHref` replaces sign-up and `secondary` the sign-in button. */
+export function CTA({ t, title, body, visual, primary, primaryHref = SIGN_UP_URL, secondary }: { t: Dict; title?: string; body?: string; visual?: ReactNode; primary?: string; primaryHref?: string; secondary?: { href: string; label: string } }) {
   return (
     <section className="pz-sec is-tight" aria-labelledby="cta-title">
       <div className="pz-container is-wide">
@@ -724,7 +724,7 @@ export function CTA({ t, title, body, visual, primary, secondary }: { t: Dict; t
           <p>{body ?? t.cta.body}</p>
           {visual ? <div className="pz-cta-visual">{visual}</div> : null}
           <div className="pz-cta-row">
-            <a className="pz-btn pz-btn-primary pz-btn-lg" href={SIGN_UP_URL}>
+            <a className="pz-btn pz-btn-primary pz-btn-lg" href={primaryHref}>
               {primary ?? t.cta.primary}
               <Icon name="arrow-right" className="pz-flip-rtl" />
             </a>

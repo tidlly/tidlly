@@ -27,8 +27,8 @@ export const PATHS = {
   resources: '/resources',
   /** News and articles; each post is written in one language (lib/posts.ts). */
   blog: '/blog',
-  /** Invite & earn; only built when REFERRAL_PROGRAM is on. */
-  referral: '/referral',
+  /** Tadween Partners (Invite & earn in the app); only built when REFERRAL_PROGRAM is on. */
+  partners: '/partners',
 } as const;
 
 /** The legal pages, in the order the footer lists them. */
@@ -99,7 +99,7 @@ export const ALL_PAGES: { path: string; priority: number; langs?: Lang[]; update
   ...GUIDES.map((g) => ({ path: guidePath(g.slug), priority: 0.7, langs: [g.lang], updated: g.updated, sitemap: 'guides' as const })),
   { path: PATHS.blog, priority: 0.6, langs: BLOG_LANGS, sitemap: 'blog' },
   ...POSTS.map((p) => ({ path: postPath(p.slug), priority: 0.6, langs: [p.lang], updated: p.updated, sitemap: 'blog' as const })),
-  ...(REFERRAL_PROGRAM ? [{ path: PATHS.referral, priority: 0.5 }] : []),
+  ...(REFERRAL_PROGRAM ? [{ path: PATHS.partners, priority: 0.5 }] : []),
   { path: PATHS.about, priority: 0.5 },
   // /contact shows no date
   ...LEGAL_PAGES.map((key) => ({ path: PATHS[key], priority: 0.3, updated: key === 'contact' ? undefined : LEGAL_UPDATED })),

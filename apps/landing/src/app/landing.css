@@ -490,9 +490,9 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-steps strong { font-size: 18px; line-height: 24px; }
 .pz-steps p { margin: 0; color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
 
-/* Invite & earn ladder: rungs rise toward the reading end (a grid, so RTL mirrors it); on
+/* Partners ladder (--n rungs): rungs rise toward the reading end (a grid, so RTL mirrors it); on
    narrow screens they stack, each set in a little further */
-.pz-ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: end; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pz-ladder { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); align-items: end; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .pz-ladder li { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: calc(156px + var(--i) * 34px); padding: 20px; border-radius: var(--radius-xl); border-block-start: 3px solid var(--primary); background: var(--card); box-shadow: var(--shadow-sm); }
 .pz-ladder-n { display: grid; gap: 2px; }
 .pz-ladder-n strong { color: var(--primary); font-family: var(--font-mono); font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
@@ -511,6 +511,34 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-ladder li.is-top { border-inline-start-color: var(--smart); }
   .pz-ladder-n { flex: none; min-width: 92px; }
   .pz-ladder-n strong { font-size: 28px; line-height: 32px; }
+}
+
+/* Partners page: the note under the hero buttons, and the earnings estimate (the controls on
+   the reading start, the result beside them; stacked on narrow screens). The range track fills
+   up to --fill from the reading start. */
+.pz-phead-note { margin-top: 14px; }
+.pz-estimate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; max-width: 920px; margin: 0 auto; padding: clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--background); border: 1px solid var(--border); }
+.pz-estimate-controls { display: grid; gap: 28px; align-content: center; min-width: 0; }
+.pz-estimate-field { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.pz-estimate-label { color: var(--muted-foreground); font-size: 13px; line-height: 18px; font-weight: 500; }
+.pz-estimate-count { font-size: 18px; line-height: 24px; font-weight: 600; }
+.pz-estimate-result { display: grid; gap: 8px; align-content: center; justify-items: center; padding: 32px 24px; border-radius: var(--radius-xl); background: var(--primary); color: var(--primary-foreground); text-align: center; }
+/* Amounts in the Latin face in both languages: a monospace comma takes a whole cell, and the
+   Arabic face's comma reads as a point */
+.pz-estimate-total { font-size: clamp(44px, 6vw, 64px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
+.pz-estimate-result .pz-usd { font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: inherit; font-weight: inherit; }
+.pz-estimate-balance { font-size: 14px; line-height: 20px; opacity: 0.85; }
+.pz-estimate-note { grid-column: 1 / -1; text-align: center; }
+.pz-range { width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
+.pz-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--primary) var(--fill), var(--muted) var(--fill)); }
+[dir='rtl'] .pz-range::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--primary) var(--fill), var(--muted) var(--fill)); }
+.pz-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; border: 2px solid var(--primary); border-radius: 50%; background: var(--background); box-shadow: var(--shadow-sm); -webkit-appearance: none; appearance: none; }
+.pz-range::-moz-range-track { height: 6px; border-radius: var(--radius-full); background: var(--muted); }
+.pz-range::-moz-range-progress { height: 6px; border-radius: var(--radius-full); background: var(--primary); }
+.pz-range::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--primary); border-radius: 50%; background: var(--background); box-shadow: var(--shadow-sm); }
+@media (max-width: 760px) {
+  .pz-estimate { grid-template-columns: minmax(0, 1fr); }
+  .pz-estimate-field .pz-seg { width: 100%; }
 }
 
 /* Check grid: small facts in two or three columns */

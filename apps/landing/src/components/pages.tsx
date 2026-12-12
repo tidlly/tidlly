@@ -3,7 +3,7 @@ import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuideCopy, GuidesDict, Lan
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, networkName, otherNetworks, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
-import { DOCS_API_URL, DOCS_PUBLIC_API_URL, FOUNDER, INVITE_URL, LEGAL, LEGAL_UPDATED, POLICY_URLS, REFERRAL_PROGRAM, REFUND_MODE, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
+import { DOCS_API_URL, DOCS_PUBLIC_API_URL, FOUNDER, LEGAL, LEGAL_UPDATED, PARTNER_START_URL, POLICY_URLS, REFERRAL_BALANCE_TIMES, REFERRAL_PROGRAM, REFUND_MODE, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn, withYear } from '@/lib/guides';
 import { aboutPage, article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
@@ -12,6 +12,7 @@ import { postBySlug, postsIn, type PostFacts } from '@/lib/posts';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, BLOG_LANGS, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, postPath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
 import { CopyButton } from './CopyButton';
+import { EarningsEstimate } from './EarningsEstimate';
 import { fillAll } from './fill';
 import { Icon, cx } from './Icon';
 import { JsonLd } from './JsonLd';
@@ -121,7 +122,7 @@ export async function PricingPage({ t }: { t: Dict }) {
           <PricingTable p={t.pricing} numberLocale={t.numberLocale} pricing={pricing} agree={legalText(t, t.legal.pricingAgree)} />
           {REFERRAL_PROGRAM ? (
             <p className="pz-center-text">
-              <a className="pz-more-link" href={localePath(t.lang, PATHS.referral)}>
+              <a className="pz-more-link" href={localePath(t.lang, PATHS.partners)}>
                 {t.referral.pricingLink}
                 <Icon name="arrow-right" className="pz-flip-rtl" />
               </a>
@@ -134,18 +135,47 @@ export async function PricingPage({ t }: { t: Dict }) {
   );
 }
 
-/** /referral, Invite & earn (only when REFERRAL_PROGRAM is on; the routes 404 otherwise): how
-    it works, the ladder, the rules, questions (FAQPage data, no prices) and the way in. */
-export function ReferralPage({ t }: { t: Dict }) {
+/** /partners, Tadween Partners (only when REFERRAL_PROGRAM is on; the routes 404 otherwise):
+    what partners and their friends get, an estimate from today's plan prices, how it works, the
+    rate ladder, the rules, questions (FAQPage data) and the way in. Every button goes to Invite
+    & earn in the app, through sign-up for a new visitor (PARTNER_START_URL). */
+export async function PartnersPage({ t }: { t: Dict }) {
   const r = t.referral;
   const p = r.page;
-  const crumbs = trail(t, { name: r.name, href: localePath(t.lang, PATHS.referral) });
+  const pricing = await loadPricing();
+  const plans = pricing.plans.filter((plan) => plan.usd.monthly > 0).map((plan) => ({ key: plan.key, name: plan.name, monthly: plan.usd.monthly, popular: plan.popular }));
+  const crumbs = trail(t, { name: r.name, href: localePath(t.lang, PATHS.partners) });
   return (
-    <Shell t={t} path={PATHS.referral} jsonLd={[trailLd(crumbs), faqPage(p.faq)]}>
+    <Shell t={t} path={PATHS.partners} jsonLd={[trailLd(crumbs), faqPage(p.faq)]}>
       <PageHead t={t} crumbs={crumbs} title={p.title} sub={p.sub} eyebrow={<Eyebrow icon="users">{r.name}</Eyebrow>}>
-        <TrialButtons t={t} primary={p.signUp} secondaryHref={INVITE_URL} secondary={p.openInvite} />
+        <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} secondaryHref="#how" secondary={p.howLink} />
+        <p className="pz-fine pz-phead-note">{p.startNote}</p>
       </PageHead>
-      <Steps t={t} title={p.stepsTitle} items={p.steps} />
+      <section className="pz-sec is-tight" aria-labelledby="offer-title">
+        <div className="pz-container">
+          <SectionHead id="offer-title" title={p.offerTitle} />
+          <ul className="pz-checks" data-stagger>
+            {p.offers.map((o) => (
+              <li key={o.title}>
+                <span className="pz-tile-ic">
+                  <Icon name={o.icon} size={20} />
+                </span>
+                <strong>{o.title}</strong>
+                <p>{o.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+      {plans.length ? (
+        <section className="pz-sec is-band" aria-labelledby="estimate-title">
+          <div className="pz-container">
+            <SectionHead id="estimate-title" title={p.estimate.title} sub={p.estimate.sub} />
+            <EarningsEstimate copy={p.estimate} plans={plans} rungs={r.rungs} numberLocale={t.numberLocale} balanceTimes={REFERRAL_BALANCE_TIMES} />
+          </div>
+        </section>
+      ) : null}
+      <Steps t={t} id="how" title={p.stepsTitle} items={p.steps} />
       <section className="pz-sec is-band" aria-labelledby="ladder-title">
         <div className="pz-container">
           <SectionHead id="ladder-title" title={p.ladderTitle} sub={p.ladderSub} />
@@ -161,7 +191,7 @@ export function ReferralPage({ t }: { t: Dict }) {
         </div>
       </section>
       <FaqSection id="faq" title={p.faqTitle} items={p.faq} className="is-tight" />
-      <CTA t={t} title={p.ctaTitle} body={p.ctaBody} primary={p.signUp} secondary={{ href: INVITE_URL, label: p.openInvite }} />
+      <CTA t={t} title={p.ctaTitle} body={p.ctaBody} primary={p.start} primaryHref={PARTNER_START_URL} secondary={{ href: `${localePath(t.lang, PATHS.terms)}#referral`, label: p.ctaTerms }} />
     </Shell>
   );
 }
