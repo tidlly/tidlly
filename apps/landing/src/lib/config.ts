@@ -32,8 +32,8 @@ export const SHOW_PROOF = process.env.NEXT_PUBLIC_SHOW_PROOF_PLACEHOLDERS === '1
 export const SIGN_UP_URL = `${APP_URL}/auth`;
 export const SIGN_IN_URL = `${APP_URL}/auth/login`;
 
-// ── Invite & earn (the partners program) ───────────────────────────────────────────────
-/** Show the Invite & earn section, the /referral page, its footer and pricing links and its
+// ── Tadween Partners (Invite & earn in the app) ─────────────────────────────────────────
+/** Show the program's home section, the /partners page, its footer and pricing links and its
     sitemap entry. Off by default; set NEXT_PUBLIC_REFERRAL_PROGRAM=1 when the app's program
     is live. The ?ref= handoff below is always on. */
 export const REFERRAL_PROGRAM = process.env.NEXT_PUBLIC_REFERRAL_PROGRAM === '1';
@@ -45,6 +45,13 @@ export const GTM_ID = env(process.env.NEXT_PUBLIC_GTM_ID);
 if (GTM_ID && !/^GTM-[A-Z0-9]+$/.test(GTM_ID)) throw new Error(`NEXT_PUBLIC_GTM_ID must look like GTM-XXXXXXX, got "${GTM_ID}".`);
 /** Where the app shows the visitor's own link and their progress. */
 export const INVITE_URL = `${APP_URL}/invite`;
+/** The partners page's buttons: Invite & earn for a signed-in visitor. Anyone else is sent to
+    sign-up with the query kept, and the app's returnUrl brings them back to Invite & earn once
+    their account exists. */
+export const PARTNER_START_URL = `${INVITE_URL}?returnUrl=${encodeURIComponent(INVITE_URL)}`;
+/** Commission taken as Tadween balance is worth this many times its amount (the app's
+    PARTNERS.balanceMultiplier). */
+export const REFERRAL_BALANCE_TIMES = 1.5;
 /** The domain of the tdw_ref cookie that hands a ?ref= code to the app at sign-up, such as
     .tadween.app so the app's subdomain can read it. Unset: a cookie for this host only. */
 export const REFERRAL_COOKIE_DOMAIN = env(process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN);

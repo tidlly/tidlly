@@ -41,6 +41,9 @@ export function ReferralCapture() {
       countClick(code);
       const domain = REFERRAL_COOKIE_DOMAIN.replace(/^\./, '');
       const onDomain = domain && (location.hostname === domain || location.hostname.endsWith(`.${domain}`));
+      // A host-only tdw_ref from before the shared domain was set would be read first next
+      // time and win over this newer code, so expire it.
+      if (onDomain) document.cookie = `${COOKIE}=; Path=/; Max-Age=0`;
       document.cookie = [
         `${COOKIE}=${code}`,
         'Path=/',

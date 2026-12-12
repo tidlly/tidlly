@@ -384,8 +384,9 @@ export interface CalendarDemoCopy {
   refusedPublished: string;
 }
 
-/** Invite & earn (lib/config.ts REFERRAL_PROGRAM): the home page section, the /referral page
-    and the links to it. No dollar amounts: the page's FAQ feeds FAQPage data. */
+/** Tadween Partners, the referral and affiliate program (lib/config.ts REFERRAL_PROGRAM): the
+    home page section, the /partners page and the links to it. In the app the same program is
+    the Invite & earn screen. The page's FAQ feeds FAQPage data. */
 export interface ReferralCopy {
   /** The program's name, for the eyebrow, the footer link and the breadcrumb. */
   name: string;
@@ -394,10 +395,10 @@ export interface ReferralCopy {
   title: string;
   sub: string;
   more: string;
-  /** The commission tiers: from `n` paying customers the partner earns `reward`; `unit` is
-      "paying customers" in the right plural form for `n`. */
+  /** The commission tiers: from `n` paying customers the partner earns `percent` (`reward` in
+      words); `unit` is "paying customers" in the right plural form for `n`. */
   ladderLabel: string;
-  rungs: { n: number; unit: string; reward: string }[];
+  rungs: { n: number; percent: number; unit: string; reward: string }[];
   /** What the invited friend gets. */
   friend: string;
   /** Under the pricing table. */
@@ -405,8 +406,28 @@ export interface ReferralCopy {
   page: {
     title: string;
     sub: string;
-    signUp: string;
-    openInvite: string;
+    /** The main button: Invite & earn in the app, through sign-up for a new visitor. */
+    start: string;
+    /** The second button, to the steps. */
+    howLink: string;
+    /** Under the buttons. */
+    startNote: string;
+    offerTitle: string;
+    offers: { icon: IconName; title: string; body: string }[];
+    /** The earnings estimate: a plan and a number of paying customers give 12 months of
+        commission at today's monthly prices. "{n}" is the count, "{percent}" the rate and
+        "{amount}" the balance value; `customers` is by plural form (Intl.PluralRules). */
+    estimate: {
+      title: string;
+      sub: string;
+      planLabel: string;
+      countLabel: string;
+      customers: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+      total: string;
+      rate: string;
+      balance: string;
+      note: string;
+    };
     stepsTitle: string;
     steps: { title: string; body: string }[];
     ladderTitle: string;
@@ -417,6 +438,8 @@ export interface ReferralCopy {
     faq: Faq[];
     ctaTitle: string;
     ctaBody: string;
+    /** The closing section's second button, to the Terms. */
+    ctaTerms: string;
   };
 }
 

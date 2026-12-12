@@ -91,8 +91,8 @@ Credits go through the existing AI credits ledger: an `AiCreditPurchase` row wit
 - A `?ref=` visit also counts a click: `navigator.sendBeacon(${NEXT_PUBLIC_API_URL}/public/r/CODE/click)`, once per browser session and code (sessionStorage). Nothing is sent when `NEXT_PUBLIC_API_URL` isn't set. Production builds set it to `https://studio.tadween.app/api`, the backend the app calls.
 - `ref` and `ref_src=site` are added to every link into the app.
 - The app's sign-up page also reads `?ref=` and the cookie, and sends `ref` with `POST /auth/register`. That covers email and social sign-up. A `?ref=` that came straight to the app (an invite link without a website, `${origin}/auth?ref=CODE`) counts a click there too, once per session; links from the website carry `ref_src=site` and aren't counted twice.
-- The home section and `/referral` (`/ar/referral`) only show with `NEXT_PUBLIC_REFERRAL_PROGRAM=1`. Turn it on together with the app switch.
-- The Terms have a "Referral program" section (§11), updated on 2026-12-12 for the single program: commission and tiers, the hold, balance or cash from $20, the friend's offer, clawbacks, taxes and withholding for fraud. The `/referral` page describes the same program (the ladder component now shows the commission tiers).
+- The public page is "Tadween Partners" at `/partners` (`/ar/partners`, linked as "Partner program" in the footer's Company column). It, the home section and the pricing link only show with `NEXT_PUBLIC_REFERRAL_PROGRAM=1`, which the production landing build sets (with `NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN=.tadween.app`). Its buttons open `${APP}/invite?returnUrl=${APP}/invite`: Invite & earn when signed in, otherwise sign-up, after which the app's `returnUrl` lands the new account on Invite & earn instead of onboarding.
+- The Terms have a "Referral program" section (§11), updated on 2026-12-12 for the single program: commission and tiers, the hold, balance or cash from $20, the friend's offer, clawbacks, taxes and withholding for fraud. The `/partners` page describes the same program (the ladder component now shows the commission tiers).
 
 ## Design-system pieces
 

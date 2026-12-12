@@ -259,6 +259,8 @@ jobs:
             --build-arg NEXT_PUBLIC_LEGAL_ANALYTICS="PostHog, Google Analytics, Sentry, Cloudflare Web Analytics" \
             --build-arg NEXT_PUBLIC_GTM_ID=GTM-NBHBK5BD \
             --build-arg NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN=.tadween.app \
+            --build-arg NEXT_PUBLIC_REFERRAL_PROGRAM=1 \
+            --build-arg NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN=.tadween.app \
             --label tadween.sha="$GITHUB_SHA" \
             --label tadween.version="$VERSION" \
             --provenance=false --sbom=false \
