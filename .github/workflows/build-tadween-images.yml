@@ -255,7 +255,7 @@ jobs:
             --build-arg NEXT_PUBLIC_REFUND_DAYS="14" \
             --build-arg NEXT_PUBLIC_LEGAL_AI_PROVIDERS="OpenAI" \
             --build-arg NEXT_PUBLIC_LEGAL_EMAIL_PROVIDER="none configured at this time" \
-            --build-arg NEXT_PUBLIC_LEGAL_HOSTING_PROVIDER="Amazon Web Services (servers and file storage)" \
+            --build-arg NEXT_PUBLIC_LEGAL_HOSTING_PROVIDER="Google Cloud (servers), Cloudflare R2 (media)" \
             --build-arg NEXT_PUBLIC_LEGAL_ANALYTICS="PostHog, Google Analytics, Sentry, Cloudflare Web Analytics" \
             --build-arg NEXT_PUBLIC_GTM_ID=GTM-NBHBK5BD \
             --build-arg NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN=.tadween.app \
