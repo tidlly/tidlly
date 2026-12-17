@@ -242,9 +242,9 @@ jobs:
           if [ "$DEPLOY" = "true" ]; then TAGS+=(-t "$IMAGE:production"); fi
           docker buildx build --platform linux/amd64 \
             -f apps/landing/Dockerfile \
-            --build-arg NEXT_PUBLIC_SITE_URL=https://tadween.app \
-            --build-arg NEXT_PUBLIC_APP_URL=https://studio.tadween.app \
-            --build-arg NEXT_PUBLIC_API_URL=https://studio.tadween.app/api \
+            --build-arg NEXT_PUBLIC_SITE_URL=https://tidlly.com \
+            --build-arg NEXT_PUBLIC_APP_URL=https://app.tidlly.com \
+            --build-arg NEXT_PUBLIC_API_URL=https://app.tidlly.com/api \
             --build-arg NEXT_PUBLIC_LEGAL_COMPANY="Xerk LLC" \
             --build-arg NEXT_PUBLIC_LEGAL_STATE="Wyoming" \
             --build-arg NEXT_PUBLIC_LEGAL_ADDRESS="30 N Gould St Ste R, Sheridan, WY 82801, United States" \
@@ -258,9 +258,9 @@ jobs:
             --build-arg NEXT_PUBLIC_LEGAL_HOSTING_PROVIDER="Google Cloud (servers), Cloudflare R2 (media)" \
             --build-arg NEXT_PUBLIC_LEGAL_ANALYTICS="PostHog, Google Analytics, Sentry, Cloudflare Web Analytics" \
             --build-arg NEXT_PUBLIC_GTM_ID=GTM-NBHBK5BD \
-            --build-arg NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN=.tadween.app \
+            --build-arg NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN=.tidlly.com \
             --build-arg NEXT_PUBLIC_REFERRAL_PROGRAM=1 \
-            --build-arg NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN=.tadween.app \
+            --build-arg NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN=.tidlly.com \
             --label tadween.sha="$GITHUB_SHA" \
             --label tadween.version="$VERSION" \
             --provenance=false --sbom=false \

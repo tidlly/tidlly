@@ -53,7 +53,7 @@ export const PARTNER_START_URL = `${INVITE_URL}?returnUrl=${encodeURIComponent(I
     PARTNERS.balanceMultiplier). */
 export const REFERRAL_BALANCE_TIMES = 1.5;
 /** The domain of the tdw_ref cookie that hands a ?ref= code to the app at sign-up, such as
-    .tadween.app so the app's subdomain can read it. Unset: a cookie for this host only. */
+    .tidlly.com so the app's subdomain can read it. Unset: a cookie for this host only. */
 export const REFERRAL_COOKIE_DOMAIN = env(process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN);
 /** How many days the tdw_ref cookie lasts (NEXT_PUBLIC_REFERRAL_COOKIE_DAYS, default 60). */
 export const REFERRAL_COOKIE_DAYS = Number(env(process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DAYS) || 60);
@@ -70,7 +70,7 @@ export const CONSENT_REGION = [
 ];
 /** The cookie that holds the answer (granted or denied), shared with the app. */
 export const CONSENT_COOKIE = 'tdw_consent';
-/** The domain of the tdw_consent cookie, such as .tadween.app so the app on its own subdomain
+/** The domain of the tdw_consent cookie, such as .tidlly.com so the app on its own subdomain
     reads the same answer. Unset: a cookie for this host only. */
 export const CONSENT_COOKIE_DOMAIN = env(process.env.NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN);
 /** The footer's "Cookie settings" link, which reopens the banner (ConsentBanner). */
@@ -83,7 +83,7 @@ export const SOURCE_URL = 'https://github.com/xerk/tadween';
 
 /** The brand's own profiles on other networks (a network slug from lib/channels.ts, whose
     name and icon the footer shows, and the public URL), in the order the footer lists them.
-    They are the Organization's sameAs, which ties them to tadween.app for search engines and
+    They are the Organization's sameAs, which ties them to tidlly.com for search engines and
     AI assistants; add each one as it goes live. */
 export const BRAND_PROFILES: { network: string; url: string }[] = [
   { network: 'linkedin', url: 'https://www.linkedin.com/company/tadweenapp/' },
