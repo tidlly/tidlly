@@ -10,8 +10,8 @@ var k='tadween-intro',again=/[?&]intro(=|&|$)/.test(location.search);
 try{if(localStorage.getItem(k)&&!again)return;localStorage.setItem(k,'1')}catch(e){}
 d.classList.add('intro-on')})();`;
 
-/** The home page's loading intro: on a veil over the page, the logo writes itself, the word
-    comes in and a glow blooms behind them, all in CSS so it starts on first paint
+/** The home page's loading intro: on a veil over the page, the tidlly wordmark comes in and a
+    glow blooms behind it, all in CSS so it starts on first paint
     (landing.css, "Home intro"). Its handoff (lib/motion/intro.ts, started by IntroController)
     then fades the veil, glides the logo onto the bar's and cues the hero. The lockup is the
     bar's own logo, scaled up, so it lands on it exactly. Decorative: the page under it is

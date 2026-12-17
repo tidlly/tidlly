@@ -284,7 +284,7 @@ export const WebhooksSettings: FC = () => {
       title={t('webhooks', 'Webhooks')}
       description={t(
         'tdw_webhooks_lead',
-        'Tadween calls your URL with the post details each time a post is published.'
+        'tidlly calls your URL with the post details each time a post is published.'
       )}
       count={
         // plans without a real cap store a huge number; show the count alone

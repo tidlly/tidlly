@@ -89,7 +89,7 @@ body {
     letter-spacing: -0.025em;
     color: var(--tdw-foreground);
   }
-  .tdw-auth-lockup > svg {
+  .tdw-auth-lockup > svg:not(.tdw-auth-lockup-svg) {
     width: 30px !important;
     height: 30px !important;
     min-width: 30px !important;
@@ -475,7 +475,7 @@ body {
     border-radius: 16px;
     background: var(--sc-bg);
     color: var(--sc-ink);
-    font-family: 'Geist', var(--font-arabic), var(--font-geist), system-ui, sans-serif;
+    font-family: 'DM Sans', var(--font-arabic), var(--font-ui), system-ui, sans-serif;
     font-size: 13px;
     line-height: 18px;
     box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 24px 50px -24px rgba(6, 48, 41, 0.4), 0 8px 18px -10px rgba(6, 48, 41, 0.18);
@@ -559,7 +559,7 @@ body {
   .tdw-auth-tagline .is-en {
     direction: ltr;
     unicode-bidi: isolate;
-    font-family: var(--font-geist), system-ui, sans-serif;
+    font-family: var(--font-ui), system-ui, sans-serif;
     font-size: 30px;
     line-height: 36px;
     font-weight: 600;

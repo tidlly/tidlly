@@ -4,7 +4,7 @@ import { AdminFeaturesPage } from '@gitroom/frontend/components/tadween/admin/ad
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Tadween Admin Features',
+  title: 'tidlly Admin Features',
   description: '',
 };
 

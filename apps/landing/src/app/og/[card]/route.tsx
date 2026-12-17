@@ -32,7 +32,7 @@ const PAGES: Record<string, { eyebrow: string; title: string }> = {
   partners: { eyebrow: en.referral.name, title: en.referral.title },
   compare: { eyebrow: en.compare.page.crumb, title: en.compare.index.title },
   resources: { eyebrow: 'Guides', title: 'Step-by-step guides to scheduling social media posts' },
-  blog: { eyebrow: 'Blog', title: 'News and articles from the Tadween team' },
+  blog: { eyebrow: 'Blog', title: 'News and articles from the tidlly team' },
   'arabic-social-media-scheduler': { eyebrow: 'Arabic', title: arabicSchedulerEn.h1 },
 };
 
@@ -63,28 +63,28 @@ export async function GET(_req: Request, { params }: { params: Promise<{ card: s
           : post
             ? post.og
             : PAGES[card];
-  const logo = await asset('logo.svg', 'image/svg+xml');
+  // the tidlly wordmark in deep teal (public/logo-wordmark.svg, viewBox 1789.45 × 782.62)
+  const logo = await asset('logo-wordmark.svg', 'image/svg+xml');
   const icon = channel ? await asset(channel.icon.replace(/^\//, ''), 'image/png') : null;
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: '#f5f5f7', color: '#1d1d1f', fontFamily: 'sans-serif' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <img src={logo} width={56} height={56} style={{ borderRadius: 12 }} />
-          <span style={{ fontSize: 34, fontWeight: 600, letterSpacing: '-0.03em' }}>Tadween</span>
+      <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: '#FAF4E8', color: '#082527', fontFamily: 'sans-serif' }}>
+        <div style={{ display: 'flex', alignItems: 'center' }}>
+          <img src={logo} width={220} height={96} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 900 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
             {icon ? <img src={icon} width={44} height={44} style={{ borderRadius: 10 }} /> : null}
-            <span style={{ display: 'flex', padding: '8px 18px', borderRadius: 999, background: '#e2f3ef', color: '#0b7062', fontSize: 26, fontWeight: 600 }}>{page.eyebrow}</span>
+            <span style={{ display: 'flex', padding: '8px 18px', borderRadius: 999, background: '#F2E3C6', color: '#0E3B3F', fontSize: 26, fontWeight: 600 }}>{page.eyebrow}</span>
           </div>
           <div style={{ fontSize: 68, lineHeight: 1.08, fontWeight: 700, letterSpacing: '-0.035em' }}>{page.title}</div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 24, color: '#68686e' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 24, color: 'rgba(8, 37, 39, 0.66)' }}>
           <span>Facebook, Instagram, LinkedIn, Threads, YouTube · AI agent</span>
           <div style={{ display: 'flex', gap: 8 }}>
             {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} style={{ width: 36, height: 24, borderRadius: 6, background: i === 3 ? '#94580a' : i % 2 ? '#0b7062' : '#e2f3ef' }} />
+              <div key={i} style={{ width: 36, height: 24, borderRadius: 6, background: i === 3 ? '#94580a' : i % 2 ? '#0E3B3F' : '#F2E3C6' }} />
             ))}
           </div>
         </div>

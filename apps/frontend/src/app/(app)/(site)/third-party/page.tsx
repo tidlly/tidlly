@@ -5,7 +5,7 @@ import { Metadata } from 'next';
 import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
 export const metadata: Metadata = {
   title: `${
-    isGeneralServerSide() ? 'Tadween Integrations' : 'Gitroom Integrations'
+    isGeneralServerSide() ? 'tidlly Integrations' : 'Gitroom Integrations'
   }`,
   description: '',
 };

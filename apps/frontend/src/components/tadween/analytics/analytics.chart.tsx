@@ -55,7 +55,7 @@ export const TadweenChart: FC<{
     if (!ref.current) {
       return;
     }
-    const primary = token('--tdw-primary', '#0b7062');
+    const primary = token('--tdw-primary', '#0e3b3f');
     const grid = token('--tdw-border', '#e2e2e7');
     const muted = token('--tdw-muted-foreground', '#68686e');
     const popover = token('--tdw-popover', '#ffffff');

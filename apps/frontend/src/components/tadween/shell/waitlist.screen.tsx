@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import { useSWRConfig } from 'swr';
 import { useTranslation } from 'react-i18next';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Logo, LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
 import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
 import { LanguageSwitch } from '@gitroom/frontend/components/billing/first.billing.component';
@@ -46,7 +46,7 @@ export const WaitlistScreen: FC<{ position: number | null }> = ({
       <header className="tdw-fb-head">
         <span className="pz-ob-logo">
           <Logo />
-          <span className="pz-ob-logo-word">Tadween</span>
+          <LogoHorizontal className="pz-ob-lockup" />
         </span>
         <div className="tdw-fb-tools">
           <OrganizationSelector />
@@ -70,7 +70,7 @@ export const WaitlistScreen: FC<{ position: number | null }> = ({
           <p className="tdw-wl-lead">
             {t(
               'tdw_waitlist_lead',
-              'Tadween is free during early access, and the free spots are taken for now. Your workspace is saved and waiting.'
+              'tidlly is free during early access, and the free spots are taken for now. Your workspace is saved and waiting.'
             )}
           </p>
           {position ? (

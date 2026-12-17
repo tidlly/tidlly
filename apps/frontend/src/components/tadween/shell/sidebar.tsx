@@ -231,7 +231,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
     move: glideTo,
     menu: glideMenu,
   } = useGlide('[role="menuitemradio"]');
-  const name = current?.name || 'Tadween';
+  const name = current?.name || 'tidlly';
 
   // expanded, the menu hangs under the header; on the rail it opens beside the tile
   const place = useCallback(() => {

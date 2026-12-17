@@ -11,8 +11,9 @@
   // ── Onboarding pieces (design system: Onboarding): logo, channel tiles,
   // connected chips, agent chips and panels (onboarding modal, AI guides)
   .pz-ob-logo { display: inline-flex; align-items: center; gap: 10px; flex: none; }
-  .pz-ob-logo svg { margin: 0 !important; width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; }
-  .pz-ob-logo-word { font-size: 18px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+  .pz-ob-logo > svg:not(.pz-ob-lockup) { display: none; }
+  .pz-ob-logo svg:not(.pz-ob-lockup) { margin: 0 !important; width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; }
+  .pz-ob-lockup { display: block; height: auto; }
 
   // Connected channels: avatar chips
   .pz-ob-connected { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -96,7 +97,7 @@
   }
 
   // Arabic type styles inside RTL surfaces
-  &.is-ar, .is-ar { font-family: var(--font-arabic), var(--font-geist), system-ui, sans-serif; }
+  &.is-ar, .is-ar { font-family: var(--font-arabic), var(--font-ui), system-ui, sans-serif; }
   .is-ar .title-1 { font-size: 28px; line-height: 40px; letter-spacing: 0; }
   .is-ar .caption { letter-spacing: 0; }
 }

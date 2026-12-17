@@ -212,7 +212,7 @@ export const useBrandLinks = () => {
   return useMemo(() => {
     const branding = data?.branding;
     const docsUrl = (branding?.docsUrl || '').replace(/\/+$/, '');
-    const name = branding?.instanceName || 'Tadween';
+    const name = branding?.instanceName || 'tidlly';
     return {
       name,
       // the name an MCP client lists this server under ("tadween")

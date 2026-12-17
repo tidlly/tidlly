@@ -552,7 +552,7 @@ export const AdminPlansPage = () => {
           <EmptyState
             icon="credit-card"
             title="Billing uses the built-in pricing"
-            body="Load the three Tadween plans, Creator, Business and Agency. They differ in limits; Business and Agency add webhooks. Prices are in US dollars, with founder prices for the first paying workspaces; yearly is the monthly price with the yearly discount."
+            body="Load the three tidlly plans, Creator, Business and Agency. They differ in limits; Business and Agency add webhooks. Prices are in US dollars, with founder prices for the first paying workspaces; yearly is the monthly price with the yearly discount."
             action={
               <Button variant="primary" loading={seeding} loadingLabel="Adding…" onClick={seed}>
                 Add Creator, Business and Agency

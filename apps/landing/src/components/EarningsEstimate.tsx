@@ -17,7 +17,7 @@ const MAX_CUSTOMERS = 50;
 
 /** The partners page's estimate: a plan and a number of paying customers give 12 months of
     their monthly payments at the rate for that many customers (the ladder's rungs), and what
-    that commission is worth as Tadween balance. Amounts stay left to right in Arabic. */
+    that commission is worth as tidlly balance. Amounts stay left to right in Arabic. */
 export function EarningsEstimate({ copy, plans, rungs, numberLocale, balanceTimes }: { copy: ReferralCopy['page']['estimate']; plans: EstimatePlan[]; rungs: ReferralCopy['rungs']; numberLocale: string; balanceTimes: number }) {
   const [plan, setPlan] = useState((plans.find((p) => p.popular) ?? plans[Math.min(1, plans.length - 1)]).key);
   const [count, setCount] = useState(10);

@@ -813,7 +813,7 @@ const AiNotConfigured: FC = () => {
             freePlan
               ? t(
                   'tdw_ai_free_plan_description',
-                  'You can still write and schedule posts yourself, or connect your own AI assistant to Tadween through MCP in Settings.'
+                  'You can still write and schedule posts yourself, or connect your own AI assistant to tidlly through MCP in Settings.'
                 )
               : t(
                   'tdw_ai_not_configured_description',

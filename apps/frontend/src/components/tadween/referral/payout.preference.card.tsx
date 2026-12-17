@@ -59,7 +59,7 @@ export const useMethodLabel = () => {
       : method === 'bank'
       ? t('tdw_partners_method_bank', 'Bank transfer')
       : method === 'balance'
-      ? t('tdw_partners_method_balance', 'Tadween balance')
+      ? t('tdw_partners_method_balance', 'tidlly balance')
       : method || '';
 };
 
@@ -139,7 +139,7 @@ const PayoutSettingsDrawer: FC<{
       title={t('tdw_partners_payout_title', 'How you get paid')}
       description={t(
         'tdw_partners_payout_desc',
-        'Commission becomes available {{days}} days after each payment. Take it as Tadween balance, applied automatically and worth {{x}}×, or as cash once a month from {{min}}.',
+        'Commission becomes available {{days}} days after each payment. Take it as tidlly balance, applied automatically and worth {{x}}×, or as cash once a month from {{min}}.',
         { days: affiliate.holdDays, x: multiplier, min: usd(affiliate.payoutMinimumCents) }
       )}
       footer={
@@ -166,10 +166,10 @@ const PayoutSettingsDrawer: FC<{
           {
             value: 'BALANCE',
             icon: 'sparkles',
-            label: t('tdw_partners_pref_balance', 'Tadween balance ({{x}}×)', { x: multiplier }),
+            label: t('tdw_partners_pref_balance', 'tidlly balance ({{x}}×)', { x: multiplier }),
             description: t(
               'tdw_partners_pref_balance_desc',
-              'Every $1 of commission becomes ${{x}} off your own Tadween invoices, added automatically.',
+              'Every $1 of commission becomes ${{x}} off your own tidlly invoices, added automatically.',
               { x: multiplier }
             ),
           },
@@ -215,7 +215,7 @@ const PayoutSettingsDrawer: FC<{
             hint={
               saved.details
                 ? t('tdw_partners_details_saved', 'Saved: {{masked}}. Leave blank to keep it.', { masked: saved.details })
-                : t('tdw_partners_details_hint', 'Stored encrypted. Only the Tadween team sees it, when paying you.')
+                : t('tdw_partners_details_hint', 'Stored encrypted. Only the tidlly team sees it, when paying you.')
             }
             value={details}
             onChange={(e) => setDetails(e.target.value)}
@@ -312,13 +312,13 @@ export const PayoutMethodCard: FC<{
           </span>
           <span className="tdw-ref-method-text">
             <span className="tdw-ref-method-title">
-              {t('tdw_partners_method_balance', 'Tadween balance')}
+              {t('tdw_partners_method_balance', 'tidlly balance')}
               <span className="tdw-ref-badge">{t('tdw_ref_recommended', 'Recommended')}</span>
             </span>
             <span className="tdw-ref-method-desc">
               {t(
                 'tdw_ref_payout_balance_desc',
-                'Every $1 you earn becomes {{amount}} off your Tadween invoices, applied automatically.',
+                'Every $1 you earn becomes {{amount}} off your tidlly invoices, applied automatically.',
                 { amount: formatUsd(affiliate.balanceMultiplier) }
               )}
             </span>

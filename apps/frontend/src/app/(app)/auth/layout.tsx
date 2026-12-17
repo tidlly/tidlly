@@ -9,7 +9,7 @@ import {
 } from '@gitroom/react/translation/i18n.config';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { AuthBrand } from '@gitroom/frontend/components/tadween/auth/auth.brand';
 import { AuthControls } from '@gitroom/frontend/components/tadween/auth/auth.parts';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
@@ -40,8 +40,7 @@ export default async function AuthLayout({
       <div className={`tdw-ui tdw-auth ${mode}`} dir={dir} lang={language}>
         <header className="tdw-auth-top">
           <span className="tdw-auth-lockup">
-            <Logo />
-            <span>Tadween</span>
+            <LogoHorizontal className="tdw-auth-lockup-svg" />
           </span>
           <AuthControls />
         </header>

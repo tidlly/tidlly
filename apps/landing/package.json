@@ -2,7 +2,7 @@
   "name": "tadween-landing",
   "version": "1.0.0",
   "private": true,
-  "description": "Tadween marketing site: landing (English and Arabic) and pricing",
+  "description": "tidlly marketing site: landing (English and Arabic) and pricing",
   "license": "AGPL-3.0",
   "type": "module",
   "scripts": {

@@ -361,7 +361,7 @@ export const ChannelList: FC<{
             {t('tdw_an_all_channels', 'All channels')}
           </span>
           <span className="tdw-an-status">
-            {t('tdw_an_published_from_tadween', 'Published from Tadween')}
+            {t('tdw_an_published_from_tadween', 'Published from tidlly')}
           </span>
         </span>
       </button>

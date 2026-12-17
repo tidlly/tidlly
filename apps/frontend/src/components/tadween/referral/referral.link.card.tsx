@@ -82,18 +82,18 @@ export const useShareMessages = ({
 }): { subject: string; messages: Record<ShareNetwork, string> } => {
   const t = useT();
   const n = friendCredits.toLocaleString('en-US');
-  const subject = t('tdw_gift_email_subject', 'Try Tadween with my link');
+  const subject = t('tdw_gift_email_subject', 'Try tidlly with my link');
   if (prelaunch) {
     const text = t(
       'tdw_ref_share_text_prelaunch',
-      'I plan and schedule my social posts with Tadween. Join with my link to skip the waitlist:'
+      'I plan and schedule my social posts with tidlly. Join with my link to skip the waitlist:'
     );
     return {
       subject,
       messages: {
         email: t(
           'tdw_gift_email_body_prelaunch',
-          "Hi,\n\nI plan and schedule my social posts with Tadween, and I think you'd like it. Join with my link to skip the waitlist.\n\n{{link}}",
+          "Hi,\n\nI plan and schedule my social posts with tidlly, and I think you'd like it. Join with my link to skip the waitlist.\n\n{{link}}",
           { link, interpolation: { escapeValue: false } }
         ),
         linkedin: text,
@@ -113,22 +113,22 @@ export const useShareMessages = ({
     messages: {
       email: t(
         'tdw_gift_email_body',
-        "Hi,\n\nI've been using Tadween to plan and schedule my social posts, and I think you'd like it. If you sign up with my link, you get {{offer}}.\n\n{{link}}",
+        "Hi,\n\nI've been using tidlly to plan and schedule my social posts, and I think you'd like it. If you sign up with my link, you get {{offer}}.\n\n{{link}}",
         { offer, link, interpolation: { escapeValue: false } }
       ),
       linkedin: t(
         'tdw_gift_linkedin_body',
-        "I plan and schedule my social posts with Tadween. If you post a lot, it's worth trying. Sign up with my link and you get {{offer}}.",
+        "I plan and schedule my social posts with tidlly. If you post a lot, it's worth trying. Sign up with my link and you get {{offer}}.",
         { offer, interpolation: { escapeValue: false } }
       ),
       whatsapp: t(
         'tdw_gift_whatsapp_body',
-        'Hey! I use Tadween to schedule my social posts. Sign up with my link and you get {{offer}}: {{link}}',
+        'Hey! I use tidlly to schedule my social posts. Sign up with my link and you get {{offer}}: {{link}}',
         { offer, link, interpolation: { escapeValue: false } }
       ),
       x: t(
         'tdw_gift_x_body',
-        'I schedule my social posts with Tadween. Sign up with my link and get {{offer}}:',
+        'I schedule my social posts with tidlly. Sign up with my link and get {{offer}}:',
         { offer, interpolation: { escapeValue: false } }
       ),
     },

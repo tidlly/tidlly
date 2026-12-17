@@ -1043,7 +1043,7 @@ export class PartnersService {
         ? await this._payments.grantAccountCredit(
             partner.organizationId,
             Math.round(amount * PARTNERS.balanceMultiplier),
-            'Partner commission as Tadween balance',
+            'Partner commission as tidlly balance',
             payoutId!
           )
         : { granted: false, reason: 'nothing_to_pay' };

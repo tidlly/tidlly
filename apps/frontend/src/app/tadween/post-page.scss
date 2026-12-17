@@ -43,6 +43,9 @@
     color: var(--foreground); text-decoration: none;
     svg { width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin: 0; }
   }
+  // tidlly's wordmark on wide screens, the t icon alone on phones; never both.
+  .tdw-pp-brand-icon { display: none; }
+  .tdw-pp-brand svg.tdw-pp-brand-word { width: 128px; height: 56px; min-width: 0; min-height: 0; }
   .tdw-pp-brand-name { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -0.015em; }
   .tdw-pp-top-actions { display: flex; align-items: center; gap: 8px; }
   .tdw-pp-host {
@@ -293,6 +296,8 @@
     .tdw-pp-top-in { padding: 0 16px; gap: 8px; }
     .tdw-pp-top-actions { gap: 6px; }
     .tdw-pp-brand-name { display: none; }
+    .tdw-pp-brand-word { display: none; }
+    .tdw-pp-brand-icon { display: inline-flex; }
     .tdw-pp-cta-long { display: none; }
     .tdw-pp-cta-short { display: inline; }
     .tdw-pp-card { padding: 18px 16px 4px; border-radius: 20px; }

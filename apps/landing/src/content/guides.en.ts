@@ -2,15 +2,15 @@ import type { GuidesDict } from './types';
 
 // English guides under /resources. What a guide says about another product comes from the
 // sources in lib/guides.ts, read on the date there, and matches the comparison pages
-// (compare.en.ts); what it says about Tadween follows the app. "Not mentioned" means the tool's
+// (compare.en.ts); what it says about tidlly follows the app. "Not mentioned" means the tool's
 // own pages don't say, never that it lacks the feature. No stats or claims without a source.
 export const guidesEn: GuidesDict = {
   meta: {
-    title: 'Social media scheduling guides and comparisons | Tadween',
+    title: 'Social media scheduling guides and comparisons | tidlly',
     description: 'Practical guides to scheduling social media posts, and comparisons of schedulers for Arabic and AI assistants, with the source and date of every fact.',
   },
   index: {
-    title: 'Tadween guides',
+    title: 'tidlly guides',
     sub: 'Practical guides and comparisons, with the source and date of every fact.',
   },
   page: {
@@ -26,12 +26,12 @@ export const guidesEn: GuidesDict = {
   },
   items: {
     'arabic-social-media-schedulers-compared': {
-      title: 'Social media schedulers with Arabic support | Tadween',
+      title: 'Social media schedulers with Arabic support | tidlly',
       description: '15 social media schedulers checked for Arabic: which run in Arabic, which write right to left, and which connect to Claude and ChatGPT, from each tool’s own pages.',
       h1: 'Social media schedulers with Arabic support, compared',
       intro: 'Most schedulers let you type Arabic into a post. Fewer run in Arabic, write and preview right to left, or say anything about it at all. We read the pricing pages and help centers of 15 tools on 10 and 11 December 2026 and wrote down what each one states.',
       blurb: '15 tools checked for an Arabic interface, right-to-left writing and MCP.',
-      summary: 'Of the 15 schedulers we checked, five state an Arabic interface: Tadween, Hootsuite, Vista Social, Post Araby and Postilik. SocialBee lets you set its post editor to right to left, Sprout Social translates posts into Arabic with AI, and Sendible removed its Arabic translation in February 2025. The others don’t list Arabic.',
+      summary: 'Of the 15 schedulers we checked, five state an Arabic interface: tidlly, Hootsuite, Vista Social, Post Araby and Postilik. SocialBee lets you set its post editor to right to left, Sprout Social translates posts into Arabic with AI, and Sendible removed its Arabic translation in February 2025. The others don’t list Arabic.',
       sections: [
         {
           id: 'what-to-check',
@@ -52,7 +52,7 @@ export const guidesEn: GuidesDict = {
           table: {
             head: ['Tool', 'Arabic interface', 'Right-to-left writing', 'Claude and ChatGPT (MCP)', 'Free plan'],
             rows: [
-              ['Tadween', 'Yes', 'Yes: the editor and previews switch on their own', 'Yes, on every plan', 'Yes'],
+              ['tidlly', 'Yes', 'Yes: the editor and previews switch on their own', 'Yes, on every plan', 'Yes'],
               ['Hootsuite', 'Yes', 'Not mentioned', 'Yes, on every plan', 'No'],
               ['Vista Social', 'Yes, laid out right to left', 'Yes, for posts', 'Yes, on every plan', 'No'],
               ['Post Araby', 'Yes, right to left', 'The interface is right to left', 'Yes, on every plan', 'Its pages disagree'],
@@ -74,8 +74,8 @@ export const guidesEn: GuidesDict = {
           id: 'run-in-arabic',
           title: 'Tools that run in Arabic',
           body: [
-            'Five tools state an Arabic interface. Tadween runs fully in Arabic, and its editor and network previews switch to right to left when you type Arabic. Hootsuite’s help center lists Arabic among the languages you can use it in. Vista Social lays its interface out right to left and lets you write posts right to left; its mobile app is in English. Post Araby and Postilik are built for Arabic, with right-to-left interfaces and AI that writes in Arabic dialects.',
-            'Among the five, Tadween, Hootsuite, Vista Social and Post Araby state an MCP server on every plan; Postilik’s pages don’t mention one. Their prices differ widely: each tool’s comparison page sets them side by side at 5, 15 and 40 channels.',
+            'Five tools state an Arabic interface. tidlly runs fully in Arabic, and its editor and network previews switch to right to left when you type Arabic. Hootsuite’s help center lists Arabic among the languages you can use it in. Vista Social lays its interface out right to left and lets you write posts right to left; its mobile app is in English. Post Araby and Postilik are built for Arabic, with right-to-left interfaces and AI that writes in Arabic dialects.',
+            'Among the five, tidlly, Hootsuite, Vista Social and Post Araby state an MCP server on every plan; Postilik’s pages don’t mention one. Their prices differ widely: each tool’s comparison page sets them side by side at 5, 15 and 40 channels.',
           ],
         },
         {
@@ -90,19 +90,19 @@ export const guidesEn: GuidesDict = {
           id: 'how-we-checked',
           title: 'How we checked',
           body: [
-            'We read each tool’s own pricing page and help center on 10 and 11 December 2026 and wrote down only what they state. We didn’t test each editor with Arabic text. Tadween wrote this guide; if something here is out of date, tell us through the contact page and we’ll correct it.',
+            'We read each tool’s own pricing page and help center on 10 and 11 December 2026 and wrote down only what they state. We didn’t test each editor with Arabic text. tidlly wrote this guide; if something here is out of date, tell us through the contact page and we’ll correct it.',
           ],
         },
       ],
       faq: [
-        { title: 'Which social media scheduler supports Arabic?', content: 'Of the 15 we checked, Tadween, Hootsuite, Vista Social, Post Araby and Postilik state an Arabic interface. SocialBee lets you set its editor to right to left, and Sprout Social translates posts into Arabic with AI.' },
+        { title: 'Which social media scheduler supports Arabic?', content: 'Of the 15 we checked, tidlly, Hootsuite, Vista Social, Post Araby and Postilik state an Arabic interface. SocialBee lets you set its editor to right to left, and Sprout Social translates posts into Arabic with AI.' },
         { title: 'Can I schedule Arabic posts in a tool without an Arabic interface?', content: 'Usually, yes: most tools accept Arabic text in a post. Without right-to-left support, though, punctuation, numbers and mixed Arabic and English can land in the wrong place, and the previews may not match what the network publishes.' },
-        { title: 'Which schedulers with Arabic work with Claude and ChatGPT?', content: 'Tadween, Hootsuite, Vista Social and Post Araby state an MCP server on every plan that Claude and ChatGPT can connect to. Postilik’s pages don’t mention one.' },
-        { title: 'Is there a free scheduler with Arabic support?', content: 'Tadween has a free plan and runs fully in Arabic. Of the other tools with an Arabic interface, Hootsuite, Vista Social and Postilik list no free plan, and Post Araby’s pages disagree on whether it has one.' },
+        { title: 'Which schedulers with Arabic work with Claude and ChatGPT?', content: 'tidlly, Hootsuite, Vista Social and Post Araby state an MCP server on every plan that Claude and ChatGPT can connect to. Postilik’s pages don’t mention one.' },
+        { title: 'Is there a free scheduler with Arabic support?', content: 'tidlly has a free plan and runs fully in Arabic. Of the other tools with an Arabic interface, Hootsuite, Vista Social and Postilik list no free plan, and Post Araby’s pages disagree on whether it has one.' },
       ],
     },
     'social-media-scheduling-mcp-compared': {
-      title: 'Social media schedulers with MCP, compared | Tadween',
+      title: 'Social media schedulers with MCP, compared | tidlly',
       description: 'Which social media schedulers let Claude and ChatGPT work with them through MCP, on which plans, and what each can do, from 15 tools’ own pages.',
       h1: 'Social media schedulers with an MCP server, compared',
       intro: 'An MCP server lets an AI assistant such as Claude or ChatGPT use another app’s tools. For a social media scheduler, that means asking your assistant to list your channels, write a post and schedule it. We read the pages of 15 schedulers on 10 and 11 December 2026 to see which have one, on which plans, and what it can do.',
@@ -124,7 +124,7 @@ export const guidesEn: GuidesDict = {
           table: {
             head: ['Tool', 'MCP server', 'Plans', 'What it can do, by its own pages'],
             rows: [
-              ['Tadween', 'Yes: Claude, ChatGPT, Cursor and other MCP clients', 'Every plan', 'Draft, schedule or publish posts, read the calendar and bring in media'],
+              ['tidlly', 'Yes: Claude, ChatGPT, Cursor and other MCP clients', 'Every plan', 'Draft, schedule or publish posts, read the calendar and bring in media'],
               ['Hootsuite', 'Yes: ChatGPT, Claude, Gemini and Copilot', 'Every plan', 'Not detailed'],
               ['Metricool', 'Yes: Claude, ChatGPT, Cursor and others', 'Every plan, including the free one', 'Not detailed'],
               ['SocialPilot', 'Yes: Claude, ChatGPT, Cursor and others', 'Every plan', 'Create, schedule and publish posts'],
@@ -155,12 +155,12 @@ export const guidesEn: GuidesDict = {
         },
         {
           id: 'connect-tadween',
-          title: 'Connecting Tadween to Claude or ChatGPT',
-          body: ['Tadween’s Claude and ChatGPT pages list every step and the server address. In short:'],
+          title: 'Connecting tidlly to Claude or ChatGPT',
+          body: ['tidlly’s Claude and ChatGPT pages list every step and the server address. In short:'],
           steps: [
-            'In Tadween, connect your social accounts.',
-            'In Claude, open Customize, then Connectors, and add a custom connector with Tadween’s MCP server address. In ChatGPT, add a custom MCP server from Plugins.',
-            'Choose OAuth sign-in, then approve the connection in Tadween; no password is shared.',
+            'In tidlly, connect your social accounts.',
+            'In Claude, open Customize, then Connectors, and add a custom connector with tidlly’s MCP server address. In ChatGPT, add a custom MCP server from Plugins.',
+            'Choose OAuth sign-in, then approve the connection in tidlly; no password is shared.',
             'Ask in plain words, in your own language, for example: “Draft a LinkedIn post about our launch and schedule it for Sunday at 9:00.”',
           ],
         },
@@ -168,24 +168,24 @@ export const guidesEn: GuidesDict = {
           id: 'how-we-checked',
           title: 'How we checked',
           body: [
-            'We read each tool’s own pricing page, MCP page and help center on 10 and 11 December 2026 and wrote down only what they state. Tadween wrote this guide; if something here is out of date, tell us through the contact page and we’ll correct it.',
+            'We read each tool’s own pricing page, MCP page and help center on 10 and 11 December 2026 and wrote down only what they state. tidlly wrote this guide; if something here is out of date, tell us through the contact page and we’ll correct it.',
           ],
         },
       ],
       faq: [
-        { title: 'Which social media schedulers work with Claude?', content: 'Of the 15 we checked, Tadween, Buffer, Hootsuite, Metricool, Agorapulse, Publer, Planable, SocialPilot, Vista Social and Post Araby name Claude. Sprout Social’s connection works with ChatGPT only.' },
-        { title: 'Can ChatGPT schedule my social media posts?', content: 'Yes, through a scheduler with an MCP server that ChatGPT can add. Tadween, SocialPilot, Vista Social and Post Araby state that theirs can schedule posts; Agorapulse and Planable put the posts in the scheduler for you to review.' },
+        { title: 'Which social media schedulers work with Claude?', content: 'Of the 15 we checked, tidlly, Buffer, Hootsuite, Metricool, Agorapulse, Publer, Planable, SocialPilot, Vista Social and Post Araby name Claude. Sprout Social’s connection works with ChatGPT only.' },
+        { title: 'Can ChatGPT schedule my social media posts?', content: 'Yes, through a scheduler with an MCP server that ChatGPT can add. tidlly, SocialPilot, Vista Social and Post Araby state that theirs can schedule posts; Agorapulse and Planable put the posts in the scheduler for you to review.' },
         { title: 'What is an MCP server for social media?', content: 'A set of tools a scheduler offers to AI assistants through the Model Context Protocol, so Claude or ChatGPT can list your channels, draft posts and schedule them for you.' },
-        { title: 'Is Tadween’s MCP server included in every plan?', content: 'Yes, it comes with every Tadween plan, Free included. Images and videos the agent makes use your plan’s AI credits.' },
+        { title: 'Is tidlly’s MCP server included in every plan?', content: 'Yes, it comes with every tidlly plan, Free included. Images and videos the agent makes use your plan’s AI credits.' },
       ],
     },
     'social-media-tools-for-teams-and-agencies': {
-      title: 'Social media tools for teams and agencies | Tadween',
+      title: 'Social media tools for teams and agencies | tidlly',
       description: 'Approvals, clients kept apart and what a team of 5 pays: 15 social media schedulers compared for teams and agencies, from each tool’s own pricing page.',
       h1: 'Social media tools for teams and agencies, compared',
       intro: 'A scheduler for one person is easy to pick. For a team, or an agency with clients, the questions change: who can publish, who approves, how clients stay apart, and how the price grows with every person you add. We read the pricing pages and help centers of 15 tools between 8 and 11 December 2026 and wrote down what each one states.',
       blurb: '15 tools compared on approvals and what a team of 5 pays.',
-      summary: 'Planable and Vista Social have approvals on every plan, and Post Araby gives clients a review link; most of the others add approvals on a higher plan. For 15 channels and a team of 5, list prices run from $60 a month (SocialPilot Standard) to $1,995 a month (Sprout Social Professional). Tadween keeps each client apart as a customer in one workspace and collects feedback on a preview link, but has no approval step yet.',
+      summary: 'Planable and Vista Social have approvals on every plan, and Post Araby gives clients a review link; most of the others add approvals on a higher plan. For 15 channels and a team of 5, list prices run from $60 a month (SocialPilot Standard) to $1,995 a month (Sprout Social Professional). tidlly keeps each client apart as a customer in one workspace and collects feedback on a preview link, but has no approval step yet.',
       sections: [
         {
           id: 'what-to-check',
@@ -203,11 +203,11 @@ export const guidesEn: GuidesDict = {
         {
           id: 'tools',
           title: 'The 15 tools side by side',
-          body: ['Prices are each tool’s monthly list price for 15 channels and a team of 5, on its cheapest plan that fits, from its own pricing page. A dash means the page gives no price at that size. Tadween’s prices are on its pricing page and change with the plans.'],
+          body: ['Prices are each tool’s monthly list price for 15 channels and a team of 5, on its cheapest plan that fits, from its own pricing page. A dash means the page gives no price at that size. tidlly’s prices are on its pricing page and change with the plans.'],
           table: {
             head: ['Tool', 'Approval before publishing', '15 channels, a team of 5', 'Arabic interface'],
             rows: [
-              ['Tadween', 'Not yet; comments on a preview link', 'See the pricing page', 'Yes, with right-to-left writing'],
+              ['tidlly', 'Not yet; comments on a preview link', 'See the pricing page', 'Yes, with right-to-left writing'],
               ['Buffer', 'Team plan', '$140 a month on Team', 'Not mentioned'],
               ['Hootsuite', 'Advanced and up', '$1,495 a month on Professional', 'Yes'],
               ['Sprout Social', 'Professional and up', '$1,995 a month on Professional', 'No; AI translation to Arabic'],
@@ -231,7 +231,7 @@ export const guidesEn: GuidesDict = {
           body: [
             'Planable has approvals on every plan and makes them required on Pro. Vista Social has approvals on every plan, with multi-step approvals on Advanced. Post Araby makes a private review link where a client approves each post or sends it back with a comment.',
             'Buffer, Hootsuite, Sprout Social, Metricool, Later, Agorapulse, Publer, SocialPilot, SocialBee and Sendible add approval workflows on a higher plan; the table names the first plan that has them. Of those, Metricool lets clients approve from an email link, Sprout Social lets reviewers outside your team approve on Advanced, and SocialPilot includes approvals by clients. Postilik’s FAQ says it has no approvals yet.',
-            'Tadween has no approval step yet. Teams share a post’s preview link and collect comments on it before they schedule.',
+            'tidlly has no approval step yet. Teams share a post’s preview link and collect comments on it before they schedule.',
           ],
         },
         {
@@ -241,12 +241,12 @@ export const guidesEn: GuidesDict = {
             'The same team of 5 with 15 channels costs from $60 to $1,995 a month at list price, depending on the tool. Tools that charge per user cost more with each person you add; tools that price per plan or per channel cost more as you add accounts.',
             'For Hootsuite, Agorapulse and SocialBee the priced plan comes before the first plan with approvals, so a team that needs approvals pays more than the table shows.',
             'Three tools give no price at that size: no Post Araby or Vista Social plan seats 5 people at a published price, and Postilik’s plans don’t count accounts.',
-            'Tadween prices by plan: each plan includes a set number of channels and team members, listed on the pricing page, and every paid plan starts with seven days free.',
+            'tidlly prices by plan: each plan includes a set number of channels and team members, listed on the pricing page, and every paid plan starts with seven days free.',
           ],
         },
         {
           id: 'in-tadween',
-          title: 'Running a team and clients in Tadween',
+          title: 'Running a team and clients in tidlly',
           steps: [
             'Invite your teammates and give each one a role.',
             'Add each client as a customer and put their channels under it, so you pick one client’s channels at a time.',
@@ -267,20 +267,20 @@ export const guidesEn: GuidesDict = {
         },
       ],
       faq: [
-        { title: 'Can clients approve posts in Tadween before they go out?', content: 'Not yet. Share the post’s preview link and your client can see it and comment before you schedule it. We’ll announce approvals if we build them.' },
+        { title: 'Can clients approve posts in tidlly before they go out?', content: 'Not yet. Share the post’s preview link and your client can see it and comment before you schedule it. We’ll announce approvals if we build them.' },
         { title: 'Which social media tools let clients approve posts?', content: 'Planable and Vista Social have approvals on every plan, and Post Araby has a client review link. Metricool, Sprout Social and SocialPilot let clients or outside reviewers approve on their higher plans; the table above names the plan for each tool.' },
-        { title: 'Can I manage several clients’ accounts in one place?', content: 'Yes. In Tadween each client is a customer with their own channels, inside one workspace, so your team works on every client from one calendar.' },
-        { title: 'Do I pay for each team member in Tadween?', content: 'Tadween prices by plan, not per person: each plan includes a set number of team members and channels, listed on the pricing page.' },
-        { title: 'Does Tadween work in Arabic for my team?', content: 'Yes. The interface is in Arabic and English, and the editor and previews switch to right to left when you write Arabic.' },
+        { title: 'Can I manage several clients’ accounts in one place?', content: 'Yes. In tidlly each client is a customer with their own channels, inside one workspace, so your team works on every client from one calendar.' },
+        { title: 'Do I pay for each team member in tidlly?', content: 'tidlly prices by plan, not per person: each plan includes a set number of team members and channels, listed on the pricing page.' },
+        { title: 'Does tidlly work in Arabic for my team?', content: 'Yes. The interface is in Arabic and English, and the editor and previews switch to right to left when you write Arabic.' },
       ],
     },
     'write-arabic-social-media-posts-with-ai': {
-      title: 'How to write Arabic social media posts with AI | Tadween',
+      title: 'How to write Arabic social media posts with AI | tidlly',
       description: 'Write Arabic social media posts with AI and schedule them: what to tell the AI, what to check before publishing, and how to schedule from Claude or ChatGPT.',
       h1: 'How to write and schedule Arabic social media posts with AI',
       intro: 'AI can draft a week of Arabic posts in minutes, but it doesn’t know your dialect, your brand or your audience until you tell it. This guide covers what to ask for, what to check before anything goes out, and three ways to get the drafts onto your calendar.',
       blurb: 'What to ask for, what to check, and how to schedule from Claude or ChatGPT.',
-      summary: 'Tell the AI the dialect, the network, the length and the tone, then check facts, numbers and mixed Arabic and English before you schedule. You can use a scheduler’s own AI, connect Claude or ChatGPT to a scheduler over MCP so they schedule for you, or copy drafts across by hand. In Tadween the agent writes in your language for each network and asks before it schedules anything.',
+      summary: 'Tell the AI the dialect, the network, the length and the tone, then check facts, numbers and mixed Arabic and English before you schedule. You can use a scheduler’s own AI, connect Claude or ChatGPT to a scheduler over MCP so they schedule for you, or copy drafts across by hand. In tidlly the agent writes in your language for each network and asks before it schedules anything.',
       sections: [
         {
           id: 'what-to-ask',
@@ -338,30 +338,30 @@ export const guidesEn: GuidesDict = {
         },
         {
           id: 'in-tadween',
-          title: 'Doing it in Tadween',
+          title: 'Doing it in tidlly',
           points: [
             'The agent writes posts in your language, shaped for each network and its character limit, and asks before it schedules anything.',
             'It reads your calendar, so you can ask what goes out this week, and it keeps each client’s channels apart.',
             'It makes images and short videos for a post with your plan’s AI credits.',
-            'Claude, ChatGPT and other MCP clients connect to Tadween on every plan, so you can schedule from them too.',
+            'Claude, ChatGPT and other MCP clients connect to tidlly on every plan, so you can schedule from them too.',
             'The editor and the previews switch to right to left when you write Arabic.',
           ],
         },
       ],
       faq: [
         { title: 'Can AI write in a specific Arabic dialect?', content: 'Most AI assistants take a dialect as part of the request. Name it in your prompt, check that the whole post stays in it, and correct whatever doesn’t sound right.' },
-        { title: 'Can ChatGPT or Claude schedule my social media posts?', content: 'Yes, once you connect them to a scheduler with an MCP server. With Tadween connected, the assistant can schedule posts, save drafts and read your calendar.' },
-        { title: 'Does Tadween’s AI agent write Arabic?', content: 'Yes, and most other languages. Ask in your own language and say which language and dialect the post should be in.' },
-        { title: 'Is the AI agent on every Tadween plan?', content: 'The agent comes with every plan that includes AI writing, as the pricing page shows for each plan, and the MCP connection comes with every plan. Images and videos the agent makes use your plan’s AI credits.' },
+        { title: 'Can ChatGPT or Claude schedule my social media posts?', content: 'Yes, once you connect them to a scheduler with an MCP server. With tidlly connected, the assistant can schedule posts, save drafts and read your calendar.' },
+        { title: 'Does tidlly’s AI agent write Arabic?', content: 'Yes, and most other languages. Ask in your own language and say which language and dialect the post should be in.' },
+        { title: 'Is the AI agent on every tidlly plan?', content: 'The agent comes with every plan that includes AI writing, as the pricing page shows for each plan, and the MCP connection comes with every plan. Images and videos the agent makes use your plan’s AI credits.' },
       ],
     },
     'free-social-media-schedulers-with-ai': {
-      title: 'Free social media schedulers with AI, compared | Tadween',
+      title: 'Free social media schedulers with AI, compared | tidlly',
       description: 'Which social media schedulers have a free plan, what it covers, and which add AI writing or a connection to Claude and ChatGPT, from each tool’s own pages.',
       h1: 'Free social media schedulers with AI, compared',
       intro: 'Most schedulers offer a trial; fewer have a plan that stays free. We read the pricing pages of 15 schedulers between 8 and 11 December 2026 to see which have a free plan, what it covers, and how each one brings in AI.',
       blurb: 'Which schedulers stay free, and how each one brings in AI.',
-      summary: 'Of the 15 schedulers we checked, five state a free plan: Tadween, Buffer, Metricool, Agorapulse and Publer. Planable gives 50 posts with no time limit instead, and Post Araby’s pages disagree. Tadween’s free plan includes the MCP connection, so Claude or ChatGPT can schedule for you without a paid plan, and the pricing page shows which plans include its AI agent.',
+      summary: 'Of the 15 schedulers we checked, five state a free plan: tidlly, Buffer, Metricool, Agorapulse and Publer. Planable gives 50 posts with no time limit instead, and Post Araby’s pages disagree. tidlly’s free plan includes the MCP connection, so Claude or ChatGPT can schedule for you without a paid plan, and the pricing page shows which plans include its AI agent.',
       sections: [
         {
           id: 'what-free-means',
@@ -383,7 +383,7 @@ export const guidesEn: GuidesDict = {
           table: {
             head: ['Tool', 'Free plan', 'AI in the app', 'Claude and ChatGPT (MCP)'],
             rows: [
-              ['Tadween', 'Yes; the pricing page lists its limits', 'An AI agent that writes and schedules posts', 'Yes, on every plan, Free included'],
+              ['tidlly', 'Yes; the pricing page lists its limits', 'An AI agent that writes and schedules posts', 'Yes, on every plan, Free included'],
               ['Buffer', 'Yes, 3 channels', 'An AI Assistant that refines and repurposes posts, on every plan', 'Yes'],
               ['Metricool', 'Yes, 1 brand', 'An AI assistant with 5 to 35 credits per brand a month, by plan', 'Yes, on every plan'],
               ['Agorapulse', 'Yes, 10 scheduled posts at a time', 'An AI Writing Assistant, AI alt text and AI report summaries', 'Yes; posts wait in Agorapulse'],
@@ -397,15 +397,15 @@ export const guidesEn: GuidesDict = {
           id: 'multi-network',
           title: 'Scheduling across networks on a free plan',
           body: [
-            'On a free plan, the limit decides how many networks you can cover, and each tool counts differently: Tadween and Buffer count channels, Publer counts accounts, Metricool counts brands, and Agorapulse counts the posts waiting to go out.',
-            'Tadween publishes to Facebook, Instagram, LinkedIn, Threads, YouTube, TikTok, Pinterest and more from one calendar, with a preview for each network, so one post can go to several networks with a version for each.',
+            'On a free plan, the limit decides how many networks you can cover, and each tool counts differently: tidlly and Buffer count channels, Publer counts accounts, Metricool counts brands, and Agorapulse counts the posts waiting to go out.',
+            'tidlly publishes to Facebook, Instagram, LinkedIn, Threads, YouTube, TikTok, Pinterest and more from one calendar, with a preview for each network, so one post can go to several networks with a version for each.',
           ],
         },
         {
           id: 'ai-agents',
           title: 'Connecting a free scheduler to AI agents',
           body: [
-            'An MCP server lets Claude, ChatGPT and other AI assistants work with your scheduler: list your channels, draft posts and schedule them. Tadween’s comes with every plan, Free included. Metricool lists MCP on every plan, Buffer and Planable list it without naming a plan, and Publer from its Business plan.',
+            'An MCP server lets Claude, ChatGPT and other AI assistants work with your scheduler: list your channels, draft posts and schedule them. tidlly’s comes with every plan, Free included. Metricool lists MCP on every plan, Buffer and Planable list it without naming a plan, and Publer from its Business plan.',
             'Your AI assistant has its own plan rules: Claude offers custom connectors on its Free, Pro, Max, Ultra, Team and Enterprise plans, and ChatGPT offers custom MCP servers on its Business and Enterprise/Edu plans, on the web.',
           ],
         },
@@ -415,13 +415,13 @@ export const guidesEn: GuidesDict = {
           points: [
             'Fewer channels and posts: start with the networks that matter most.',
             'AI credits: check how many the free plan includes and what uses them.',
-            'Teammates: free plans are often for one person, and Tadween’s is.',
-            'When you outgrow it: Tadween’s paid plans start with seven days free.',
+            'Teammates: free plans are often for one person, and tidlly’s is.',
+            'When you outgrow it: tidlly’s paid plans start with seven days free.',
           ],
         },
         {
           id: 'in-tadween',
-          title: 'Starting free in Tadween',
+          title: 'Starting free in tidlly',
           steps: [
             'Sign up for the free plan; no card is needed.',
             'Connect your channels, then write your first post, or ask the AI agent if your plan includes it.',
@@ -431,20 +431,20 @@ export const guidesEn: GuidesDict = {
         },
       ],
       faq: [
-        { title: 'Which social media schedulers have a free plan?', content: 'Of the 15 we checked: Tadween, Buffer (3 channels), Metricool (1 brand), Agorapulse (10 scheduled posts at a time) and Publer (3 accounts). Planable gives 50 posts with no time limit instead.' },
-        { title: 'Is there a free social media scheduler with AI?', content: 'Yes. Tadween’s free plan includes the MCP connection, so Claude or ChatGPT can schedule through it, and the pricing page shows which plans include its AI agent. Buffer’s pricing page lists its AI Assistant on every plan. Check each tool’s pricing page for what AI its free plan includes.' },
-        { title: 'Can I schedule posts from ChatGPT or Claude for free?', content: 'On Tadween’s side, yes: its MCP server comes with every plan, Free included. Claude’s free plan allows custom connectors, while ChatGPT needs a Business or Enterprise/Edu plan for custom MCP servers.' },
-        { title: 'Does Tadween’s free plan need a card?', content: 'No. It’s free for as long as you use it, and paid plans start with seven days free.' },
+        { title: 'Which social media schedulers have a free plan?', content: 'Of the 15 we checked: tidlly, Buffer (3 channels), Metricool (1 brand), Agorapulse (10 scheduled posts at a time) and Publer (3 accounts). Planable gives 50 posts with no time limit instead.' },
+        { title: 'Is there a free social media scheduler with AI?', content: 'Yes. tidlly’s free plan includes the MCP connection, so Claude or ChatGPT can schedule through it, and the pricing page shows which plans include its AI agent. Buffer’s pricing page lists its AI Assistant on every plan. Check each tool’s pricing page for what AI its free plan includes.' },
+        { title: 'Can I schedule posts from ChatGPT or Claude for free?', content: 'On tidlly’s side, yes: its MCP server comes with every plan, Free included. Claude’s free plan allows custom connectors, while ChatGPT needs a Business or Enterprise/Edu plan for custom MCP servers.' },
+        { title: 'Does tidlly’s free plan need a card?', content: 'No. It’s free for as long as you use it, and paid plans start with seven days free.' },
         { title: 'Does it work for Arabic posts?', content: 'Yes. Posts can be in any language, and the editor and previews switch to right to left for Arabic. The app is in English and Arabic.' },
       ],
     },
     'social-media-schedulers-with-ai-assistant': {
-      title: 'AI social media schedulers, compared | Tadween',
+      title: 'AI social media schedulers, compared | tidlly',
       description: 'What the AI does in 15 social media schedulers, which connect to Claude and ChatGPT, which have client approvals and a free plan, from each tool’s own pages.',
       h1: 'Social media schedulers with an AI assistant, compared',
       intro: 'Almost every scheduler now has some AI. What it does varies a lot: some write captions, some plan a calendar, a few schedule and publish for you. We read the pricing pages and help centers of 15 tools between 8 and 11 December 2026 and wrote down what each one states about its AI, approvals and free plan.',
       blurb: 'What the AI does in 15 tools, with approvals and free plans.',
-      summary: 'Most schedulers put an AI writer in the post editor. Fewer have an agent that also schedules: Tadween’s agent writes and schedules posts, and Vista Social’s Ask Vista schedules, publishes, reports and engages. Six tools state an MCP server on every plan, and Tadween, Post Araby, SocialPilot and Vista Social state that theirs schedules posts, so Claude or ChatGPT can schedule for you. For agencies, Planable and Vista Social have approvals on every plan; Tadween has none yet but keeps each client apart.',
+      summary: 'Most schedulers put an AI writer in the post editor. Fewer have an agent that also schedules: tidlly’s agent writes and schedules posts, and Vista Social’s Ask Vista schedules, publishes, reports and engages. Six tools state an MCP server on every plan, and tidlly, Post Araby, SocialPilot and Vista Social state that theirs schedules posts, so Claude or ChatGPT can schedule for you. For agencies, Planable and Vista Social have approvals on every plan; tidlly has none yet but keeps each client apart.',
       sections: [
         {
           id: 'what-to-check',
@@ -465,7 +465,7 @@ export const guidesEn: GuidesDict = {
           table: {
             head: ['Tool', 'AI in the app', 'Claude and ChatGPT (MCP)', 'Approval before publishing', 'Free plan'],
             rows: [
-              ['Tadween', 'An AI agent that writes and schedules posts', 'Yes, on every plan', 'Not yet; comments on a preview link', 'Yes'],
+              ['tidlly', 'An AI agent that writes and schedules posts', 'Yes, on every plan', 'Not yet; comments on a preview link', 'Yes'],
               ['Buffer', 'An AI Assistant that refines and repurposes posts, on every plan', 'Yes', 'Team plan', 'Yes, 3 channels'],
               ['Hootsuite', 'Wisdom: ideas, captions and hashtags, with 100 AI credits a month', 'Yes, on every plan', 'Advanced and up', 'No'],
               ['Sprout Social', 'Trellis, its AI agent, with 100 credits per seat a month, and AI Assist for posts and replies', 'ChatGPT only, no posting', 'Professional and up', 'No'],
@@ -487,8 +487,8 @@ export const guidesEn: GuidesDict = {
           id: 'ai-scheduling',
           title: 'AI that writes, and AI that schedules',
           body: [
-            'Most of these tools put an AI writer in the post editor for captions, hashtags and rewrites. Fewer state an agent that also acts: Tadween’s agent writes and schedules posts, Vista Social’s Ask Vista schedules, publishes, reports and engages, and Sprout Social describes Trellis as its AI agent.',
-            'Through an MCP server, Claude or ChatGPT can work with your scheduler. Tadween, Hootsuite, Metricool, Post Araby, SocialPilot and Vista Social state MCP on every plan, and Tadween, Post Araby, SocialPilot and Vista Social state that theirs schedules posts. Buffer and Planable state MCP without naming a plan, and Publer from its Business plan. Agorapulse and Planable put the posts in the tool for you to review, and Sprout Social’s connects to ChatGPT only, without posting.',
+            'Most of these tools put an AI writer in the post editor for captions, hashtags and rewrites. Fewer state an agent that also acts: tidlly’s agent writes and schedules posts, Vista Social’s Ask Vista schedules, publishes, reports and engages, and Sprout Social describes Trellis as its AI agent.',
+            'Through an MCP server, Claude or ChatGPT can work with your scheduler. tidlly, Hootsuite, Metricool, Post Araby, SocialPilot and Vista Social state MCP on every plan, and tidlly, Post Araby, SocialPilot and Vista Social state that theirs schedules posts. Buffer and Planable state MCP without naming a plan, and Publer from its Business plan. Agorapulse and Planable put the posts in the tool for you to review, and Sprout Social’s connects to ChatGPT only, without posting.',
           ],
         },
         {
@@ -496,15 +496,15 @@ export const guidesEn: GuidesDict = {
           title: 'Managing agency clients',
           body: [
             'For client approvals, Planable has them on every plan and Vista Social on every plan with multi-step approvals on Advanced; Post Araby gives clients a review link. Most of the others add approvals on a higher plan, as the table shows.',
-            'Tadween keeps each client apart as a customer with their own channels, and its agent lists your customers and their channels, so agencies keep clients apart. It has no approval step yet: clients comment on a post’s preview link.',
+            'tidlly keeps each client apart as a customer with their own channels, and its agent lists your customers and their channels, so agencies keep clients apart. It has no approval step yet: clients comment on a post’s preview link.',
           ],
         },
         {
           id: 'plan-fit',
           title: 'Alternatives and plan fit',
           points: [
-            'You want a free plan: Tadween, Buffer, Metricool, Agorapulse and Publer state one. Buffer lists its AI Assistant on every plan; check the others’ pricing pages for what AI their free plan includes.',
-            'You want Claude or ChatGPT to schedule for you: Tadween, Post Araby, SocialPilot and Vista Social state that their MCP server schedules posts, on every plan.',
+            'You want a free plan: tidlly, Buffer, Metricool, Agorapulse and Publer state one. Buffer lists its AI Assistant on every plan; check the others’ pricing pages for what AI their free plan includes.',
+            'You want Claude or ChatGPT to schedule for you: tidlly, Post Araby, SocialPilot and Vista Social state that their MCP server schedules posts, on every plan.',
             'Your clients approve every post: Planable or Vista Social.',
             'You want AI that writes Arabic dialects: Post Araby and Postilik name dialects in their AI writers.',
             'You want AI writing with no usage limit: SocialBee and Sendible state it on every plan, and Publer on Business and up.',
@@ -512,10 +512,10 @@ export const guidesEn: GuidesDict = {
         },
       ],
       faq: [
-        { title: 'What is the best social media scheduler with an AI assistant?', content: 'It depends on what you want the AI to do. For an agent that writes and schedules, and an MCP server so Claude or ChatGPT can schedule on every plan, Tadween fits. For client approvals next to AI, Planable or Vista Social. For AI writing in Arabic dialects, Post Araby or Postilik.' },
-        { title: 'Which schedulers let Claude or ChatGPT schedule my posts?', content: 'Tadween, Post Araby, SocialPilot and Vista Social state that their MCP servers schedule posts, on every plan. Hootsuite and Metricool state an MCP server on every plan, Buffer and Planable without naming a plan, and Publer from its Business plan; Agorapulse and Planable put the posts in the tool for review.' },
-        { title: 'Which AI social media schedulers have a free plan?', content: 'Of the 15 we checked: Tadween, Buffer, Metricool, Agorapulse and Publer. Planable gives 50 posts with no time limit instead.' },
-        { title: 'Is Tadween a good fit for agencies?', content: 'If you want each client kept apart, an agent that lists your customers and their channels, and pricing by plan rather than per person, yes. It has no client approval step yet; clients comment on a post’s preview link.' },
+        { title: 'What is the best social media scheduler with an AI assistant?', content: 'It depends on what you want the AI to do. For an agent that writes and schedules, and an MCP server so Claude or ChatGPT can schedule on every plan, tidlly fits. For client approvals next to AI, Planable or Vista Social. For AI writing in Arabic dialects, Post Araby or Postilik.' },
+        { title: 'Which schedulers let Claude or ChatGPT schedule my posts?', content: 'tidlly, Post Araby, SocialPilot and Vista Social state that their MCP servers schedule posts, on every plan. Hootsuite and Metricool state an MCP server on every plan, Buffer and Planable without naming a plan, and Publer from its Business plan; Agorapulse and Planable put the posts in the tool for review.' },
+        { title: 'Which AI social media schedulers have a free plan?', content: 'Of the 15 we checked: tidlly, Buffer, Metricool, Agorapulse and Publer. Planable gives 50 posts with no time limit instead.' },
+        { title: 'Is tidlly a good fit for agencies?', content: 'If you want each client kept apart, an agent that lists your customers and their channels, and pricing by plan rather than per person, yes. It has no client approval step yet; clients comment on a post’s preview link.' },
       ],
     },
   },

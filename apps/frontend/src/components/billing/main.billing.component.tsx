@@ -196,7 +196,7 @@ export const MainBillingComponent: FC<{
             description: unpaid
               ? t(
                   'billing_cancel_unpaid_confirmation',
-                  'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Tadween as soon as you confirm, are you sure?'
+                  'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to tidlly as soon as you confirm, are you sure?'
                 )
               : t(
                   'tdw_cancel_subscription_desc_plan',

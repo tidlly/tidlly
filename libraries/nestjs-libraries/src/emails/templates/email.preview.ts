@@ -157,7 +157,7 @@ const arg = (name: string) => {
 const flag = (name: string) => process.argv.includes(`--${name}`);
 
 const brand = (logoUrl: string): EmailBrand => ({
-  name: 'Tadween',
+  name: 'tidlly',
   appUrl: app,
   logoUrl,
   supportEmail: 'support@tadween.app',
@@ -243,10 +243,10 @@ const writeAll = async (out: string, screenshots: boolean) => {
   }
 
   const escHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const index = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tadween emails</title>
+  const index = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>tidlly emails</title>
 <style>
-:root{--bg:#f5f5f7;--card:#fff;--fg:#1d1d1f;--muted:#68686e;--border:#e2e2e7;--primary:#0b7062}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0b0c;--card:#161618;--fg:#f5f5f7;--muted:#a0a0a7;--border:#2a2a2e;--primary:#3fcfb4}}
+:root{--bg:#faf4e8;--card:#fff;--fg:#082527;--muted:#566b6c;--border:#e7dcc8;--primary:#0e3b3f}
+@media (prefers-color-scheme:dark){:root{--bg:#061a1c;--card:#0b2629;--fg:#faf4e8;--muted:#9fb4b3;--border:#1a3c3f;--primary:#f2e3c6}}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px 16px}
 h1{font-size:24px;margin:0 0 4px}p.lead{color:var(--muted);margin:0 0 24px}
 section{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin:0 0 20px}
@@ -257,7 +257,7 @@ img{display:block;border:1px solid var(--border);border-radius:8px;height:auto}
 .w600 img{width:300px}.w375 img{width:188px}
 a{color:var(--primary)}
 </style></head><body>
-<h1>Tadween emails</h1>
+<h1>tidlly emails</h1>
 <p class="lead">${SAMPLES.length} emails × Arabic and English. Screenshots at 600px and 375px, light and dark. Open an HTML file to see it full size.</p>
 ${SAMPLES.map((s) => {
   const subjects = files.filter((f) => f.name === s.name);
@@ -319,7 +319,7 @@ const sendAll = async (to: string, dryRun: boolean) => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { Resend } = require('resend');
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const from = `${process.env.EMAIL_FROM_NAME || 'Tadween'} <${process.env.EMAIL_FROM_ADDRESS}>`;
+  const from = `${process.env.EMAIL_FROM_NAME || 'tidlly'} <${process.env.EMAIL_FROM_ADDRESS}>`;
   for (const s of samples) {
     const { subject, html } = combined(s);
     const { error } = await resend.emails.send({

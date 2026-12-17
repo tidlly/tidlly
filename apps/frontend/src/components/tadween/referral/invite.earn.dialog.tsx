@@ -170,7 +170,7 @@ export const InviteEarnDialog: FC<{ open: boolean; onClose: () => void }> = ({ o
       size="sm"
       sheet={true}
       className="tdw-gift-dialog"
-      title={t('tdw_gift_title', 'Gift a friend Tadween')}
+      title={t('tdw_gift_title', 'Gift a friend tidlly')}
     >
       {isLoading || (!data && !error) ? (
         <div className="tdw-gift">

@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { AgentWorkspace } from '@gitroom/frontend/components/tadween/agent/agent.workspace';
 export const metadata: Metadata = {
-  title: 'Tadween - Agent',
+  title: 'tidlly - Agent',
   description: 'agents',
 };
 export default async function Layout({

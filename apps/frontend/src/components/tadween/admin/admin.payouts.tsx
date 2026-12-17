@@ -50,7 +50,7 @@ const useMethodLabel = () => {
       : method === 'bank'
       ? t('tdw_admin_method_bank', 'Bank transfer')
       : method === 'balance'
-      ? t('tdw_admin_method_balance', 'Tadween balance')
+      ? t('tdw_admin_method_balance', 'tidlly balance')
       : method === 'manual'
       ? t('tdw_admin_method_manual', 'Other')
       : '—';
@@ -223,7 +223,7 @@ export const AdminPayoutsPage = () => {
       title={t('tdw_admin_payouts', 'Payouts')}
       description={t(
         'tdw_admin_payouts_desc',
-        'Affiliate commission paid out: cash once a month for affiliates who asked for it, Tadween balance automatically for everyone else.'
+        'Affiliate commission paid out: cash once a month for affiliates who asked for it, tidlly balance automatically for everyone else.'
       )}
     >
       <div className="tdw-stat-grid">
@@ -257,7 +257,7 @@ export const AdminPayoutsPage = () => {
           loading={isLoading}
           label={t('tdw_admin_past_payouts', 'Past payouts')}
           value={(data?.total ?? 0).toLocaleString('en-US')}
-          hint={t('tdw_admin_past_payouts_hint', 'Cash and Tadween balance')}
+          hint={t('tdw_admin_past_payouts_hint', 'Cash and tidlly balance')}
         />
       </div>
 

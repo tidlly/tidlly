@@ -9,7 +9,7 @@ import {
 } from '@gitroom/react/translation/i18n.config';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { AuthControls } from '@gitroom/frontend/components/tadween/auth/auth.parts';
 
 export const metadata: Metadata = {
@@ -44,8 +44,7 @@ export default async function OAuthLayout({
       >
         <header className="tdw-auth-top">
           <span className="tdw-auth-lockup">
-            <Logo />
-            <span>Tadween</span>
+            <LogoHorizontal className="tdw-auth-lockup-svg" />
           </span>
           <AuthControls />
         </header>

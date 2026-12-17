@@ -103,7 +103,7 @@ export const SettingsPopup: FC<{
       label: t('tdw_set_notifications', 'Notifications'),
       description: t(
         'tdw_set_notifications_desc',
-        'Which emails Tadween sends you.'
+        'Which emails tidlly sends you.'
       ),
       keywords: [
         t('success_emails', 'Success Emails'),
@@ -204,7 +204,7 @@ export const SettingsPopup: FC<{
         label: t('tdw_set_api', 'API & MCP'),
         description: t(
           'tdw_set_api_desc',
-          'Use Tadween from your code, the CLI or an AI agent.'
+          'Use tidlly from your code, the CLI or an AI agent.'
         ),
         keywords: [
           'API key',
