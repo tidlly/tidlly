@@ -173,8 +173,8 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
 const BRAND_FILES = [
   { file: 'tidlly-logo.svg', bytes: 9222, dark: false },
   { file: 'tidlly-logo-white.svg', bytes: 9222, dark: true },
-  { file: 'tidlly-mark.svg', bytes: 5561, dark: false },
-  { file: 'tidlly-mark.png', bytes: 12268, dark: false },
+  { file: 'tidlly-mark.svg', bytes: 5570, dark: false },
+  { file: 'tidlly-mark.png', bytes: 11934, dark: false },
 ];
 
 const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
