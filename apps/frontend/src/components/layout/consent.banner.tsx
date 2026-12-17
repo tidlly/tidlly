@@ -255,7 +255,7 @@ export const ConsentBanner: FC = () => {
                 'We use cookies to measure our ads and see how tidlly is used. You can accept or reject them.'
               )}{' '}
               <a
-                href={privacyUrl || 'https://tadween.app/privacy'}
+                href={privacyUrl || 'https://tidlly.com/privacy'}
                 target="_blank"
                 rel="noopener noreferrer"
               >

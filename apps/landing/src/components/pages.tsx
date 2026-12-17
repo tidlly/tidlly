@@ -161,7 +161,7 @@ function PartnerFlow({ t, plan }: { t: Dict; plan?: { name: string; monthly: num
       <div className="pz-pflow-row" data-step style={delay(0)}>
         <span className="pz-pflow-label">{f.link}</span>
         <div className="pz-pflow-link">
-          <code dir="ltr">tadween.app/?ref={f.code}</code>
+          <code dir="ltr">tidlly.com/?ref={f.code}</code>
           <span className="pz-tile-ic" aria-hidden="true">
             <Icon name="copy" size={14} />
           </span>

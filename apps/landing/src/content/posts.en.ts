@@ -50,7 +50,7 @@ export const postsEn: PostsDict = {
         'Founder prices start at $9.99 a month for Creator, or $7.99 a month billed yearly, for the first 1,000 customers.',
         'The free plan includes 30 posts a month, counted the same way however you post. Drafts don’t count.',
         'TikTok posts show the labels TikTok asks for, and can’t go out until the required settings are filled in.',
-        'tadween.app now compares tidlly with 14 other schedulers, with the source and date of every fact.',
+        'tidlly.com now compares tidlly with 14 other schedulers, with the source and date of every fact.',
       ],
       sections: [
         {
@@ -92,7 +92,7 @@ export const postsEn: PostsDict = {
         {
           id: 'cookies',
           title: 'Cookie choices in Europe',
-          body: ['Visitors in the EEA, the UK and Switzerland are now asked before ads measurement and analytics run, on tadween.app and in the app. One answer covers both, and "Cookie settings" in the site’s footer changes it. Nothing changes for visitors anywhere else.'],
+          body: ['Visitors in the EEA, the UK and Switzerland are now asked before ads measurement and analytics run, on tidlly.com and in the app. One answer covers both, and "Cookie settings" in the site’s footer changes it. Nothing changes for visitors anywhere else.'],
         },
         {
           id: 'compare',
