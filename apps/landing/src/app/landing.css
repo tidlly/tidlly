@@ -108,8 +108,8 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-acc-body { padding: 0 24px 22px; font-size: 16px; line-height: 26px; color: var(--muted-foreground); }
 
 /* Logo (components/Logo.tsx): the tidlly wordmark in the theme's brand colour, deep teal in light
-   and sand in dark (--brand-logo, tokens.css). The brand guide's smallest logo is 160px wide; below
-   that only the t icon shows (.pz-logo-compact, small phones). Never both at once. */
+   and sand in dark (--brand-logo, tokens.css). The header draws it 112px wide; on small phones
+   only the t icon shows (.pz-logo-compact, small phones). Never both at once. */
 .pz-logo { display: inline-flex; align-items: center; color: var(--brand-logo); text-decoration: none; }
 .pz-logo-full, .pz-logo-compact { display: block; flex: none; }
 .pz-logo-compact { display: none; }

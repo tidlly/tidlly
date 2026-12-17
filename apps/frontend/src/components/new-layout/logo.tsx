@@ -7,7 +7,8 @@ import { FC } from 'react';
 // LogoHorizontal is the Bodoni Moda wordmark on its own. The wordmark already
 // carries the t, so it is never shown next to the icon: headers and sign-in use
 // the wordmark, and icon-sized spots (favicon, avatars, small UI) use Logo.
-// The guide sets 160px as the wordmark's smallest width.
+// Headers draw the wordmark 112px wide (about 49px tall with the swash); the
+// guide's 160px minimum made headers too tall, so it is no longer a floor.
 // Colours follow --tdw-brand-logo (teal in light mode, sand in dark mode).
 export const Logo = () => {
   return (
@@ -28,10 +29,10 @@ export const Logo = () => {
 };
 
 export const LogoHorizontal: FC<{ width?: number; className?: string }> = ({
-  width = 160,
+  width = 112,
   className,
 }) => {
-  const w = Math.max(160, width);
+  const w = width;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"

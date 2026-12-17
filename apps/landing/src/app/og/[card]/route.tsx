@@ -45,6 +45,13 @@ const asset = async (file: string, type: string) =>
 
 export async function GET(_req: Request, { params }: { params: Promise<{ card: string }> }) {
   const card = (await params).card.replace(/\.png$/, '');
+  // the home card is the designed cover (public/og-cover.png): the wordmark, the headline and
+  // the calendar screen, like the cards other schedulers share
+  if (card === 'home') {
+    return new Response(await readFile(path.join(process.cwd(), 'public', 'og-cover.png')), {
+      headers: { 'Content-Type': 'image/png' },
+    });
+  }
   const channel = card.startsWith('channel-') ? channelBySlug(card.slice('channel-'.length)) : undefined;
   const client = card.startsWith('client-') ? clientBySlug(card.slice('client-'.length)) : undefined;
   const competitor = card.startsWith('compare-') ? competitorBySlug(card.slice('compare-'.length)) : undefined;

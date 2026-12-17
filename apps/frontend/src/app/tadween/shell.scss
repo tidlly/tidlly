@@ -179,6 +179,31 @@ $tdw-mobile: '(max-width: 1025px)';
   }
 }
 
+// ── Brand: the tidlly app icon above the workspace ─────────────────────────
+// 28px, centred on the workspace tile below it (8px in, 36px wide), so it
+// stays put when the menu collapses to the rail.
+.tdw-side-head {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: none;
+}
+
+.tdw-side-logo {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding-inline-start: 12px;
+
+  svg {
+    margin: 0 !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
+  }
+}
+
 // ── Header: workspace, collapse toggle ──────────────────────────────────────
 // The workspace's tile and name (the switcher) fill the row; the collapse
 // button sits at its end. On the rail the header grows a row and the button

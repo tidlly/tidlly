@@ -24,6 +24,7 @@ import {
   TadweenSheetRow,
 } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
 import { useGlide } from '@gitroom/frontend/components/tadween/ui';
+import { Logo } from '@gitroom/frontend/components/new-layout/logo';
 
 // Tadween app shell: the left menu is a full panel (workspace, labelled items)
 // or an icon rail with floating labels. ⌘\ / Ctrl+\ or the panel button switches.
@@ -453,41 +454,48 @@ export const SidebarHeader: FC<{
   const keys = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘\\' : 'Ctrl+\\';
 
   return (
-    <div className="tdw-side-top">
-      <WorkspaceSwitcher collapsed={collapsed} />
-      <button
-        type="button"
-        className="tdw-side-toggle"
-        aria-label={label}
-        aria-expanded={!collapsed}
-        aria-keyshortcuts="Meta+Backslash Control+Backslash"
-        data-tooltip-id="tdw-rail"
-        data-tooltip-content={`${label}  ${keys}`}
-        title={collapsed ? undefined : `${label} (${keys})`}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggle();
-        }}
-      >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
+    <div className="tdw-side-head">
+      {/* the tidlly app icon heads the menu; the wordmark stays in headers and
+          sign-in, so the two never show together (new-layout/logo.tsx) */}
+      <div className="tdw-side-logo">
+        <Logo />
+      </div>
+      <div className="tdw-side-top">
+        <WorkspaceSwitcher collapsed={collapsed} />
+        <button
+          type="button"
+          className="tdw-side-toggle"
+          aria-label={label}
+          aria-expanded={!collapsed}
+          aria-keyshortcuts="Meta+Backslash Control+Backslash"
+          data-tooltip-id="tdw-rail"
+          data-tooltip-content={`${label}  ${keys}`}
+          title={collapsed ? undefined : `${label} (${keys})`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle();
+          }}
         >
-          <rect x="3" y="3" width="18" height="18" rx="3" />
-          <path d="M9 3v18" />
-          {/* turns to point the other way on the rail (shell.scss) */}
-          <path className="tdw-side-toggle-arrow" d="m16 15-3-3 3-3" />
-        </svg>
-      </button>
-      {collapsed && <RailTooltip />}
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <path d="M9 3v18" />
+            {/* turns to point the other way on the rail (shell.scss) */}
+            <path className="tdw-side-toggle-arrow" d="m16 15-3-3 3-3" />
+          </svg>
+        </button>
+        {collapsed && <RailTooltip />}
+      </div>
     </div>
   );
 };
