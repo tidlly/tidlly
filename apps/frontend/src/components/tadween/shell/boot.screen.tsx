@@ -2,7 +2,7 @@
 
 import { FC } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Logo, LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { Skeleton, TadweenScope } from '@gitroom/frontend/components/tadween/ui';
 
 // The design system's Loading pattern for the first load of the app (while
@@ -21,7 +21,7 @@ export const BootScreen: FC<{ variant: 'app' | 'billing' }> = ({ variant }) => {
           <header className="tdw-fb-head">
             <span className="pz-ob-logo">
               <Logo />
-              <span className="pz-ob-logo-word">Tadween</span>
+              <LogoHorizontal className="pz-ob-lockup" />
             </span>
             <Skeleton width={160} height={28} radius={8} />
           </header>

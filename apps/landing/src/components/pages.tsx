@@ -32,7 +32,7 @@ function Shell({ t, path, children, jsonLd, langs = LANGS, intro }: { t: Dict; p
   const other = t.lang === 'ar' ? 'en' : 'ar';
   const altHref = localePath(other, langs.includes(other) ? path : PATHS.home);
   // Every page states which organization it belongs to (name, URL, logo and the brand's own
-  // profiles), so search engines and AI assistants tie each page to Tadween, not just the home page.
+  // profiles), so search engines and AI assistants tie each page to tidlly, not just the home page.
   // The site node names that organization as its publisher by @id, so each page's graph links to it.
   const ld = [organization(t), website(), ...(jsonLd ?? [])];
   return (
@@ -195,7 +195,7 @@ function PartnerFlow({ t, plan }: { t: Dict; plan?: { name: string; monthly: num
   );
 }
 
-/** /partners, Tadween Partners (only when REFERRAL_PROGRAM is on; the routes 404 otherwise).
+/** /partners, tidlly Partners (only when REFERRAL_PROGRAM is on; the routes 404 otherwise).
     Each section has one job: the hero shows the loop on an example (PartnerFlow), then what each
     side gets, how it works, the estimate with the rate ladder, what Invite & earn gives you, who
     it suits, the main rules (the rest are in the Terms), questions (FAQPage data) and the way in.
@@ -480,7 +480,7 @@ export function AgentPage({ t }: { t: Dict }) {
               </p>
             </div>
           ) : null}
-          {/* Named apart from the tools that work: their vendors document no way to add Tadween. */}
+          {/* Named apart from the tools that work: their vendors document no way to add tidlly. */}
           <div className="pz-also" data-reveal>
             <h3 className="t-h3">{a.works.unclear}</h3>
             <p lang="en" dir="ltr">
@@ -1028,7 +1028,7 @@ function ClientRelated({ t, facts, updated }: { t: Dict; facts: AiClientFacts; u
 /** The day a client's vendor docs were last read, written out in the page's language. */
 const checkedDate = (t: Dict, facts: AiClientFacts) => new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(facts.checked));
 
-/** The page of a client whose vendor documents no way to add Tadween (tier `vague` or `none`):
+/** The page of a client whose vendor documents no way to add tidlly (tier `vague` or `none`):
     where things stand, with the vendor's own lines quoted, linked and dated, then what works
     today (a route the vendor does document, the closest documented client, and the MCP
     address), questions (FAQPage data), related pages and the call to action. It says nothing
@@ -1177,7 +1177,7 @@ const CompareCell = ({ text }: { text: string }) =>
   );
 
 /** One AI client's page, in the same order as the reference layout studied in
-    docs/tadween/ai-pages-postiz-breakdown.md: a hero with the client chatting to Tadween, the
+    docs/tadween/ai-pages-postiz-breakdown.md: a hero with the client chatting to tidlly, the
     Connect and Ask cards with the numbered steps, the channel orbit, a comparison table, what it
     can do, the MCP server, example requests, every channel, the client beside its siblings,
     pricing, security and troubleshooting, questions (FAQPage data), related pages and the call
@@ -1333,7 +1333,7 @@ export async function AiClientPage({ t, slug }: { t: Dict; slug: string }) {
             </div>
             <div className="pz-orbit" data-reveal>
               <span className="pz-orbit-core">
-                <img src="/logo.svg" width={64} height={64} alt="Tadween" />
+                <img src="/logo.svg" width={64} height={64} alt="tidlly" />
               </span>
               <OrbitRing t={t} slugs={ORBIT_INNER} ring="inner" />
               <OrbitRing t={t} slugs={ORBIT_OUTER} ring="outer" />
@@ -1575,7 +1575,7 @@ function DocSections({ t, sections, className }: { t: Dict; sections: LegalSecti
   );
 }
 
-/** /about: what Tadween is and the company behind it, laid out like /contact. */
+/** /about: what tidlly is and the company behind it, laid out like /contact. */
 export function AboutPage({ t }: { t: Dict }) {
   const doc = t.about;
   const crumbs = trail(t, { name: doc.title, href: localePath(t.lang, PATHS.about) });
@@ -1633,12 +1633,12 @@ function CompetitorMark({ c }: { c: CompetitorFacts }) {
   );
 }
 
-/** The price cells every comparison and the index share: Tadween's cheapest plan for a size
+/** The price cells every comparison and the index share: tidlly's cheapest plan for a size
     (its founder price while the offer is open) and the other tool's total at that size. */
 function comparePrices(t: Dict, pricing: Pricing) {
   const p = t.compare.page;
   const fmt = new Intl.NumberFormat(t.numberLocale, { maximumFractionDigits: 0 });
-  // To the cent when a price isn't whole (Tadween's $9.99), like the pricing cards.
+  // To the cent when a price isn't whole (tidlly's $9.99), like the pricing cards.
   const fmtCents = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const usd = (n: number) => (
     <bdi dir="ltr" className="pz-usd">
@@ -1647,7 +1647,7 @@ function comparePrices(t: Dict, pricing: Pricing) {
   );
   const founderOpen = pricing.founder.open && pricing.founder.cap > 0 && pricing.plans.some((plan) => plan.founderPrice);
   const limit = (plan: PlanView, key: 'channels' | 'team') => plan.featureItems.find((f) => f.key === key)?.value ?? 0;
-  // The cheapest Tadween plan with enough channels and people (team 0 = just you, -1 = unlimited).
+  // The cheapest tidlly plan with enough channels and people (team 0 = just you, -1 = unlimited).
   const tadweenPlan = (size: CompareSize) =>
     [...pricing.plans]
       .sort((a, b) => a.usd.monthly - b.usd.monthly)
@@ -1672,7 +1672,7 @@ function comparePrices(t: Dict, pricing: Pricing) {
   return { founderOpen, tadween, them };
 }
 
-/** The /compare index: every tool in one table, Tadween first, with its free plan, trial,
+/** The /compare index: every tool in one table, tidlly first, with its free plan, trial,
     Arabic interface, AI assistants, approvals and price at the comparisons' middle size; then
     a card per comparison (lib/compare.ts), listed for search engines as an ItemList. */
 export async function CompareIndexPage({ t }: { t: Dict }) {
@@ -1685,7 +1685,7 @@ export async function CompareIndexPage({ t }: { t: Dict }) {
   const plural = new Intl.PluralRules(t.numberLocale);
   const days = (n: number | null) => (n === null ? g.notStated : n > 0 ? (g.days[plural.select(n)] ?? g.days.other).replace('{n}', fmt.format(n)) : g.noTrial);
   const freeChannels = pricing.free?.featureItems.find((f) => f.key === 'channels')?.value;
-  // Tadween's trial is its cheapest paid plan's (the plans come in the order Admin → Plans sets).
+  // tidlly's trial is its cheapest paid plan's (the plans come in the order Admin → Plans sets).
   const ourTrial = [...pricing.plans].sort((a, b) => a.usd.monthly - b.usd.monthly)[0]?.trialDays ?? 0;
   const size = COMPARE_SIZES[1];
   const pages = COMPETITORS.map((x) => ({ x, href: localePath(t.lang, comparePath(x.slug)), copy: c.items[x.slug] }));
@@ -1770,7 +1770,7 @@ export async function CompareIndexPage({ t }: { t: Dict }) {
 }
 
 /** One comparison: who should pick which, the features side by side, what each costs at the
-    sizes in lib/compare.ts (Tadween's prices from the live plans, the other tool's from its
+    sizes in lib/compare.ts (tidlly's prices from the live plans, the other tool's from its
     pricing page), the longer sections, the FAQ and where the facts came from. */
 export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
   const facts = competitorBySlug(slug)!;
@@ -1782,7 +1782,7 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
   const [cheapest, team] = [facts.plans[0], facts.plans[facts.plans.length - 1]];
   const freeChannels = pricing.free?.featureItems.find((f) => f.key === 'channels')?.value;
   const freePosts = pricing.free?.featureItems.find((f) => f.key === 'posts')?.value ?? -1;
-  // "{n}" channels and "{posts}" a month of Tadween's free plan
+  // "{n}" channels and "{posts}" a month of tidlly's free plan
   const ourFree = (s: string) =>
     s
       .replace('{n}', fmt.format(freeChannels ?? 0))
@@ -1811,7 +1811,7 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
       entryPrice: Object.values(cheapest.monthlyTotals)[0] ?? 0,
       teamPrice: Object.values(team.monthlyTotals)[0] ?? 0,
       discountAbove: facts.discountAbove ?? 0,
-      // Tadween's own free plan, from the live settings like its prices
+      // tidlly's own free plan, from the live settings like its prices
       ourFree: freeChannels ? ourFree(p.freeYes) : p.freeNo,
       ourFreeAnswer: freeChannels ? ourFree(p.freeAnswerYes) : p.freeAnswerNo,
     }).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, typeof v === 'number' ? fmt.format(v) : v), s);
@@ -2207,7 +2207,7 @@ export function BlogIndexPage({ t, b, g }: { t: Dict; b: PostsDict; g: GuidesDic
 }
 
 /** One blog post: its heading, author line and cover at the start of the reading column, then
-    the key takeaways, the sections and any sources; beside it, a card about Tadween and the
+    the key takeaways, the sections and any sources; beside it, a card about tidlly and the
     contents, which stay in view as you read. Then its FAQ, and the other posts in its language. */
 export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }) {
   const post = postBySlug(slug)!;

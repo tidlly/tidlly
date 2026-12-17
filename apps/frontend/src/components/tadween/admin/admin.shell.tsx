@@ -147,7 +147,7 @@ export const AdminShell: FC<{ children: ReactNode }> = ({ children }) => {
           <Link href="/admin" className="adm-brand no-underline">
             <Logo />
             <span className="adm-label adm-brand-text">
-              <span className="adm-brand-name">Tadween</span>
+              <span className="adm-brand-name">tidlly</span>
               <span className="adm-brand-sub">{t('tdw_admin_console', 'Admin console')}</span>
             </span>
           </Link>

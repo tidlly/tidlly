@@ -136,7 +136,7 @@ module.exports = {
         loginBg: 'url(/auth/bg-login.png)',
       },
       fontFamily: {
-        sans: ['Geist', 'var(--font-arabic)', 'var(--font-geist)', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['DM Sans', 'var(--font-arabic)', 'var(--font-ui)', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
         mono: ['var(--font-geist-mono)', 'ui-monospace', 'SF Mono', 'Menlo', 'monospace'],
       },
       animation: {

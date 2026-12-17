@@ -206,7 +206,7 @@ const templates = {
           (item) =>
             item.html +
             (item.link
-              ? ` <a href="${esc(item.link)}" style="color:#0b7062;text-decoration:underline;" class="link">${t.digest.link}</a>`
+              ? ` <a href="${esc(item.link)}" style="color:#0e3b3f;text-decoration:underline;" class="link">${t.digest.link}</a>`
               : '')
         ),
       },
@@ -678,17 +678,17 @@ export const EMAIL_TEMPLATES = Object.keys(templates) as EmailTemplate[];
 // Design system tokens (light / dark): background, card, foreground,
 // muted-foreground, border, primary, primary-foreground.
 const C = {
-  page: '#f5f5f7',
+  page: '#faf4e8',
   card: '#ffffff',
-  fg: '#1d1d1f',
-  muted: '#68686e',
-  border: '#e2e2e7',
-  soft: '#f5f5f7',
-  primary: '#0b7062',
-  onPrimary: '#ffffff',
+  fg: '#082527',
+  muted: '#566b6c',
+  border: '#e7dcc8',
+  soft: '#f5eee2',
+  primary: '#0e3b3f',
+  onPrimary: '#f2e3c6',
 };
 const FONT =
-  "Tajawal, -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Roboto, Helvetica, Arial, sans-serif";
+  "'DM Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Roboto, Helvetica, Arial, sans-serif";
 
 const block = (b: Block, t: EmailStrings, align: string) => {
   const text = `font-family:${FONT};color:${C.fg};text-align:${align};`;
@@ -766,7 +766,7 @@ const layout = (
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <title>${esc(c.subject)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><![endif]-->
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   body { margin:0; padding:0; width:100% !important; -webkit-text-size-adjust:100%; }
   a { color:${C.primary}; }
@@ -777,19 +777,19 @@ const layout = (
     .title { font-size:22px !important; line-height:30px !important; }
   }
   @media (prefers-color-scheme: dark) {
-    .page { background:#0b0b0c !important; }
-    .card { background:#161618 !important; border-color:#2a2a2e !important; }
-    .soft { background:#232326 !important; }
-    .fg, .fg p, .fg td, .fg strong { color:#f5f5f7 !important; }
-    .muted, .muted a { color:#a0a0a7 !important; }
-    .primary, .link { color:#3fcfb4 !important; }
-    .btn { background:#3fcfb4 !important; color:#03231d !important; }
-    .rule { border-color:#2a2a2e !important; }
+    .page { background:#061a1c !important; }
+    .card { background:#0b2629 !important; border-color:#1a3c3f !important; }
+    .soft { background:#123235 !important; }
+    .fg, .fg p, .fg td, .fg strong { color:#faf4e8 !important; }
+    .muted, .muted a { color:#9fb4b3 !important; }
+    .primary, .link { color:#f2e3c6 !important; }
+    .btn { background:#f2e3c6 !important; color:#082527 !important; }
+    .rule { border-color:#1a3c3f !important; }
   }
-  [data-ogsc] .page { background:#0b0b0c !important; }
-  [data-ogsc] .card { background:#161618 !important; }
-  [data-ogsc] .fg { color:#f5f5f7 !important; }
-  [data-ogsc] .muted { color:#a0a0a7 !important; }
+  [data-ogsc] .page { background:#061a1c !important; }
+  [data-ogsc] .card { background:#0b2629 !important; }
+  [data-ogsc] .fg { color:#faf4e8 !important; }
+  [data-ogsc] .muted { color:#9fb4b3 !important; }
 </style>
 </head>
 <body class="page" dir="${t.dir}" style="margin:0;padding:0;background:${C.page};">

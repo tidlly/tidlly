@@ -18,16 +18,16 @@ export const PATHS = {
   privacy: '/privacy',
   refund: '/refund',
   contact: '/contact',
-  /** Who makes Tadween; laid out like /contact. */
+  /** Who makes tidlly; laid out like /contact. */
   about: '/about',
   deleteAccount: '/delete-account',
-  /** Tadween against other tools; one page per tool in lib/compare.ts. */
+  /** tidlly against other tools; one page per tool in lib/compare.ts. */
   compare: '/compare',
   /** Guides; each is written in one language (lib/guides.ts). */
   resources: '/resources',
   /** News and articles; each post is written in one language (lib/posts.ts). */
   blog: '/blog',
-  /** Tadween Partners (Invite & earn in the app); only built when REFERRAL_PROGRAM is on. */
+  /** tidlly Partners (Invite & earn in the app); only built when REFERRAL_PROGRAM is on. */
   partners: '/partners',
 } as const;
 

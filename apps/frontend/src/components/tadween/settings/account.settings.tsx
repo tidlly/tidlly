@@ -224,7 +224,7 @@ export const ProfileSettings: FC<{ getRef?: Ref<any> }> = ({ getRef }) => {
             label={t('tdw_profile_email', 'Email')}
             description={t(
               'tdw_profile_email_desc',
-              'Where Tadween sends invitations and notices.'
+              'Where tidlly sends invitations and notices.'
             )}
           >
             <span className="tdw-set-value tdw-set-ltr">{user?.email}</span>
@@ -235,7 +235,7 @@ export const ProfileSettings: FC<{ getRef?: Ref<any> }> = ({ getRef }) => {
             label={t('authentication', 'Authentication')}
             description={t(
               'tdw_profile_method_desc',
-              'How you sign in to Tadween.'
+              'How you sign in to tidlly.'
             )}
           >
             <span className="tdw-set-value">{method.label}</span>

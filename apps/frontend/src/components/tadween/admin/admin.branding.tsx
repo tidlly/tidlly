@@ -148,7 +148,7 @@ export const AdminBrandingPage = () => {
       ) : null}
       <Section
         title="Identity"
-        description="Once saved, the name and support email are used as the sender name and reply-to address of every email Tadween sends. Until then emails use EMAIL_FROM_NAME."
+        description="Once saved, the name and support email are used as the sender name and reply-to address of every email tidlly sends. Until then emails use EMAIL_FROM_NAME."
       >
         {isLoading || !form ? (
           <Skeleton height={140} radius={10} />
@@ -166,7 +166,7 @@ export const AdminBrandingPage = () => {
               placeholder="support@example.com"
               value={form.supportEmail}
               error={emailError}
-              hint="Replies to Tadween emails go here."
+              hint="Replies to tidlly emails go here."
               onChange={(e) => setForm({ ...form, supportEmail: e.target.value })}
             />
           </div>
@@ -174,7 +174,7 @@ export const AdminBrandingPage = () => {
       </Section>
       <Section
         title="Links"
-        description="Shown across the app (sign-up, developer pages, onboarding). Leave a link empty to hide it; Tadween never falls back to another product's pages."
+        description="Shown across the app (sign-up, developer pages, onboarding). Leave a link empty to hide it; tidlly never falls back to another product's pages."
       >
         {isLoading || !form ? (
           <Skeleton height={200} radius={10} />

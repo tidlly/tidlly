@@ -9,7 +9,7 @@ import { LoginWithOidc } from '@gitroom/frontend/components/auth/login.with.oidc
 import { cookies } from 'next/headers';
 import { AuthHeading } from '@gitroom/frontend/components/tadween/auth/auth.parts';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'Tadween' : 'Gitroom'} Register`,
+  title: `${isGeneralServerSide() ? 'tidlly' : 'Gitroom'} Register`,
   description: '',
 };
 export default async function Auth(params: {searchParams: Promise<{provider: string}>}) {

@@ -1,4 +1,4 @@
-/* Tadween marketing site styles. Colours, type, space and radii come from tokens.css; the
+/* tidlly marketing site styles. Colours, type, space and radii come from tokens.css; the
    controls (buttons, segmented control, accordion, tooltip, pricing) are the design
    system's (components/bundle.css). The layout is one system: a centred container, one
    section rhythm and one type scale, so every page breathes the same way. */
@@ -107,52 +107,19 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .is-open > .pz-acc-h .pz-acc-chev { transform: rotate(180deg); }
 .pz-acc-body { padding: 0 24px 22px; font-size: 16px; line-height: 26px; color: var(--muted-foreground); }
 
-/* Logo */
-.pz-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--foreground); text-decoration: none; }
-.pz-mark { display: block; flex: none; overflow: visible; }
-.pz-logo-word { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.03em; }
-.pz-logo-ar { font-family: var(--font-arabic); font-size: 16px; font-weight: 500; color: var(--muted-foreground); letter-spacing: 0; }
+/* Logo (components/Logo.tsx): the horizontal tidlly logo in the theme's brand colour, deep teal
+   in light and sand in dark (--brand-logo, tokens.css). The brand guide's smallest horizontal logo is
+   160px wide; below that only the icon shows (.pz-logo-compact, small phones). */
+.pz-logo { display: inline-flex; align-items: center; color: var(--brand-logo); text-decoration: none; }
+.pz-logo-full, .pz-logo-compact { display: block; flex: none; }
+.pz-logo-compact { display: none; }
+.pz-mark { display: block; flex: none; }
 
-/* ── Logo mark (components/Logo.tsx) ─────────────────── */
-/* Lengths inside the mark are its viewBox units (5px is 5/64 of the mark). Hover: the two dots
-   hop one after the other, white then gold, as if the pen placed them again; the logo itself
-   never scales. Each dot's offset is --mark-hop-down minus --mark-hop-up, two registered lengths
-   that transition, so a pointer leaving mid-hop sends the dot back from where it is (a translate
-   plus a transform jumped by up to 1.7 units in Chrome). Up on ease.out, down on spring.checkPop
-   (stiffness 500, damping 24) sampled over 0.36s, or ease.drawer where linear() is missing; back
-   to rest on ease.out in 0.2s. Without @property the two lengths switch at once, cancel out, and
-   the dots stay still. */
-@property --mark-hop-up { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --mark-hop-down { syntax: '<length>'; inherits: false; initial-value: 0px; }
-.pz-mark-dot { --hop: 5px; --hop-at: 0s; transform: translateY(calc(var(--mark-hop-down) - var(--mark-hop-up))); transition: --mark-hop-up 0.2s cubic-bezier(0.23, 1, 0.32, 1), --mark-hop-down 0.2s cubic-bezier(0.23, 1, 0.32, 1); }
-.pz-mark-dot.is-gold { --hop-at: 0.08s; }
-@media (hover: hover) and (pointer: fine) {
-  .pz-logo:hover .pz-mark-dot { --mark-hop-up: var(--hop); --mark-hop-down: var(--hop); transition: --mark-hop-up 0.14s cubic-bezier(0.23, 1, 0.32, 1) var(--hop-at), --mark-hop-down 0.36s cubic-bezier(0.34, 1.2, 0.64, 1) calc(var(--hop-at) + 0.14s); }
-  @supports (transition-timing-function: linear(0, 1)) {
-    .pz-logo:hover .pz-mark-dot { transition-timing-function: cubic-bezier(0.23, 1, 0.32, 1), linear(0, 0.05, 0.173, 0.337, 0.513, 0.682, 0.829, 0.948, 1.036, 1.093, 1.125, 1.136, 1.13, 1.114, 1.092, 1.068, 1.045, 1.025, 1.009, 0.996, 0.988, 0.985, 0.99, 0.995, 1); }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pz-mark-dot, .pz-logo:hover .pz-mark-dot { --mark-hop-up: 0px; --mark-hop-down: 0px; transition: none; }
-}
-/* The home intro writes the mark (1.37s from first paint): the tile fades in from 0.85 on ease.out
-   (0–0.4s), the pen stroke draws the bowl from its right tip to its left tip on ease.draw
-   (0.25–0.85s), then the dots are placed after the body as a calligrapher does: each drops 5
-   units from scale.icon, about 13% past and back (spring.checkPop sampled over 0.45s, or
-   ease.drawer where linear() is missing), white at 0.78s and gold, the accent, last at 0.92s.
-   Every animation fills backwards only, so once it ends the mark is the static one. */
-.pz-intro-logo .pz-mark-tile { transform-box: fill-box; transform-origin: center; animation: pz-mark-tile 0.4s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
-.pz-intro-logo .pz-mark-ink { animation: pz-mark-write 0.6s cubic-bezier(0, 0, 0.58, 1) 0.25s backwards; }
-.pz-intro-logo .pz-mark-dot { --dot-at: 0.78s; transform-box: fill-box; transform-origin: center; animation: pz-mark-drop 0.45s cubic-bezier(0.34, 1.2, 0.64, 1) var(--dot-at) backwards, pz-mark-dot-in 0.12s cubic-bezier(0.23, 1, 0.32, 1) var(--dot-at) backwards; }
-.pz-intro-logo .pz-mark-dot.is-gold { --dot-at: 0.92s; }
-@supports (animation-timing-function: linear(0, 1)) {
-  .pz-intro-logo .pz-mark-dot { animation-timing-function: linear(0, 0.06, 0.207, 0.395, 0.59, 0.767, 0.912, 1.019, 1.088, 1.125, 1.136, 1.127, 1.107, 1.082, 1.055, 1.031, 1.012, 0.997, 0.988, 0.983, 0.982, 0.983, 0.985, 0.989, 0.993, 0.996, 0.998, 1), cubic-bezier(0.23, 1, 0.32, 1); }
-}
+/* ── Home intro lockup (components/HomeIntro.tsx) ────── */
+/* The icon fades in from 0.85 on ease.out (0–0.4s); the wordmark follows (below, "Home intro").
+   Every animation fills backwards only, so once it ends the logo is the static one. */
+.pz-intro-logo .pz-logo-icon { transform-box: fill-box; transform-origin: center; animation: pz-mark-tile 0.4s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
 @keyframes pz-mark-tile { from { opacity: 0; transform: scale(0.85); } }
-/* The stroke is 64.51 units long. The dash lives in the keyframes, so none is left on the mask. */
-@keyframes pz-mark-write { from { stroke-dasharray: 65; stroke-dashoffset: 65; } to { stroke-dasharray: 65; stroke-dashoffset: 0; } }
-@keyframes pz-mark-drop { from { transform: translateY(-5px) scale(0.5); } }
-@keyframes pz-mark-dot-in { from { opacity: 0; } }
 
 .pz-plan-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 10px; font-size: 15px; line-height: 22px; flex: 1; }
 .pz-plan-list li { display: flex; gap: 10px; align-items: flex-start; }
@@ -276,6 +243,10 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .display { margin: 0; font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: -0.035em; text-wrap: balance; }
 .t-h2 { margin: 0; font-size: var(--fs-h2); line-height: var(--lh-h2); font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
 .t-h3 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+/* English display headings (h1, h2) in Bodoni Moda, the brand's headline face, at 500 with
+   its optical size following the type size; Arabic pages and Arabic text keep IBM Plex Sans
+   Arabic (below, "Arabic"). Bodoni wants looser tracking than the sans did. */
+:root[lang='en'] :is(h1, h2.t-h2, .t-hero, .t-h2, .display, .pz-legal-body h2):not(:lang(ar)) { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; font-optical-sizing: auto; }
 .t-lead { margin: 0; max-width: 640px; font-size: var(--fs-lead); line-height: var(--lh-lead); color: var(--muted-foreground); text-wrap: pretty; }
 .t-body { margin: 0; font-size: 16px; line-height: 26px; color: var(--muted-foreground); text-wrap: pretty; }
 .pz-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: var(--radius-full); background: var(--card); box-shadow: var(--shadow-sm); color: var(--foreground); font-size: 13px; line-height: 18px; font-weight: 500; }
@@ -319,7 +290,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 /* ── Product screenshots ─────────────────────────────── */
 /* Each shot exists in light and dark; the one that matches the page theme shows. Both
    carry width and height, so nothing shifts while they load. */
-.pz-shot { position: relative; margin: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 30px 60px -30px rgba(6, 48, 41, 0.35), 0 12px 24px -12px rgba(0, 0, 0, 0.12); overflow: hidden; isolation: isolate; }
+.pz-shot { position: relative; margin: 0; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 30px 60px -30px rgba(8, 37, 39, 0.35), 0 12px 24px -12px rgba(0, 0, 0, 0.12); overflow: hidden; isolation: isolate; }
 [data-theme='dark'] .pz-shot { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 30px 60px -24px rgba(0, 0, 0, 0.8); }
 .pz-shot img { display: block; width: 100%; height: auto; }
 .pz-shot .is-dark { display: none; }
@@ -394,8 +365,8 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .sc-status.is-published .pz-icon { color: var(--success); }
 /* A post as its network's feed renders it, light or dark like the network */
 .sc-card { --sc-bg: #ffffff; --sc-ink: #0f1419; --sc-sub: #536471; --sc-line: rgba(0, 0, 0, 0.08);
-  overflow: hidden; border-radius: 16px; background: var(--sc-bg); color: var(--sc-ink); font-family: 'Geist', var(--font-tajawal), var(--font-geist), system-ui, sans-serif; font-size: 13px; line-height: 18px; text-align: start;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 24px 50px -24px rgba(6, 48, 41, 0.4), 0 8px 18px -10px rgba(6, 48, 41, 0.18); }
+  overflow: hidden; border-radius: 16px; background: var(--sc-bg); color: var(--sc-ink); font-family: var(--font-sans); font-size: 13px; line-height: 18px; text-align: start;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 24px 50px -24px rgba(8, 37, 39, 0.4), 0 8px 18px -10px rgba(8, 37, 39, 0.18); }
 .sc-card.is-facebook { --sc-sub: #65676b; }
 .sc-card.is-linkedin { --sc-ink: rgba(0, 0, 0, 0.9); --sc-sub: rgba(0, 0, 0, 0.6); }
 [data-theme='dark'] .sc-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 24px 50px -20px rgba(0, 0, 0, 0.8); }
@@ -415,7 +386,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .sc-who.is-stacked b { font-size: 13.5px; font-weight: 600; }
 .sc-who.is-stacked small { font-size: 12px; }
 .sc-text { margin: 4px 0 10px; font-size: 14px; line-height: 20px; color: var(--sc-ink); }
-.sc-text:lang(ar) { font-family: var(--font-tajawal), system-ui, sans-serif; font-size: 15px; line-height: 23px; }
+.sc-text:lang(ar) { font-family: var(--font-arabic); font-size: 15px; line-height: 23px; }
 .sc-text.is-padded { padding: 0 14px; margin: 10px 0; }
 .sc-text.is-caption { margin: 6px 0 12px; font-size: 13px; line-height: 18px; }
 .sc-text.is-caption:lang(ar) { font-size: 14px; line-height: 21px; }
@@ -639,7 +610,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-works-mark { flex: none; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: background-color var(--duration-fast) ease; }
 .pz-works a:hover .pz-works-mark { background: var(--brand); }
 .pz-works-mark.is-initial, .pz-works a:hover .pz-works-mark.is-initial { display: grid; place-items: center; border: 1.5px solid currentColor; border-radius: 5px; background: none; -webkit-mask: none; mask: none; font-size: 11px; line-height: 1; font-weight: 700; }
-.pz-chat { display: grid; gap: 14px; align-content: start; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 30px 60px -30px rgba(6, 48, 41, 0.35); text-align: start; }
+.pz-chat { display: grid; gap: 14px; align-content: start; padding: 22px; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 30px 60px -30px rgba(8, 37, 39, 0.35); text-align: start; }
 .pz-chat-top { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 600; }
 .pz-chat-top .pz-tile-ic { width: 30px; height: 30px; border-radius: 9px; }
 .pz-chat-top span:last-child { margin-inline-start: auto; color: var(--muted-foreground); font-size: 12px; font-weight: 500; }
@@ -667,7 +638,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* ── Power grid (home) ───────────────────────────────── */
 /* A card per way to schedule from outside the app: the tool's mark, "Via <tool>" and its
    window. --brand is the tool's own colour (lib/aiClients.ts), the text colour when it has none
-   and Tadween's on its own card. It only ever shows as a soft tint behind the window and on
+   and tidlly's on its own card. It only ever shows as a soft tint behind the window and on
    the mark, stronger in the dark theme so it still reads; text stays on the theme's colours. */
 .pz-power { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .pz-power > li { display: grid; min-width: 0; }
@@ -695,8 +666,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-power > li.is-wide .pz-pw { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto; }
 .pz-power > li.is-wide .pz-pw-head { align-content: start; padding: 32px; }
 .pz-power > li.is-wide .pz-pw-stage { align-items: center; margin: 10px; margin-inline-start: 0; }
-/* The tool's window. Inside a card the chat is the tool's, not Tadween's: its bubble and
-   send button are neutral, and Tadween's green stays on what Tadween did. */
+/* The tool's window. Inside a card the chat is the tool's, not tidlly's: its bubble and
+   send button are neutral, and tidlly's green stays on what tidlly did. */
 .pz-pw .pz-chat { gap: 12px; padding: 18px; border-radius: 14px; box-shadow: var(--win-shadow); }
 .pz-pw .pz-chat-msg { background: var(--muted); color: var(--foreground); }
 .pz-pw .pz-chat-msg, .pz-pw .pz-chat-reply { font-size: 14px; line-height: 22px; }
@@ -706,11 +677,11 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-pw-win { display: grid; grid-template-rows: minmax(0, 1fr); gap: 12px; align-self: stretch; min-width: 0; }
 .pz-pw-win .pz-code { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 18px 32px -24px color-mix(in oklab, var(--brand) 55%, transparent); }
 .pz-pw-win figcaption > span:last-child { min-width: 0; overflow-wrap: anywhere; }
-.pz-pw-win figcaption b { margin-inline-end: 4px; padding: 2px 6px; border-radius: 5px; background: rgba(158, 230, 214, 0.14); color: #9ee6d6; font-weight: 500; }
+.pz-pw-win figcaption b { margin-inline-end: 4px; padding: 2px 6px; border-radius: 5px; background: rgba(242, 227, 198, 0.14); color: #F2E3C6; font-weight: 500; }
 .pz-pw-win .pz-chat-posts { border-color: transparent; background: var(--card); box-shadow: var(--win-shadow); }
 .pz-pw-lines { display: grid; gap: 8px; align-content: start; padding: 16px 18px 18px; color: #e9e9ee; font-family: var(--font-mono); font-size: 13px; line-height: 21px; text-align: left; }
 .pz-pw-lines p { margin: 0; overflow-wrap: anywhere; }
-.pz-pw-lines p > b { color: #9ee6d6; font-weight: 500; }
+.pz-pw-lines p > b { color: #F2E3C6; font-weight: 500; }
 .pz-pw-lines p.is-head, .pz-pw-lines p.is-call > :is(i, span) { color: #a0a0a7; font-style: normal; }
 .pz-pw-lines p.is-call > span { display: block; padding-left: 2ch; text-align: left; }
 .pz-pw-lines :lang(ar) { font-family: var(--font-arabic); font-size: 14px; }
@@ -781,7 +752,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* The page follows docs/tadween/ai-pages-postiz-breakdown.md: a Nile band for the hero, the
    orbit and the call to action, and hairline-ruled sections in between, headings on the
    reading start. The band is the same deep Nile in both themes, so its text is always white. */
-.pz-aipage { --sec-y: clamp(56px, 7vw, 104px); --band: linear-gradient(140deg, #0b7062 0%, #075a4f 46%, #04372f 100%); --on-band: #ffffff; --on-band-muted: rgba(255, 255, 255, 0.78); --band-ink: #0b7062; --band-soft: #e2f3ef; }
+.pz-aipage { --sec-y: clamp(56px, 7vw, 104px); --band: linear-gradient(140deg, #0E3B3F 0%, #082527 100%); --on-band: #FAF4E8; --on-band-muted: rgba(250, 244, 232, 0.8); --band-ink: #0E3B3F; --band-soft: #FAF4E8; }
 .pz-sec.is-ruled { padding-top: 0; }
 .pz-sec.is-ruled > .pz-container::before { content: ''; display: block; height: 1px; margin-bottom: var(--sec-y); background: var(--border); }
 .pz-aifine { margin-top: 18px; max-width: 760px; }
@@ -793,16 +764,16 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-aihero .pz-hero-copy { gap: 22px; }
 .pz-aihero .pz-crumbs ol { color: var(--on-band-muted); }
 .pz-aihero .pz-crumbs a:hover { color: var(--on-band); }
-.pz-aihero .pz-btn-primary { background: #fff; color: var(--band-ink); box-shadow: none; }
+.pz-aihero .pz-btn-primary { background: #F2E3C6; color: var(--band-ink); box-shadow: none; }
 .pz-aihero .pz-btn-primary:hover { background: var(--band-soft); }
 .pz-aihero .pz-btn-secondary { background: transparent; color: var(--on-band); border-color: rgba(255, 255, 255, 0.5); box-shadow: none; }
 .pz-aihero .pz-btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
-.pz-aihero :focus-visible { outline-color: #fff; }
+.pz-aihero :focus-visible { outline-color: #FAF4E8; }
 .pz-aichip { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; line-height: 20px; font-weight: 600; }
-.pz-aichip-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #fff; color: var(--band-ink); }
+.pz-aichip-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #F2E3C6; color: var(--band-ink); }
 .pz-aibullets { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 25px; }
 .pz-aibullets li { display: flex; gap: 12px; align-items: baseline; }
-.pz-aibullets li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 2px; background: #9ee6d6; transform: translateY(-2px); }
+.pz-aibullets li::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 2px; background: #F2E3C6; transform: translateY(-2px); }
 .pz-aismall { margin: 0; max-width: 560px; color: var(--on-band-muted); font-size: 13px; line-height: 19px; }
 .pz-aismall a { color: var(--on-band); }
 .pz-aihero-art { position: relative; padding: 36px 30px; }
@@ -838,7 +809,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-steps.is-flow li { gap: 4px; }
 .pz-steps.is-flow li::before { width: 28px; height: 28px; margin: 0; background: var(--primary-soft); color: var(--primary); font-size: 13px; }
 .pz-method-panel { margin-top: 32px; }
-/* Status pages (a tool whose vendor documents no way to add Tadween): the card in the hero,
+/* Status pages (a tool whose vendor documents no way to add tidlly): the card in the hero,
    then the vendor's own lines, quoted left to right in both languages */
 .pz-status-card { justify-items: start; color: var(--foreground); }
 .pz-status-card > .pz-tile-ic { width: 56px; height: 56px; border-radius: 16px; }
@@ -850,7 +821,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-client-notes { margin: 4px 0 0; max-width: none; }
 .pz-compare-table.is-text th, .pz-compare-table.is-text td { text-align: start; vertical-align: top; line-height: 22px; }
 .pz-compare-table.is-text thead th { color: var(--muted-foreground); font-size: 13px; }
-/* /compare index: every tool in one table, Tadween's row tinted, the tool column pinned while
+/* /compare index: every tool in one table, tidlly's row tinted, the tool column pinned while
    the table scrolls sideways, each tool's icon on a small white tile */
 .pz-compare-table.is-glance { min-width: 980px; font-size: 14px; }
 .pz-compare-table.is-glance th, .pz-compare-table.is-glance td { vertical-align: middle; }
@@ -863,7 +834,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-glance-tool .pz-tile-ic img { width: 16px; height: 16px; border-radius: 3px; }
 .pz-inline-code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
 
-/* The channel orbit: icons on two rings around Tadween's mark, placed by angle */
+/* The channel orbit: icons on two rings around tidlly's mark, placed by angle */
 .pz-orbit-band { padding-block: clamp(64px, 8vw, 112px); background: var(--band); color: var(--on-band); overflow: hidden; }
 .pz-orbit-band .t-lead { color: var(--on-band-muted); }
 .pz-orbit { position: relative; width: min(100%, 580px); aspect-ratio: 1; margin: 0 auto; container-type: inline-size; }
@@ -896,7 +867,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-code.is-tools dl { display: grid; gap: 2px; margin: 0; padding: 14px 18px 18px; font-size: 13px; line-height: 20px; }
 .pz-code.is-tools dl > div { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 4px 14px; }
 .pz-code.is-tools dl > div.is-endpoint { grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 10px; }
-.pz-code.is-tools dt { color: #9ee6d6; font-family: var(--font-mono); overflow-wrap: anywhere; justify-self: start; }
+.pz-code.is-tools dt { color: #F2E3C6; font-family: var(--font-mono); overflow-wrap: anywhere; justify-self: start; }
 .pz-code.is-tools dd { margin: 0; color: #a0a0a7; }
 .pz-code.is-tools .is-endpoint dt { color: #e9e9ee; }
 .pz-code.is-tools figcaption { font-family: inherit; }
@@ -926,7 +897,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-cta-visual .pz-shot { box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.5); }
 .pz-aipage .pz-panel { border: 1px solid var(--border); box-shadow: none; }
 /* The closing call to action sits on the same Nile band as the hero, in both themes */
-.pz-aipage .pz-cta { --primary: var(--band-ink); --primary-foreground: #ffffff; background: var(--band); }
+.pz-aipage .pz-cta { --primary: var(--band-ink); --primary-foreground: #F2E3C6; background: var(--band); }
 @media (max-width: 960px) {
   .pz-fcards, .pz-pcards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pz-split { grid-template-columns: minmax(0, 1fr); }
@@ -964,7 +935,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .cd .pz-callout.is-b { transition: background-color var(--duration-fast) ease; }
 .cd .pz-callout.is-note .pz-icon { color: var(--success); }
 .cd .pz-callout.is-refused .pz-icon { color: var(--warning); }
-.cd-frame { overflow: hidden; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 40px 80px -40px rgba(6, 48, 41, 0.4); }
+.cd-frame { overflow: hidden; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent), 0 40px 80px -40px rgba(8, 37, 39, 0.4); }
 .cd-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 18px 22px 12px; }
 .cd-title { display: flex; align-items: center; gap: 12px; font-size: 18px; line-height: 24px; }
 .cd-title strong { font-weight: 600; letter-spacing: -0.01em; }
@@ -1217,12 +1188,12 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* A post's cover: its words set large on the brand's colours, sized to the cover's width
    (container units), with the brand and the post's kind on top and a week of tiles below, like
    the Open Graph cards. The green is the AI pages' band (.pz-aipage). */
-.pz-cover { --cover-bg: linear-gradient(140deg, #0b7062 0%, #075a4f 46%, #04372f 100%); --cover-ink: #ffffff; --cover-tile: rgba(255, 255, 255, 0.18); --cover-tile-on: #3fcfb4; position: relative; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; grid-template-areas: 'brand kind' 'words words' 'week week'; gap: 12px; aspect-ratio: 1200 / 630; padding: 6%; border-radius: var(--radius-xl); background: var(--cover-bg); color: var(--cover-ink); overflow: hidden; isolation: isolate; }
+.pz-cover { --cover-bg: linear-gradient(140deg, #0E3B3F 0%, #082527 100%); --cover-ink: #FAF4E8; --cover-tile: rgba(242, 227, 198, 0.18); --cover-tile-on: #F2E3C6; position: relative; container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr auto; grid-template-areas: 'brand kind' 'words words' 'week week'; gap: 12px; aspect-ratio: 1200 / 630; padding: 6%; border-radius: var(--radius-xl); background: var(--cover-bg); color: var(--cover-ink); overflow: hidden; isolation: isolate; }
 .pz-cover.is-gold { --cover-bg: linear-gradient(140deg, #8a520a 0%, #6e4107 50%, #4a2b03 100%); --cover-ink: #fff8ec; --cover-tile: rgba(255, 255, 255, 0.2); --cover-tile-on: #f2b54a; }
-.pz-cover.is-ink { --cover-bg: linear-gradient(140deg, #2a2a2e 0%, #161618 55%, #0b0b0c 100%); --cover-ink: #f5f5f7; --cover-tile: rgba(255, 255, 255, 0.12); --cover-tile-on: #3fcfb4; }
+.pz-cover.is-ink { --cover-bg: linear-gradient(140deg, #2a2a2e 0%, #161618 55%, #0b0b0c 100%); --cover-ink: #f5f5f7; --cover-tile: rgba(255, 255, 255, 0.12); --cover-tile-on: #F2E3C6; }
 .pz-cover::after { content: ''; position: absolute; z-index: -1; inset-block-start: -45%; inset-inline-end: -15%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent); }
 .pz-cover-brand { grid-area: brand; display: inline-flex; align-items: center; gap: 0.5em; font-size: clamp(13px, 3.4cqi, 24px); font-weight: 600; letter-spacing: -0.02em; }
-.pz-cover-brand .pz-mark { width: 1.6em; height: 1.6em; border-radius: 24%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.pz-cover-brand .pz-mark { width: 1.6em; height: 1.6em; }
 .pz-cover-kind { grid-area: kind; align-self: center; padding: 0.3em 0.9em; border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.16); font-size: clamp(11px, 2.6cqi, 18px); font-weight: 600; }
 .pz-cover-words { grid-area: words; align-self: center; max-width: 11ch; font-size: clamp(28px, 11cqi, 104px); line-height: 0.98; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
 .is-ar .pz-cover-words { max-width: none; font-family: var(--font-arabic); line-height: 1.3; letter-spacing: 0; }
@@ -1233,7 +1204,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-cover-week i:nth-child(4) { background: #f2b54a; }
 
 /* A post: the reading column (heading, author line, cover, key takeaways, sections) and, beside
-   it, a card about Tadween and the contents, which stay in view while you read. */
+   it, a card about tidlly and the contents, which stay in view while you read. */
 .pz-post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(40px, 6vw, 88px); align-items: start; padding-block: clamp(40px, 6vw, 72px) var(--sec-y); }
 .pz-post-main { max-width: 720px; }
 .pz-post-head { display: grid; gap: 18px; margin-bottom: 32px; }
@@ -1245,15 +1216,15 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-post-takeaways .pz-plan-list { font-size: 16px; line-height: 24px; }
 .pz-post-body { font-size: 18px; line-height: 30px; }
 .pz-post-side { position: sticky; top: calc(var(--nav-h) + 24px); display: grid; gap: 16px; max-height: calc(100dvh - var(--nav-h) - 48px); overflow-y: auto; }
-.pz-post-pitch { display: grid; justify-items: start; gap: 14px; padding: 26px 24px; border-radius: var(--radius-xl); background: linear-gradient(140deg, #0b7062 0%, #075a4f 46%, #04372f 100%); color: #ffffff; box-shadow: var(--shadow-md); }
-.pz-post-pitch .pz-mark { border-radius: 24%; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.pz-post-pitch { display: grid; justify-items: start; gap: 14px; padding: 26px 24px; border-radius: var(--radius-xl); background: linear-gradient(140deg, #0E3B3F 0%, #082527 100%); color: #FAF4E8; box-shadow: var(--shadow-md); }
+.pz-post-pitch .pz-mark { border-radius: 24%; }
 .pz-post-pitch .t-h3 { font-size: 22px; line-height: 28px; }
 .pz-post-pitch p { margin: 0; font-size: 15px; line-height: 22px; opacity: 0.88; }
 .pz-post-pitch .pz-plan-list { gap: 8px; font-size: 14px; line-height: 20px; }
 .pz-post-pitch .pz-plan-list .pz-icon { color: #f2b54a; }
-.pz-post-pitch .pz-btn-primary { justify-self: stretch; justify-content: center; margin-top: 4px; background: #ffffff; color: #0b7062; box-shadow: none; }
-.pz-post-pitch .pz-btn-primary:hover { background: #e2f3ef; }
-.pz-post-pitch .pz-btn-primary:focus-visible { outline-color: #ffffff; }
+.pz-post-pitch .pz-btn-primary { justify-self: stretch; justify-content: center; margin-top: 4px; background: #F2E3C6; color: #0E3B3F; box-shadow: none; }
+.pz-post-pitch .pz-btn-primary:hover { background: #FAF4E8; }
+.pz-post-pitch .pz-btn-primary:focus-visible { outline-color: #FAF4E8; }
 .pz-post-toc { padding: 20px 22px; border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); }
 .pz-post-toc h2 { margin: 0 0 10px; color: var(--muted-foreground); font-size: 13px; line-height: 18px; font-weight: 600; }
 .pz-post-toc ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 20px; }
@@ -1263,7 +1234,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pz-post-card.is-feature { grid-template-columns: minmax(0, 1fr); }
   .pz-post-card.is-feature > .pz-cover { aspect-ratio: 1200 / 630; min-height: 0; }
-  /* one column: the card about Tadween follows the post, and the contents aren't needed */
+  /* one column: the card about tidlly follows the post, and the contents aren't needed */
   .pz-post-layout { grid-template-columns: minmax(0, 1fr); }
   .pz-post-main { max-width: none; }
   .pz-post-side { position: static; max-height: none; overflow: visible; }
@@ -1287,6 +1258,9 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) repeat(4, minmax(0, 1fr)); gap: 32px; }
 .pz-foot-brand { display: grid; gap: 14px; align-content: start; justify-items: start; }
 .pz-foot-brand p { margin: 0; max-width: 300px; color: var(--muted-foreground); font-size: 14px; line-height: 21px; }
+/* The tagline under the logo: small, in the brand colour, close to the logo. */
+.pz-foot-brand .pz-foot-motto { margin-top: -8px; color: var(--brand-logo); font-size: 13px; line-height: 18px; font-weight: 500; }
+.pz-foot-brand .pz-foot-renamed { font-size: 13px; line-height: 19px; }
 .pz-foot-contact { display: grid; gap: 10px; margin-top: 6px; max-width: 300px; font-style: normal; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
 .pz-foot-contact > * { display: flex; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; }
 .pz-foot-contact .pz-icon { flex: none; margin-top: 2px; }
@@ -1401,18 +1375,18 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   to { opacity: 0.6; transform: scale(1); }
 }
 .pz-intro-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-/* The bar's own lockup, scaled up from its centre (about 300px wide on a phone, 470px on a
-   desktop), so the glide lands on it exactly. Lengths inside it are divided by --k to keep
-   their size on screen. */
-.pz-intro-logo { --k: 2.6; transform: scale(var(--k)); }
-@media (min-width: 640px) { .pz-intro-logo { --k: 3.4; } }
-@media (min-width: 1024px) { .pz-intro-logo { --k: 4; } }
-/* The word comes in from the mark's side as the bowl finishes: 12px out of blur.icon, on
-   ease.out. */
-.pz-intro-logo .pz-logo-word { animation: pz-intro-word 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.8s both; }
-@keyframes pz-intro-word { from { opacity: 0; filter: blur(calc(2px / var(--k))); transform: translateX(calc(-12px / var(--k))); } }
-.is-ar .pz-intro-logo .pz-logo-word { animation-name: pz-intro-word-rtl; }
-@keyframes pz-intro-word-rtl { from { opacity: 0; filter: blur(calc(2px / var(--k))); transform: translateX(calc(12px / var(--k))); } }
+/* The bar's own lockup (160px wide), scaled up from its centre (about 300px wide on a phone,
+   470px on a desktop), so the glide lands on it exactly. Lengths inside it are divided by --k
+   to keep their size on screen. */
+.pz-intro-logo { --k: 1.85; transform: scale(var(--k)); }
+@media (min-width: 640px) { .pz-intro-logo { --k: 2.45; } }
+@media (min-width: 1024px) { .pz-intro-logo { --k: 2.95; } }
+/* The wordmark comes in from the icon's side after it: 12px out of blur.icon, on ease.out. It is
+   a group inside the logo's SVG, so lengths are viewBox units: 160px on screen is 2452.93 units,
+   so 12px is about 184 units and 2px about 30, then divided by --k. The lockup is Latin and left
+   to right on both sites, so the word comes in from the same side in Arabic. */
+.pz-intro-logo .pz-logo-word { animation: pz-intro-word 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.35s both; }
+@keyframes pz-intro-word { from { opacity: 0; filter: blur(calc(30px / var(--k))); transform: translateX(calc(-184px / var(--k))); } }
 /* The bar under the veil: its logo is where the lockup lands, and its other items come in after
    it, from 24px out of a 6px blur (mirrored right to left), as animate-ui.com's header does. */
 .intro-on .pz-nav .pz-logo { opacity: 0; }
@@ -1424,7 +1398,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 @keyframes pz-intro-lapse { to { opacity: 0; visibility: hidden; } }
 @keyframes pz-intro-shown { to { opacity: 1; filter: none; transform: none; } }
 
-/* ── Arabic: Tajawal and the Arabic type styles take over in RTL ── */
+/* ── Arabic: IBM Plex Sans Arabic and the Arabic type styles take over in RTL ── */
 .is-ar { font-family: var(--font-arabic); }
 .is-ar :is(.t-hero, .display, .t-h2, .t-h3, .title-1, .title-2, .headline, .caption) { font-family: var(--font-arabic); letter-spacing: 0; font-weight: 700; }
 .is-ar .t-hero { line-height: 1.3; }
@@ -1510,6 +1484,9 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 @media (max-width: 400px) {
   .pz-nav-bar { gap: 4px; }
   .pz-nav .pz-logo { flex: none; }
+  /* no room for the 160px horizontal logo: the icon alone (brand guide) */
+  .pz-nav .pz-logo-full { display: none; }
+  .pz-nav .pz-logo-compact { display: block; }
   .pz-nav-bar > .pz-btn-primary { padding: 0 10px; font-size: 13px; }
   .pz-nav-bar > .pz-theme:not(.pz-burger) { display: none; }
   .pz-sheet-theme { display: flex; }

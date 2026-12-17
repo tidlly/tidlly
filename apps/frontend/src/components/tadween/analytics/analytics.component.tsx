@@ -339,8 +339,8 @@ export const TadweenAnalytics: FC = () => {
   const subtitle = channel
     ? networkData
       ? t('tdw_an_sub_channel', "The network's numbers and what you published.")
-      : t('tdw_an_sub_posts', 'What you published from Tadween.')
-    : t('tdw_an_sub_all', 'Everything you published from Tadween, across channels.');
+      : t('tdw_an_sub_posts', 'What you published from tidlly.')
+    : t('tdw_an_sub_all', 'Everything you published from tidlly, across channels.');
 
   if (!channelsLoading && !channels.length) {
     return (
@@ -350,7 +350,7 @@ export const TadweenAnalytics: FC = () => {
           title={t('can_t_show_analytics_yet', "Can't show analytics yet")}
           body={t(
             'tdw_an_no_channels_body',
-            'Connect a channel and publish from Tadween, and your numbers will show here.'
+            'Connect a channel and publish from tidlly, and your numbers will show here.'
           )}
           action={
             <Button variant="primary" icon="plus" onClick={() => addChannel()}>
@@ -426,7 +426,7 @@ export const TadweenAnalytics: FC = () => {
           >
             {t(
               'tdw_an_no_network_analytics',
-              "It doesn't share numbers with apps like Tadween. You still see everything you published from here."
+              "It doesn't share numbers with apps like tidlly. You still see everything you published from here."
             )}
           </Banner>
         ) : null}
@@ -444,7 +444,7 @@ export const TadweenAnalytics: FC = () => {
               }
               body={
                 status === 'reconnect'
-                  ? t('tdw_an_reconnect_body', "The network signed Tadween out. Reconnect once and its analytics come back; your posts below are unaffected.")
+                  ? t('tdw_an_reconnect_body', "The network signed tidlly out. Reconnect once and its analytics come back; your posts below are unaffected.")
                   : status === 'setup'
                   ? t('tdw_an_setup_body', 'This channel still needs a step in the calendar before it can post or report.')
                   : t('tdw_an_disabled_body', 'Enable it from the calendar to load its analytics again.')
@@ -700,7 +700,7 @@ export const TadweenAnalytics: FC = () => {
                 size="sm"
                 icon="drafts"
                 title={t('tdw_an_no_posts_title', 'Nothing published in this period')}
-                body={t('tdw_an_no_posts_body', 'Posts you publish from Tadween show up here with a link to the live post.')}
+                body={t('tdw_an_no_posts_body', 'Posts you publish from tidlly show up here with a link to the live post.')}
               />
             )}
           </section>

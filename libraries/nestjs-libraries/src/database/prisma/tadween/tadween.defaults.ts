@@ -133,7 +133,7 @@ export const brandLinksFromEnv = (): BrandLinks => ({
 });
 
 export const brandingDefaults = (): Branding => ({
-  instanceName: process.env.TADWEEN_INSTANCE_NAME || 'Tadween',
+  instanceName: process.env.TADWEEN_INSTANCE_NAME || 'tidlly',
   supportEmail: process.env.EMAIL_FROM_ADDRESS || '',
   defaultLanguage: 'en',
   // Empty means "use the browser's time zone", which is what Postiz does today.
@@ -148,7 +148,7 @@ export const brandNameFromEnv = () => brandingDefaults().instanceName;
 // User-Agent for outgoing provider calls (WordPress, Tumblr): this instance,
 // not postiz.com.
 export const brandUserAgent = () =>
-  `${brandNameFromEnv().replace(/[^A-Za-z0-9._-]/g, '') || 'Tadween'}/1.0 (+${
+  `${brandNameFromEnv().replace(/[^A-Za-z0-9._-]/g, '') || 'tidlly'}/1.0 (+${
     process.env.FRONTEND_URL || 'http://localhost'
   })`;
 

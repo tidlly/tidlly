@@ -136,7 +136,8 @@ $phone: '(max-width: 1025px)';
     .tdw-fb-bar .pz-btn { height: 48px; flex: none; }
   }
   @media #{$phone} and (max-width: 560px) {
-    .pz-ob-logo-word { display: none; }
+    .pz-ob-lockup { display: none !important; }
+    .pz-ob-logo > svg:not(.pz-ob-lockup) { display: inline-block; }
   }
   @media (prefers-reduced-motion: reduce) {
     .tdw-tier, .tdw-fb-bar { animation: none !important; transition: none; transform: none !important; }

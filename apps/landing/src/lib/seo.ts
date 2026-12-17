@@ -7,8 +7,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f5f7' },
-    { media: '(prefers-color-scheme: dark)', color: '#0b0b0c' },
+    { media: '(prefers-color-scheme: light)', color: '#FAF4E8' },
+    { media: '(prefers-color-scheme: dark)', color: '#061A1C' },
   ],
 };
 
@@ -25,11 +25,11 @@ export function pageMetadata(t: Dict, { path, title, description, og, langs = LA
     metadataBase: new URL(SITE_URL),
     title,
     description,
-    applicationName: 'Tadween',
+    applicationName: 'tidlly',
     alternates: { canonical: url, languages: { ...languages, 'x-default': languages.en ?? url } },
     openGraph: {
       ...(article ? { type: 'article' as const, publishedTime: article.published, modifiedTime: article.updated } : { type: 'website' as const }),
-      siteName: 'Tadween',
+      siteName: 'tidlly',
       title,
       description,
       url,

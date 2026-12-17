@@ -7,7 +7,7 @@ import './tokens.css';
 import './landing.css';
 
 export const metadata: Metadata = {
-  title: 'Page not found | Tadween',
+  title: 'Page not found | tidlly',
 };
 
 /** One 404 for both languages (the app has two root layouts). */

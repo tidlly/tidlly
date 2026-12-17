@@ -36,7 +36,7 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
 import { LogoutComponent } from '@gitroom/frontend/components/layout/logout.component';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Logo, LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { FAQComponent } from '@gitroom/frontend/components/billing/faq.component';
 import { embedUrl } from '@gitroom/frontend/components/onboarding/onboarding.modal';
@@ -90,7 +90,7 @@ const readDismissed = () => {
 };
 
 /* Whether the first billing screen takes the place of the app, as Postiz's
-   LayoutComponent decides it (a workspace without a plan), plus Tadween's
+   LayoutComponent decides it (a workspace without a plan), plus tidlly's
    sign-up case: after sign-up (`?onboarding=true`) an admin whose free trial
    runs without a card sees it first, until they pay or choose "Maybe later"
    (kept for the tab, so a channel's OAuth return doesn't bring it back). */
@@ -488,13 +488,13 @@ export const FirstBillingComponent: FC<{
       return;
     }
     modals.openModal({
-      title: t('tdw_fb_video', 'See Tadween in action'),
+      title: t('tdw_fb_video', 'See tidlly in action'),
       children: (
         <div className="aspect-video w-[min(800px,calc(100vw-48px))]">
           <iframe
             className="w-full h-full"
             src={video}
-            title={t('tdw_ob_tutorial_video', 'Tadween tutorial')}
+            title={t('tdw_ob_tutorial_video', 'tidlly tutorial')}
             allow="autoplay; fullscreen; picture-in-picture"
             allowFullScreen
           />
@@ -551,7 +551,7 @@ export const FirstBillingComponent: FC<{
       {video ? (
         <button type="button" className="tdw-fb-video" onClick={showVideo}>
           <Icon name="play" size={14} />
-          {t('tdw_fb_video', 'See Tadween in action')}
+          {t('tdw_fb_video', 'See tidlly in action')}
         </button>
       ) : null}
       <ul className="tdw-fb-checks">
@@ -570,7 +570,7 @@ export const FirstBillingComponent: FC<{
       <header className="tdw-fb-head">
         <span className="pz-ob-logo">
           <Logo />
-          <span className="pz-ob-logo-word">Tadween</span>
+          <LogoHorizontal className="pz-ob-lockup" />
         </span>
         <div className="tdw-fb-tools">
           <OrganizationSelector />

@@ -4,7 +4,7 @@ import { AdminPayoutsPage } from '@gitroom/frontend/components/tadween/admin/adm
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Tadween Admin Payouts',
+  title: 'tidlly Admin Payouts',
   description: '',
 };
 

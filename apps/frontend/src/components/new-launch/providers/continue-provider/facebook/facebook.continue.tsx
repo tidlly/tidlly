@@ -24,7 +24,7 @@ export const FacebookContinue = withContinueProvider<FacebookItem, string>({
     },
     body: {
       key: 'tdw_continue_facebook_empty_body',
-      text: "We couldn't find a Page you manage, or Tadween wasn't given access to it. Reconnect and select all your Pages and businesses when Facebook asks.",
+      text: "We couldn't find a Page you manage, or tidlly wasn't given access to it. Reconnect and select all your Pages and businesses when Facebook asks.",
     },
     helpUrl: 'https://www.facebook.com/help/405094243235242',
     helpLabel: {

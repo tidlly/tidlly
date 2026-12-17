@@ -1,4 +1,4 @@
-// The networks Tadween publishes to, as facts that don't change with the language.
+// The networks tidlly publishes to, as facts that don't change with the language.
 // Every number here comes from the app's provider code, so the site never promises more
 // than the app does:
 //   limit    → maxLength() in libraries/nestjs-libraries/src/integrations/social/<provider>.provider.ts
@@ -36,7 +36,7 @@ export interface ChannelFacts {
 
 const P = (slug: string) => `/channels/${slug}.png`;
 
-/** The networks with their own page under /channels: the five Tadween focuses on, as equals
+/** The networks with their own page under /channels: the five tidlly focuses on, as equals
     in alphabetical order (LinkedIn profile and company pages are two pages). Every `related`
     slug must be one of these (lib/redirects.ts checks). */
 export const CHANNELS: ChannelFacts[] = [

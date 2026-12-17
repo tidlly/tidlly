@@ -4,7 +4,7 @@ import { AdminPlansPage } from '@gitroom/frontend/components/tadween/admin/admin
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'Tadween Admin Plans',
+  title: 'tidlly Admin Plans',
   description: '',
 };
 

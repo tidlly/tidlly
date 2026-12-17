@@ -44,7 +44,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
       q: t('tdw_ref_faq_how_q', 'How does Invite & earn work?'),
       a: t(
         'tdw_ref_faq_how_a',
-        'Share your link. When someone signs up with it and pays for Tadween, you earn {{rate}}% of what they pay for {{months}} months, counted from their first payment.',
+        'Share your link. When someone signs up with it and pays for tidlly, you earn {{rate}}% of what they pay for {{months}} months, counted from their first payment.',
         { rate: terms.tiers[0]?.rate ?? terms.rate, months: terms.months }
       ),
     },
@@ -93,7 +93,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
         terms.multiplier && terms.minimum
           ? t(
               'tdw_ref_faq_paid_a',
-              'Each commission is held for {{days}} days after the payment. Then it goes to your Tadween balance at {{x}}×, and we take it off your next invoices automatically. If you choose cash instead, we send it once a month when you have at least {{min}} ready.',
+              'Each commission is held for {{days}} days after the payment. Then it goes to your tidlly balance at {{x}}×, and we take it off your next invoices automatically. If you choose cash instead, we send it once a month when you have at least {{min}} ready.',
               { days: terms.holdDays, x: terms.multiplier, min: terms.minimum }
             )
           : t('tdw_ref_faq_paid_a_short', 'Each commission is held for {{days}} days after the payment.', {
@@ -129,7 +129,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
       q: t('tdw_ref_faq_ads_q', 'Can I promote my link with ads?'),
       a: t(
         'tdw_ref_faq_ads_a',
-        "Yes. Start paid or sponsored posts with \"Ad\" (إعلان), and don't bid on the Tadween name in search ads. Coupon and deal sites aren't allowed.",
+        "Yes. Start paid or sponsored posts with \"Ad\" (إعلان), and don't bid on the tidlly name in search ads. Coupon and deal sites aren't allowed.",
         { interpolation: { escapeValue: false } }
       ),
     },
@@ -171,10 +171,10 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
 
 // The files in apps/frontend/public/tadween/brand, with their sizes in bytes
 const BRAND_FILES = [
-  { file: 'tadween-logo.svg', bytes: 677, dark: false },
-  { file: 'tadween-logo-white.svg', bytes: 677, dark: true },
-  { file: 'tadween-mark.svg', bytes: 483, dark: false },
-  { file: 'tadween-mark.png', bytes: 9956, dark: false },
+  { file: 'tidlly-logo.svg', bytes: 9222, dark: false },
+  { file: 'tidlly-logo-white.svg', bytes: 9222, dark: true },
+  { file: 'tidlly-mark.svg', bytes: 5561, dark: false },
+  { file: 'tidlly-mark.png', bytes: 12268, dark: false },
 ];
 
 const kb = (bytes: number) => `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -184,10 +184,10 @@ export const InviteResources: FC = () => {
   const { supportUrl, supportEmail } = useBrandLinks();
   const support = supportUrl || (supportEmail ? `mailto:${supportEmail}` : '');
   const names: Record<string, string> = {
-    'tadween-logo.svg': t('tdw_ref_res_logo', 'Logo'),
-    'tadween-logo-white.svg': t('tdw_ref_res_logo_white', 'Logo for dark backgrounds'),
-    'tadween-mark.svg': t('tdw_ref_res_mark', 'App icon'),
-    'tadween-mark.png': t('tdw_ref_res_mark_png', 'App icon (PNG, 180 px)'),
+    'tidlly-logo.svg': t('tdw_ref_res_logo', 'Logo'),
+    'tidlly-logo-white.svg': t('tdw_ref_res_logo_white', 'Logo for dark backgrounds'),
+    'tidlly-mark.svg': t('tdw_ref_res_mark', 'App icon'),
+    'tidlly-mark.png': t('tdw_ref_res_mark_png', 'App icon (PNG, 180 px)'),
   };
   return (
     <section className="tdw-ref-panel tdw-ref-res" aria-labelledby="tdw-ref-res-title">
@@ -196,7 +196,7 @@ export const InviteResources: FC = () => {
           {t('tdw_ref_res_title', 'Brand logos')}
         </h3>
         <p className="tdw-ref-panel-desc">
-          {t('tdw_ref_res_desc', 'Use these when you post or write about Tadween.')}
+          {t('tdw_ref_res_desc', 'Use these when you post or write about tidlly.')}
         </p>
         {support ? (
           <p className="tdw-ref-panel-desc">

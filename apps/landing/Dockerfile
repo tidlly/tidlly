@@ -1,4 +1,4 @@
-# Tadween marketing site. Build from the repository root:
+# tidlly marketing site. Build from the repository root:
 #   docker build -f apps/landing/Dockerfile -t tadween-landing \
 #     --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
 #     --build-arg NEXT_PUBLIC_SITE_URL=https://example.com .
@@ -32,7 +32,7 @@ ARG NEXT_PUBLIC_LEGAL_HOSTING_PROVIDER
 ARG NEXT_PUBLIC_LEGAL_ANALYTICS
 ARG NEXT_PUBLIC_GTM_ID
 ARG NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN
-# Tadween Partners: the /partners page and its links, and the ?ref= cookie shared with the app.
+# tidlly Partners: the /partners page and its links, and the ?ref= cookie shared with the app.
 ARG NEXT_PUBLIC_REFERRAL_PROGRAM
 ARG NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN
 ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=1

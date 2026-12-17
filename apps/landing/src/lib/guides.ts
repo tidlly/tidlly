@@ -235,7 +235,7 @@ export const GUIDES: GuideFacts[] = [
     ],
   },
   // Analytics and Saudi businesses (Arabic), free schedulers with AI (English). Facts about other
-  // tools are the /compare pages' and their own sites'; Tadween's analytics periods follow the app.
+  // tools are the /compare pages' and their own sites'; tidlly's analytics periods follow the app.
   {
     slug: 'choose-social-media-analytics-tool',
     lang: 'ar',
@@ -335,5 +335,5 @@ export const GUIDES: GuideFacts[] = [
 export const guideBySlug = (slug: string) => GUIDES.find((g) => g.slug === slug);
 export const guidesIn = (lang: Lang) => GUIDES.filter((g) => g.lang === lang);
 /** A guide's title or heading with the year of its last update, as in "… (2026)", before a
-    title's " | Tadween". The year follows `updated`, so it moves when the guide is checked again. */
+    title's " | tidlly". The year follows `updated`, so it moves when the guide is checked again. */
 export const withYear = (text: string, g: GuideFacts) => text.replace(/( \| [^|]+)?$/, ` (${g.updated.slice(0, 4)})$1`);

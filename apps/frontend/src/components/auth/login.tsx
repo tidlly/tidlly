@@ -126,7 +126,7 @@ export function Login() {
           </p>
         ) : registrationMode === 'closed' ? null : (
           <AuthSwitch
-            prompt={t('tdw_auth_new_here', 'New to Tadween?')}
+            prompt={t('tdw_auth_new_here', 'New to tidlly?')}
             href="/auth"
             action={t('tdw_auth_create_account', 'Create an account')}
           />

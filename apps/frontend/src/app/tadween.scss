@@ -67,28 +67,29 @@
   }
 
   .light {
-    --tdw-background: #f5f5f7;
+    --tdw-background: #faf4e8;
     --tdw-card: #ffffff;
     --tdw-popover: #ffffff;
-    --tdw-muted: #ebebef;
-    --tdw-accent: #f0f0f3;
-    --tdw-foreground: #1d1d1f;
-    --tdw-muted-foreground: #68686e;
-    --tdw-border: #e2e2e7;
-    --tdw-input: #8a8a90;
-    --tdw-primary: #0b7062;
-    --tdw-primary-strong: #0b7062; // fills that carry white text
-    --tdw-primary-soft: #e2f3ef;
-    --tdw-on-primary: #ffffff;
+    --tdw-muted: #f1e9da;
+    --tdw-accent: #f5eee2;
+    --tdw-foreground: #082527;
+    --tdw-muted-foreground: #566b6c;
+    --tdw-border: #e7dcc8;
+    --tdw-input: #8b9898;
+    --tdw-primary: #0e3b3f;
+    --tdw-primary-strong: #0e3b3f; // fills that carry white text
+    --tdw-primary-soft: #f2e3c6;
+    --tdw-on-primary: #f2e3c6;
     --tdw-smart: #94580a;
     --tdw-smart-strong: #94580a;
     --tdw-smart-soft: #fbf1de;
     --tdw-success: #1d7a3c;
     --tdw-warning: #b54708;
     --tdw-destructive: #cc1f2f;
-    --tdw-ring: #0b7062;
+    --tdw-ring: #0e3b3f;
+    --tdw-brand-logo: #0e3b3f; // tidlly logo: deep teal
     --tdw-scrim: rgba(0, 0, 0, 0.32);
-    --tdw-material: rgba(255, 255, 255, 0.72);
+    --tdw-material: rgba(250, 244, 232, 0.72);
     --tdw-shadow-sm: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
     --tdw-shadow-md: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.08);
     --tdw-shadow-lg: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 16px 48px rgba(0, 0, 0, 0.14);
@@ -104,7 +105,7 @@
     --new-textItemFocused: var(--tdw-primary);
     --new-textItemBlur: var(--tdw-muted-foreground);
     --new-boxFocused: var(--tdw-primary-soft);
-    --new-textColor: 29 29 31;
+    --new-textColor: 8 37 39;
     --new-blockSeparator: var(--tdw-border);
     --new-btn-simple: var(--tdw-muted);
     --new-btn-text: var(--tdw-foreground);
@@ -135,39 +136,40 @@
     --color-custom4: var(--tdw-primary);
     --color-custom7: var(--tdw-primary);
     --color-custom11: var(--tdw-primary);
-    --color-custom12: #a7d9cf;
-    --color-custom28: #6cbfae;
-    --color-custom29: #0b3f37;
+    --color-custom12: #bfd3d2;
+    --color-custom28: #5e8a8c;
+    --color-custom29: #0e3b3f;
     --color-custom30: var(--tdw-border);
-    --color-custom41: #bfe6dd;
+    --color-custom41: #d5e2e1;
     --color-custom45: var(--tdw-primary);
-    --color-custom50: #0b3f37;
+    --color-custom50: #0e3b3f;
     --color-custom51: var(--tdw-primary);
   }
 
   .dark {
-    --tdw-background: #0b0b0c;
-    --tdw-card: #161618;
-    --tdw-popover: #1c1c1f;
-    --tdw-muted: #232326;
-    --tdw-accent: #1c1c1f;
-    --tdw-foreground: #f5f5f7;
-    --tdw-muted-foreground: #a0a0a7;
-    --tdw-border: #2a2a2e;
-    --tdw-input: #6a6a72;
-    --tdw-primary: #3fcfb4; // text, links, rings, selected states
-    --tdw-primary-strong: #0b7062; // fills with white text (6:1); the light teal fails white
-    --tdw-primary-soft: #0f2c27;
-    --tdw-on-primary: #03231d;
+    --tdw-background: #061a1c;
+    --tdw-card: #0b2629;
+    --tdw-popover: #0e2c2f;
+    --tdw-muted: #123235;
+    --tdw-accent: #0e2c2f;
+    --tdw-foreground: #faf4e8;
+    --tdw-muted-foreground: #9fb4b3;
+    --tdw-border: #1a3c3f;
+    --tdw-input: #5f7b7c;
+    --tdw-primary: #f2e3c6; // text, links, rings, selected states
+    --tdw-primary-strong: #1f5a5e; // fills that carry white text
+    --tdw-primary-soft: #16393c;
+    --tdw-on-primary: #082527;
     --tdw-smart: #f2b54a;
     --tdw-smart-strong: #94580a;
     --tdw-smart-soft: #2b2109;
     --tdw-success: #5bd47f;
     --tdw-warning: #ff9f5a;
     --tdw-destructive: #ff6b6b;
-    --tdw-ring: #3fcfb4;
+    --tdw-ring: #f2e3c6;
+    --tdw-brand-logo: #f2e3c6; // tidlly logo: sand
     --tdw-scrim: rgba(0, 0, 0, 0.56);
-    --tdw-material: rgba(22, 22, 24, 0.72);
+    --tdw-material: rgba(11, 38, 41, 0.72);
     --tdw-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5);
     --tdw-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 16px rgba(0, 0, 0, 0.6);
     --tdw-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.7);
@@ -182,7 +184,7 @@
     --new-textItemFocused: var(--tdw-primary);
     --new-textItemBlur: var(--tdw-muted-foreground);
     --new-boxFocused: var(--tdw-primary-soft);
-    --new-textColor: 245 245 247;
+    --new-textColor: 250 244 232;
     --new-blockSeparator: var(--tdw-border);
     --new-btn-simple: var(--tdw-muted);
     --new-btn-text: var(--tdw-foreground);
@@ -193,8 +195,8 @@
     --new-table-header: var(--tdw-accent);
     --new-table-text: var(--tdw-muted-foreground);
     --new-table-text-focused: var(--tdw-primary);
-    --new-small-strips: #141416;
-    --new-big-strips: #111113;
+    --new-small-strips: #0a2224;
+    --new-big-strips: #08201f;
     --new-col-color: var(--tdw-muted);
     --new-menu-dots: var(--tdw-muted-foreground);
     --new-menu-hover: var(--tdw-foreground);
@@ -213,13 +215,13 @@
     --color-custom4: var(--tdw-primary);
     --color-custom7: var(--tdw-primary);
     --color-custom11: var(--tdw-primary);
-    --color-custom12: #8fd9c9;
-    --color-custom28: #6cbfae;
-    --color-custom29: #0f2c27;
+    --color-custom12: #c9d9d8;
+    --color-custom28: #5e8a8c;
+    --color-custom29: #16393c;
     --color-custom30: var(--tdw-primary-strong);
-    --color-custom41: #bfe6dd;
+    --color-custom41: #d5e2e1;
     --color-custom45: var(--tdw-primary);
-    --color-custom50: #0f2c27;
+    --color-custom50: #16393c;
     --color-custom51: var(--tdw-primary);
   }
 }
@@ -275,14 +277,14 @@ body {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
-// Arabic pages use the same stack as English ones (.tdw-font below). Geist comes
+// Arabic pages use the same stack as English ones (.tdw-font below). DM Sans comes
 // first and has no Arabic glyphs, so Arabic letters fall through to
 // --font-arabic (loaded with its Arabic subset only) while Latin words and
-// digits inside Arabic text stay on Geist. Arabic inside English UI gets the
+// digits inside Arabic text stay on DM Sans. Arabic inside English UI gets the
 // same fallback. Form controls inherit it (Tailwind preflight).
 html[dir='rtl'] body,
 html[lang='ar'] body {
-  font-family: 'Geist', var(--font-arabic), var(--font-geist), system-ui, sans-serif;
+  font-family: 'DM Sans', var(--font-arabic), var(--font-ui), system-ui, sans-serif;
 }
 
 // Postiz removes every outline (`body * { outline: none !important }`).
@@ -324,7 +326,7 @@ body button:not(:disabled):active {
 // Typeface: the variables come from app/fonts.ts on <body class="tdw-font …">
 body.tdw-font,
 .tdw-font {
-  font-family: 'Geist', var(--font-arabic), var(--font-geist), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'DM Sans', var(--font-arabic), var(--font-ui), system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
 // ── Calendar post chip (launches/calendar.tsx → CalendarItem) ─────────────

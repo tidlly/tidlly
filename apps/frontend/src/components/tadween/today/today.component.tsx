@@ -272,7 +272,7 @@ const FirstRun: FC<{
     {
       done: hasScheduled,
       title: t('today_first_schedule', 'Schedule it'),
-      body: t('today_first_schedule_body', 'Pick a time and Tadween posts it for you.'),
+      body: t('today_first_schedule_body', 'Pick a time and tidlly posts it for you.'),
       action: t('today_create_post', 'Create post'),
       onClick: onCreate,
     },

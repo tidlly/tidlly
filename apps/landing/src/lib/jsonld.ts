@@ -16,8 +16,9 @@ export function organization(t: Dict) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: 'Tadween',
-    alternateName: 'تدوين',
+    name: 'tidlly',
+    // the brand's former name, in English and Arabic, so search engines tie it to tidlly
+    alternateName: ['Tadween', 'تدوين'],
     url: SITE_URL,
     logo: `${SITE_URL}/apple-icon.png`,
     description: t.meta.organization,
@@ -41,14 +42,14 @@ export function organization(t: Dict) {
   };
 }
 
-/** The site itself, so search engines tie tadween.app and the Arabic name to the brand. */
+/** The site itself, so search engines tie the site's host and the former names (Tadween, تدوين) to tidlly. */
 export function website() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
-    name: 'Tadween',
-    alternateName: ['تدوين', new URL(SITE_URL).host],
+    name: 'tidlly',
+    alternateName: ['Tadween', 'تدوين', new URL(SITE_URL).host],
     url: siteUrl('/'),
     inLanguage: ['en', 'ar'],
     publisher: { '@id': ORG_ID },
@@ -64,8 +65,9 @@ export function softwareApplication(t: Dict) {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
-    name: 'Tadween',
-    alternateName: 'تدوين',
+    name: 'tidlly',
+    // the brand's former name, in English and Arabic, so search engines tie it to tidlly
+    alternateName: ['Tadween', 'تدوين'],
     url: siteUrl('/'),
     description: t.meta.description,
     applicationCategory: 'BusinessApplication',
@@ -134,8 +136,8 @@ export function article({ path, headline, description, lang, published, updated,
     mainEntityOfPage: siteUrl(path),
     image: siteUrl(image),
     // The page's Organization node has the full details; these name it by @id.
-    author: author ? { '@type': 'Person', name: author.name, url: siteUrl(author.path) } : { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
-    publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'Tadween', url: SITE_URL },
+    author: author ? { '@type': 'Person', name: author.name, url: siteUrl(author.path) } : { '@type': 'Organization', '@id': ORG_ID, name: 'tidlly', url: SITE_URL },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'tidlly', url: SITE_URL },
   };
 }
 

@@ -139,7 +139,7 @@ export class EmailService {
       .catch(() => ({} as { instanceName?: string }));
     const appUrl = process.env.FRONTEND_URL || '';
     return {
-      name: branding.instanceName || process.env.EMAIL_FROM_NAME || 'Tadween',
+      name: branding.instanceName || process.env.EMAIL_FROM_NAME || 'tidlly',
       appUrl,
       logoUrl: process.env.EMAIL_LOGO_URL || `${appUrl}/favicon.png`,
       supportEmail: await this.supportEmail(),

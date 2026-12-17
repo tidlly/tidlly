@@ -106,7 +106,7 @@ export const PostTopBar: FC<{ share: boolean }> = ({ share }) => {
   const t = useT();
   const user = useUser();
   const { data: settings } = useInstanceSettings();
-  const brand = settings?.branding?.instanceName || 'Tadween';
+  const brand = settings?.branding?.instanceName || 'tidlly';
   const { i18n } = useTranslation();
   // The server shares one i18next instance, so the language is read after mount.
   const [language, setLanguage] = useState('');
