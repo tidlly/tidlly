@@ -1,11 +1,29 @@
 import { SentryComponent } from '@gitroom/frontend/components/layout/sentry.component';
 
 export const dynamic = 'force-dynamic';
+
+// Link previews for studio links (the same cover as the landing home card):
+// the wordmark, the headline and the calendar screen, 1200x630.
+export async function generateMetadata(): Promise<Metadata> {
+  let metadataBase: URL | undefined;
+  try {
+    metadataBase = new URL(process.env.FRONTEND_URL || '');
+  } catch {
+    metadataBase = undefined;
+  }
+  const image = { url: '/og-cover.png', width: 1200, height: 630, alt: 'tidlly' };
+  return {
+    metadataBase,
+    openGraph: { type: 'website', siteName: 'tidlly', images: [image] },
+    twitter: { card: 'summary_large_image', images: [image.url] },
+  };
+}
 import '../global.scss';
 import 'react-tooltip/dist/react-tooltip.css';
 import '@copilotkit/react-ui/styles.css';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
+import type { Metadata } from 'next';
 import { tadweenFont as jakartaSans } from '@gitroom/frontend/app/fonts';
 import PlausibleProvider from 'next-plausible';
 import clsx from 'clsx';

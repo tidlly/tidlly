@@ -29,11 +29,12 @@ const W_X = 663.48;
 const W_Y = 10.39;
 const W_W = 1789.45;
 const W_H = 782.62;
-/** The brand guide's smallest logo width; anything smaller shows the icon alone. */
-const MIN_W = 160;
+/** The header logo's width. The guide's 160px read too tall in the bar (the swash), so the
+    site draws it at 112px; small phones still show the icon alone. */
+const MIN_W = 112;
 
 /** The app icon: the deep-teal tile with the sand icon. It carries its own ground, so it looks
-    the same in both themes. Used where the logo is small (under 160px wide). */
+    the same in both themes. Used where the logo is small. */
 export function LogoMark({ size = 30 }: { size?: number }) {
   return (
     <svg className="pz-mark" width={size} height={size} viewBox="0 0 148.49 148.48" aria-hidden="true">
@@ -56,15 +57,15 @@ export function Wordmark({ height = 28, label = 'tidlly', className }: { height?
 }
 
 /** The tidlly wordmark in the brand colour of the theme: deep teal in light, sand in dark
-    (landing.css, "Logo"). It is never drawn narrower than 160px; `size` is kept for callers and
-    only makes it larger (size 30 gives the 160px minimum). Where the bar has no room for 160px
+    (landing.css, "Logo"). It is never drawn narrower than 112px; `size` is kept for callers and
+    only makes it larger (size 30 gives the 112px minimum). Where the bar has no room for it
     (small phones), landing.css swaps in the t icon alone; the two never show together. `arabic` is still
     accepted: the name is written tidlly in Latin letters on both sites, so there is no second,
     Arabic word any more. */
 export function Logo({ size = 30, href, label, className }: { size?: number; href?: string; label?: string; arabic?: boolean; className?: string }) {
   const width = Math.max(MIN_W, Math.round((size * MIN_W) / 30));
   const height = Math.round((width * W_H * 100) / W_W) / 100;
-  // the icon alone (small phones): the height it had in the 160px horizontal lockup, about 40px
+  // the icon alone (small phones): a quarter of the wordmark's width
   const iconH = Math.round((width * 609.8) / 2452.93);
   const inner = (
     <>
