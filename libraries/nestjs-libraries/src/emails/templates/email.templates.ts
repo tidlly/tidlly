@@ -79,6 +79,11 @@ interface Format {
   plan: (name?: string) => string;
 }
 
+// tidlly's t icon already shows the name, and the brand never sets the icon beside the word
+// "tidlly" (the wordmark has its own t). So the header shows the icon alone for tidlly, and the
+// icon plus the name only for an instance with another name.
+const ownBrand = (brand: EmailBrand) => brand.name.trim().toLowerCase() === 'tidlly';
+
 const formatFor = (t: EmailStrings, brand: EmailBrand): Format => ({
   // Arabic spells the currency out ("39.00 دولار أمريكي"): a symbol next to
   // the number reorders badly in right-to-left text
@@ -800,7 +805,7 @@ const layout = (
 <tr><td class="pad" style="padding:0 8px 20px;text-align:${align};">
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" align="${align}"><tr>
 <td style="vertical-align:middle;"><a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.logoUrl)}" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px;width:36px;height:36px;"></a></td>
-<td class="fg" style="vertical-align:middle;padding:0 10px;font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:-0.3px;color:${C.fg};">${esc(brand.name)}</td>
+${ownBrand(brand) ? '' : `<td class="fg" style="vertical-align:middle;padding:0 10px;font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:-0.3px;color:${C.fg};">${esc(brand.name)}</td>`}
 </tr></table>
 </td></tr>
 <tr><td class="card card-pad" style="background:${C.card};border:1px solid ${C.border};border-radius:14px;padding:36px 40px;text-align:${align};">

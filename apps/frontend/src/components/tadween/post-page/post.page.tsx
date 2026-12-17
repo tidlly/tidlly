@@ -10,7 +10,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Logo, LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { useTranslation } from 'react-i18next';
 import { PreviewCommentsProvider } from '@gitroom/frontend/components/preview/preview.comments.context';
 import { CopyClient } from '@gitroom/frontend/components/preview/copy.client';
@@ -107,6 +107,8 @@ export const PostTopBar: FC<{ share: boolean }> = ({ share }) => {
   const user = useUser();
   const { data: settings } = useInstanceSettings();
   const brand = settings?.branding?.instanceName || 'tidlly';
+  // tidlly's own name is drawn as the wordmark, never as the icon plus text.
+  const ownBrand = brand.trim().toLowerCase() === 'tidlly';
   const { i18n } = useTranslation();
   // The server shares one i18next instance, so the language is read after mount.
   const [language, setLanguage] = useState('');
@@ -120,8 +122,19 @@ export const PostTopBar: FC<{ share: boolean }> = ({ share }) => {
     <header className="tdw-pp-top">
       <div className="tdw-pp-top-in">
         <Link href="/" className="tdw-pp-brand" aria-label={brand}>
-          <Logo />
-          <span className="tdw-pp-brand-name">{brand}</span>
+          {ownBrand ? (
+            <>
+              <span className="tdw-pp-brand-icon">
+                <Logo />
+              </span>
+              <LogoHorizontal className="tdw-pp-brand-word" />
+            </>
+          ) : (
+            <>
+              <Logo />
+              <span className="tdw-pp-brand-name">{brand}</span>
+            </>
+          )}
         </Link>
         <div className="tdw-pp-top-actions">
           {share && (

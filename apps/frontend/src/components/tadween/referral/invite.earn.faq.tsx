@@ -171,8 +171,8 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
 
 // The files in apps/frontend/public/tadween/brand, with their sizes in bytes
 const BRAND_FILES = [
-  { file: 'tidlly-logo.svg', bytes: 9222, dark: false },
-  { file: 'tidlly-logo-white.svg', bytes: 9222, dark: true },
+  { file: 'tidlly-logo.svg', bytes: 5734, dark: false },
+  { file: 'tidlly-logo-white.svg', bytes: 5734, dark: true },
   { file: 'tidlly-mark.svg', bytes: 5561, dark: false },
   { file: 'tidlly-mark.png', bytes: 12268, dark: false },
 ];

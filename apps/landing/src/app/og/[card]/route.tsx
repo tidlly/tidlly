@@ -63,15 +63,15 @@ export async function GET(_req: Request, { params }: { params: Promise<{ card: s
           : post
             ? post.og
             : PAGES[card];
-  // the horizontal tidlly logo in deep teal (public/logo-horizontal.svg, viewBox 2452.93 × 793.01)
-  const logo = await asset('logo-horizontal.svg', 'image/svg+xml');
+  // the tidlly wordmark in deep teal (public/logo-wordmark.svg, viewBox 1789.45 × 782.62)
+  const logo = await asset('logo-wordmark.svg', 'image/svg+xml');
   const icon = channel ? await asset(channel.icon.replace(/^\//, ''), 'image/png') : null;
 
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: 72, background: '#FAF4E8', color: '#082527', fontFamily: 'sans-serif' }}>
         <div style={{ display: 'flex', alignItems: 'center' }}>
-          <img src={logo} width={223} height={72} />
+          <img src={logo} width={220} height={96} />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 900 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>

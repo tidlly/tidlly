@@ -107,10 +107,15 @@ $adm-desktop: '(min-width: 1026px)';
   line-height: 1.25;
 }
 
-.adm-brand-name {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+// The wordmark shows while the sidebar is open; the collapsed rail shows the
+// t icon alone. The two are never shown together.
+.adm-brand > svg:first-child {
+  display: none;
+}
+
+.adm-brand-word {
+  display: block;
+  margin-bottom: 2px;
 }
 
 .adm-brand-sub {
@@ -247,6 +252,10 @@ html[dir='rtl'] .adm-flip {
 
     .adm-brand {
       flex: none;
+    }
+
+    .adm-brand > svg:first-child {
+      display: block;
     }
 
     .adm-nav-item {

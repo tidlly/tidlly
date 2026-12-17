@@ -19,7 +19,7 @@ import { JsonLd } from './JsonLd';
 import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
-import { LogoMark } from './Logo';
+import { LogoMark, Wordmark } from './Logo';
 import { PricingTable } from './PricingTable';
 import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons } from './sections';
 import { Shot } from './Shot';
@@ -1710,8 +1710,7 @@ export async function CompareIndexPage({ t }: { t: Dict }) {
                 <tr className="is-us">
                   <th scope="row">
                     <a className="pz-glance-tool" href={localePath(t.lang, PATHS.pricing)}>
-                      <img src="/logo.svg" width={28} height={28} alt="" />
-                      {g.us.name}
+                      <Wordmark height={34} label={g.us.name} />
                     </a>
                   </th>
                   <td>{freeChannels ? g.us.free.replace('{n}', fmt.format(freeChannels)) : g.us.freeNo}</td>
@@ -2111,8 +2110,7 @@ function PostCover({ t, b, post }: { t: Dict; b: PostsDict; post: PostFacts }) {
   return (
     <div className={cx('pz-cover', `is-${post.cover}`)} aria-hidden="true">
       <span className="pz-cover-brand">
-        <LogoMark size={26} />
-        {t.nav.crumbHome}
+        <Wordmark className="pz-cover-word" label={t.nav.crumbHome} />
       </span>
       <span className="pz-cover-kind">{b.page.kinds[post.kind]}</span>
       <strong className="pz-cover-words">{b.items[post.slug].cover}</strong>

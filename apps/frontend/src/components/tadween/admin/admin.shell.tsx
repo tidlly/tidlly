@@ -11,7 +11,7 @@ import { usePathname } from 'next/navigation';
 import useCookie from 'react-use-cookie';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Logo, LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
 import { AccountMenu } from '@gitroom/frontend/components/tadween/shell/account.menu';
 import {
   cx,
@@ -147,7 +147,7 @@ export const AdminShell: FC<{ children: ReactNode }> = ({ children }) => {
           <Link href="/admin" className="adm-brand no-underline">
             <Logo />
             <span className="adm-label adm-brand-text">
-              <span className="adm-brand-name">tidlly</span>
+              <LogoHorizontal className="adm-brand-word" />
               <span className="adm-brand-sub">{t('tdw_admin_console', 'Admin console')}</span>
             </span>
           </Link>

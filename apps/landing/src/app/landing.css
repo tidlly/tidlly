@@ -107,19 +107,17 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .is-open > .pz-acc-h .pz-acc-chev { transform: rotate(180deg); }
 .pz-acc-body { padding: 0 24px 22px; font-size: 16px; line-height: 26px; color: var(--muted-foreground); }
 
-/* Logo (components/Logo.tsx): the horizontal tidlly logo in the theme's brand colour, deep teal
-   in light and sand in dark (--brand-logo, tokens.css). The brand guide's smallest horizontal logo is
-   160px wide; below that only the icon shows (.pz-logo-compact, small phones). */
+/* Logo (components/Logo.tsx): the tidlly wordmark in the theme's brand colour, deep teal in light
+   and sand in dark (--brand-logo, tokens.css). The brand guide's smallest logo is 160px wide; below
+   that only the t icon shows (.pz-logo-compact, small phones). Never both at once. */
 .pz-logo { display: inline-flex; align-items: center; color: var(--brand-logo); text-decoration: none; }
 .pz-logo-full, .pz-logo-compact { display: block; flex: none; }
 .pz-logo-compact { display: none; }
 .pz-mark { display: block; flex: none; }
 
-/* ── Home intro lockup (components/HomeIntro.tsx) ────── */
-/* The icon fades in from 0.85 on ease.out (0–0.4s); the wordmark follows (below, "Home intro").
-   Every animation fills backwards only, so once it ends the logo is the static one. */
-.pz-intro-logo .pz-logo-icon { transform-box: fill-box; transform-origin: center; animation: pz-mark-tile 0.4s cubic-bezier(0.23, 1, 0.32, 1) backwards; }
-@keyframes pz-mark-tile { from { opacity: 0; transform: scale(0.85); } }
+/* ── Home intro logo (components/HomeIntro.tsx) ────── */
+/* The wordmark comes in on its own (below, "Home intro"). Every animation fills backwards only,
+   so once it ends the logo is the static one. */
 
 .pz-plan-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 10px; font-size: 15px; line-height: 22px; flex: 1; }
 .pz-plan-list li { display: flex; gap: 10px; align-items: flex-start; }
@@ -830,6 +828,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-glance-tool { display: inline-flex; align-items: center; gap: 10px; color: var(--foreground); font-weight: 600; text-decoration: none; }
 .pz-glance-tool:hover { color: var(--primary); }
 .pz-glance-tool > img { border-radius: 8px; }
+.pz-wordmark { display: block; flex: none; }
+.pz-glance-tool > .pz-wordmark { color: var(--brand-logo); }
 .pz-glance-tool .pz-tile-ic { width: 28px; height: 28px; border-radius: 8px; }
 .pz-glance-tool .pz-tile-ic img { width: 16px; height: 16px; border-radius: 3px; }
 .pz-inline-code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
@@ -1194,6 +1194,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-cover::after { content: ''; position: absolute; z-index: -1; inset-block-start: -45%; inset-inline-end: -15%; width: 70%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent); }
 .pz-cover-brand { grid-area: brand; display: inline-flex; align-items: center; gap: 0.5em; font-size: clamp(13px, 3.4cqi, 24px); font-weight: 600; letter-spacing: -0.02em; }
 .pz-cover-brand .pz-mark { width: 1.6em; height: 1.6em; }
+.pz-cover-brand .pz-cover-word { width: auto; height: 2.4em; }
 .pz-cover-kind { grid-area: kind; align-self: center; padding: 0.3em 0.9em; border-radius: var(--radius-full); background: rgba(255, 255, 255, 0.16); font-size: clamp(11px, 2.6cqi, 18px); font-weight: 600; }
 .pz-cover-words { grid-area: words; align-self: center; max-width: 11ch; font-size: clamp(28px, 11cqi, 104px); line-height: 0.98; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
 .is-ar .pz-cover-words { max-width: none; font-family: var(--font-arabic); line-height: 1.3; letter-spacing: 0; }
@@ -1375,18 +1376,18 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   to { opacity: 0.6; transform: scale(1); }
 }
 .pz-intro-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
-/* The bar's own lockup (160px wide), scaled up from its centre (about 300px wide on a phone,
+/* The bar's own wordmark (160px wide), scaled up from its centre (about 300px wide on a phone,
    470px on a desktop), so the glide lands on it exactly. Lengths inside it are divided by --k
    to keep their size on screen. */
 .pz-intro-logo { --k: 1.85; transform: scale(var(--k)); }
 @media (min-width: 640px) { .pz-intro-logo { --k: 2.45; } }
 @media (min-width: 1024px) { .pz-intro-logo { --k: 2.95; } }
-/* The wordmark comes in from the icon's side after it: 12px out of blur.icon, on ease.out. It is
-   a group inside the logo's SVG, so lengths are viewBox units: 160px on screen is 2452.93 units,
-   so 12px is about 184 units and 2px about 30, then divided by --k. The lockup is Latin and left
-   to right on both sites, so the word comes in from the same side in Arabic. */
-.pz-intro-logo .pz-logo-word { animation: pz-intro-word 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.35s both; }
-@keyframes pz-intro-word { from { opacity: 0; filter: blur(calc(30px / var(--k))); transform: translateX(calc(-184px / var(--k))); } }
+/* The wordmark comes in from the left: 12px out of a 2px blur, on ease.out. It is a group inside
+   the logo's SVG, so lengths are viewBox units: 160px on screen is 1789.45 units, so 12px is about
+   134 units and 2px about 22, then divided by --k. The wordmark is Latin and left to right on both
+   sites, so it comes in from the same side in Arabic. */
+.pz-intro-logo .pz-logo-word { animation: pz-intro-word 0.6s cubic-bezier(0.23, 1, 0.32, 1) 0.1s both; }
+@keyframes pz-intro-word { from { opacity: 0; filter: blur(calc(22px / var(--k))); transform: translateX(calc(-134px / var(--k))); } }
 /* The bar under the veil: its logo is where the lockup lands, and its other items come in after
    it, from 24px out of a 6px blur (mirrored right to left), as animate-ui.com's header does. */
 .intro-on .pz-nav .pz-logo { opacity: 0; }
