@@ -5,7 +5,7 @@
 // cash minimum, the friend's credits and trial), with the rules of
 // docs/tidlly/partners.md (what counts, self-referral, refunds, ads). One
 // question opens at a time. Resources: the Tadween logo files
-// (public/tadween/brand) to download. Styles: app/tidlly/referral.scss.
+// (public/tidlly/brand) to download. Styles: app/tidlly/referral.scss.
 import React, { FC, useState } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { cx, Icon } from '@gitroom/frontend/components/tidlly/ui';
@@ -169,7 +169,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
   );
 };
 
-// The files in apps/frontend/public/tadween/brand, with their sizes in bytes
+// The files in apps/frontend/public/tidlly/brand, with their sizes in bytes
 const BRAND_FILES = [
   { file: 'tidlly-logo.svg', bytes: 5734, dark: false },
   { file: 'tidlly-logo-white.svg', bytes: 5734, dark: true },
@@ -209,7 +209,7 @@ export const InviteResources: FC = () => {
       </header>
       <ul className="tdw-ref-files">
         {BRAND_FILES.map((f) => {
-          const src = `/tadween/brand/${f.file}`;
+          const src = `/tidlly/brand/${f.file}`;
           return (
             <li key={f.file} className="tdw-ref-file">
               <span className={cx('tdw-ref-file-thumb', f.dark && 'is-dark')} aria-hidden="true">

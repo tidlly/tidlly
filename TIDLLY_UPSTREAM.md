@@ -27,7 +27,7 @@ Design system and UI
 - `apps/frontend/src/app/tidlly/**` and `apps/frontend/src/app/tidlly.scss` (screen styles, `ui-kit.scss`, `consistency.scss`)
 - `apps/frontend/src/components/tidlly/ui/tidlly-ui.scss` (tokens; styles only apply inside `.tdw-ui`, wrap screens in `<TidllyScope>`)
 - `apps/frontend/src/app/colors.scss`, `global.scss`, `fonts.ts`, `apps/frontend/tailwind.config.cjs`
-- `apps/frontend/public/tadween/**`, `apps/frontend/public/icons/**` changes, logos, favicons
+- `apps/frontend/public/tidlly/**`, `apps/frontend/public/icons/**` changes, logos, favicons
 - Redesigned upstream screens that Tadween rewrote in place: `components/billing/**`, `components/new-launch/manage.modal.tsx`, `components/launches/information.component.tsx`, `components/layout/**`, `components/auth/login.tsx`, the calendar and the post modal
 - `.claude/skills/animate-ui/**` (the only animation library allowed is Animate UI)
 
