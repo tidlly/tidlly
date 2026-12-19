@@ -10,8 +10,8 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
   Button as TdwButton,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 const postUrlEmitter = new EventEmitter();
 
 export const MediaSettingsLayout = () => {
@@ -371,7 +371,7 @@ export const MediaComponentInner: FC<{
   }, [altText, newThumbnail, thumbnail, thumbnailTimestamp]);
 
   return (
-    <TadweenScope className="tdw-modal-form">
+    <TidllyScope className="tdw-modal-form">
       <div className="pz-field">
         <label htmlFor="media-alt-text" className="pz-label">
           {t('tdw_alt_text', 'Alt text (for accessibility)')}
@@ -496,6 +496,6 @@ export const MediaComponentInner: FC<{
           </TdwButton>
         </div>
       )}
-    </TadweenScope>
+    </TidllyScope>
   );
 };

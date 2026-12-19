@@ -15,10 +15,10 @@ import {
 import clsx from 'clsx';
 import { useShallow } from 'zustand/react/shallow';
 import { GlobalIcon } from '@gitroom/frontend/components/ui/icons';
-import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
-import { TadweenIcon } from '@gitroom/frontend/components/tadween/editor/icons';
-import { useEditorChecks } from '@gitroom/frontend/components/tadween/editor/checks';
-import { PHONE_QUERY } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
+import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
+import { TidllyIcon } from '@gitroom/frontend/components/tidlly/editor/icons';
+import { useEditorChecks } from '@gitroom/frontend/components/tidlly/editor/checks';
+import { PHONE_QUERY } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { hasPreview } from '@gitroom/frontend/components/new-launch/providers/show.all.providers';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
@@ -175,7 +175,7 @@ export const SelectCurrent: FC = () => {
                 current === integration.id && 'is-on'
               )}
             >
-              <TadweenChannelAvatar
+              <TidllyChannelAvatar
                 integration={integration}
                 size={26}
                 dot={
@@ -232,14 +232,14 @@ export const IsGlobal: FC<{ id: string }> = ({ id }) => {
       )}
       className="tdw-ch-dot is-custom"
     >
-      <TadweenIcon name="pencil" size={7} strokeWidth={3} />
+      <TidllyIcon name="pencil" size={7} strokeWidth={3} />
     </span>
   );
 };
 
 // While editing "All channels" the inspector previews one selected channel at
 // a time; with several selected, one avatar tab each picks which (styles:
-// .tdw-scope-strip.is-compact in app/tadween/editor.scss).
+// .tdw-scope-strip.is-compact in app/tidlly/editor.scss).
 export const SelectPreview: FC<{
   value?: string;
   onChange: (id: string) => void;
@@ -285,7 +285,7 @@ export const SelectPreview: FC<{
             shown.integration.id === integration.id && 'is-on'
           )}
         >
-          <TadweenChannelAvatar
+          <TidllyChannelAvatar
             integration={integration}
             size={26}
             dot={

@@ -7,13 +7,13 @@ import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/a
 import {
   PlansService,
   teamSeats,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
 import dayjs from 'dayjs';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { Organization, ShortLinkPreference, User } from '@prisma/client';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
-import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
+import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { AutopostService } from '@gitroom/nestjs-libraries/database/prisma/autopost/autopost.service';
 
 @Injectable()

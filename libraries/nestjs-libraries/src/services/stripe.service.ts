@@ -1,5 +1,5 @@
 import Stripe from 'stripe';
-import { placeholderEmailDomain } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { placeholderEmailDomain } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { BadRequestException } from '@nestjs/common';
 import { Organization, User } from '@prisma/client';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
@@ -8,7 +8,7 @@ import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
 import { groupBy } from 'lodash';
 import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
+import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
 import { aiCreditPacks } from '@gitroom/nestjs-libraries/openai/ai.config';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
@@ -28,7 +28,7 @@ import {
   EmailTemplate,
   EmailTemplateData,
 } from '@gitroom/nestjs-libraries/emails/templates/email.templates';
-import { stripeConfigured } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { stripeConfigured } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing');
 

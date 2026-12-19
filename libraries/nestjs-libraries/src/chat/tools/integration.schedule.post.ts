@@ -14,7 +14,7 @@ import {
   directoryUnsupportedMessage,
   isDirectoryProvider,
 } from '@gitroom/nestjs-libraries/chat/validation.schemas.helper';
-import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { POSTS_WIDGET_URI } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';

@@ -1,13 +1,13 @@
 name: Publish SDK
 
-# Publishes apps/sdk (@tadween/node) to npm with provenance.
+# Publishes apps/sdk (@tidlly/node) to npm with provenance.
 #
 #   - Push a tag `sdk-v1.0.1` (must match `version` in apps/sdk/package.json), or
 #   - run it by hand from the Actions tab; `dry_run` prints the tarball
 #     without publishing.
 #
 # Needs the repository secret NPM_TOKEN (npm automation / granular token with
-# publish rights on the @tadween scope).
+# publish rights on the @tidlly scope).
 
 on:
   push:

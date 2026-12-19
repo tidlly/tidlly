@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AdminPayoutsPage } from '@gitroom/frontend/components/tadween/admin/admin.payouts';
+import { AdminPayoutsPage } from '@gitroom/frontend/components/tidlly/admin/admin.payouts';
 
 export const dynamic = 'force-dynamic';
 

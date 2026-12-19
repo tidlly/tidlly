@@ -23,7 +23,7 @@ import {
   organizationId,
   postId as postIdSearchParam,
 } from '@gitroom/nestjs-libraries/temporal/temporal.search.attribute';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import {
   setHeartbeatDetails,
   withHeartbeat,

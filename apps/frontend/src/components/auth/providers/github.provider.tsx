@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { AuthProviderButton } from '@gitroom/frontend/components/tadween/auth/auth.parts';
+import { AuthProviderButton } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const GithubProvider = () => {
   const fetch = useFetch();

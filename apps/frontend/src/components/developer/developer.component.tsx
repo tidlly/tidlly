@@ -10,9 +10,9 @@ import {
   mediaLibrarySize,
 } from '@gitroom/frontend/components/media/media.component';
 import copy from 'copy-to-clipboard';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Button, Icon } from '@gitroom/frontend/components/tadween/ui';
+import { Button, Icon } from '@gitroom/frontend/components/tidlly/ui';
 
 // The server's reason when it refused a save (field validation answers with a
 // list of messages, each starting with the field's name)

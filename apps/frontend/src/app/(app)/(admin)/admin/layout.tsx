@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
-import { AdminLayoutComponent } from '@gitroom/frontend/components/tadween/admin/admin.layout';
+import { AdminLayoutComponent } from '@gitroom/frontend/components/tidlly/admin/admin.layout';
 
 export const dynamic = 'force-dynamic';
 

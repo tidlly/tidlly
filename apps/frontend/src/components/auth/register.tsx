@@ -21,7 +21,7 @@ import {
   AuthNotice,
   AuthSubmit,
   AuthSwitch,
-} from '@gitroom/frontend/components/tadween/auth/auth.parts';
+} from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { SIGNUP_EMAIL_KEY } from '@gitroom/frontend/components/auth/activate';
 type Inputs = {
   email: string;

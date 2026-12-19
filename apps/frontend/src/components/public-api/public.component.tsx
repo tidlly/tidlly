@@ -12,7 +12,7 @@ import { useDecisionModal } from '@gitroom/frontend/components/layout/new-modal'
 import { DeveloperComponent } from '@gitroom/frontend/components/developer/developer.component';
 import { McpClientIcon } from '@gitroom/frontend/components/public-api/mcp.client.icons';
 import clsx from 'clsx';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 
 // Remote clients can't set headers, they get a URL to paste (hint = where)
 export const remoteMcpClients = {

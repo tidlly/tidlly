@@ -1177,7 +1177,7 @@ const CompareCell = ({ text }: { text: string }) =>
   );
 
 /** One AI client's page, in the same order as the reference layout studied in
-    docs/tadween/ai-pages-postiz-breakdown.md: a hero with the client chatting to tidlly, the
+    docs/tidlly/ai-pages-postiz-breakdown.md: a hero with the client chatting to tidlly, the
     Connect and Ask cards with the numbered steps, the channel orbit, a comparison table, what it
     can do, the MCP server, example requests, every channel, the client beside its siblings,
     pricing, security and troubleshooting, questions (FAQPage data), related pages and the call
@@ -1648,7 +1648,7 @@ function comparePrices(t: Dict, pricing: Pricing) {
   const founderOpen = pricing.founder.open && pricing.founder.cap > 0 && pricing.plans.some((plan) => plan.founderPrice);
   const limit = (plan: PlanView, key: 'channels' | 'team') => plan.featureItems.find((f) => f.key === key)?.value ?? 0;
   // The cheapest tidlly plan with enough channels and people (team 0 = just you, -1 = unlimited).
-  const tadweenPlan = (size: CompareSize) =>
+  const tidllyPlan = (size: CompareSize) =>
     [...pricing.plans]
       .sort((a, b) => a.usd.monthly - b.usd.monthly)
       .find((plan) => {
@@ -1656,20 +1656,20 @@ function comparePrices(t: Dict, pricing: Pricing) {
         const seats = limit(plan, 'team');
         return (channels < 0 || channels >= size.channels) && (size.people < 0 ? seats < 0 : seats < 0 || Math.max(seats, 1) >= size.people);
       });
-  const tadween = (size: CompareSize) => {
-    const plan = tadweenPlan(size);
+  const tidlly = (size: CompareSize) => {
+    const plan = tidllyPlan(size);
     return !plan
       ? '—'
       : plan.founderPrice && founderOpen
-        ? fillAll(p.tadweenCell, { price: usd(plan.usd.monthly), plan: plan.name, regular: usd(plan.list.monthly), cap: fmt.format(pricing.founder.cap) })
-        : fillAll(p.tadweenCellRegular, { price: usd(plan.usd.monthly), plan: plan.name });
+        ? fillAll(p.tidllyCell, { price: usd(plan.usd.monthly), plan: plan.name, regular: usd(plan.list.monthly), cap: fmt.format(pricing.founder.cap) })
+        : fillAll(p.tidllyCellRegular, { price: usd(plan.usd.monthly), plan: plan.name });
   };
   const them = (facts: CompetitorFacts, size: CompareSize) => {
     const plan = theirPlan(facts, size);
     const total = plan?.monthlyTotals[size.channels];
     return !plan || total === undefined ? '—' : fillAll(p.themCell, { price: usd(total), plan: plan.name });
   };
-  return { founderOpen, tadween, them };
+  return { founderOpen, tidlly, them };
 }
 
 /** The /compare index: every tool in one table, tidlly first, with its free plan, trial,
@@ -1718,7 +1718,7 @@ export async function CompareIndexPage({ t }: { t: Dict }) {
                   <td>{g.us.arabic}</td>
                   <td>{g.us.mcp}</td>
                   <td>{g.us.approvals}</td>
-                  <td>{prices.tadween(size)}</td>
+                  <td>{prices.tidlly(size)}</td>
                 </tr>
                 {pages.map(({ x, href, copy }) => (
                   <tr key={x.slug}>
@@ -1846,7 +1846,7 @@ export async function ComparePage({ t, slug }: { t: Dict; slug: string }) {
           <SectionHead id="prices-title" start title={copy.pricing.title} sub={fill(copy.pricing.sub)} />
           <CompareTable
             head={p.pricingHead.map(fill)}
-            rows={COMPARE_SIZES.map((size, i) => ({ label: copy.pricing.sizes[i], cells: [prices.tadween(size), prices.them(facts, size)] }))}
+            rows={COMPARE_SIZES.map((size, i) => ({ label: copy.pricing.sizes[i], cells: [prices.tidlly(size), prices.them(facts, size)] }))}
           />
           <p className="pz-fine pz-aifine">
             {fill(copy.pricing.note)}

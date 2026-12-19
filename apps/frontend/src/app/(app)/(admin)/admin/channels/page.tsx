@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AdminChannelsPage } from '@gitroom/frontend/components/tadween/admin/admin.channels';
+import { AdminChannelsPage } from '@gitroom/frontend/components/tidlly/admin/admin.channels';
 
 export const dynamic = 'force-dynamic';
 

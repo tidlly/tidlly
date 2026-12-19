@@ -7,8 +7,8 @@ import SafeImage from '@gitroom/react/helpers/safe.image';
 import { useCopilotAction, useCopilotReadable } from '@copilotkit/react-core';
 import { useStateCallback } from '@gitroom/react/helpers/use.state.callback';
 import { timer } from '@gitroom/helpers/utils/timer';
-import { AiOnly } from '@gitroom/frontend/components/tadween/instance/ai.guard';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { AiOnly } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 
 // What the assistant can read and change in the channel picker; only mounted
 // when AI is available (AiOnly).
@@ -269,7 +269,7 @@ export const PickPlatforms: FC<{
                             : ''
                         )}
                       >
-                        <TadweenAvatarImage
+                        <TidllyAvatarImage
                           src={integration.picture}
                           name={integration.name}
                           className="rounded-full w-[32px] h-[32px]"
@@ -306,7 +306,7 @@ export const PickPlatforms: FC<{
                       >
                         <div className="flex items-center justify-center gap-[10px]">
                           <div className="relative">
-                            <TadweenAvatarImage
+                            <TidllyAvatarImage
                               src={integration.picture}
                               name={integration.name}
                               className="rounded-full w-[24px] h-[24px]"

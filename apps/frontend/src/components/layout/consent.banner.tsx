@@ -4,7 +4,7 @@ import { FC, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { getCookie } from 'react-use-cookie';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Button, Icon, TadweenScope } from '@gitroom/frontend/components/tadween/ui';
+import { Button, Icon, TidllyScope } from '@gitroom/frontend/components/tidlly/ui';
 import { CONSENT_COOKIE } from '@gitroom/helpers/utils/tracking.consent';
 import clsx from 'clsx';
 
@@ -230,7 +230,7 @@ export const ConsentBanner: FC = () => {
   const accepted =
     phase === 'bitten' || phase === 'toast' || phase === 'gone';
   return (
-    <TadweenScope>
+    <TidllyScope>
       <section
         ref={banner}
         className={clsx(
@@ -282,6 +282,6 @@ export const ConsentBanner: FC = () => {
           ) : null}
         </p>
       </section>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

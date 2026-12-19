@@ -5,13 +5,13 @@ import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
 import { useShallow } from 'zustand/react/shallow';
 import clsx from 'clsx';
 import { useClickOutside } from '@mantine/hooks';
-import { usePopupEscape } from '@gitroom/frontend/components/tadween/ui/overlays';
+import { usePopupEscape } from '@gitroom/frontend/components/tidlly/ui/overlays';
 import { capitalize } from 'lodash';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { hasLinks } from '@gitroom/helpers/utils/strip.links';
 import { countLength } from '@gitroom/helpers/utils/count.length';
-import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
-import { EditorCounterButton } from '@gitroom/frontend/components/tadween/editor/counter';
+import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
+import { EditorCounterButton } from '@gitroom/frontend/components/tidlly/editor/counter';
 
 export const InformationComponent: FC<{
   chars: Record<string, number>;
@@ -221,7 +221,7 @@ export const InformationComponent: FC<{
                       'is-over'
                   )}
                 >
-                  <TadweenChannelAvatar integration={p.integration} size={22} />
+                  <TidllyChannelAvatar integration={p.integration} size={22} />
                   <span className="tdw-limits-name">
                     {p.integration.name}{' '}
                     <span className="tdw-limits-net">

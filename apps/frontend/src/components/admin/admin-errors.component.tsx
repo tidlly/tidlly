@@ -9,7 +9,7 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { Button } from '@gitroom/react/form/button';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 interface ErrorRow {
   id: string;
@@ -326,7 +326,7 @@ export const AdminErrorsComponent: FC = () => {
       ) : error ? (
         <div className="text-red-400">Failed to load errors.</div>
       ) : !data || data.items.length === 0 ? (
-        <TadweenEmptyState
+        <TidllyEmptyState
           icon="alert"
           title="No errors found."
           body="Nothing failed for these filters. Clear them to see every error."

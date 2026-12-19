@@ -15,7 +15,7 @@ import {
   pricing,
   PricingInnerInterface,
 } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { useTadweenPricing } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useTidllyPricing } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 export const UserContext = createContext<
   | undefined
   | (User & {
@@ -34,11 +34,11 @@ export const UserContext = createContext<
       streakSince: string | null;
       // Super admin acting as themselves: no paywall or plan gates
       billingExempt?: boolean;
-    } & TadweenAccess)
+    } & TidllyAccess)
 >(undefined);
 
 // Tadween free launch (GET /user/self, additive)
-export interface TadweenAccess {
+export interface TidllyAccess {
   // Stripe keys set and payments switched on in /admin
   paymentsEnabled?: boolean;
   // created before the free plan started: full access, no plan needed
@@ -65,11 +65,11 @@ export const ContextWrapper: FC<{
     totalChannels: number;
     billingExempt?: boolean;
     impersonate?: boolean;
-  } & TadweenAccess;
+  } & TidllyAccess;
   children: ReactNode;
 }> = ({ user, children }) => {
   // Tadween: plan limits set in /admin overlay the static pricing map
-  const { pricing: plans } = useTadweenPricing();
+  const { pricing: plans } = useTidllyPricing();
   // Tadween: the app language is kept on the user, so emails speak it
   const fetch = useFetch();
   const settings = useTranslationSettings();

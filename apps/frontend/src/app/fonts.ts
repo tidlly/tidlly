@@ -1,7 +1,7 @@
 // tidlly typefaces (brand guide v1.0): DM Sans for the UI, IBM Plex Sans Arabic for Arabic,
 // Geist Mono kept for times and numbers. Bodoni Moda is the logo and landing-headline face;
 // the logo is outlined SVG, so the app does not load it. Exposed as CSS variables;
-// tadween.scss and the Tailwind config read them.
+// tidlly.scss and the Tailwind config read them.
 //
 // Every Arabic font-family in the app reads `--font-arabic`, so changing the Arabic face is
 // this one import. Only the `arabic` subset is loaded, so Latin text always stays on DM Sans.
@@ -19,6 +19,6 @@ const arabic = IBM_Plex_Sans_Arabic({
   display: 'swap',
 });
 
-export const tadweenFont = {
+export const tidllyFont = {
   className: `${ui.variable} ${geistMono.variable} ${arabic.variable} tdw-font`,
 };

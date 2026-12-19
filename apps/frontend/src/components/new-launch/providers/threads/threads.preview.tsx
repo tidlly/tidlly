@@ -5,7 +5,7 @@ import { textSlicer } from '@gitroom/helpers/utils/count.length';
 import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 import { FC } from 'react';
 import clsx from 'clsx';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 
 const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -138,7 +138,7 @@ export const ThreadsPreview: FC<{
           <div key={index} className="flex gap-[12px]">
             <div className="flex flex-col items-center w-[36px] flex-none">
               <div className="relative w-[36px] h-[36px]">
-                <TadweenAvatarImage
+                <TidllyAvatarImage
                   src={integration?.picture}
                   name={username}
                   className="w-[36px] h-[36px] rounded-full object-cover"

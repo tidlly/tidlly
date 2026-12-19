@@ -16,7 +16,7 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 export const Webhooks: FC = () => {
   const fetch = useFetch();
@@ -101,7 +101,7 @@ export const Webhooks: FC = () => {
             </div>
           )}
           {data && !data.length ? (
-            <TadweenEmptyState
+            <TidllyEmptyState
               size="sm"
               icon="webhook"
               className="tdw-empty-with-next"

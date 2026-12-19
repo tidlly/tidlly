@@ -52,7 +52,7 @@ import { ErrorsRepository } from '@gitroom/nestjs-libraries/database/prisma/erro
 import { ErrorsService } from '@gitroom/nestjs-libraries/database/prisma/errors/errors.service';
 import { AdminStatsRepository } from '@gitroom/nestjs-libraries/database/prisma/admin-stats/admin-stats.repository';
 import { AdminStatsService } from '@gitroom/nestjs-libraries/database/prisma/admin-stats/admin-stats.service';
-import { TADWEEN_DATABASE_PROVIDERS } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.providers';
+import { TIDLLY_DATABASE_PROVIDERS } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.providers';
 
 @Global()
 @Module({
@@ -114,7 +114,7 @@ import { TADWEEN_DATABASE_PROVIDERS } from '@gitroom/nestjs-libraries/database/p
     ErrorsService,
     AdminStatsRepository,
     AdminStatsService,
-    ...TADWEEN_DATABASE_PROVIDERS,
+    ...TIDLLY_DATABASE_PROVIDERS,
   ],
   get exports() {
     return this.providers;

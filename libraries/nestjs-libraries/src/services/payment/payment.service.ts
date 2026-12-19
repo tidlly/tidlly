@@ -3,8 +3,8 @@ import { PaymentProviderManager } from '@gitroom/nestjs-libraries/services/payme
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { PaymentPlatform } from '@gitroom/nestjs-libraries/services/payment/payment.provider.interface';
 import { BillingSubscribeDto } from '@gitroom/nestjs-libraries/dtos/billing/billing.subscribe.dto';
-import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 
 @Injectable()

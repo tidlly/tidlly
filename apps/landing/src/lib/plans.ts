@@ -66,7 +66,7 @@ const yearlyFrom = (monthly: number, pct: number) => (12 * Math.round(Math.round
 const NO_FOUNDER_OFFER: FounderOffer = { open: false, cap: 0, spotsLeft: null };
 
 /* Used only when the API isn't configured or can't be reached: the three plans the app seeds
-   (tadween.defaults.ts DEFAULT_PLANS) at their founder prices, with the spots left unknown.
+   (tidlly.defaults.ts DEFAULT_PLANS) at their founder prices, with the spots left unknown.
    The live prices are whatever Admin → Plans says. */
 const defaultPlan = (
   key: string,
@@ -127,7 +127,7 @@ function freePlanView(limits: { channels: number; members: number; aiCredits: nu
 export const DEFAULT_PRICING: Pricing = {
   yearlyDiscountPercent: DEFAULT_DISCOUNT,
   founder: { open: true, cap: 300, spotsLeft: null },
-  // The app's default free plan (tadween.defaults.ts DEFAULT_ACCESS).
+  // The app's default free plan (tidlly.defaults.ts DEFAULT_ACCESS).
   free: freePlanView({ channels: 3, members: 1, aiCredits: 20, postsPerMonth: 30 }),
   plans: [
     defaultPlan('creator', 'Creator', 'For creators and solo founders', [9.99, 95.88], [19.99, 191.88], { channels: 5, team: 0, aiCredits: 250 }),

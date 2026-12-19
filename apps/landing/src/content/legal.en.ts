@@ -2,7 +2,7 @@ import type { LegalCopy } from './types';
 
 // The Terms, Privacy Policy, Refund Policy and Contact page in English. Every
 // company-specific value is a {token} filled from NEXT_PUBLIC_LEGAL_* (lib/config.ts) or shown
-// as a marked placeholder; docs/tadween/legal.md lists them. Links are tokens too, labelled
+// as a marked placeholder; docs/tidlly/legal.md lists them. Links are tokens too, labelled
 // in `links`. Keep the section ids the same in legal.ar.ts so the anchors line up.
 export const legalEn: LegalCopy = {
   crumb: 'Legal',

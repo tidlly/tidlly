@@ -3,7 +3,7 @@
 import { FC, FormEvent, useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Button, Input } from '@gitroom/frontend/components/tadween/ui';
+import { Button, Input } from '@gitroom/frontend/components/tidlly/ui';
 
 // Where the consent screen may send the browser after the server answers:
 // the client's callback, a web or app (cursor://) address, never a scheme the

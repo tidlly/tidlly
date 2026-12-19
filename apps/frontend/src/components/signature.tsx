@@ -1,6 +1,6 @@
 import { FC, useCallback } from 'react';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { SignaturesSettings } from '@gitroom/frontend/components/tadween/settings/signatures.settings';
+import { SignaturesSettings } from '@gitroom/frontend/components/tidlly/settings/signatures.settings';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 // The editor (post or comment) the cursor was last in: the signature goes to
 // the toolbar's own editor, at the cursor when that is where the user was

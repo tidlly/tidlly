@@ -5,7 +5,7 @@ import type { IconName } from './icons';
 
 // The hero showcase: example posts the way each network's feed shows them, each with the
 // tidlly status it would have, drifting slowly in two columns. Ported from the app's
-// sign-in page (apps/frontend/src/components/tadween/auth/auth.brand.tsx) so the site and
+// sign-in page (apps/frontend/src/components/tidlly/auth/auth.brand.tsx) so the site and
 // the app tell the same story. The brands are made up and the photos are Unsplash
 // (public/showcase/README.md). Post bodies stay in their own language; only the feed
 // chrome and the status chips follow the page. Motion is CSS and stops under

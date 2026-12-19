@@ -1,4 +1,4 @@
-# Installed at /etc/systemd/system/tidlly-auto-deploy.timer (docs/tadween/deploy.md)
+# Installed at /etc/systemd/system/tidlly-auto-deploy.timer (docs/tidlly/deploy.md)
 [Unit]
 Description=Check for a new Tidlly production build every 3 minutes
 

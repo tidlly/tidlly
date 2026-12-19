@@ -11,8 +11,8 @@ import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
 import {
   PublicPost,
-  TadweenPostPage,
-} from '@gitroom/frontend/components/tadween/post-page/post.page';
+  TidllyPostPage,
+} from '@gitroom/frontend/components/tidlly/post-page/post.page';
 export const dynamic = 'force-dynamic';
 
 // The public post endpoint returns the whole thread of one post (the post and
@@ -147,5 +147,5 @@ export default async function PostPreviewPage(props: {
     notFound();
   }
 
-  return <TadweenPostPage post={post} share={!!searchParams?.share} />;
+  return <TidllyPostPage post={post} share={!!searchParams?.share} />;
 }

@@ -10,7 +10,7 @@ import {
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
 import { LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
-import { AuthControls } from '@gitroom/frontend/components/tadween/auth/auth.parts';
+import { AuthControls } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 
 export const metadata: Metadata = {
   title: 'Authorize access',
@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 // Consent screen of MCP / OAuth clients: the auth shell (lockup, language and
 // theme controls; same cookies, painted on the shell so the first render has
 // the right theme and direction) with one centred card and no brand pane.
-// Styles: app/tadween/auth.scss (shell) and app/tadween/oauth.scss (card).
+// Styles: app/tidlly/auth.scss (shell) and app/tidlly/oauth.scss (card).
 export default async function OAuthLayout({
   children,
 }: {

@@ -1,4 +1,4 @@
-import { brandUserAgent } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { brandUserAgent } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import {
   AnalyticsData,
   AuthTokenDetails,

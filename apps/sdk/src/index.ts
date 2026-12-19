@@ -12,17 +12,19 @@ function toQueryString(obj: Record<string, any>): string {
   return params.toString();
 }
 
-// Tadween's public API. The URL is the backend URL with no /public/v1:
-// Tadween's own (the default), or a self-hosted instance's, passed as the
-// second argument or set as TADWEEN_API_URL.
-const DEFAULT_API_URL = 'https://studio.tadween.app/api';
+// Tidlly's public API. The URL is the backend URL with no /public/v1:
+// Tidlly's own (the default), or a self-hosted instance's, passed as the
+// second argument or set as TIDLLY_API_URL (TADWEEN_API_URL, the old name,
+// still works).
+const DEFAULT_API_URL = 'https://app.tidlly.com/api';
 
-export default class Tadween {
+export default class Tidlly {
   constructor(private _apiKey: string, private _url?: string) {}
 
   private get _path() {
     return (
       this._url ||
+      process.env.TIDLLY_API_URL ||
       process.env.TADWEEN_API_URL ||
       DEFAULT_API_URL
     ).replace(/\/+$/, '');

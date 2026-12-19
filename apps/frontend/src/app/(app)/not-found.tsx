@@ -1,4 +1,4 @@
-import { PageNotFound } from '@gitroom/frontend/components/tadween/page.not.found';
+import { PageNotFound } from '@gitroom/frontend/components/tidlly/page.not.found';
 
 export default function NotFound() {
   return <PageNotFound />;

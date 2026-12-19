@@ -4,7 +4,7 @@ import { useCallback, useEffect } from 'react';
 import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { MainBillingComponent } from './main.billing.component';
-import { BillingSkeleton } from '@gitroom/frontend/components/tadween/billing/billing.skeleton';
+import { BillingSkeleton } from '@gitroom/frontend/components/tidlly/billing/billing.skeleton';
 export const BillingComponent = () => {
   const fetch = useFetch();
   const load = useCallback(async (path: string) => {

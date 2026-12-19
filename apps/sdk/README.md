@@ -1,27 +1,27 @@
-# Tadween Node.js SDK
+# Tidlly Node.js SDK
 
-The Node.js SDK for the [Tadween](https://tadween.app) public API.
+The Node.js SDK for the [Tidlly](https://tidlly.com) public API.
 
 ```bash
-npm install @tadween/node
+npm install @tidlly/node
 ```
 
 ## Usage
 
 ```typescript
-import Tadween from '@tadween/node';
+import Tidlly from '@tidlly/node';
 
-const tadween = new Tadween('your api key');
+const tidlly = new Tidlly('your api key');
 
-const channels = await tadween.integrations();
+const channels = await tidlly.integrations();
 ```
 
-Your API key is in Tadween → Settings → API & MCP.
+Your API key is in Tidlly → Settings → API & MCP.
 
-Requests go to `https://studio.tadween.app/api` by default. For a self-hosted instance, pass its API URL (the backend URL, without `/public/v1`) as the second argument, or set `TADWEEN_API_URL`:
+Requests go to `https://app.tidlly.com/api` by default. For a self-hosted instance, pass its API URL (the backend URL, without `/public/v1`) as the second argument, or set `TIDLLY_API_URL` (the old name `TADWEEN_API_URL` still works):
 
 ```typescript
-const tadween = new Tadween('your api key', 'https://your-instance.com/api');
+const tidlly = new Tidlly('your api key', 'https://your-instance.com/api');
 ```
 
 The available methods are:

@@ -2,7 +2,7 @@ import { ChangeEvent, CSSProperties, FC, KeyboardEvent, useCallback, useEffect, 
 import dayjs from 'dayjs';
 import clsx from 'clsx';
 import { useClickOutside } from '@mantine/hooks';
-import { usePopupEscape } from '@gitroom/frontend/components/tadween/ui/overlays';
+import { usePopupEscape } from '@gitroom/frontend/components/tidlly/ui/overlays';
 import { isUSCitizen } from './isuscitizen.utils';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';

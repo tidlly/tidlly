@@ -1,0 +1,1076 @@
+// Tadween settings styles. Loaded from global.scss after ui-kit.scss.
+// Layout pieces are documented in docs/tidlly/settings.md.
+//
+// Settings shell (components/tidlly/settings/settings.nav.tsx): a full-width
+// two-pane screen — a searchable, grouped side nav styled like the app
+// sidebar, and a content pane whose header stays put while the page scrolls.
+// Pages are inset grouped sections (label left, control right, hairlines
+// between rows). On phones the nav is an iOS-style list screen and a page
+// opens over it with a back button.
+// Postiz's own panels that still render here (API & MCP, approved apps) are
+// re-skinned by selector inside .tdw-settings-page so their files stay
+// untouched, the same approach as tidlly.scss §3. `body` raises specificity
+// above Tailwind's utilities.
+
+@keyframes tdw-set-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@keyframes tdw-set-push {
+  from { opacity: 0.4; transform: translateX(28px); }
+}
+@keyframes tdw-set-push-rtl {
+  from { opacity: 0.4; transform: translateX(-28px); }
+}
+
+body {
+  // ── Shell ─────────────────────────────────────────────────────────────────
+  // Fills the window from where the shell starts (--tdw-set-top, measured in
+  // settings.component.tsx; 93px = the page padding, the 80px top bar and its
+  // hairline) to the page's 12px bottom padding; nav and page scroll apart.
+  .tdw-settings {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    height: calc(100vh - var(--tdw-set-top, 93px) - 12px);
+    height: calc(100dvh - var(--tdw-set-top, 93px) - 12px);
+    min-height: 520px;
+    background: var(--tdw-background);
+    color: var(--tdw-foreground);
+    border-radius: inherit;
+  }
+
+  .tdw-settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 12px 12px;
+    border-inline-end: 1px solid var(--tdw-border);
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 20px;
+    scrollbar-width: thin;
+  }
+  .tdw-settings-search {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--tdw-muted);
+    color: var(--tdw-muted-foreground);
+    transition: box-shadow 150ms ease, background-color 150ms ease;
+    &:focus-within { background: var(--tdw-card); box-shadow: 0 0 0 2px var(--tdw-ring); }
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0 !important;
+      background: none;
+      font: inherit;
+      font-size: 14px;
+      color: var(--tdw-foreground);
+      &::placeholder { color: var(--tdw-muted-foreground); }
+      &::-webkit-search-cancel-button { display: none; }
+    }
+  }
+  .tdw-settings-groups { display: flex; flex-direction: column; gap: 16px; flex: 1; }
+  .tdw-settings-group, .tdw-settings-gitems { display: grid; gap: 2px; }
+  .tdw-settings-glabel {
+    padding: 0 12px 4px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+    color: var(--tdw-muted-foreground);
+  }
+  // Same look as the app sidebar's items: muted until hovered, the current
+  // page a raised card with its icon in the brand colour
+  .tdw-settings-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
+    &:hover { background: var(--tdw-accent); color: var(--tdw-foreground); }
+    &:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: -2px; }
+    &:active { transform: none; }
+    &.is-active {
+      background: var(--tdw-card);
+      color: var(--tdw-foreground);
+      box-shadow: var(--tdw-shadow-sm);
+      .tdw-settings-ico { color: var(--tdw-primary); }
+    }
+    &.is-danger, &.is-danger:hover { color: var(--tdw-destructive); }
+  }
+  .tdw-settings-ico { flex: none; display: grid; place-items: center; width: 18px; height: 18px; color: inherit; }
+  .tdw-settings-text { flex: 1; min-width: 0; display: grid; }
+  .tdw-settings-label, .tdw-settings-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .tdw-settings-sub { display: none; }
+  .tdw-settings-nav .tdw-flip, .tdw-settings-head .tdw-flip { display: inline-grid; }
+  .tdw-settings-chev { flex: none; display: grid; color: var(--tdw-muted-foreground); opacity: 0.7; }
+  .tdw-settings-nomatch {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 24px 8px;
+    color: var(--tdw-muted-foreground);
+    text-align: center;
+  }
+
+  // Log out sits quietly under the nav (Postiz's LogoutComponent, unchanged).
+  .tdw-settings-foot { padding: 12px 12px 0; border-top: 1px solid var(--tdw-border); }
+  .tdw-settings-logout {
+    font-size: 13px;
+    line-height: 18px;
+    .text-red-400 { color: var(--tdw-muted-foreground); transition: color 150ms ease; }
+    > div:hover .text-red-400 { color: var(--tdw-destructive); }
+  }
+
+  // ── Page ──────────────────────────────────────────────────────────────────
+  .tdw-settings-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .tdw-settings-head {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: grid;
+    gap: 6px;
+    padding: 22px 40px 16px;
+    background: color-mix(in srgb, var(--tdw-background) 88%, transparent);
+    // prefixed first: the other way round the build drops the standard one
+    -webkit-backdrop-filter: saturate(1.8) blur(16px);
+    backdrop-filter: saturate(1.8) blur(16px);
+    border-bottom: 1px solid var(--tdw-border);
+    font-size: 14px;
+    line-height: 20px;
+    h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
+  }
+  .tdw-settings-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+  .tdw-settings-head-text { display: grid; gap: 4px; min-width: 0; }
+  .tdw-settings-back {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    margin-inline-start: -8px;
+    padding: 0 8px 0 2px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--tdw-primary);
+    cursor: pointer;
+    &:hover { background: var(--tdw-accent); }
+    &:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: 0; }
+  }
+  .tdw-set-desc { margin: 0; font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+
+  // ── Inset grouped section ────────────────────────────────────────────────
+  .tdw-set-sec { border-radius: var(--tdw-radius-lg); background: var(--tdw-card); box-shadow: var(--tdw-shadow-sm); min-width: 0; }
+  .tdw-set-sec-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    h3 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+    .tdw-set-desc { margin-top: 2px; }
+  }
+  .tdw-set-sec-body { display: grid; gap: 4px; padding: 0 20px 20px; }
+
+  // Postiz buttons inside settings: a little smaller and rounder
+  .tdw-settings-body button.bg-forth,
+  .tdw-settings-body button.bg-third,
+  .tdw-settings-body button.tdw-button,
+  .tdw-invite button.bg-forth,
+  .tdw-invite button.bg-third {
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .tdw-settings-body button.bg-third,
+  .tdw-invite button.bg-third {
+    background: var(--tdw-muted);
+    color: var(--tdw-foreground);
+    &:hover { background: var(--tdw-accent); box-shadow: inset 0 0 0 1px var(--tdw-border); }
+  }
+  .tdw-btn-inner { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+
+  // ── Postiz panels re-skinned as grouped sections ───────────────────────────
+  .tdw-settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+
+    // A stack of panels (General) gets the same rhythm as our sections
+    > div > .flex.flex-col:not(:has(> h3)) { gap: 16px; }
+
+    // Panel with its own heading (Webhooks, Auto post, Sets, Signatures,
+    // Approved apps): the whole block becomes one section, its heading the
+    // section title, its bordered box the section body.
+    .flex.flex-col:has(> h3.text-\[20px\]),
+    .flex.flex-col:has(> div > h3.text-\[20px\]) {
+      background: var(--tdw-card);
+      border-radius: var(--tdw-radius-lg);
+      box-shadow: var(--tdw-shadow-sm);
+      padding: 16px 20px 20px;
+    }
+    // (Approved apps nests its heading one level down: only the outer block is the card)
+    .flex.flex-col:has(> div > h3.text-\[20px\]) {
+      gap: 14px;
+      > .flex.flex-col:has(> h3.text-\[20px\]) { padding: 0; background: none; box-shadow: none; border-radius: 0; }
+    }
+    h3.text-\[20px\] { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+    h3.text-\[20px\] + .text-customColor18,
+    h3.text-\[20px\] ~ .text-customColor18.mt-\[4px\] {
+      margin-top: 2px;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--tdw-muted-foreground);
+    }
+
+    // Postiz's bordered panel (bg-sixth border-fifth)
+    .bg-sixth.border-fifth {
+      margin: 0;
+      padding: 6px 20px 10px;
+      gap: 0;
+      border: 0;
+      border-radius: var(--tdw-radius-lg);
+      background: var(--tdw-card);
+      box-shadow: var(--tdw-shadow-sm);
+    }
+    // …flattened when it sits inside a section that already has the card
+    .flex.flex-col:has(> h3.text-\[20px\]) > .bg-sixth.border-fifth,
+    .flex.flex-col:has(> div > h3.text-\[20px\]) > .bg-sixth.border-fifth {
+      margin-top: 14px;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    // Panel title (Email Notifications, Shortlink Settings, Delete Account…)
+    .bg-sixth.border-fifth > .mt-\[4px\] {
+      margin: 0;
+      padding: 12px 0 8px;
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 600;
+    }
+    // Rows: label + description left, control right, hairlines between
+    .bg-sixth.border-fifth > .flex.items-center.justify-between {
+      gap: 20px;
+      padding: 12px 0;
+      border-top: 1px solid var(--tdw-border);
+      .text-\[14px\] { font-size: 14px; line-height: 20px; font-weight: 500; }
+      .text-\[12px\] { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+    }
+    .bg-sixth.border-fifth > .mt-\[4px\] + .flex.items-center.justify-between { border-top: 0; }
+    // A panel with a title and one bare control (Date Metrics) reads as one row
+    .bg-sixth.border-fifth:has(> .mt-\[4px\]):not(:has(> .justify-between)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
+      align-items: center;
+      gap: 20px;
+      padding-block: 10px;
+      > .mt-\[4px\] { padding: 0; font-size: 14px; font-weight: 500; }
+      .text-red-400:empty, .text-red-400:not(:has(*)) { display: none; } // reserved error line
+    }
+    .animate-pulse { padding: 12px 0; color: var(--tdw-muted-foreground); font-size: 14px; }
+
+    // Delete account: a destructive button, not Postiz's dark red block
+    .\!bg-red-800, .tdw-button-destructive {
+      background: transparent !important;
+      color: var(--tdw-destructive) !important;
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tdw-destructive) 40%, transparent);
+      &:hover { background: color-mix(in srgb, var(--tdw-destructive) 10%, transparent) !important; }
+    }
+
+    // Lists Postiz draws as grids (Name · URL · Edit · Delete): header row
+    // muted, hairline under it, compact buttons.
+    .grid.w-full.gap-y-\[10px\] {
+      row-gap: 0 !important;
+      font-size: 14px;
+      line-height: 20px;
+      > div { min-height: 44px; min-width: 0; border-top: 1px solid var(--tdw-border); overflow-wrap: anywhere; }
+      > div.flex-col { padding-inline-end: 12px; }
+      // header row: text-only cells
+      > div:not([class]), > div.text-center:not(.flex) {
+        display: flex;
+        align-items: center;
+        min-height: 32px;
+        border-top: 0;
+        font-size: 12px;
+        line-height: 16px;
+        font-weight: 600;
+        color: var(--tdw-muted-foreground);
+      }
+      > div.text-center:not(.flex) { justify-content: center; }
+      button.bg-forth { height: 30px; padding: 0 12px; font-size: 13px; background: var(--tdw-muted); color: var(--tdw-foreground); }
+      button.bg-forth:hover { background: var(--tdw-accent); }
+    }
+  }
+
+  // ── Team ────────────────────────────────────────────────────────────────
+  .tdw-team { display: flex; flex-direction: column; gap: 16px; }
+  .tdw-team-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-bottom: 6px; }
+  .tdw-team-search {
+    flex: 1;
+    min-width: 200px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--tdw-muted);
+    color: var(--tdw-muted-foreground);
+    transition: box-shadow 150ms ease, background-color 150ms ease;
+    &:focus-within { background: var(--tdw-card); box-shadow: 0 0 0 2px var(--tdw-ring); }
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border: 0;
+      outline: 0 !important;
+      background: none;
+      font: inherit;
+      font-size: 14px;
+      color: var(--tdw-foreground);
+      &::placeholder { color: var(--tdw-muted-foreground); }
+    }
+  }
+  .tdw-seg {
+    display: inline-flex;
+    padding: 2px;
+    gap: 2px;
+    border-radius: 10px;
+    background: var(--tdw-muted);
+  }
+  .tdw-seg-item {
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+    cursor: pointer;
+    white-space: nowrap;
+    &:hover { color: var(--tdw-foreground); }
+    &.is-on { background: var(--tdw-popover); color: var(--tdw-foreground); box-shadow: var(--tdw-shadow-sm); }
+  }
+  .tdw-members { list-style: none; margin: 0; padding: 0; display: grid; }
+  .tdw-member {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto 32px;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 4px;
+    border-top: 1px solid var(--tdw-border);
+    animation: tdw-set-in 200ms ease both;
+    &:first-child { border-top: 0; }
+  }
+  .tdw-member-av {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  .tdw-member-who { display: grid; gap: 1px; min-width: 0; > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+  .tdw-member-name { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--tdw-foreground); }
+  .tdw-member-email { font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+  .tdw-you {
+    margin-inline-start: 8px;
+    padding: 1px 7px;
+    border-radius: 6px;
+    background: var(--tdw-muted);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tdw-muted-foreground);
+    vertical-align: 1px;
+  }
+  .tdw-member-role {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    white-space: nowrap;
+    &.is-owner { box-shadow: none; svg { color: var(--tdw-smart); } }
+  }
+  .tdw-member-more { display: flex; justify-content: flex-end; }
+  .tdw-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tdw-muted-foreground);
+    cursor: pointer;
+    &:hover { background: var(--tdw-accent); color: var(--tdw-foreground); }
+    &.is-danger:hover { color: var(--tdw-destructive); background: color-mix(in srgb, var(--tdw-destructive) 10%, transparent); }
+  }
+  .tdw-member-empty {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    padding: 28px 0 20px;
+    color: var(--tdw-muted-foreground);
+    text-align: center;
+  }
+  .tdw-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tdw-role-card {
+    padding: 14px 16px;
+    border-radius: var(--tdw-radius-md);
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+    li { display: flex; gap: 8px; align-items: flex-start; svg { flex: none; margin-top: 3px; color: var(--tdw-success); } }
+  }
+  .tdw-role-card-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; font-weight: 600; svg { color: var(--tdw-primary); } }
+
+  // ── Invite dialog (rendered in Postiz's modal) ───────────────────────────
+  .tdw-invite {
+    display: grid;
+    gap: 16px;
+    width: min(480px, calc(100vw - 64px));
+    padding: 0;
+    > .flex-col:has(> input), > .flex-col:has(input[name='email']) { margin-bottom: -12px; }
+    box-sizing: border-box;
+    color: var(--tdw-foreground);
+  }
+  .tdw-invite-roles {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    legend { padding: 0; margin-bottom: 6px; font-size: 14px; }
+  }
+  .tdw-role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tdw-role-option,
+  .tdw-invite-check {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: var(--tdw-radius-md);
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    background: var(--tdw-card);
+    cursor: pointer;
+    transition: box-shadow 150ms ease;
+    &:hover { box-shadow: inset 0 0 0 1px var(--tdw-input); }
+  }
+  .tdw-role-option {
+    input { position: absolute; opacity: 0; pointer-events: none; }
+    &.is-on { box-shadow: inset 0 0 0 2px var(--tdw-primary); }
+    &:has(input:focus-visible) { outline: 2px solid var(--tdw-ring); outline-offset: 2px; }
+  }
+  .tdw-role-dot {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    border-radius: 50%;
+    border: 1.5px solid var(--tdw-input);
+    box-sizing: border-box;
+    transition: border 220ms var(--tdw-ease-bounce);
+  }
+  .tdw-role-option.is-on .tdw-role-dot { border: 5px solid var(--tdw-primary); }
+  .tdw-role-text { display: grid; gap: 2px; min-width: 0; }
+  .tdw-role-label { font-size: 14px; line-height: 20px; font-weight: 500; }
+  .tdw-role-desc { font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+  .tdw-invite-check {
+    box-shadow: none;
+    padding: 0;
+    background: transparent;
+    &:hover { box-shadow: none; }
+    input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; accent-color: var(--tdw-primary); cursor: pointer; }
+  }
+  .tdw-invite-foot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 4px; }
+
+  // ── Page content: rows, lists, save state ─────────────────────────────────
+  .tdw-settings-page {
+    padding: 20px 40px 48px;
+    gap: 20px;
+    animation: tdw-set-in 220ms ease both;
+  }
+  .tdw-set-page { display: flex; flex-direction: column; gap: 20px; min-width: 0; font-size: 14px; line-height: 20px; }
+  .tdw-set-sec.is-danger { box-shadow: var(--tdw-shadow-sm), inset 0 0 0 1px color-mix(in srgb, var(--tdw-destructive) 30%, transparent); }
+
+  // One setting: label and help on the start side, control on the end side
+  .tdw-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 14px 0;
+    border-top: 1px solid var(--tdw-border);
+    &:first-child { border-top: 0; padding-top: 4px; }
+  }
+  .tdw-set-row-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .tdw-set-row-label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--tdw-foreground); }
+  .tdw-set-row-desc { font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+  .tdw-set-row-control { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: 12px; max-width: 60%; }
+  // URLs and emails read left to right in Arabic too (global.scss turns
+  // [dir='ltr'] into rtl, so this is a class)
+  .tdw-set-ltr { direction: ltr; unicode-bidi: isolate; }
+  .tdw-set-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; color: var(--tdw-muted-foreground); }
+  .tdw-set-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--tdw-border);
+  }
+  .tdw-set-loading { padding: 12px 0; color: var(--tdw-muted-foreground); }
+  // the empty state's dashed halo needs room above and below its icon
+  .tdw-set-page .pz-empty-sm .pz-empty-icon { margin-block: 12px; }
+  .tdw-set-skeleton { display: grid; gap: 10px; padding-top: 4px; }
+
+  // Inline save state next to a control
+  .tdw-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+    white-space: nowrap;
+    &.is-idle { display: none; }
+    &.is-saved { color: var(--tdw-success); animation: tdw-set-in 200ms ease both; }
+    &.is-error { color: var(--tdw-destructive); animation: tdw-set-in 200ms ease both; }
+  }
+
+  // Saved items (webhooks, feeds, signatures, sets)
+  .tdw-set-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .tdw-set-li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid var(--tdw-border);
+    animation: tdw-set-in 200ms ease both;
+    &:first-child { border-top: 0; }
+  }
+  .tdw-set-li-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-inline: -8px;
+    padding: 10px 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+  }
+  button.tdw-set-li-main {
+    cursor: pointer;
+    transition: background-color 150ms ease;
+    &:hover { background: var(--tdw-accent); }
+    &:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: -2px; }
+  }
+  .tdw-set-li-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    // a client logo or picture (Approved apps): neutral tile like the
+    // Connect gallery, a picture fills it, a letter sits muted in the middle
+    &.is-mark {
+      overflow: hidden;
+      background: var(--tdw-muted);
+      box-shadow: inset 0 0 0 1px var(--tdw-border);
+      color: var(--tdw-foreground);
+      img { width: 100%; height: 100%; object-fit: cover; }
+    }
+  }
+  .tdw-set-li-initial { font-size: 15px; font-weight: 600; color: var(--tdw-muted-foreground); }
+  .tdw-set-li-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .tdw-set-li-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 14px; line-height: 20px; font-weight: 500; }
+  .tdw-set-li-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tdw-set-li-meta {
+    display: flex;
+    gap: 2px 12px;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--tdw-muted-foreground);
+    > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    > * + * { flex: none; }
+    // a value that must stay whole (Approved apps' date and time) wraps
+    // instead of being cut on phones
+    > .tdw-set-li-wrap { white-space: normal; }
+  }
+  .tdw-set-li-actions { flex: none; display: flex; align-items: center; gap: 2px; }
+  .tdw-set-li-toggle { display: inline-flex; align-items: center; gap: 8px; margin-inline-end: 8px; }
+  .tdw-danger-icon:hover { color: var(--tdw-destructive); background: color-mix(in srgb, var(--tdw-destructive) 10%, transparent); }
+
+  // Profile: the photo beside the fields
+  .tdw-profile {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    padding-top: 4px;
+  }
+  .tdw-profile-photo { display: grid; justify-items: start; gap: 12px; }
+  .tdw-profile-photo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tdw-profile-fields { display: grid; gap: 16px; max-width: 720px; }
+
+  // Danger zone: Postiz's delete link as an outlined destructive button
+  .tdw-danger-btn > .text-red-400 {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tdw-destructive);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tdw-destructive) 40%, transparent);
+    white-space: nowrap;
+    transition: background-color 150ms ease;
+    &:hover { color: var(--tdw-destructive); background: color-mix(in srgb, var(--tdw-destructive) 10%, transparent); }
+  }
+
+  // ── API & MCP (components/tidlly/settings/api.settings.tsx) ─────────────
+  // Overview card: icon, title and status chips above the two MCP addresses.
+  // Invite & earn's banner (referral/invite.earn.tsx) is built from the same
+  // pieces, so the copy-chip rules below cover `.tdw-ref-page` too.
+  .tdw-api-hero {
+    background:
+      radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--tdw-primary) 9%, transparent), transparent 60%),
+      var(--tdw-card);
+    .tdw-set-sec-body { padding-top: 4px; }
+  }
+  .tdw-api-hero-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 20px 0;
+    h2, h3 { margin: 0; font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; }
+    .tdw-set-desc { margin-top: 4px; max-width: 640px; font-size: 14px; line-height: 20px; }
+  }
+  .tdw-api-hero-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+  }
+  .tdw-api-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-block: 14px 6px; padding-inline: 74px 20px; }
+
+  // An address or header on one line, with its copy button; long ones
+  // shorten with an ellipsis instead of pushing the row wider
+  .tdw-api .tdw-set-row-control:has(.tdw-api-field),
+  .tdw-ref-page .tdw-set-row-control:has(.tdw-api-field) { flex-shrink: 1; min-width: 0; }
+  // grid items default to their min-content width, which a nowrap URL widens
+  .tdw-api .tdw-set-sec-body > *,
+  .tdw-ref-page .tdw-set-sec-body > * { min-width: 0; }
+  .tdw-api-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    padding-inline-start: 10px;
+    border-radius: 9px;
+    background: var(--tdw-muted);
+    code {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 30px;
+      color: var(--tdw-foreground);
+    }
+  }
+
+  // API key: the key in a well, reveal and copy on the end side
+  .tdw-api-key {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 6px;
+    padding-inline: 14px 6px;
+    border-radius: 12px;
+    background: var(--tdw-muted);
+    code {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 20px;
+      letter-spacing: 0.02em;
+      color: var(--tdw-foreground);
+    }
+  }
+  .tdw-api-key-actions { flex: none; display: flex; align-items: center; gap: 4px; }
+  .tdw-api-key-foot { justify-content: space-between; .tdw-set-desc { flex: 1; min-width: 0; } }
+  .tdw-api-breaks {
+    margin: 0;
+    padding-inline-start: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 20px;
+    list-style: disc;
+  }
+  .tdw-api-breaks-ok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 0;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--tdw-success);
+  }
+
+  // Gallery: one tile per client
+  .tdw-api-tiles {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(196px, 1fr));
+    gap: 10px;
+    > li { display: flex; }
+  }
+  // A card per client: logo, name, one plain line, how it connects
+  .tdw-api-tile {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 14px 12px;
+    border: 1px solid var(--tdw-border);
+    border-radius: 14px;
+    background: var(--tdw-card);
+    font: inherit;
+    color: var(--tdw-foreground);
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
+    &:hover {
+      border-color: color-mix(in srgb, var(--tdw-primary) 45%, var(--tdw-border));
+      box-shadow: 0 6px 20px -12px color-mix(in srgb, var(--tdw-foreground) 40%, transparent);
+      .tdw-api-tile-go { opacity: 1; transform: none; }
+    }
+    &:active { transform: scale(0.99); }
+    &:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: 2px; }
+  }
+  .tdw-api-tile-top { width: 100%; display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px; }
+  .tdw-api-tile-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--tdw-muted);
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    color: var(--tdw-foreground);
+  }
+  .tdw-api-tile-go {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--tdw-muted);
+    color: var(--tdw-foreground);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+  .tdw-api-tile-name { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; }
+  .tdw-api-tile-sub { font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+  .tdw-api-tile-auth { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 10px; }
+  .tdw-api-tile-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 999px;
+    background: var(--tdw-muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+  }
+
+  // A guide (in the drawer on desktop, the sheet on phones)
+  .tdw-api-guide-title { display: inline-flex; align-items: center; gap: 12px; .tdw-api-tile-ico { width: 36px; height: 36px; border-radius: 10px; } }
+  .tdw-api-guide { display: grid; gap: 16px; min-width: 0; font-size: 14px; line-height: 20px; color: var(--tdw-foreground); }
+  .tdw-api-guide-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; > .pz-btn:last-child { margin-inline-start: auto; } }
+  .tdw-api-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; counter-reset: none; }
+  .tdw-api-step { display: flex; gap: 12px; min-width: 0; }
+  .tdw-api-step-n {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin-top: -2px;
+    border-radius: 50%;
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .tdw-api-step-body { flex: 1; min-width: 0; display: grid; gap: 8px; p { margin: 0; } }
+
+  // A snippet: monospace, left to right in every language, copy in the corner
+  .tdw-api-code {
+    position: relative;
+    min-width: 0;
+    border-radius: 10px;
+    background: var(--tdw-muted);
+    pre {
+      margin: 0;
+      padding: 12px 44px 12px 14px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 19px;
+      color: var(--tdw-foreground);
+    }
+    code { font: inherit; }
+  }
+  .tdw-api-code-label { display: block; padding: 8px 14px 0; font-size: 12px; color: var(--tdw-muted-foreground); }
+  .tdw-api-code-copy { position: absolute; top: 6px; right: 6px; background: var(--tdw-card); box-shadow: inset 0 0 0 1px var(--tdw-border); }
+
+  .tdw-api-note {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--tdw-primary) 7%, transparent);
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--tdw-muted-foreground);
+    .pz-icon { flex: none; margin-top: 2px; color: var(--tdw-primary); }
+  }
+  .tdw-api-test {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    > .pz-icon { flex: none; margin-top: 2px; color: var(--tdw-primary); }
+    > div { display: grid; gap: 2px; min-width: 0; }
+    strong { font-weight: 600; }
+    span { color: var(--tdw-muted-foreground); }
+    q { color: var(--tdw-foreground); font-weight: 500; }
+  }
+  .tdw-api-tips {
+    border-top: 1px solid var(--tdw-border);
+    padding-top: 12px;
+    summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      color: var(--tdw-muted-foreground);
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker { display: none; }
+      &:hover { color: var(--tdw-foreground); }
+    }
+    ul { margin: 10px 0 0; padding-inline-start: 18px; display: grid; gap: 6px; list-style: disc; font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+  }
+
+  // Public API: the example switcher, the snippet and the request builder
+  .tdw-api-examples { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--tdw-border); }
+  .tdw-api-examples-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; .tdw-set-desc { flex: 1; min-width: 0; } }
+
+  // ── Phones: the nav is a list screen; a page opens over it ────────────────
+  @media (max-width: 1025px) {
+    .tdw-settings {
+      display: block;
+      height: auto;
+      min-height: 0;
+      padding: 4px 4px 24px;
+    }
+    .tdw-settings-nav.is-list {
+      gap: 18px;
+      padding: 8px 0 16px;
+      border-inline-end: 0;
+      overflow: visible;
+      font-size: 15px;
+      .tdw-settings-search { height: 38px; border-radius: 10px; }
+      .tdw-settings-groups { gap: 22px; }
+      .tdw-settings-glabel { padding: 0 16px 6px; font-weight: 500; }
+      .tdw-settings-gitems {
+        gap: 0;
+        border-radius: 12px;
+        background: var(--tdw-card);
+        box-shadow: var(--tdw-shadow-sm);
+        overflow: hidden;
+      }
+      .tdw-settings-item {
+        position: relative;
+        height: auto;
+        min-height: 56px;
+        gap: 12px;
+        padding: 8px 14px;
+        border-radius: 0;
+        font-size: 15px;
+        color: var(--tdw-foreground);
+        // hairline from the text to the edge, as in iOS lists
+        & + .tdw-settings-item::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          inset-inline: 56px 0;
+          border-top: 1px solid var(--tdw-border);
+        }
+        &:hover { background: var(--tdw-accent); }
+        &.is-danger { color: var(--tdw-destructive); }
+      }
+      .tdw-settings-ico {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--tdw-primary-soft);
+        color: var(--tdw-primary);
+      }
+      .tdw-settings-item.is-danger .tdw-settings-ico {
+        background: color-mix(in srgb, var(--tdw-destructive) 12%, transparent);
+        color: var(--tdw-destructive);
+      }
+      .tdw-settings-text { gap: 1px; }
+      .tdw-settings-sub { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--tdw-muted-foreground); white-space: nowrap; }
+      .tdw-settings-foot { padding: 4px 16px 0; border-top: 0; }
+    }
+    .tdw-settings.is-page .tdw-settings-body {
+      overflow: visible;
+      animation: tdw-set-push 320ms var(--tdw-ease-spring) both;
+    }
+    .tdw-settings-head {
+      position: static;
+      gap: 4px;
+      padding: 0 0 14px;
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      border-bottom: 0;
+      h2 { font-size: 24px; line-height: 30px; }
+    }
+    .tdw-settings-page { padding: 0; gap: 16px; animation: none; }
+    .tdw-set-page { gap: 16px; }
+    .tdw-set-sec-head { flex-wrap: wrap; padding: 14px 16px; }
+    .tdw-set-sec-body { padding: 0 16px 16px; }
+    .tdw-set-row { flex-wrap: wrap; gap: 10px 16px; }
+    .tdw-set-row-control { max-width: 100%; margin-inline-start: auto; }
+    .tdw-profile { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    .tdw-set-li-meta { flex-wrap: wrap; }
+    .tdw-set-li-toggle .tdw-save { display: none; }
+    .tdw-settings-page .flex.flex-col:has(> h3.text-\[20px\]) { padding: 14px 16px 16px; }
+    .tdw-settings-page .bg-sixth.border-fifth { padding-inline: 16px; }
+    .tdw-member { grid-template-columns: auto minmax(0, 1fr) 32px; row-gap: 6px; }
+    .tdw-member-role { grid-column: 2; grid-row: 2; justify-self: start; }
+    .tdw-member-more { grid-column: 3; grid-row: 1; }
+    .tdw-roles, .tdw-role-options { grid-template-columns: minmax(0, 1fr); }
+    .tdw-team-search { min-width: 0; flex-basis: 100%; }
+    .tdw-api-hero-head { padding: 16px 16px 0; }
+    .tdw-api-chips { padding-inline: 16px; }
+    // addresses take the full width under their label
+    .tdw-api .tdw-set-row-control:has(.tdw-api-field),
+    .tdw-ref-page .tdw-set-row-control:has(.tdw-api-field) { flex: 1 1 100%; min-width: 0; justify-content: flex-start; margin-inline-start: 0; }
+    .tdw-api .tdw-set-row-control .tdw-api-field,
+    .tdw-ref-page .tdw-set-row-control .tdw-api-field { flex: 1; justify-content: space-between; }
+    .tdw-api-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tdw-api-key-foot, .tdw-api-examples-foot { flex-wrap: wrap; }
+    .tdw-api-guide { padding: 4px 16px 24px; }
+  }
+}
+
+html[dir='rtl'] body {
+  .tdw-settings-nav .tdw-flip, .tdw-settings-head .tdw-flip, .tdw-api-tile .tdw-flip { transform: scaleX(-1); }
+  // Arabic letters join, so the hero title keeps its natural spacing
+  .tdw-api-hero-head :is(h2, h3) { letter-spacing: 0; }
+  .tdw-api-tile .tdw-api-tile-go { transform: scaleX(-1) translateX(4px); }
+  .tdw-api-tile:hover .tdw-api-tile-go { transform: scaleX(-1); }
+  @media (max-width: 1025px) {
+    .tdw-settings.is-page .tdw-settings-body { animation-name: tdw-set-push-rtl; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    .tdw-settings-page,
+    .tdw-settings.is-page .tdw-settings-body,
+    .tdw-set-li,
+    .tdw-member,
+    .tdw-save { animation: none !important; }
+    .tdw-api-tile,
+    .tdw-api-tile-go { transition: none; }
+  }
+}

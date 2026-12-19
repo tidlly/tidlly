@@ -6,7 +6,7 @@ import {
   Button,
   Dialog,
   Spinner,
-} from '@gitroom/frontend/components/tadween/ui';
+} from '@gitroom/frontend/components/tidlly/ui';
 
 export const FinishTrial: FC<{ close: () => void }> = (props) => {
   const [finished, setFinished] = useState(false);

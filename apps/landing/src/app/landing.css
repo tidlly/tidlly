@@ -11,7 +11,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* Springs (stiffness/damping, mass 1) sampled as linear() curves with Animate UI's toCssTiming
      (.claude/skills/animate-ui/scripts/css-timing.mjs); each one names the duration it plays in.
-     The segmented control's thumb, the app's rubber pill (apps/frontend tadween.scss): the edge
+     The segmented control's thumb, the app's rubber pill (apps/frontend tidlly.scss): the edge
      leading the move springs ahead (640/38, 400ms) while the trailing one lags (150/16, 700ms),
      and --ease-settle (600/44, 300ms) moves both edges together. */
   --ease-lead: linear(0, 0.0295, 0.1033, 0.203, 0.3147, 0.4284, 0.537, 0.6363, 0.7237, 0.7982, 0.8598, 0.9093, 0.9479, 0.9769, 0.9978, 1.0121, 1.0211, 1.026, 1.0279, 1.0277, 1.026, 1.0234, 1.0203, 1.0171, 1.014, 1.0111, 1.0085, 1.0063, 1.0045, 1.003, 1.0018, 1.0009, 1.0002, 0.9998, 0.9995, 1);
@@ -747,7 +747,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-client-notes li { display: flex; gap: 10px; align-items: flex-start; color: var(--muted-foreground); font-size: 14px; line-height: 21px; }
 .pz-client-notes .pz-icon { flex: none; margin-top: 2px; color: var(--primary); }
 .pz-client-notes a { color: var(--foreground); }
-/* The page follows docs/tadween/ai-pages-postiz-breakdown.md: a Nile band for the hero, the
+/* The page follows docs/tidlly/ai-pages-postiz-breakdown.md: a Nile band for the hero, the
    orbit and the call to action, and hairline-ruled sections in between, headings on the
    reading start. The band is the same deep Nile in both themes, so its text is always white. */
 .pz-aipage { --sec-y: clamp(56px, 7vw, 104px); --band: linear-gradient(140deg, #0E3B3F 0%, #082527 100%); --on-band: #FAF4E8; --on-band-muted: rgba(250, 244, 232, 0.8); --band-ink: #0E3B3F; --band-soft: #FAF4E8; }

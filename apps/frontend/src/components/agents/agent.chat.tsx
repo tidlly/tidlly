@@ -32,7 +32,7 @@ import {
   useCopilotConnection,
   useFetch,
 } from '@gitroom/helpers/utils/custom.fetch';
-import { AiOnly } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiOnly } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import {
   Message as CopilotMessage,
   TextMessage,
@@ -48,8 +48,8 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import {
   AiCreditsBadge,
   useAiCredits,
-} from '@gitroom/frontend/components/tadween/billing/ai.credits';
-import { openPaywall } from '@gitroom/frontend/components/tadween/billing/paywall.modal';
+} from '@gitroom/frontend/components/tidlly/billing/ai.credits';
+import { openPaywall } from '@gitroom/frontend/components/tidlly/billing/paywall.modal';
 
 export const AgentChat: FC = () => {
   const t = useT();

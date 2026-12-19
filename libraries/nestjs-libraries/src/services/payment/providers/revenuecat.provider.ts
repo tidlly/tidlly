@@ -9,7 +9,7 @@ import {
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
-import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
+import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
 
 import { REVENUECAT_PROVIDER } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 

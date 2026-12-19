@@ -24,7 +24,7 @@ import '@copilotkit/react-ui/styles.css';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
 import type { Metadata } from 'next';
-import { tadweenFont as jakartaSans } from '@gitroom/frontend/app/fonts';
+import { tidllyFont as jakartaSans } from '@gitroom/frontend/app/fonts';
 import PlausibleProvider from 'next-plausible';
 import clsx from 'clsx';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';

@@ -11,9 +11,9 @@ import { ApiKeyDto } from '@gitroom/nestjs-libraries/dtos/integrations/api.key.d
 import { useRouter } from 'next/navigation';
 import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.title.component';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
-import { openPaywall } from '@gitroom/frontend/components/tadween/billing/paywall.modal';
+import { openPaywall } from '@gitroom/frontend/components/tidlly/billing/paywall.modal';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';

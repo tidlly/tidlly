@@ -13,20 +13,20 @@ import {
   PartnersRepository,
   RewardRow,
 } from '@gitroom/nestjs-libraries/database/prisma/partners/partners.repository';
-import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tadween/platform-settings.service';
+import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/platform-settings.service';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payment.service';
-import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
-import { PARTNERS } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
+import { PARTNERS } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import {
   paging,
   sorting,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/admin-console.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/admin-console.service';
 import {
   AdminPartnersQueryDto,
   AdminReferralsQueryDto,
 } from '@gitroom/nestjs-libraries/dtos/partners/partners.dto';
-import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tadween/admin.list.dto';
+import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.list.dto';
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
 import {
   EmailTemplate,
@@ -144,7 +144,7 @@ const mask = (value?: string | null) => {
 // Tadween partners program, one program for every workspace: attribution at
 // sign-up, the friend's bonus and commission from paid invoices (webhooks),
 // clawback on refunds, payouts, link clicks and the leaderboard.
-// docs/tadween/partners.md has the rules. Everything reached from a payment
+// docs/tidlly/partners.md has the rules. Everything reached from a payment
 // webhook logs and never throws.
 @Injectable()
 export class PartnersService {

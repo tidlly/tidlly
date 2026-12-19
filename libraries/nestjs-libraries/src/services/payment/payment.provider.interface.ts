@@ -233,7 +233,7 @@ export abstract class PaymentProviderAbstract {
     return this.notSupported();
   }
 
-  // --- partners program (docs/tadween/partners.md) ------------------------
+  // --- partners program (docs/tidlly/partners.md) ------------------------
 
   // Credit the workspace's account balance, used on its next invoices (a
   // free month, an affiliate's commission taken as Tadween balance).

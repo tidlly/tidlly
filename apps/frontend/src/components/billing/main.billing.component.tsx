@@ -7,8 +7,8 @@ import { useDebouncedCallback } from 'use-debounce';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
   PublicPlan,
-  useTadweenPricing,
-} from '@gitroom/frontend/components/tadween/instance/instance.settings';
+  useTidllyPricing,
+} from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { FAQComponent } from '@gitroom/frontend/components/billing/faq.component';
 import { useSWRConfig } from 'swr';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
@@ -21,28 +21,28 @@ import {
   Button,
   Icon,
   Spinner,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import {
   BillingPeriod,
   formatUsd,
   PeriodToggle,
-} from '@gitroom/frontend/components/tadween/billing/pricing';
-import { PlanUsage } from '@gitroom/frontend/components/tadween/billing/current.plan';
+} from '@gitroom/frontend/components/tidlly/billing/pricing';
+import { PlanUsage } from '@gitroom/frontend/components/tidlly/billing/current.plan';
 import {
   isOnFreeTrial,
   isPaymentFailed,
   useTrialInfo,
-} from '@gitroom/frontend/components/tadween/billing/trial.banner';
-import { useBillingDialogs } from '@gitroom/frontend/components/tadween/billing/billing.dialogs';
-import { PlanCard } from '@gitroom/frontend/components/tadween/billing/plans.view';
+} from '@gitroom/frontend/components/tidlly/billing/trial.banner';
+import { useBillingDialogs } from '@gitroom/frontend/components/tidlly/billing/billing.dialogs';
+import { PlanCard } from '@gitroom/frontend/components/tidlly/billing/plans.view';
 import { PlanCheckout } from '@gitroom/frontend/components/billing/first.billing.component';
-import { BillingSkeleton } from '@gitroom/frontend/components/tadween/billing/billing.skeleton';
+import { BillingSkeleton } from '@gitroom/frontend/components/tidlly/billing/billing.skeleton';
 import {
   AiCreditsCard,
   BuyCreditsDrawer,
-} from '@gitroom/frontend/components/tadween/billing/ai.credits';
-import { BillingHistory } from '@gitroom/frontend/components/tadween/billing/billing.history';
+} from '@gitroom/frontend/components/tidlly/billing/ai.credits';
+import { BillingHistory } from '@gitroom/frontend/components/tidlly/billing/billing.history';
 import { useUtmUrl } from '@gitroom/helpers/utils/utm.saver';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { FinishTrial } from '@gitroom/frontend/components/billing/finish.trial';
@@ -122,7 +122,7 @@ export const MainBillingComponent: FC<{
   const router = useRouter();
   const utm = useUtmUrl();
   const t = useT();
-  const { plans, planFor } = useTadweenPricing();
+  const { plans, planFor } = useTidllyPricing();
   const { data: trialInfo, error: trialError } = useTrialInfo(
     isOnFreeTrial(user)
   );
@@ -356,7 +356,7 @@ export const MainBillingComponent: FC<{
 
   if (subscription?.platform && subscription.platform !== 'web') {
     return (
-      <TadweenScope className="tdw-billing-page">
+      <TidllyScope className="tdw-billing-page">
         <section className="pz-bill-card pz-bill-center">
           <span className="pz-retention-mark" aria-hidden="true">
             <Icon name="smartphone" size={20} />
@@ -374,7 +374,7 @@ export const MainBillingComponent: FC<{
           </p>
         </section>
         {faq}
-      </TadweenScope>
+      </TidllyScope>
     );
   }
 
@@ -461,7 +461,7 @@ export const MainBillingComponent: FC<{
     : t('tdw_active', 'Active');
 
   return (
-    <TadweenScope className="tdw-billing-page">
+    <TidllyScope className="tdw-billing-page">
       {dialogs.node}
       {finishTrial && <FinishTrial close={() => setFinishTrial(false)} />}
       <header className="tdw-billing-head">
@@ -608,6 +608,6 @@ export const MainBillingComponent: FC<{
         open={buyCredits}
         onClose={() => setBuyCredits(false)}
       />
-    </TadweenScope>
+    </TidllyScope>
   );
 };

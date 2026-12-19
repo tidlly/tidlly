@@ -1,8 +1,8 @@
 # tidlly marketing site. Build from the repository root:
-#   docker build -f apps/landing/Dockerfile -t tadween-landing \
+#   docker build -f apps/landing/Dockerfile -t tidlly-landing \
 #     --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
 #     --build-arg NEXT_PUBLIC_SITE_URL=https://example.com .
-#   docker run -p 4300:4300 tadween-landing
+#   docker run -p 4300:4300 tidlly-landing
 # NEXT_PUBLIC_* values are inlined at build time, so pass them as build args.
 
 FROM node:22-alpine AS build
@@ -11,13 +11,13 @@ RUN corepack enable && corepack prepare pnpm@10.6.1 --activate
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
 COPY apps/landing/package.json apps/landing/
 # Only the landing app's dependencies; skip the monorepo's postinstall (Prisma).
-RUN pnpm install --frozen-lockfile --filter tadween-landing --ignore-scripts
+RUN pnpm install --frozen-lockfile --filter tidlly-landing --ignore-scripts
 COPY apps/landing apps/landing
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_MCP_URL
 ARG NEXT_PUBLIC_SITE_URL
-# Company details for /terms, /privacy, /refund and /contact (docs/tadween/legal.md).
+# Company details for /terms, /privacy, /refund and /contact (docs/tidlly/legal.md).
 ARG NEXT_PUBLIC_LEGAL_COMPANY
 ARG NEXT_PUBLIC_LEGAL_STATE
 ARG NEXT_PUBLIC_LEGAL_ADDRESS
@@ -36,7 +36,7 @@ ARG NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN
 ARG NEXT_PUBLIC_REFERRAL_PROGRAM
 ARG NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN
 ENV NEXT_TELEMETRY_DISABLED=1 BUILD_STANDALONE=1
-RUN pnpm --filter tadween-landing build
+RUN pnpm --filter tidlly-landing build
 
 FROM node:22-alpine
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=4300 HOSTNAME=0.0.0.0

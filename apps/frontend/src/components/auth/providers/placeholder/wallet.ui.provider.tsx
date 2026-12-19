@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { AuthProviderButton } from '@gitroom/frontend/components/tadween/auth/auth.parts';
+import { AuthProviderButton } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
 export const WalletUiProvider: FC<{ onClick?: () => void }> = ({ onClick }) => {

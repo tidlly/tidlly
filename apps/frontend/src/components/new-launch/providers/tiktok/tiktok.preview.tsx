@@ -1,5 +1,5 @@
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
 import { useMediaDirectory } from '@gitroom/react/helpers/use.media.directory';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
@@ -82,7 +82,7 @@ export const TiktokPreview: FC<{
       </div>
       <div className="flex flex-col justify-end gap-[10px] ml-[18px]">
         <div className="relative">
-          <TadweenAvatarImage
+          <TidllyAvatarImage
             src={integration?.picture}
             name={integration?.name}
             className="rounded-full z-[2] w-[29px] h-[29px] flex-none"
@@ -172,7 +172,7 @@ export const TiktokPreview: FC<{
           }
         />
         <div>
-          <TadweenAvatarImage
+          <TidllyAvatarImage
             src={integration?.picture}
             name={integration?.name}
             className="rounded-full relative z-[2] w-[29px] h-[29px] flex-none"

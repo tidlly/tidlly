@@ -8,8 +8,8 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import {
   Button as TdwButton,
   Input as TdwInput,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const CustomerModal: FC<{
   integration: Integration & {
@@ -53,7 +53,7 @@ export const CustomerModal: FC<{
   const { data } = useSWR('/customers', loadCustomers);
   // Tadween: the kit's field and actions; the names come from a datalist
   return (
-    <TadweenScope>
+    <TidllyScope>
       <form
         className="tdw-modal-form"
         onSubmit={(e) => {
@@ -98,6 +98,6 @@ export const CustomerModal: FC<{
           </TdwButton>
         </div>
       </form>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

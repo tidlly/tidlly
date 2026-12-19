@@ -5,11 +5,11 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { ChartSocial } from '@gitroom/frontend/components/analytics/chart-social';
 import {
   SegmentedControl,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { MissingReleaseModal } from '@gitroom/frontend/components/launches/missing-release.modal';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 interface AnalyticsData {
   label: string;
@@ -94,7 +94,7 @@ export const StatisticsModal: FC<{
                 <h3 className="text-[18px] font-[500]">
                   {t('post_analytics', 'Post Analytics')}
                 </h3>
-                <TadweenScope>
+                <TidllyScope>
                   <SegmentedControl<string>
                     size="sm"
                     label={t('tdw_stats_range', 'Date range')}
@@ -105,7 +105,7 @@ export const StatisticsModal: FC<{
                       label: option.value,
                     }))}
                   />
-                </TadweenScope>
+                </TidllyScope>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-[16px]">
                 {analyticsData.map((p: AnalyticsData, index: number) => {
@@ -176,7 +176,7 @@ export const StatisticsModal: FC<{
           {/* No analytics available message */}
           {(!analyticsData || !Array.isArray(analyticsData) || analyticsData.length === 0) &&
             (!statisticsData?.clicks || statisticsData.clicks.length === 0) && (
-              <TadweenEmptyState
+              <TidllyEmptyState
                 size="sm"
                 icon="chart"
                 title={t('no_statistics_available', 'No statistics available for this post')}

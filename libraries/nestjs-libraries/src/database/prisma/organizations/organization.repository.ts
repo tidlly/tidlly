@@ -3,7 +3,7 @@ import {
   FreeAccessVia,
   placeholderEmailDomain,
   stripeConfigured,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { Role, ShortLinkPreference, SubscriptionTier } from '@prisma/client';
 import { Injectable } from '@nestjs/common';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';

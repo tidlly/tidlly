@@ -7,10 +7,10 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { MenuItem } from '@gitroom/frontend/components/new-layout/menu-item';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { AgentMediaModal } from '@gitroom/frontend/components/layout/agent.media.modal';
-import { useFeatures } from '@gitroom/frontend/components/tadween/instance/instance.settings';
-import { AdminMenuIcon } from '@gitroom/frontend/components/tadween/admin/admin.menu.icon';
-import { useUpgradeOffer } from '@gitroom/frontend/components/tadween/billing/upgrade.link';
-import { Icon } from '@gitroom/frontend/components/tadween/ui';
+import { useFeatures } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
+import { AdminMenuIcon } from '@gitroom/frontend/components/tidlly/admin/admin.menu.icon';
+import { useUpgradeOffer } from '@gitroom/frontend/components/tidlly/billing/upgrade.link';
+import { Icon } from '@gitroom/frontend/components/tidlly/ui';
 
 interface MenuItemInterface {
   name: string;
@@ -48,7 +48,7 @@ export const useMenuItem = () => {
 
   const firstMenu = [
     {
-      // Tadween: the home page (components/tadween/today)
+      // Tadween: the home page (components/tidlly/today)
       name: t('today', 'Today'),
       icon: (
         <svg
@@ -108,7 +108,7 @@ export const useMenuItem = () => {
         </svg>
       ),
       // pages hidden by a feature switch are also closed to direct links:
-      // FEATURE_ROUTES in tadween/instance/instance.settings.tsx
+      // FEATURE_ROUTES in tidlly/instance/instance.settings.tsx
       path: '/agents',
       hide: !isOn('agent'),
     },
@@ -310,7 +310,7 @@ export const useMenuItem = () => {
       onClick: handleAgentMediaClick,
     },
     {
-      // Tadween: tadween/billing/upgrade.link.tsx decides when it shows; the
+      // Tadween: tidlly/billing/upgrade.link.tsx decides when it shows; the
       // trial's days left sit on the trial line under it
       name: t('tdw_upgrade', 'Upgrade'),
       icon: <Icon name="sparkles" size={20} />,
@@ -320,7 +320,7 @@ export const useMenuItem = () => {
       pageTitle: false,
     },
     {
-      // Tadween partners program (tadween/referral), behind its switch. It
+      // Tadween partners program (tidlly/referral), behind its switch. It
       // shows while payments are off too: invites skip the waitlist then.
       name: t('tdw_invite_earn', 'Invite & earn'),
       description: user?.paymentsEnabled

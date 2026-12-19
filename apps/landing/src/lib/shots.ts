@@ -1,5 +1,5 @@
 // Product screenshots, taken from the real app with a fictional demo workspace (see
-// docs/tadween/demo-data.md). Each one exists four times in public/product:
+// docs/tidlly/demo-data.md). Each one exists four times in public/product:
 // <id>-<en|ar>-<light|dark>.webp, captured at 2x and sized to the width below. The composer
 // shots (and the channel shots below) are the composer card alone, without the sidebar, from a
 // 1180×700 window, so they stay readable at site size. Alt text is

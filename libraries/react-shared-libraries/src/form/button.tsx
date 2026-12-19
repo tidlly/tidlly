@@ -27,7 +27,7 @@ type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
 // Tadween: call sites colour Postiz buttons with Tailwind classes (`!bg-red-800`,
 // `bg-transparent`, `rounded-[4px]`…). Those become a Tadween variant (styles in
-// app/tadween/consistency.scss) and are dropped; every other class passes through.
+// app/tidlly/consistency.scss) and are dropped; every other class passes through.
 const variantTokens: Array<[RegExp, ButtonVariant | null]> = [
   [/^!?bg-red-\d+$/, 'destructive'],
   [/^!?bg-blue-\d+$/, 'primary'],

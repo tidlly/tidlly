@@ -11,7 +11,7 @@ import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import useCookie from 'react-use-cookie';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 export const ThirdPartyMenuComponent: FC<{
   reload: () => void;
@@ -155,7 +155,7 @@ export const ThirdPartyComponent = () => {
                 )}
               >
                 {!isLoading && !data?.length ? (
-                  <TadweenEmptyState
+                  <TidllyEmptyState
                     size="sm"
                     icon="plug"
                     className="group-[.sidebar]:hidden"

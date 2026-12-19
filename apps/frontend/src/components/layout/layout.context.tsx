@@ -1,6 +1,6 @@
 'use client';
 
-import { openPaywall } from '@gitroom/frontend/components/tadween/billing/paywall.modal';
+import { openPaywall } from '@gitroom/frontend/components/tidlly/billing/paywall.modal';
 import { ReactNode, useCallback, useEffect, useRef } from 'react';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import i18next from '@gitroom/react/translation/i18next';

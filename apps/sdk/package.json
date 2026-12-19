@@ -1,7 +1,7 @@
 {
-  "name": "@tadween/node",
+  "name": "@tidlly/node",
   "version": "1.0.0",
-  "description": "Node.js SDK for the Tadween public API: schedule social media posts, upload media and list channels",
+  "description": "Node.js SDK for the Tidlly public API: schedule social media posts, upload media and list channels",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "scripts": {
@@ -13,7 +13,7 @@
     "LICENSE"
   ],
   "keywords": [
-    "tadween",
+    "tidlly",
     "social media",
     "scheduling tool",
     "social media scheduling tool",
@@ -24,7 +24,7 @@
     "Nevo David (original @postiz/node, https://github.com/gitroomhq/postiz-app)"
   ],
   "license": "AGPL-3.0",
-  "homepage": "https://tadween.app",
+  "homepage": "https://tidlly.com",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tidlly/tidlly.git",

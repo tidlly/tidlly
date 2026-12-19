@@ -1961,7 +1961,7 @@
   "tdw_an_finish_setup": "أكمل الإعداد",
   "tdw_an_posts_only": "المنشورات فقط",
   "tdw_an_up_to_days": "حتى {{days}} يومًا",
-  "tdw_an_published_from_tadween": "ما نُشر من tidlly",
+  "tdw_an_published_from_tidlly": "ما نُشر من tidlly",
   "tdw_an_posts_error_title": "تعذّر تحميل منشوراتك المنشورة",
   "tdw_an_posts_error_body": "قد تنقص الأرقام بالأسفل حتى يكتمل التحميل.",
   "tdw_api_copied": "تم النسخ",

@@ -14,9 +14,9 @@ import {
   Checkbox as TdwCheckbox,
   IconButton,
   Select as TdwSelect,
-  TadweenScope,
+  TidllyScope,
   Textarea as TdwTextarea,
-} from '@gitroom/frontend/components/tadween/ui';
+} from '@gitroom/frontend/components/tidlly/ui';
 import {
   CalendarWeekProvider,
   useCalendar,
@@ -254,7 +254,7 @@ const FirstStep: FC = (props) => {
     },
   ];
   return (
-    <TadweenScope>
+    <TidllyScope>
       <form
         className="tdw-modal-form tdw-gen-form"
         onSubmit={form.handleSubmit(onSubmit)}
@@ -326,7 +326,7 @@ const FirstStep: FC = (props) => {
           </TdwButton>
         </div>
       </form>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 export const GeneratorPopup = () => {
@@ -362,10 +362,10 @@ export const GeneratorComponent = () => {
     });
   }, [user, all]);
   // Named by its aria-label; where a pointer can hover it, the toolbar shows
-  // the kit tooltip around it (tadween/workspace/toolbar.tsx), so no native one.
+  // the kit tooltip around it (tidlly/workspace/toolbar.tsx), so no native one.
   // Its own .tdw-ui scope: the phone FAB (workspace.tsx) sits outside one.
   return (
-    <TadweenScope className="flex">
+    <TidllyScope className="flex">
       <IconButton
         icon="sparkles"
         variant="secondary"
@@ -373,6 +373,6 @@ export const GeneratorComponent = () => {
         title={undefined}
         onClick={generate}
       />
-    </TadweenScope>
+    </TidllyScope>
   );
 };

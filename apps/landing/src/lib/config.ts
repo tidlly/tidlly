@@ -98,7 +98,7 @@ export const BRAND_PROFILES: { network: string; url: string }[] = [
 // ── Legal pages (/terms, /privacy, /refund, /contact) ──────────────────────────────────
 // The company details the legal pages name. One left unset shows as a marked placeholder
 // ("[Company legal name]") on the page, so nothing is invented; set them all before the site
-// goes live. docs/tadween/legal.md lists them.
+// goes live. docs/tidlly/legal.md lists them.
 export const LEGAL: Record<LegalValueKey, string> = {
   company: env(process.env.NEXT_PUBLIC_LEGAL_COMPANY),
   state: env(process.env.NEXT_PUBLIC_LEGAL_STATE),

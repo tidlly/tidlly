@@ -10,7 +10,7 @@ import {
   AuthNotice,
   AuthSubmit,
   AuthSwitch,
-} from '@gitroom/frontend/components/tadween/auth/auth.parts';
+} from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 type Inputs = {
   password: string;

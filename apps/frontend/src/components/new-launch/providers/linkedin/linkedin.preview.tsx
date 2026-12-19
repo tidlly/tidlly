@@ -4,7 +4,7 @@ import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validatio
 import { textSlicer } from '@gitroom/helpers/utils/count.length';
 import { FC, ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import { VideoOrImage } from '@gitroom/react/helpers/video.or.image';
 
 const Icons = () => {
@@ -327,7 +327,7 @@ export const LinkedinPreview: FC<{
     // (.lbox, global.scss), each line of the post still takes its own direction
     <div className="lbox flex flex-col w-full bg-bgLinkedin text-textLinkedinInk rounded-[8px]">
       <div className="flex gap-[8px] px-[16px] pt-[12px] mb-[8px]">
-        <TadweenAvatarImage
+        <TidllyAvatarImage
           src={integration?.picture}
           name={integration?.name}
           className={clsx(
@@ -408,7 +408,7 @@ export const LinkedinPreview: FC<{
         <div className="flex flex-col gap-[12px] px-[16px] pt-[4px] pb-[12px]">
           {comments.map((value, index) => (
             <div key={index} className="flex gap-[4px]">
-              <TadweenAvatarImage
+              <TidllyAvatarImage
                 src={integration?.picture}
                 name={integration?.name}
                 className={clsx(

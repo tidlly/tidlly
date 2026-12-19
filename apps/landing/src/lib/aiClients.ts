@@ -16,7 +16,7 @@ import type { IconName } from '@/components/icons';
 //   none        only apps in the vendor's own catalog, where tidlly isn't listed: a status
 //               page that says so.
 // AI_CLIENTS have a page; MORE_AI_CLIENTS are named in the menu, the footer and on /ai-agent
-// until their copy is written. docs/tadween/ai-client-pages-notes.md has the doc checks.
+// until their copy is written. docs/tidlly/ai-client-pages-notes.md has the doc checks.
 //
 // In code, {api} is the MCP base (NEXT_PUBLIC_MCP_URL or NEXT_PUBLIC_API_URL, else a placeholder) and the key is
 // always a placeholder in a header or an environment variable, never in a URL.

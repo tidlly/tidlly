@@ -8,10 +8,10 @@ import SafeImage from '@gitroom/react/helpers/safe.image';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
-  TadweenAvatarImage,
-  TadweenGlobalAvatar,
-  TadweenNetworkMarks,
-} from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+  TidllyAvatarImage,
+  TidllyGlobalAvatar,
+  TidllyNetworkMarks,
+} from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 
 export const GeneralPreviewComponent: FC<{
   maximumCharacters?: number;
@@ -75,9 +75,9 @@ export const GeneralPreviewComponent: FC<{
             <div className="min-w-[40px] h-[40px] min-h-[40px] w-[40px] flex flex-col items-center">
               <div className="relative">
                 {isGlobal ? (
-                  <TadweenGlobalAvatar size={40} />
+                  <TidllyGlobalAvatar size={40} />
                 ) : (
-                  <TadweenAvatarImage
+                  <TidllyAvatarImage
                     src={integration?.picture}
                     name={integration?.name}
                     size={40}
@@ -121,7 +121,7 @@ export const GeneralPreviewComponent: FC<{
                 </div>
                 <div className="text-[15px] font-[400] text-customColor27 ms-[4px]">
                   {isGlobal ? (
-                    <TadweenNetworkMarks identifiers={networks} />
+                    <TidllyNetworkMarks identifiers={networks} />
                   ) : (
                     integration?.display || '@username'
                   )}

@@ -1,5 +1,5 @@
 import { getT } from '@gitroom/react/translation/get.translation.service.backend';
-import { AuthHeading } from '@gitroom/frontend/components/tadween/auth/auth.parts';
+import { AuthHeading } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import Link from 'next/link';
 
 export default async function LoginRequiredPage() {

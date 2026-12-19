@@ -9,7 +9,7 @@ import useCookie from 'react-use-cookie';
 import {
   AuthHeading,
   AuthLoading,
-} from '@gitroom/frontend/components/tadween/auth/auth.parts';
+} from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 export const AfterActivate = () => {
   const fetch = useFetch();
   const params = useParams();

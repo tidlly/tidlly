@@ -6,7 +6,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { Button } from '@gitroom/react/form/button';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 interface PerSocial {
   provider: string;
@@ -110,7 +110,7 @@ const PerSocialTable: FC<{ title: string; block: StatsBlock }> = ({
       <div className="text-right">Count</div>
     </div>
     {block.perSocial.length === 0 ? (
-      <TadweenEmptyState
+      <TidllyEmptyState
         size="sm"
         icon="chart"
         title="No data for this timeframe."

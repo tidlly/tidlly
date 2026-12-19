@@ -62,7 +62,7 @@ import dayjs from 'dayjs';
 import {
   PROVIDER_NOT_AVAILABLE,
   ProviderSettingsService,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/provider-settings.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/provider-settings.service';
 
 @ApiTags('Public API')
 @Controller('/public/v1')

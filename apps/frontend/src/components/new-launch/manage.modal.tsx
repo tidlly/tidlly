@@ -49,8 +49,8 @@ import useCookie from 'react-use-cookie';
 import { capitalize } from 'lodash';
 import { SelectCustomer } from '@gitroom/frontend/components/launches/select.customer';
 import { CopilotPopup, useChatContext } from '@copilotkit/react-ui';
-import { AiOnly } from '@gitroom/frontend/components/tadween/instance/ai.guard';
-import { useAiAvailable } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { AiOnly } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
+import { useAiAvailable } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { DummyCodeComponent } from '@gitroom/frontend/components/new-launch/dummy.code.component';
 import { CreationMethodBadge } from '@gitroom/frontend/components/launches/creation.method.badge';
 import {
@@ -60,27 +60,27 @@ import {
 } from '@gitroom/frontend/components/ui/icons';
 import { MobileTopBarAction } from '@gitroom/frontend/components/new-launch/mobile.top.bar';
 import {
-  TadweenSheet,
-  TadweenSheetButton,
-  TadweenSheetGroup,
-  TadweenSheetRow,
-} from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
-import { ComposerTopBar } from '@gitroom/frontend/components/tadween/composer-mobile/top.bar';
-import { ComposerMetaBar } from '@gitroom/frontend/components/tadween/composer-mobile/meta.bar';
+  TidllySheet,
+  TidllySheetButton,
+  TidllySheetGroup,
+  TidllySheetRow,
+} from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
+import { ComposerTopBar } from '@gitroom/frontend/components/tidlly/composer-mobile/top.bar';
+import { ComposerMetaBar } from '@gitroom/frontend/components/tidlly/composer-mobile/meta.bar';
 import {
   Button as TdwButton,
   Icon,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui/primitives';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui/primitives';
 import { useHasScroll } from '@gitroom/frontend/components/ui/is.scroll.hook';
 import { useShortlinkPreference } from '@gitroom/frontend/components/settings/shortlink-preference.component';
 import dayjs from 'dayjs';
 import { useClickOutside } from '@mantine/hooks';
-import { usePopupEscape } from '@gitroom/frontend/components/tadween/ui/overlays';
-import { EditorChecks } from '@gitroom/frontend/components/tadween/editor/checks';
-import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
-import { TadweenIcon } from '@gitroom/frontend/components/tadween/editor/icons';
-import { dustAway } from '@gitroom/frontend/components/tadween/ui/dust';
+import { usePopupEscape } from '@gitroom/frontend/components/tidlly/ui/overlays';
+import { EditorChecks } from '@gitroom/frontend/components/tidlly/editor/checks';
+import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
+import { TidllyIcon } from '@gitroom/frontend/components/tidlly/editor/icons';
+import { dustAway } from '@gitroom/frontend/components/tidlly/ui/dust';
 
 export const ManageModal: FC<AddEditModalProps> = (props) => {
   const t = useT();
@@ -212,7 +212,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     return (
       <div className="tdw-pem-settings-label">
         <span className="mobile:hidden">
-          <TadweenChannelAvatar integration={currentIntegration} size={24} />
+          <TidllyChannelAvatar integration={currentIntegration} size={24} />
         </span>
         <span>
           {currentIntegration.name} {t('channel_settings', 'Settings')}
@@ -320,7 +320,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           modal.openModal({
             title: t('what_do_you_want_to_do', 'What do you want to do?'),
             children: (
-              <TadweenScope className="tdw-modal-form">
+              <TidllyScope className="tdw-modal-form">
                 <p className="tdw-modal-lead">
                   {t(
                     'post_already_published_republish_warning',
@@ -352,7 +352,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     {t('republish_the_post', 'Republish the post')}
                   </TdwButton>
                 </div>
-              </TadweenScope>
+              </TidllyScope>
             ),
           });
         });
@@ -793,7 +793,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               data-tooltip-id="tooltip"
               data-tooltip-content={t('your_assistant', 'Your Assistant')}
             >
-              <TadweenIcon name="sparkles" size={18} />
+              <TidllyIcon name="sparkles" size={18} />
             </button>
           )}
           <button
@@ -809,7 +809,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 : t('tdw_cm_show_preview', 'Show preview')
             }
           >
-            <TadweenIcon name="panel" size={18} />
+            <TidllyIcon name="panel" size={18} />
           </button>
           {!!drawer && (
             <button
@@ -825,7 +825,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                   : t('tdw_cm_full_screen', 'Full screen')
               }
             >
-              <TadweenIcon name={wide ? 'shrink' : 'expand'} size={17} />
+              <TidllyIcon name={wide ? 'shrink' : 'expand'} size={17} />
             </button>
           )}
           <button
@@ -834,7 +834,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             onClick={askClose}
             aria-label={t('close', 'Close')}
           >
-            <TadweenIcon name="x" size={18} />
+            <TidllyIcon name="x" size={18} />
           </button>
         </div>
         <div className="flex-1 flex min-h-0 mobile:contents">
@@ -974,7 +974,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     data-tooltip-id="tooltip"
                     data-tooltip-content={t('tdw_cm_desktop', 'Desktop')}
                   >
-                    <TadweenIcon name="monitor" size={15} />
+                    <TidllyIcon name="monitor" size={15} />
                   </button>
                   <button
                     type="button"
@@ -984,7 +984,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     data-tooltip-id="tooltip"
                     data-tooltip-content={t('tdw_cm_mobile', 'Mobile')}
                   >
-                    <TadweenIcon name="phone" size={15} />
+                    <TidllyIcon name="phone" size={15} />
                   </button>
                 </div>
               )}
@@ -1031,7 +1031,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 setServerChecks(serverChecks.filter((p) => !p.settings))
               }
             >
-              <TadweenSheet
+              <TidllySheet
                 inline={true}
                 keepMounted={true}
                 open={showSettings}
@@ -1039,7 +1039,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 title={currentIntegrationText}
                 detent="large"
                 footer={
-                  <TadweenSheetButton
+                  <TidllySheetButton
                     label={t('done', 'Done')}
                     onClick={() => setShowSettings(false)}
                   />
@@ -1071,7 +1071,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                     </style>
                   </div>
                 </div>
-              </TadweenSheet>
+              </TidllySheet>
             </div>
           </aside>
         </div>
@@ -1183,7 +1183,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                         disabled={actionsDisabled || !!blocker}
                         className="tdw-split-item post-now"
                       >
-                        <TadweenIcon name="send" size={15} />
+                        <TidllyIcon name="send" size={15} />
                         {t('post_now', 'Post Now')}
                       </button>
                     )}
@@ -1197,7 +1197,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                       disabled={actionsDisabled}
                       className="tdw-split-item"
                     >
-                      <TadweenIcon name="draft" size={15} />
+                      <TidllyIcon name="draft" size={15} />
                       {t('save_as_draft', 'Save as Draft')}
                     </button>
                   </div>
@@ -1207,9 +1207,9 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           </div>
         </div>
       </div>
-      {/* Tadween phones: every composer sheet is a TadweenSheet; what each one
+      {/* Tadween phones: every composer sheet is a TidllySheet; what each one
           does (and the state behind it) is upstream's */}
-      <TadweenSheet
+      <TidllySheet
         open={mobileSheet === 'channels'}
         onClose={() => setMobileSheet(null)}
         title={t('select_channels', 'Select Channels')}
@@ -1230,15 +1230,15 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
         <div className="tdw-cm-picks">
           <PicksSocialsComponent list={true} />
         </div>
-      </TadweenSheet>
-      <TadweenSheet
+      </TidllySheet>
+      <TidllySheet
         open={mobileSheet === 'settings'}
         onClose={() => setMobileSheet(null)}
         title={t('settings', 'Settings')}
       >
-        <TadweenSheetGroup>
+        <TidllySheetGroup>
           {hasChannelSettings && (
-            <TadweenSheetRow
+            <TidllySheetRow
               icon={<Icon name="settings" size={20} />}
               label={
                 current === 'global'
@@ -1254,13 +1254,13 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               }}
             />
           )}
-          <TadweenSheetRow
+          <TidllySheetRow
             icon={<Icon name="tag" size={20} />}
             label={t('tags', 'Tags')}
             value={tags.length ? tags.length : t('tdw_cm_none', 'None')}
             onClick={() => openSubSheet('tags')}
           />
-          <TadweenSheetRow
+          <TidllySheetRow
             icon={<Icon name="repeat" size={20} />}
             label={t('repeat_post', 'Repeat Post')}
             value={
@@ -1270,10 +1270,10 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             }
             onClick={() => openSubSheet('repeat')}
           />
-        </TadweenSheetGroup>
+        </TidllySheetGroup>
         {existingData?.integration && (
-          <TadweenSheetGroup>
-            <TadweenSheetRow
+          <TidllySheetGroup>
+            <TidllySheetRow
               icon={<Icon name="trash-2" size={20} />}
               label={t('delete_post', 'Delete Post')}
               destructive={true}
@@ -1283,16 +1283,16 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 deletePost();
               }}
             />
-          </TadweenSheetGroup>
+          </TidllySheetGroup>
         )}
-      </TadweenSheet>
-      <TadweenSheet
+      </TidllySheet>
+      <TidllySheet
         open={mobileSheet === 'tags'}
         onClose={closeSubSheet}
         title={t('tags', 'Tags')}
         detent="large"
         footer={
-          <TadweenSheetButton
+          <TidllySheetButton
             label={t('done', 'Done')}
             onClick={closeSubSheet}
           />
@@ -1310,14 +1310,14 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           // while it is open and come back to it afterwards
           onModal={(open) => setMobileSheet(open ? null : 'tags')}
         />
-      </TadweenSheet>
-      <TadweenSheet
+      </TidllySheet>
+      <TidllySheet
         open={mobileSheet === 'date'}
         onClose={() => setMobileSheet(null)}
         title={t('tdw_cm_when_to_post', 'When to post')}
         detent="large"
         footer={
-          <TadweenSheetButton
+          <TidllySheetButton
             label={t('save', 'Save')}
             onClick={() => {
               setDate(dateDraft);
@@ -1332,8 +1332,8 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           sheet={true}
         />
         {!dummy && (
-          <TadweenSheetGroup>
-            <TadweenSheetRow
+          <TidllySheetGroup>
+            <TidllySheetRow
               icon={<Icon name="repeat" size={20} />}
               label={t('repeat_post', 'Repeat Post')}
               value={
@@ -1343,21 +1343,21 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
               }
               onClick={() => openSubSheet('repeat')}
             />
-            <TadweenSheetRow
+            <TidllySheetRow
               icon={<Icon name="tag" size={20} />}
               label={t('tags', 'Tags')}
               value={tags.length ? tags.length : t('tdw_cm_none', 'None')}
               onClick={() => openSubSheet('tags')}
             />
-          </TadweenSheetGroup>
+          </TidllySheetGroup>
         )}
-      </TadweenSheet>
-      <TadweenSheet
+      </TidllySheet>
+      <TidllySheet
         open={mobileSheet === 'repeat'}
         onClose={closeSubSheet}
         title={t('repeat_post', 'Repeat Post')}
         footer={
-          <TadweenSheetButton
+          <TidllySheetButton
             label={t('done', 'Done')}
             onClick={closeSubSheet}
           />
@@ -1370,7 +1370,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
             list={true}
           />
         </div>
-      </TadweenSheet>
+      </TidllySheet>
       <AiOnly>
         <CopilotPopup
           className="mobile:!z-[460] mobile:!bottom-[112px]"

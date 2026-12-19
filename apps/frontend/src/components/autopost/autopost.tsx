@@ -14,10 +14,10 @@ import { PickPlatforms } from '@gitroom/frontend/components/launches/helpers/pic
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { AiTextarea } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiTextarea } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import { Slider } from '@gitroom/react/form/slider';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 export const Autopost: FC = () => {
   const fetch = useFetch();
   const t = useT();
@@ -117,7 +117,7 @@ export const Autopost: FC = () => {
             </div>
           )}
           {data && !data.length ? (
-            <TadweenEmptyState
+            <TidllyEmptyState
               size="sm"
               icon="rss"
               className="tdw-empty-with-next"

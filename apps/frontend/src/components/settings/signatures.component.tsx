@@ -8,12 +8,12 @@ import { TopTitle } from '@gitroom/frontend/components/launches/helpers/top.titl
 import { array, boolean, object, string } from 'yup';
 import { FormProvider, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { AiTextarea } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiTextarea } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import { Select } from '@gitroom/react/form/select';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 export const SignaturesComponent: FC<{
   appendSignature?: (value: string) => void;
 }> = (props) => {
@@ -145,7 +145,7 @@ export const SignaturesComponent: FC<{
             </div>
           )}
           {data && !data.length ? (
-            <TadweenEmptyState
+            <TidllyEmptyState
               size="sm"
               icon="signature"
               className="tdw-empty-with-next"

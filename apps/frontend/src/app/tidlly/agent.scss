@@ -1,0 +1,554 @@
+// Tadween agent (components/tidlly/agent). Loaded from global.scss.
+//
+// A calm chat workspace laid out like Postiz's agent page: the channels on the
+// start side, one centred conversation column with a floating composer, saved
+// chats on the end side. CopilotKit renders the message
+// list; its classes are restyled here only inside `.tdw-ag-copilot`, so other
+// CopilotKit surfaces (the composer's assistant) keep their look.
+
+@keyframes tdw-ag-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+// the Thinking pill arriving, its shimmer, the status dot's pulse
+@keyframes tdw-ag-pill-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes tdw-ag-shine {
+  to { background-position: -200% 0; }
+}
+@keyframes tdw-ag-pulse {
+  50% { opacity: 0.5; transform: scale(0.55); }
+}
+// a streamed word fading in sharp, a new block rising, the pill's word leaving
+@keyframes tdw-ag-word {
+  from { opacity: 0; filter: blur(4px); }
+}
+@keyframes tdw-ag-rise {
+  from { transform: translateY(6px); }
+}
+@keyframes tdw-ag-fade-out {
+  to { opacity: 0; }
+}
+// a status label swapping in place (Animate UI's transition.swap with blur.icon)
+@keyframes tdw-ag-swap {
+  from { opacity: 0; filter: blur(2px); }
+}
+
+.tdw-ui.tdw-ag-scope {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  background: var(--background);
+  color: var(--foreground);
+  // Agent chat springs (stiffness/damping, mass 1), from the approved motion
+  // prototype, sampled with Animate UI's toCssTiming
+  // (.claude/skills/animate-ui/scripts/css-timing.mjs). Two stray samples the
+  // sampler wrote as a bare 1 mid-curve (in morph and fade) are smoothed to
+  // their neighbours.
+  //   enter   300/22, 650ms: the Thinking pill arriving
+  //   word    340/26, 500ms: streamed words sharpening, new blocks rising
+  //   fade    300/30, 500ms: the pill's word fading out of the bubble
+  //   morph   520/30, 500ms: the send button turning into stop and back
+  //   field   420/34, 450ms: the composer following the textarea's height
+  //   status  380/30, 500ms: the run's status line coming in
+  // The bubble's own growth runs in JavaScript on 260/26 (agent.chat.tsx).
+  --tdw-ease-ag-enter: linear(0, 0.0143, 0.0531, 0.1103, 0.1806, 0.2595, 0.3431, 0.4281, 0.5119, 0.5925, 0.6682, 0.7379, 0.8009, 0.8568, 0.9054, 0.947, 0.9816, 1.0099, 1.0322, 1.0492, 1.0614, 1.0694, 1.074, 1.0755, 1.0747, 1.072, 1.0678, 1.0626, 1.0567, 1.0504, 1.044, 1.0376, 1.0315, 1.0257, 1.0204, 1.0156, 1.0113, 1.0076, 1.0044, 1.0017, 0.9995, 0.9977, 0.9964, 0.9955, 0.9948, 0.9944, 0.9943, 0.9943, 0.9945, 0.9948, 0.9952, 0.9957, 0.9961, 0.9966, 0.9971, 0.9976, 0.998, 0.9984, 0.9988, 0.9991, 0.9994, 0.9996, 1, 1, 1);
+  --tdw-ease-ag-word: linear(0, 0.0162, 0.0591, 0.1212, 0.1961, 0.2784, 0.3639, 0.4492, 0.5318, 0.6096, 0.6813, 0.7463, 0.8039, 0.8542, 0.8973, 0.9336, 0.9634, 0.9875, 1.0063, 1.0205, 1.0308, 1.0377, 1.0419, 1.0438, 1.0439, 1.0426, 1.0403, 1.0372, 1.0338, 1.0301, 1.0263, 1.0226, 1.019, 1.0157, 1.0127, 1.01, 1.0076, 1.0055, 1.0038, 1.0023, 1.0011, 1.0001, 0.9994, 0.9989, 0.9985, 1, 1, 1, 1, 1);
+  --tdw-ease-ag-fade: linear(0, 0.0141, 0.0509, 0.1035, 0.1663, 0.2349, 0.306, 0.3769, 0.4459, 0.5115, 0.573, 0.6297, 0.6814, 0.728, 0.7696, 0.8064, 0.8387, 0.8668, 0.8911, 0.9119, 0.9296, 0.9445, 0.957, 0.9673, 0.9758, 0.9827, 0.9882, 0.9926, 0.9961, 0.9987, 1.0007, 1.0021, 1.0031, 1.0038, 1.0041, 1.0042, 1.0042, 1.0041, 1.004, 1.0038, 1.0035, 1.0032, 1.0029, 1.0026, 1.0023, 1.002, 1.0017, 1.0015, 1, 1);
+  --tdw-ease-ag-morph: linear(0, 0.0244, 0.0877, 0.1766, 0.2803, 0.3901, 0.4993, 0.6029, 0.6976, 0.7814, 0.8533, 0.913, 0.961, 0.9981, 1.0256, 1.0446, 1.0565, 1.0627, 1.0643, 1.0625, 1.0583, 1.0525, 1.0458, 1.0387, 1.0317, 1.0251, 1.019, 1.0137, 1.0091, 1.0053, 1.0023, 1, 0.9982, 0.9971, 0.9963, 0.9959, 0.9959, 0.996, 0.9963, 0.9967, 0.9971, 0.9975, 0.998, 0.9984, 0.9988, 0.9991, 0.9994, 0.9997, 1, 1);
+  --tdw-ease-ag-field: linear(0, 0.0196, 0.0696, 0.1394, 0.2205, 0.3065, 0.393, 0.4765, 0.5548, 0.6266, 0.6911, 0.7481, 0.7976, 0.8401, 0.876, 0.906, 0.9306, 0.9506, 0.9665, 0.979, 0.9886, 0.9958, 1.001, 1.0047, 1.0071, 1.0085, 1.0092, 1.0094, 1.0092, 1.0087, 1.008, 1.0072, 1.0064, 1.0056, 1.0048, 1.0041, 1.0034, 1.0028, 1.0023, 1.0018, 1.0014, 1.0011, 1.0008, 1, 1);
+  --tdw-ease-ag-status: linear(0, 0.0179, 0.0644, 0.1304, 0.2086, 0.293, 0.3792, 0.4637, 0.5442, 0.6189, 0.6869, 0.7476, 0.8009, 0.8468, 0.8859, 0.9185, 0.9453, 0.9669, 0.9839, 0.997, 1.0067, 1.0137, 1.0183, 1.0211, 1.0224, 1.0227, 1.0221, 1.0209, 1.0193, 1.0175, 1.0155, 1.0136, 1.0117, 1.0099, 1.0082, 1.0067, 1.0054, 1.0042, 1.0032, 1.0024, 1.0017, 1.0011, 1.0006, 1.0003, 1, 1, 1, 1, 1, 1);
+}
+
+// ── Channels (panel and phone sheet) ──────────────────────────────────────────
+.tdw-ui {
+  .tdw-ag-channels {
+    flex: none; width: 288px; padding: 16px 12px; overflow-y: auto;
+    background: var(--card); border-inline-end: 1px solid var(--border);
+    transition: width 200ms var(--ease-spring);
+    &.is-collapsed { width: 72px; padding-inline: 8px; }
+  }
+  .tdw-ag-channels-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; }
+  .tdw-ag-ch-head { display: flex; align-items: flex-start; gap: 8px; padding: 0 4px; }
+  .tdw-ag-ch-heading { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .tdw-ag-ch-title { margin: 0; font-size: 16px; line-height: 22px; font-weight: 650; }
+  .tdw-ag-ch-count { font-size: 12px; line-height: 16px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+  .tdw-ag-ch-toggle { flex: none; }
+  html[dir='rtl'] & .tdw-ag-ch-toggle .pz-icon { transform: scaleX(-1); }
+  .tdw-ag-ch-help { margin: 0 4px 4px; font-size: 12px; line-height: 17px; color: var(--muted-foreground); }
+  .tdw-ag-ch-customers { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px; }
+  .tdw-ag-ch-actions { display: flex; align-items: center; gap: 4px; padding: 0 0 2px; }
+  .tdw-ag-ch-link {
+    height: 28px; padding: 0 8px; border: 0; border-radius: 8px; background: none;
+    color: var(--primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    &:hover:not(:disabled) { background: var(--primary-soft); }
+    &:disabled { color: var(--muted-foreground); opacity: 0.6; cursor: default; }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  }
+  .tdw-ag-ch-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .tdw-ag-ch {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 10px;
+    border: 0; border-radius: 12px; background: none; color: var(--foreground);
+    font: inherit; text-align: start; cursor: pointer;
+    transition: background-color 160ms ease, box-shadow 160ms ease;
+    &:hover:not(:disabled) { background: var(--accent); }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+    &.is-on { background: var(--primary-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent); }
+    &.is-on .tdw-ag-ch-name { font-weight: 600; }
+    &:disabled { cursor: not-allowed; }
+    &:disabled .tdw-ch-avatar, &:disabled .tdw-ag-ch-name, &:disabled .tdw-ag-check { opacity: 0.45; }
+  }
+  .tdw-ag-ch-copy { display: grid; min-width: 0; flex: 1; }
+  // dir="auto" names keep the list's alignment (match-parent) and truncate at their own end
+  .tdw-ag-ch-name { font-size: 14px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: match-parent; }
+  .tdw-ag-ch-meta {
+    font-size: 12px; line-height: 16px; color: var(--muted-foreground);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: match-parent;
+  }
+  .tdw-ag-ch-state {
+    display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--muted-foreground);
+    &.is-bad { color: var(--destructive); }
+    &.is-warn { color: var(--warning); }
+    .pz-icon { flex: none; }
+  }
+  .tdw-ag-ch-empty {
+    display: grid; justify-items: start; gap: 10px; margin: 4px; font-size: 13px; line-height: 18px; color: var(--muted-foreground);
+    p { margin: 0; }
+  }
+  // collapsed: avatars only, a tick on the selected ones
+  .tdw-ag-channels-body.is-collapsed { justify-items: center; gap: 10px; }
+  .tdw-ag-ch-count-mini {
+    display: grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 999px;
+    background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .tdw-ag-ch-mini-list { display: grid; gap: 8px; justify-items: center; }
+  .tdw-ag-ch-mini {
+    position: relative; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 14px;
+    background: none; cursor: pointer; transition: background-color 160ms ease, box-shadow 160ms ease;
+    .tdw-ch-avatar { opacity: 0.45; transition: opacity 160ms ease; }
+    &:hover:not(:disabled) { background: var(--accent); .tdw-ch-avatar { opacity: 0.8; } }
+    &.is-on { background: var(--primary-soft); box-shadow: inset 0 0 0 1.5px var(--primary); .tdw-ch-avatar { opacity: 1; } }
+    &:disabled { cursor: not-allowed; .tdw-ch-avatar { opacity: 0.25; } }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+  }
+  .tdw-ag-ch-mini-tick {
+    position: absolute; top: 2px; inset-inline-end: 2px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--tdw-primary-strong); color: #fff; box-shadow: 0 0 0 2px var(--card);
+  }
+  .tdw-ag-ch-mini-warn {
+    position: absolute; top: 2px; inset-inline-start: 2px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%;
+    background: var(--destructive); color: #fff; font-size: 10px; font-weight: 700; box-shadow: 0 0 0 2px var(--card);
+  }
+  .tdw-ag-check {
+    display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--input);
+    transition: background-color 140ms ease, box-shadow 140ms ease;
+    &.is-on { background: var(--tdw-primary-strong); color: #fff; box-shadow: none; }
+  }
+
+  // the phone top bar's Channels button and the customer filters
+  .tdw-ag-chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 0; border-radius: 999px;
+    background: var(--muted); color: var(--foreground); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap;
+    transition: background-color 140ms ease;
+    &:hover { background: var(--accent); box-shadow: 0 0 0 1px var(--border); }
+    &.is-on { background: var(--primary-soft); }
+    &.is-small { height: 26px; font-size: 12px; }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  }
+}
+
+// ── Chat list (rail and phone sheet) ──────────────────────────────────────────
+.tdw-ui {
+  .tdw-ag-rail {
+    flex: none; width: 272px; padding: 16px 12px; overflow-y: auto;
+    background: var(--card); border-inline-start: 1px solid var(--border);
+  }
+  .tdw-ag-threads { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; align-content: start; }
+  .tdw-ag-new {
+    display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; margin-bottom: 8px;
+    border: 0; border-radius: 12px; background: var(--tdw-primary-strong); color: #fff;
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: transform 160ms var(--ease-spring), filter 160ms ease;
+    &:hover { filter: brightness(1.08); }
+    &:active { transform: scale(0.98); }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  }
+  .tdw-ag-search {
+    display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; margin-bottom: 6px;
+    border-radius: 10px; background: var(--muted); color: var(--muted-foreground);
+    &:focus-within { box-shadow: 0 0 0 2px var(--ring); }
+    input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--foreground); }
+    input::placeholder { color: var(--muted-foreground); }
+  }
+  .tdw-ag-threads-label {
+    padding: 8px 10px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground);
+  }
+  html[dir='rtl'] & .tdw-ag-threads-label { letter-spacing: 0; }
+  .tdw-ag-thread-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px; }
+  .tdw-ag-thread {
+    display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 10px; border-radius: 10px;
+    color: var(--muted-foreground); text-decoration: none; font-size: 14px;
+    transition: background-color 140ms ease, color 140ms ease;
+    &:hover { background: var(--accent); color: var(--foreground); }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+    &.is-active { background: var(--primary-soft); color: var(--foreground); font-weight: 500; }
+    &.is-active .pz-icon { color: var(--primary); }
+    .pz-icon { flex: none; }
+  }
+  .tdw-ag-thread-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tdw-ag-threads-empty { margin: 4px 10px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  &.tdw-ag-sheet { padding: 4px 4px 16px; }
+}
+
+// ── Conversation ──────────────────────────────────────────────────────────────
+.tdw-ui.tdw-ag-scope {
+  .tdw-ag-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tdw-ag-body { position: relative; flex: 1; min-height: 0; display: flex; }
+  .tdw-ag-chat { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
+  .tdw-ag-head {
+    display: flex; align-items: center; gap: 8px; flex: none; height: 52px; padding: 0 20px;
+    border-bottom: 1px solid var(--border); background: var(--background);
+  }
+  .tdw-ag-head-title {
+    flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .tdw-ag-phone-only { display: none; }
+
+  // CopilotKit's chat, restyled
+  .tdw-ag-copilot {
+    --copilot-kit-background-color: var(--background);
+    --copilot-kit-primary-color: var(--tdw-primary-strong);
+    --copilot-kit-contrast-color: #fff;
+    --copilot-kit-secondary-contrast-color: var(--foreground);
+    --copilot-kit-separator-color: var(--border);
+    --copilot-kit-muted-color: var(--muted-foreground);
+    flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--background);
+  }
+  .tdw-ag-copilot.copilotKitChat { z-index: auto; display: flex; flex-direction: column; height: 100%; background: var(--background); }
+  .tdw-ag-copilot .copilotKitMessages { flex: 1; min-height: 0; background: var(--background); scrollbar-width: thin; }
+  .tdw-ag-copilot .copilotKitMessagesContainer {
+    display: flex; flex-direction: column; gap: 22px;
+    width: 100%; max-width: 780px; margin: 0 auto; padding: 28px 24px 12px; box-sizing: border-box;
+  }
+  .tdw-ag-copilot .copilotKitMessagesFooter { width: 100%; max-width: 780px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+  // above the message list (z-index 1), below the composer's popovers
+  .tdw-ag-hero-layer {
+    position: absolute; z-index: 2; inset: 0 0 var(--tdw-ag-composer-h, 150px); display: grid; justify-items: center; align-content: safe center; padding: 0 24px; overflow-y: auto; pointer-events: none;
+    > * { pointer-events: auto; width: 100%; max-width: 732px; }
+  }
+  .tdw-ag-copilot .copilotKitMessage { max-width: 100%; margin: 0; padding: 0; border-radius: 0; background: none; color: var(--foreground); font-size: 15px; line-height: 1.6; }
+  .tdw-ag-copilot .copilotKitMessage img { width: auto; max-width: 100%; border-radius: 12px; }
+  .tdw-ag-copilot .copilotKitMessage a { color: var(--primary) !important; text-decoration: underline; text-underline-offset: 2px; }
+
+  // user bubble: the primary fill, so it reads apart from the answers' muted bubbles
+  .tdw-ag-user { display: flex; justify-content: flex-end; animation: tdw-ag-in 260ms var(--ease-spring) both; }
+  .tdw-ag-bubble {
+    display: grid; gap: 8px; max-width: min(80%, 560px); padding: 10px 16px;
+    border-radius: 20px; border-end-end-radius: 6px; background: var(--tdw-primary-strong); color: #fff;
+    font-size: 15px; line-height: 1.55;
+  }
+  .tdw-ag-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tdw-ag-bubble-media { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tdw-ag-bubble-media img, .tdw-ag-bubble-media video { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; background: var(--accent); }
+
+  // assistant: a small mark on the start side, the text in a muted bubble
+  .tdw-ag-assistant { display: flex; align-items: flex-start; gap: 12px; animation: tdw-ag-in 260ms var(--ease-spring) both; }
+  // a reply streamed in this view grows out of the Thinking pill instead (agent.chat.tsx, useReplyMotion)
+  .tdw-ag-assistant.is-live { animation: none; }
+  .tdw-ag-assistant-body { flex: 1; min-width: 0; display: grid; gap: 10px; }
+  // centred on the bubble's (and the pill's) first line: 8px padding, a 28px line
+  .tdw-ag-avatar {
+    display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin-top: 8px; border-radius: 9px;
+    background: var(--smart-soft); color: var(--smart);
+  }
+  .tdw-ag-copilot .copilotKitMarkdown { display: grid; gap: 10px; }
+  .tdw-ag-copilot .copilotKitAssistantMessage > .copilotKitMarkdown {
+    position: relative; width: fit-content; max-width: 100%; grid-template-columns: minmax(0, 1fr);
+    padding: 8px 16px; border-radius: 20px; background: var(--muted);
+  }
+  .tdw-ag-copilot .copilotKitAssistantMessage .copilotKitInlineCode { background: var(--card); }
+  // the pill's word, fading out while the bubble grows out of the pill, set exactly like the pill's
+  .tdw-ag-copilot .copilotKitMarkdown.is-from-pill::before {
+    content: var(--tdw-ag-ghost, '');
+    position: absolute; top: 8px; inset-inline-start: 16px;
+    font-size: 1rem; line-height: 1.75; font-weight: 500; white-space: nowrap; color: var(--muted-foreground); pointer-events: none;
+    animation: tdw-ag-fade-out 500ms var(--tdw-ease-ag-fade) both;
+  }
+  // streamed words fade in sharp and new blocks rise a little; agent.chat.tsx marks only
+  // what wasn't on screen yet, so nothing already shown animates again
+  .tdw-ag-copilot .tdw-ag-w.is-new { animation: tdw-ag-word 500ms var(--tdw-ease-ag-word) backwards; }
+  .tdw-ag-copilot .copilotKitMarkdown .is-rising { animation: tdw-ag-rise 500ms var(--tdw-ease-ag-word) backwards; }
+  .tdw-ag-copilot .copilotKitMarkdownElement { margin: 0; }
+  .tdw-ag-copilot .copilotKitMarkdown ul, .tdw-ag-copilot .copilotKitMarkdown ol { padding-inline-start: 22px; display: grid; gap: 4px; }
+  .tdw-ag-copilot .copilotKitMarkdown ul { list-style: disc; }
+  .tdw-ag-copilot .copilotKitMarkdown ol { list-style: decimal; }
+  .tdw-ag-copilot .copilotKitMarkdown h1, .tdw-ag-copilot .copilotKitMarkdown h2, .tdw-ag-copilot .copilotKitMarkdown h3 { font-size: 16px; font-weight: 650; }
+  .tdw-ag-copilot .copilotKitMarkdown strong { font-weight: 650; }
+  .tdw-ag-copilot .copilotKitMarkdown pre, .tdw-ag-copilot .copilotKitCodeBlock { border-radius: 12px; overflow: auto; }
+  .tdw-ag-copilot .copilotKitInlineCode { padding: 1px 6px; border-radius: 6px; background: var(--muted); font-size: 0.9em; }
+  .tdw-ag-copilot .copilotKitMessageControls { display: flex; gap: 2px; margin-top: 6px; opacity: 0; transition: opacity 160ms ease; }
+  .tdw-ag-copilot .copilotKitAssistantMessage:hover .copilotKitMessageControls,
+  .tdw-ag-copilot .copilotKitMessageControls.currentMessage,
+  .tdw-ag-copilot .copilotKitMessageControls:focus-within { opacity: 1; }
+  .tdw-ag-copilot .copilotKitMessageControlButton {
+    display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; color: var(--muted-foreground);
+    &:hover { background: var(--accent); color: var(--foreground); }
+  }
+
+  // thinking: a pill beside the agent's mark, the same padding as the bubble it grows into and
+  // its word set like the bubble's first line (CopilotKit's .copilotKitParagraph: 1rem / 1.75),
+  // so a one-line answer takes over at the pill's exact size. CopilotKit re-mounts it on every
+  // render of the list, so --tdw-ag-pill-at (set by Thinking) carries its entrance and shimmer
+  // on from where they were.
+  .tdw-ag-thinking {
+    display: flex; align-items: flex-start; gap: 12px;
+    animation: tdw-ag-pill-in 650ms var(--tdw-ease-ag-enter) var(--tdw-ag-pill-at, 0ms) both;
+  }
+  .tdw-ag-pill { display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 20px; background: var(--muted); }
+  .tdw-ag-pill-label {
+    font-size: 1rem; line-height: 1.75; font-weight: 500; white-space: nowrap;
+    background: linear-gradient(90deg, var(--muted-foreground) 20%, var(--foreground) 50%, var(--muted-foreground) 80%) 0 0 / 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: tdw-ag-shine 1.4s linear var(--tdw-ag-pill-at, 0ms) infinite;
+  }
+  html[dir='rtl'] & .tdw-ag-pill-label { animation-direction: reverse; }
+  // after a tool card the pill sits inside the answer, under its mark
+  .tdw-ag-assistant-body .tdw-ag-thinking .tdw-ag-avatar { display: none; }
+
+  // tool cards
+  .tdw-ag-tool {
+    display: grid; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--card);
+    box-shadow: 0 0 0 1px var(--border); animation: tdw-ag-in 260ms var(--ease-spring) both;
+    &.is-failed { box-shadow: 0 0 0 1px color-mix(in srgb, var(--destructive) 45%, transparent); }
+  }
+  .tdw-ag-tool-h { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; }
+  .tdw-ag-tool-icon { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }
+  .is-running .tdw-ag-tool-icon { background: var(--muted); color: var(--muted-foreground); }
+  .is-failed .tdw-ag-tool-icon { background: var(--destructive-soft); color: var(--destructive); }
+  .tdw-ag-tool-title { flex: 1; min-width: 0; }
+  .tdw-ag-tool-ok { color: var(--success); }
+  .tdw-ag-tool-error { margin: 0; font-size: 13px; line-height: 18px; color: var(--destructive); white-space: pre-wrap; }
+  .tdw-ag-tool-posts { display: grid; margin: 0; padding: 0; list-style: none; border-radius: 12px; background: var(--background); }
+  .tdw-ag-tool-post {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+    & + & { border-top: 1px solid var(--border); }
+  }
+  .tdw-ag-tool-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--muted); flex: none; }
+  .tdw-ag-tool-post-copy { flex: 1; min-width: 0; }
+  .tdw-ag-tool-post-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  .tdw-ag-tool-post-ch { font-weight: 600; color: var(--foreground); }
+  .tdw-ag-tool-post-text {
+    margin: 4px 0 0; font-size: 13px; line-height: 19px; white-space: pre-line;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .tdw-ag-tool-open {
+    display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 9px; color: var(--muted-foreground);
+    &:hover { background: var(--accent); color: var(--primary); }
+  }
+  .tdw-ag-tool-actions { display: flex; gap: 8px; }
+  .tdw-ag-tool-image { max-width: 260px; border-radius: 12px; }
+  .tdw-ag-tool-details {
+    font-size: 12px; color: var(--muted-foreground);
+    summary { cursor: pointer; width: fit-content; }
+    pre { max-height: 220px; margin: 8px 0 0; padding: 10px; overflow: auto; border-radius: 10px; background: var(--background); font-family: var(--font-mono); font-size: 11px; line-height: 16px; white-space: pre-wrap; word-break: break-word; }
+  }
+
+  // empty chat: greeting and suggested prompts
+  .tdw-ag-hero { display: grid; justify-items: center; gap: 10px; padding: 24px 0 8px; text-align: center; animation: tdw-ag-in 420ms var(--ease-spring) both; }
+  .tdw-ag-hero-mark { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--smart-soft); color: var(--smart); }
+  .tdw-ag-hero-title { margin: 6px 0 0; font-size: 28px; line-height: 1.2; font-weight: 650; letter-spacing: -0.02em; }
+  html[dir='rtl'] & .tdw-ag-hero-title { letter-spacing: 0; line-height: 1.35; }
+  .tdw-ag-hero-sub { margin: 0; max-width: 520px; font-size: 15px; line-height: 22px; color: var(--muted-foreground); }
+  .tdw-ag-prompts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; margin-top: 14px; text-align: start; }
+  .tdw-ag-prompt {
+    display: grid; gap: 4px; padding: 14px 16px; border: 0; border-radius: 16px; background: var(--card);
+    box-shadow: 0 0 0 1px var(--border); color: var(--foreground); font: inherit; text-align: start; cursor: pointer;
+    transition: box-shadow 160ms ease, transform 160ms var(--ease-spring);
+    &:hover { box-shadow: 0 0 0 1px var(--primary), 0 6px 18px -10px rgba(0, 0, 0, 0.25); }
+    &:active { transform: scale(0.99); }
+    &:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  }
+  .tdw-ag-prompt-h { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; .pz-icon { color: var(--primary); } }
+  .tdw-ag-prompt-text { font-size: 13px; line-height: 18px; color: var(--muted-foreground); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tdw-ag-hero-note { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 0; font-size: 12px; color: var(--muted-foreground); }
+
+  // composer: one card that behaves like the app's fields: a hairline border that strengthens
+  // on hover (consistency.scss, .tdw-field-box) and, while typing, turns primary with a 3px
+  // soft ring (tidlly-ui.scss, .pz-input:focus-visible).
+  // The textarea grows with its text; under it the attachments, then one footer row with the
+  // media actions at the start and the run's status and send at the end. The footer is the
+  // media component's own tools row (Composer passes toolsClassName .tdw-ag-tools and the
+  // send button as its toolBarEnd), restyled below. Insets are logical, so it mirrors in RTL.
+  .tdw-ag-composer-wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 8px 24px 14px; box-sizing: border-box; }
+  .tdw-ag-composer {
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+    padding-block: 12px 10px; padding-inline: 10px; border-radius: var(--radius-xl); background: var(--card);
+    box-shadow: 0 0 0 1px var(--border), 0 12px 32px -20px rgba(0, 0, 0, 0.35);
+    cursor: text; transition: box-shadow var(--duration-fast) ease;
+    &:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 22%, transparent), 0 12px 32px -20px rgba(0, 0, 0, 0.35); }
+    &:focus-within { box-shadow: 0 0 0 1px var(--primary), 0 0 0 4px var(--primary-soft), 0 12px 32px -20px rgba(0, 0, 0, 0.35); }
+    textarea {
+      display: block; width: 100%; min-height: 24px; padding: 4px 0; border: 0; outline: none; resize: none; background: none;
+      font: inherit; font-size: 15px; line-height: 22px; color: var(--foreground);
+      &::placeholder { color: var(--muted-foreground); opacity: 1; }
+      // the card draws the one focus ring (:focus-within); tidlly.scss gives every
+      // :focus-visible element an !important outline, so the field takes it off here
+      &:focus, &:focus-visible { outline: none !important; box-shadow: none; border: 0; }
+    }
+  }
+  // The textarea sizes itself (upstream); this box follows its height on a spring
+  // (Composer sets it from a ResizeObserver). The textarea sits at the bottom, so
+  // the line being typed is never the one clipped while the box catches up.
+  .tdw-ag-field {
+    display: flex; flex-direction: column; justify-content: flex-end; overflow: clip; padding-inline: 6px;
+    transition: height 450ms var(--tdw-ease-ag-field);
+    > textarea { flex: none; }
+  }
+  // the media component: its column (attachments, then the tools row) and its empty error line
+  .tdw-ag-composer-media {
+    min-width: 0; cursor: default;
+    > :first-child { gap: 8px; background: none; }
+    > :empty { display: none; }
+  }
+  // the attachments row shows only with something attached, lined up with the text
+  .tdw-ag-composer-media > :first-child > :first-child {
+    padding-inline: 6px;
+    &:empty { display: none; }
+    .sortable-container > div { width: 48px; height: 48px; border: 0; border-radius: var(--radius-md); box-shadow: 0 0 0 1px var(--border); }
+    .sortable-container img { border-radius: var(--radius-md); }
+  }
+  // The footer row. Upstream draws a partial hairline above it, a vertical divider after the
+  // tools and 10px labels on filled chips; here the tools are quiet ghost buttons after the
+  // kit's .pz-btn-ghost.pz-btn-sm (32px tall, so an icon-only one is square, in the muted
+  // text colour so send stays the one strong action) and nothing else draws a line.
+  .tdw-ag-tools, .tdw-ag-composer-bar {
+    display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0; border: 0; color: var(--muted-foreground);
+  }
+  .tdw-ag-tools {
+    > :first-child { flex: 0 1 auto; min-width: 0; gap: 0; }
+    .b2 { padding-block: 0; gap: 2px; }
+    .text-newColColor { display: none; }
+    .bg-newColColor {
+      height: 32px; min-width: 32px; padding-inline: 8px; border-radius: 8px; background: transparent; color: var(--muted-foreground);
+      transition: background-color var(--duration-fast) ease, color var(--duration-fast) ease, transform var(--duration-instant) ease-out;
+      &:hover { background: var(--accent); color: var(--foreground); }
+      &:active { transform: scale(0.97); }
+      > .flex { gap: 6px; }
+    }
+    .text-\[10px\] { font-size: 13px; line-height: 18px; font-weight: 500; }
+    // every label hides at the same width (upstream hides Insert media's at 1400px, the others
+    // at 1560px); the buttons keep their tooltips
+    @media (max-width: 1560px) { .maxMedia\:hidden { display: none; } }
+  }
+  .tdw-ag-composer-end { flex: 1 1 auto; min-width: 36px; display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+  // what the reply is doing, beside the stop button; rises in, and the label swaps in place
+  .tdw-ag-status {
+    flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted-foreground);
+    opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity 200ms ease, transform 500ms var(--tdw-ease-ag-status), visibility 0s linear 200ms;
+    &.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 200ms ease, transform 500ms var(--tdw-ease-ag-status), visibility 0s; }
+  }
+  .tdw-ag-status-mark { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); transition: background-color 250ms ease; }
+  .tdw-ag-status-label {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    animation: tdw-ag-swap 150ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .tdw-ag-status.is-on:is(.is-thinking, .is-writing) {
+    .tdw-ag-status-mark { animation: tdw-ag-pulse 1s ease-in-out infinite; }
+    .tdw-ag-status-label {
+      background: linear-gradient(90deg, var(--muted-foreground) 20%, var(--foreground) 50%, var(--muted-foreground) 80%) 0 0 / 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: tdw-ag-swap 150ms cubic-bezier(0.23, 1, 0.32, 1) both, tdw-ag-shine 1.4s linear infinite;
+    }
+  }
+  html[dir='rtl'] & .tdw-ag-status.is-on:is(.is-thinking, .is-writing) .tdw-ag-status-label { animation-direction: normal, reverse; }
+  .tdw-ag-status.is-stopped {
+    .tdw-ag-status-mark { background: var(--muted-foreground); }
+    .tdw-ag-status-label { color: var(--foreground); }
+  }
+  // One button for send and stop, the kit's primary icon button (.pz-iconbtn.pz-btn-primary:
+  // its fill, hover, press and disabled state). Its 10px corners sit concentric in the card's
+  // 20px ones, 10px in. The arrow turns away as the square pops in, and back.
+  .tdw-ag-send { position: relative; flex: none; }
+  // the leaving glyph fades well before the spring's overshoot would turn its scale negative
+  .tdw-ag-send-icon {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    transition: transform 500ms var(--tdw-ease-ag-morph), opacity 150ms ease;
+    &.is-square { opacity: 0; transform: scale(0); }
+  }
+  .tdw-ag-send.is-stop .tdw-ag-send-icon {
+    &.is-arrow { opacity: 0; transform: scale(0) rotate(90deg); }
+    &.is-square { opacity: 1; transform: none; }
+  }
+  .tdw-ag-stop { width: 12px; height: 12px; border-radius: 3px; background: currentColor; }
+  .tdw-ag-composer-note { margin: 8px 0 0; text-align: center; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  // AI off: the composer stays in place but can't be used
+  .tdw-ag-composer.is-disabled {
+    cursor: not-allowed; background: var(--muted); box-shadow: 0 0 0 1px var(--border);
+    textarea { cursor: not-allowed; }
+    .tdw-ag-composer-bar { cursor: default; }
+  }
+
+  // a run that failed: the kit's error banner where the reply would be, under the agent's mark
+  .tdw-ag-failed {
+    // the mark's 28px and its 12px gap (.tdw-ag-assistant)
+    display: flex; padding-inline-start: calc(28px + 12px);
+    .pz-banner { width: fit-content; max-width: 100%; }
+  }
+
+  // AI off
+  .tdw-ag-off { flex: 1; display: grid; place-items: center; padding: 24px; overflow-y: auto; }
+  .tdw-ag-steps {
+    display: grid; gap: 10px; margin: 4px 0 0; padding: 16px; max-width: 460px; list-style: none; text-align: start;
+    border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px var(--border);
+    li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 20px; }
+    code { padding: 1px 6px; border-radius: 6px; background: var(--muted); font-family: var(--font-mono); font-size: 12.5px; }
+  }
+  .tdw-ag-step-n {
+    display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700;
+  }
+
+  // ── Phones ──────────────────────────────────────────────────────────────────
+  @media (max-width: 1025px) {
+    .tdw-ag-rail, .tdw-ag-channels, .tdw-ag-desktop-only { display: none; }
+    .tdw-ag-phone-only { display: inline-grid; }
+    .tdw-ag-hero-sub.tdw-ag-phone-only { display: block; }
+    .tdw-ag-head { padding: 0 8px; }
+    // the channels as one scrolling row of avatars under the chat's title
+    .tdw-ag-strip.tdw-ag-phone-only { display: block; flex: none; border-bottom: 1px solid var(--border); }
+    .tdw-ag-ch-strip {
+      display: flex; gap: 4px; padding: 6px 10px; overflow-x: auto; scrollbar-width: none;
+      &::-webkit-scrollbar { display: none; }
+      .tdw-ag-ch-mini { flex: none; }
+    }
+    .tdw-ag-head-title { text-align: center; }
+    .tdw-ag-copilot .copilotKitMessagesContainer { padding: 20px 16px 8px; gap: 18px; }
+    .tdw-ag-copilot .copilotKitMessagesFooter { padding: 0 16px; }
+    .tdw-ag-composer-wrap { padding: 6px 12px 12px; }
+    .tdw-ag-composer-note { display: none; }
+    // icon-only tools, each a 36px touch target like send
+    .tdw-ag-tools .bg-newColColor { height: 36px; min-width: 36px; }
+    .tdw-ag-failed { padding-inline-start: 0; }
+    .tdw-ag-prompts { grid-template-columns: minmax(0, 1fr); }
+    .tdw-ag-hero-title { font-size: 24px; }
+    .tdw-ag-bubble { max-width: 88%; }
+  }
+
+  // reduced motion: tidlly.scss flattens every duration, so the pill, the words, the
+  // button and the status still change, at once; the bubble's JavaScript growth skips itself
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-ag-channels { transition: none; }
+    .tdw-ag-user, .tdw-ag-assistant, .tdw-ag-tool, .tdw-ag-hero, .tdw-ag-thinking { animation: none; }
+    // like the kit's buttons, the tools don't shrink on press
+    .tdw-ag-tools .bg-newColColor:active { transform: none; }
+  }
+}
+
+// the agent page's scope fills the content area on phones too
+@media (max-width: 1025px) {
+  .tdw-ui.tdw-ag-scope { min-height: calc(100dvh - 64px); }
+}

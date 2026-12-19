@@ -7,9 +7,9 @@ import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions
 import {
   Button,
   Input,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
-import { CheckList } from '@gitroom/frontend/components/tadween/billing/pricing';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
+import { CheckList } from '@gitroom/frontend/components/tidlly/billing/pricing';
 import { useSWRConfig } from 'swr';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { useRouter } from 'next/navigation';
@@ -118,7 +118,7 @@ export const LifetimeDeal = () => {
       ? 'PRO'
       : 'STANDARD';
   return (
-    <TadweenScope className="tdw-billing">
+    <TidllyScope className="tdw-billing">
       <div className="pz-billing-grid">
         <section className="pz-bill-card">
           <span className="caption pz-muted">
@@ -160,6 +160,6 @@ export const LifetimeDeal = () => {
           </div>
         </section>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
