@@ -1,9 +1,10 @@
-# Tadween plugin: review notes (paste into the portal)
+# Tidlly plugin: review notes (paste into the portal)
 
-## 1. Reply to OpenAI (resubmission of 1.1.0)
-> Thank you for the review. We rebuilt the Tadween MCP server for the directory instead of
-> appealing. Version 1.1.0 connects to a dedicated endpoint,
-> https://studio.tadween.app/mcp-oauth-openai, that only exposes explicit tools:
+## 1. Reply to OpenAI (resubmission, 1.2.0)
+> Thank you for the review. We rebuilt the MCP server for the directory instead of appealing.
+> The product has also been renamed from Tidlly to Tidlly since the last review, so 1.2.0 carries
+> the new name, logo, website (tidlly.com) and server address. It connects to a dedicated
+> endpoint, https://app.tidlly.com/mcp-oauth-openai, that only exposes explicit tools:
 >
 > - The generic helpers are gone from this endpoint: integrationSchema, triggerTool,
 >   generateVideoOptions and videoFunctionTool (and the video generation tools that depended on
@@ -22,32 +23,32 @@
 
 ## 2. Reviewer sign-in instructions (portal: Review details)
 - Sign-in method: Username and password
-- Login URL: https://studio.tadween.app/auth/login
-- Steps: 1) sign in with the demo account; 2) when ChatGPT asks to connect Tadween, approve the
+- Login URL: https://app.tidlly.com/auth/login
+- Steps: 1) sign in with the demo account; 2) when ChatGPT asks to connect Tidlly, approve the
   access screen (Authorize); 3) the workspace already has a connected LinkedIn page and sample
   posts; 4) run the five test cases; nothing is published unless the prompt says to schedule.
-- Workspace: one connected **YouTube channel** (Tadween). LinkedIn is not connected yet (LinkedIn
+- Workspace: one connected **YouTube channel** (Tidlly). LinkedIn is not connected yet (LinkedIn
   API approval pending), so the test cases are channel-neutral and the draft case is expected to
   report that YouTube needs a video; nothing is published.
 - Demo account (to create, no Google sign-in, no 2FA): email + password you choose.
-  Create it from the Tadween app: Settings, Team, invite a new member (signup is invite-only), open
+  Create it from the Tidlly app: Settings, Team, invite a new member (signup is invite-only), open
   the invite link, register with email and password. Keep the password out of git and out of the ZIP.
-- Paste into Review details, Instructions: "Sign in at https://studio.tadween.app/auth/login with
-  the demo account. When ChatGPT asks to connect Tadween, approve the access screen. The workspace
+- Paste into Review details, Instructions: "Sign in at https://app.tidlly.com/auth/login with
+  the demo account. When ChatGPT asks to connect Tidlly, approve the access screen. The workspace
   has one connected YouTube channel; run the five test cases and three negative cases."
 
 ## 3. Demo recording (about 3 minutes), one take
-1. ChatGPT: add Tadween (Settings, connectors) and sign in.
-2. "Which channels do I have connected in Tadween?" (integrationList)
+1. ChatGPT: add Tidlly (Settings, connectors) and sign in.
+2. "Which channels do I have connected in Tidlly?" (integrationList)
 3. Draft with two images (uploadFromUrlTool, integrationSchedulePostTool, type draft).
 4. "What is in my media library?" (mediaListTool)
 5. Update a draft's settings (postsListTool, postSettingsTool).
 6. Generate an image (generateImageTool).
-7. Three negative prompts: calendar move, copy-only, email: no Tadween tool is called.
+7. Three negative prompts: calendar move, copy-only, email: no Tidlly tool is called.
 Share as an unlisted link, then add it as demo_recording_url in plugin.json (bump the version).
 
 ## 4. Annotation justifications (portal, per tool)
-Read-only, closed-world (Tadween data only): integrationList, groupList, postsListTool,
+Read-only, closed-world (Tidlly data only): integrationList, groupList, postsListTool,
 mediaListTool, uploadWidgetStatusTool.
 Read-only, open-world (search the social network through the connected channel, change
 nothing): searchInstagramAudio, searchTikTokMusic, searchTikTokLocations. When the provider asks

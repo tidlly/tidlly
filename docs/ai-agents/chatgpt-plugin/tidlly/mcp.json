@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "tadween": {
+    "tidlly": {
       "type": "streamable-http",
-      "url": "https://studio.tadween.app/mcp-oauth-openai",
+      "url": "https://app.tidlly.com/mcp-oauth-openai",
       "extensions": {
         "com.openai": {
           "auth": {
