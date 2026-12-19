@@ -27,7 +27,7 @@ export interface PostFacts {
 
 export const POSTS: PostFacts[] = [
   {
-    slug: 'whats-new-in-tadween-december-2026',
+    slug: 'whats-new-in-tidlly-december-2026',
     lang: 'en',
     kind: 'news',
     published: '2026-12-12',
@@ -36,7 +36,7 @@ export const POSTS: PostFacts[] = [
     og: { eyebrow: 'News', title: 'What’s new in tidlly: December 2026' },
   },
   {
-    slug: 'tadween-news-december-2026',
+    slug: 'tidlly-news-december-2026',
     lang: 'ar',
     kind: 'news',
     published: '2026-12-12',

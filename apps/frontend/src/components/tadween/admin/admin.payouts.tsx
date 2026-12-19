@@ -166,7 +166,7 @@ export const AdminPayoutsPage = () => {
     try {
       await download(
         '/admin/console/payouts/export',
-        `tadween-payouts-${new Date().toISOString().slice(0, 10)}.csv`
+        `tidlly-payouts-${new Date().toISOString().slice(0, 10)}.csv`
       );
     } catch (e) {
       toast.show((e as Error).message, 'warning');

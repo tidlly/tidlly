@@ -85,7 +85,7 @@ export const ar: Dict = {
     'composer-arabic': 'محرر tidlly بمنشور عربي مكتوب من اليمين إلى اليسار مع معاينته',
     analytics: 'تحليلات tidlly: المنشورات المنشورة من tidlly حسب اليوم والشبكة',
   },
-  shotUrl: 'tadween',
+  shotUrl: 'tidlly',
   hero: {
     eyebrow: 'أداة جدولة مع وكيل ذكي',
     title: 'خطّط منشوراتك وجدولها من تقويم واحد.',

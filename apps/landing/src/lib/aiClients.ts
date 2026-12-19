@@ -94,7 +94,7 @@ const PUBLIC_API_URL = '{publicApi}/public/v1';
 
 const json = (value: object) => JSON.stringify(value, null, 2);
 /** Puts the key in an environment variable, in the shell profile, for clients that read it. */
-const EXPORT_KEY = { label: 'Shell profile', code: `export TADWEEN_API_KEY="${KEY}"` };
+const EXPORT_KEY = { label: 'Shell profile', code: `export TIDLLY_API_KEY="${KEY}"` };
 
 /** A neutral glyph per kind of client, for places that draw a client's window. */
 export const KIND_ICON: Record<ClientKind, IconName> = { assistant: 'message-circle', coding: 'terminal', agent: 'bot' };
@@ -163,8 +163,8 @@ export const AI_CLIENTS: AiClientFacts[] = [
         auth: 'key',
         steps: [
           { label: 'Terminal', code: EXPORT_KEY.code },
-          { label: 'Terminal', code: `codex mcp add tidlly --url ${MCP_URL} --bearer-token-env-var TADWEEN_API_KEY` },
-          { label: '~/.codex/config.toml', code: `[mcp_servers.tidlly]\nurl = "${MCP_URL}"\nbearer_token_env_var = "TADWEEN_API_KEY"` },
+          { label: 'Terminal', code: `codex mcp add tidlly --url ${MCP_URL} --bearer-token-env-var TIDLLY_API_KEY` },
+          { label: '~/.codex/config.toml', code: `[mcp_servers.tidlly]\nurl = "${MCP_URL}"\nbearer_token_env_var = "TIDLLY_API_KEY"` },
           null,
         ],
       },
@@ -225,7 +225,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
           EXPORT_KEY,
           {
             label: '~/.copilot/mcp-config.json',
-            code: ['{', '  "mcpServers": {', '    "tidlly": {', '      "type": "http",', `      "url": "${MCP_URL}",`, '      "headers": {', '        "Authorization": "Bearer ${TADWEEN_API_KEY}"', '      },', '      "tools": ["*"]', '    }', '  }', '}'].join('\n'),
+            code: ['{', '  "mcpServers": {', '    "tidlly": {', '      "type": "http",', `      "url": "${MCP_URL}",`, '      "headers": {', '        "Authorization": "Bearer ${TIDLLY_API_KEY}"', '      },', '      "tools": ["*"]', '    }', '  }', '}'].join('\n'),
           },
           null,
         ],
@@ -256,7 +256,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
         steps: [
           { label: 'Terminal', code: EXPORT_KEY.code },
           // Double quotes, as the vendor's examples have them: the shell fills in the key.
-          { label: 'Terminal', code: `grok mcp add --transport http tidlly ${MCP_URL} --header "Authorization: Bearer \${TADWEEN_API_KEY}"` },
+          { label: 'Terminal', code: `grok mcp add --transport http tidlly ${MCP_URL} --header "Authorization: Bearer \${TIDLLY_API_KEY}"` },
           { label: 'Terminal', code: 'grok mcp doctor tidlly' },
         ],
       },
@@ -407,8 +407,8 @@ export const AI_CLIENTS: AiClientFacts[] = [
       {
         auth: 'key',
         steps: [
-          { label: '~/.kimi-code/mcp.json', code: json({ mcpServers: { tidlly: { url: MCP_URL, bearerTokenEnvVar: 'TADWEEN_API_KEY' } } }) },
-          { label: 'Terminal', code: `export TADWEEN_API_KEY=${KEY}\nkimi` },
+          { label: '~/.kimi-code/mcp.json', code: json({ mcpServers: { tidlly: { url: MCP_URL, bearerTokenEnvVar: 'TIDLLY_API_KEY' } } }) },
+          { label: 'Terminal', code: `export TIDLLY_API_KEY=${KEY}\nkimi` },
           null,
         ],
       },
@@ -460,10 +460,10 @@ export const AI_CLIENTS: AiClientFacts[] = [
               '        transport: streamable-http',
               `        url: ${MCP_URL}`,
               '        headers:',
-              "          Authorization: !!js '`Bearer ${process.env.TADWEEN_API_KEY}`'",
+              "          Authorization: !!js '`Bearer ${process.env.TIDLLY_API_KEY}`'",
             ].join('\n'),
           },
-          { label: 'Terminal', code: `export TADWEEN_API_KEY=${KEY}\nnpx @deepseek-ai/dsh web --patch "$PWD/tidlly.cordis.yml"` },
+          { label: 'Terminal', code: `export TIDLLY_API_KEY=${KEY}\nnpx @deepseek-ai/dsh web --patch "$PWD/tidlly.cordis.yml"` },
           null,
         ],
       },
@@ -626,7 +626,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
       { auth: 'oauth', steps: [{ label: '~/.cursor/mcp.json', code: json({ mcpServers: { tidlly: { url: OAUTH_URL } } }) }, null, null, null] },
       {
         auth: 'key',
-        steps: [EXPORT_KEY, { label: '~/.cursor/mcp.json', code: json({ mcpServers: { tidlly: { url: MCP_URL, headers: { Authorization: 'Bearer ${env:TADWEEN_API_KEY}' } } } }) }, null],
+        steps: [EXPORT_KEY, { label: '~/.cursor/mcp.json', code: json({ mcpServers: { tidlly: { url: MCP_URL, headers: { Authorization: 'Bearer ${env:TIDLLY_API_KEY}' } } } }) }, null],
       },
     ],
     docs: [
@@ -744,7 +744,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
           null,
           {
             label: 'Custom API',
-            code: `Name: tidlly\nSecret name: TADWEEN_API_KEY\nValue: ${KEY}\nNote: tidlly's public API is at ${PUBLIC_API_URL}.\nSend the key as the Authorization header with no "Bearer" prefix.\nStart with GET /integrations to list my channels.`,
+            code: `Name: tidlly\nSecret name: TIDLLY_API_KEY\nValue: ${KEY}\nNote: tidlly's public API is at ${PUBLIC_API_URL}.\nSend the key as the Authorization header with no "Bearer" prefix.\nStart with GET /integrations to list my channels.`,
           },
           null,
         ],

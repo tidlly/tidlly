@@ -85,7 +85,7 @@ export const en: Dict = {
     'composer-arabic': 'The tidlly composer with an Arabic post written right to left and its preview',
     analytics: 'tidlly analytics: posts published from tidlly per day and per network',
   },
-  shotUrl: 'tadween',
+  shotUrl: 'tidlly',
   hero: {
     eyebrow: 'Social media scheduler with an AI agent',
     title: 'Plan and schedule your social posts on one calendar.',

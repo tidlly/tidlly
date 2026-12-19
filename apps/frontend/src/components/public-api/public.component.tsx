@@ -599,15 +599,15 @@ const McpSection = ({
 export const cliSteps = [
   {
     label: 'Point requests at this workspace',
-    code: 'export TADWEEN_API_URL="{API_URL}/public/v1"',
+    code: 'export TIDLLY_API_URL="{API_URL}/public/v1"',
   },
   {
     label: 'Set your API key as an environment variable',
-    code: 'export TADWEEN_API_KEY="{API_KEY}"',
+    code: 'export TIDLLY_API_KEY="{API_KEY}"',
   },
   {
     label: 'List your channels to check the connection',
-    code: 'curl -H "Authorization: $TADWEEN_API_KEY" "$TADWEEN_API_URL/integrations"',
+    code: 'curl -H "Authorization: $TIDLLY_API_KEY" "$TIDLLY_API_URL/integrations"',
   },
 ] as const;
 

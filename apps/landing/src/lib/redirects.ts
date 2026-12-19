@@ -1,6 +1,6 @@
 import { AI_CLIENTS, MORE_AI_CLIENTS } from './aiClients';
 import { CHANNELS, OTHER_CHANNELS } from './channels';
-import { FEATURE_SLUGS, PATHS, channelPath, clientPath, featurePath } from './routes';
+import { FEATURE_SLUGS, PATHS, channelPath, clientPath, featurePath, postPath } from './routes';
 
 // Permanent redirects for pages the site no longer has, built from the same lists that
 // replaced them so they can't drift: each tool page is now a section of /features, the
@@ -27,6 +27,9 @@ const RETIRED: { source: string; destination: string }[] = [
   ...MORE_AI_CLIENTS.map((c) => ({ source: clientPath(c.slug), destination: `${PATHS.agent}#clients` })),
   // Perplexity Computer shares Perplexity's connectors, so its page is Perplexity's.
   { source: '/perplexity-computer', destination: clientPath('perplexity') },
+  // The December news posts went out under the old name (Tadween); their first links still land.
+  { source: postPath('whats-new-in-tadween-december-2026'), destination: postPath('whats-new-in-tidlly-december-2026') },
+  { source: postPath('tadween-news-december-2026'), destination: postPath('tidlly-news-december-2026') },
 ];
 
 /** Every retired URL in both languages, as 308s. */

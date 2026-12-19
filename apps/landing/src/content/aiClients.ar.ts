@@ -302,7 +302,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
       trouble: [
         'tidlly غير مسجَّل الدخول: شغّل codex mcp login tidlly من جديد وأكمل تسجيل الدخول في المتصفح.',
-        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا في البيئة التي يبدأ منها Codex. وتأكد أيضًا أن المفتاح لم يُجدَّد.',
+        'مع المفتاح: يجب أن يكون TIDLLY_API_KEY مضبوطًا في البيئة التي يبدأ منها Codex. وتأكد أيضًا أن المفتاح لم يُجدَّد.',
         'لا يرى Codex أي قنوات: اربط حساباتك الاجتماعية في tidlly أولًا، ثم اطلب منه عرض قنواتك.',
       ],
       faq: [
@@ -465,7 +465,7 @@ export const aiClientsAr: AiClientsDict = {
           label: 'مفتاح برمجي',
           how: 'مفتاح يُقرأ من بيئتك',
           steps: [
-            'انسخ مفتاحك من صفحة API وMCP في إعدادات tidlly واضبط TADWEEN_API_KEY في بيئة الجهاز الذي يعمل عليه Copilot، ثم أعد تشغيل VS Code:',
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات tidlly واضبط TIDLLY_API_KEY في بيئة الجهاز الذي يعمل عليه Copilot، ثم أعد تشغيل VS Code:',
             'أضف tidlly إلى إعدادات Copilot الشخصية في ‎~/.copilot/mcp-config.json (أو ‎$COPILOT_HOME/mcp-config.json إن كان COPILOT_HOME مضبوطًا):',
             'شغّل Chat: Open Customizations واختر MCP Servers لتتأكد أن tidlly في القائمة، ثم اطلب من Copilot استخدامه.',
           ],
@@ -498,7 +498,7 @@ export const aiClientsAr: AiClientsDict = {
         rows: [
           ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
           ['أين تضيفه', 'من Chat: Open Customizations → MCP Servers → Add Server (+)‎، محفوظًا في Copilot Global', 'كتلة mcpServers في ‎~/.copilot/mcp-config.json'],
-          ['أين يُحفظ السر', 'لا مفتاح: توافق على تسجيل الدخول في نافذة tidlly', 'في متغيّر بيئة. يحمل الملف ‎${TADWEEN_API_KEY} لا المفتاح'],
+          ['أين يُحفظ السر', 'لا مفتاح: توافق على تسجيل الدخول في نافذة tidlly', 'في متغيّر بيئة. يحمل الملف ‎${TIDLLY_API_KEY} لا المفتاح'],
           ['كيف توقفه', 'ألغِ التطبيق من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
         ],
         note: 'تستخدم هذه الخطوات Copilot harness. أما صيغة ‎.vscode/mcp.json القديمة، بكتلة servers وطلبات inputs، فتخص Local harness المتقادم، والخوادم التي تستخدم ‎${input:…} لا تُمرَّر إلى جلسات Copilot.',
@@ -526,7 +526,7 @@ export const aiClientsAr: AiClientsDict = {
       trouble: [
         'لم يطلب VS Code تسجيل الدخول: استخدم Authenticate من إجراءات الخادم في الجلسة.',
         'لا يعمل على حساب العمل: في Copilot Business وEnterprise يجب أن يفعّل المسؤول سياسة «MCP servers in Copilot».',
-        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا في البيئة التي يعمل فيها Copilot. أعد تشغيل VS Code بعد ضبطه، وتأكد أن المفتاح لم يُجدَّد.',
+        'مع المفتاح: يجب أن يكون TIDLLY_API_KEY مضبوطًا في البيئة التي يعمل فيها Copilot. أعد تشغيل VS Code بعد ضبطه، وتأكد أن المفتاح لم يُجدَّد.',
       ],
       faq: [
         {
@@ -539,7 +539,7 @@ export const aiClientsAr: AiClientsDict = {
         },
         {
           title: 'هل أستطيع إبقاء المفتاح خارج الملف؟',
-          content: 'نعم. طريقة المفتاح تكتب ‎${TADWEEN_API_KEY} في الترويسة، فيحمل الملف إشارة إلى المتغيّر ويبقى المفتاح في بيئتك. ومع تسجيل الدخول لا مفتاح إطلاقًا.',
+          content: 'نعم. طريقة المفتاح تكتب ‎${TIDLLY_API_KEY} في الترويسة، فيحمل الملف إشارة إلى المتغيّر ويبقى المفتاح في بيئتك. ومع تسجيل الدخول لا مفتاح إطلاقًا.',
         },
         {
           title: 'شركتي تستخدم Copilot Business. هل سيعمل؟',
@@ -642,7 +642,7 @@ export const aiClientsAr: AiClientsDict = {
         },
         {
           title: 'أين ينتهي مفتاحي البرمجي؟',
-          content: 'تضع أمثلة Grok Build نفسها الترويسة بين علامات اقتباس مزدوجة، فتستبدل الطرفية ‎${TADWEEN_API_KEY} بالمفتاح عند تشغيل الأمر، ويُحفظ المفتاح نفسه في ‎~/.grok/config.toml. أبقِ ذلك الملف خاصًّا، أو استخدم تسجيل الدخول، فلا يحتاج مفتاحًا.',
+          content: 'تضع أمثلة Grok Build نفسها الترويسة بين علامات اقتباس مزدوجة، فتستبدل الطرفية ‎${TIDLLY_API_KEY} بالمفتاح عند تشغيل الأمر، ويُحفظ المفتاح نفسه في ‎~/.grok/config.toml. أبقِ ذلك الملف خاصًّا، أو استخدم تسجيل الدخول، فلا يحتاج مفتاحًا.',
         },
         {
           title: 'أضفت tidlly إلى Claude Code أو Cursor من قبل. هل أضيفه من جديد؟',
@@ -1089,7 +1089,7 @@ export const aiClientsAr: AiClientsDict = {
           how: 'مفتاح يُقرأ من بيئتك',
           steps: [
             'أنشئ مفتاحًا برمجيًا من صفحة API وMCP في إعدادات tidlly، وأضف المدخل الظاهر أعلاه إلى الملف ‎~/.kimi-code/mcp.json. يحدد bearerTokenEnvVar اسم متغيّر البيئة الذي يحمل المفتاح.',
-            'اضبط المتغيّر في الطرفية التي تشغّل منها Kimi Code بالأمر export TADWEEN_API_KEY=<your-api-key>‎، ثم شغّل kimi لبدء جلسة جديدة.',
+            'اضبط المتغيّر في الطرفية التي تشغّل منها Kimi Code بالأمر export TIDLLY_API_KEY=<your-api-key>‎، ثم شغّل kimi لبدء جلسة جديدة.',
             'شغّل ‎/mcp لتتأكد أن tidlly متصل.',
           ],
         },
@@ -1105,7 +1105,7 @@ export const aiClientsAr: AiClientsDict = {
       },
       connect: {
         title: 'أضف tidlly إلى mcp.json',
-        body: 'أضف هذا إلى ‎~/.kimi-code/mcp.json، واضبط TADWEEN_API_KEY في الطرفية، وابدأ جلسة Kimi Code جديدة. لا يُكتب في الملف سوى اسم المتغيّر، لا المفتاح نفسه.',
+        body: 'أضف هذا إلى ‎~/.kimi-code/mcp.json، واضبط TIDLLY_API_KEY في الطرفية، وابدأ جلسة Kimi Code جديدة. لا يُكتب في الملف سوى اسم المتغيّر، لا المفتاح نفسه.',
       },
       demo: {
         lang: 'ar',
@@ -1130,7 +1130,7 @@ export const aiClientsAr: AiClientsDict = {
         rows: [
           ['العنوان', '{api}/mcp', '{api}/mcp-oauth-dynamic'],
           ['ما يُكتب في mcp.json', 'العنوان وbearerTokenEnvVar، أي اسم المتغيّر الذي يحمل المفتاح', 'العنوان فقط'],
-          ['كيف توافق', 'اضبط TADWEEN_API_KEY في الطرفية التي تشغّل منها Kimi Code', 'شغّل ‎/mcp-config login tidlly ووافق في المتصفح'],
+          ['كيف توافق', 'اضبط TIDLLY_API_KEY في الطرفية التي تشغّل منها Kimi Code', 'شغّل ‎/mcp-config login tidlly ووافق في المتصفح'],
           ['كيف توقفه', 'جدّد المفتاح من الإعدادات، API وMCP', 'ألغِ Kimi Code من الإعدادات، التطبيقات المعتمدة'],
         ],
         note: 'لا يذكر توثيق Kimi Code كيف يسجّل نفسه لدى الخادم في OAuth، وعنوان تسجيل الدخول في tidlly يعتمد على التسجيل الديناميكي للعملاء. فإن لم يكتمل ‎/mcp-config login فاستخدم المفتاح.',
@@ -1158,14 +1158,14 @@ export const aiClientsAr: AiClientsDict = {
       ],
       trouble: [
         'tidlly لا يظهر تحت ‎/mcp: يُقرأ mcp.json عند بدء الجلسة، فابدأ جلسة جديدة.',
-        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا في الطرفية التي تشغّل منها Kimi Code، وألا يكون المفتاح قد جُدِّد.',
+        'مع المفتاح: يجب أن يكون TIDLLY_API_KEY مضبوطًا في الطرفية التي تشغّل منها Kimi Code، وألا يكون المفتاح قد جُدِّد.',
         'تسجيل الدخول من المتصفح لا يكتمل: استخدم طريقة المفتاح. لا يذكر توثيق Kimi Code كيف يسجّل نفسه لدى الخادم في OAuth.',
         'لا يرى Kimi Code أي قنوات: اربط حساباتك الاجتماعية في tidlly أولًا، ثم اطلب منه عرض قنواتك.',
       ],
       faq: [
         {
           title: 'كيف أربط tidlly بـKimi Code؟',
-          content: 'أضف مدخلًا باسم tidlly إلى ‎~/.kimi-code/mcp.json فيه url بقيمة ‎{api}/mcp وbearerTokenEnvVar بقيمة TADWEEN_API_KEY. اضبط هذا المتغيّر على مفتاحك البرمجي في الطرفية التي تشغّل منها Kimi Code، وابدأ جلسة جديدة، ثم شغّل ‎/mcp لتتأكد أن tidlly متصل.',
+          content: 'أضف مدخلًا باسم tidlly إلى ‎~/.kimi-code/mcp.json فيه url بقيمة ‎{api}/mcp وbearerTokenEnvVar بقيمة TIDLLY_API_KEY. اضبط هذا المتغيّر على مفتاحك البرمجي في الطرفية التي تشغّل منها Kimi Code، وابدأ جلسة جديدة، ثم شغّل ‎/mcp لتتأكد أن tidlly متصل.',
         },
         {
           title: 'لماذا تبدأ هذه الصفحة بالمفتاح البرمجي؟',
@@ -1193,14 +1193,14 @@ export const aiClientsAr: AiClientsDict = {
           how: 'ملف تعديل، ومفتاحك في البيئة',
           steps: [
             'أنشئ مفتاحًا برمجيًا من صفحة API وMCP في إعدادات tidlly. واحفظ ملف التعديل الظاهر أعلاه باسم tidlly.cordis.yml. يضيف الملف مدخل عميل MCP واحدًا لخادم بعيد يعمل عبر Streamable HTTP.',
-            'ضع مفتاحك في البيئة بالأمر export TADWEEN_API_KEY=<your-api-key>‎، ثم شغّل واجهة DSH على الويب مع ملف التعديل بالأمر npx @deepseek-ai/dsh web --patch "$PWD/tidlly.cordis.yml"‎.',
+            'ضع مفتاحك في البيئة بالأمر export TIDLLY_API_KEY=<your-api-key>‎، ثم شغّل واجهة DSH على الويب مع ملف التعديل بالأمر npx @deepseek-ai/dsh web --patch "$PWD/tidlly.cordis.yml"‎.',
             'انتظر حتى تظهر الأدوات التي تبدأ بـ‎mcp__tidlly__‎ ثم استخدمها في جلسة. ولإبقاء الخادم بين مرات التشغيل، ادمج التعديل في ‎$DSH_HOME/cordis.patch.yml ليبقى في كل ملفات التعريف، أو في ‎$DSH_HOME/profiles/<name>/cordis.patch.yml ليبقى في ملف تعريف واحد.',
           ],
         },
       },
       connect: {
         title: 'أضف tidlly بملف تعديل واحد',
-        body: 'احفظ هذا باسم tidlly.cordis.yml، واضبط TADWEEN_API_KEY في الطرفية، وشغّل واجهة DSH على الويب مع الخيار ‎--patch. يُقرأ المفتاح من بيئتك، فلا يُكتب في الملف أبدًا.',
+        body: 'احفظ هذا باسم tidlly.cordis.yml، واضبط TIDLLY_API_KEY في الطرفية، وشغّل واجهة DSH على الويب مع الخيار ‎--patch. يُقرأ المفتاح من بيئتك، فلا يُكتب في الملف أبدًا.',
       },
       demo: {
         lang: 'ar',
@@ -1251,7 +1251,7 @@ export const aiClientsAr: AiClientsDict = {
         'هذه الصفحة ليست عن تطبيق محادثة DeepSeek (chat.deepseek.com وتطبيقات الجوال). لم نجد في توثيق DeepSeek طريقة لإضافة خادم MCP مخصّص إلى تطبيق المحادثة.',
       ],
       trouble: [
-        'لا تظهر الأدوات التي تبدأ بـ‎mcp__tidlly__‎: تأكد أن TADWEEN_API_KEY مضبوط في الطرفية التي شغّلت منها npx، وأن الخيار ‎--patch يحمل المسار الكامل إلى tidlly.cordis.yml.',
+        'لا تظهر الأدوات التي تبدأ بـ‎mcp__tidlly__‎: تأكد أن TIDLLY_API_KEY مضبوط في الطرفية التي شغّلت منها npx، وأن الخيار ‎--patch يحمل المسار الكامل إلى tidlly.cordis.yml.',
         'توقفت الأدوات عن العمل: ربما جُدِّد مفتاحك. اضبط المفتاح الجديد وشغّل dsh web من جديد.',
         'رُفض الإعداد: DeepSeek Harness في مرحلة معاينة للمطوّرين، فراجع توثيق DeepSeek المرتبط أعلاه للصيغة الحالية.',
         'لا يرى DeepSeek Harness أي قنوات: اربط حساباتك الاجتماعية في tidlly أولًا، ثم اطلب منه عرض قنواتك.',
@@ -1259,7 +1259,7 @@ export const aiClientsAr: AiClientsDict = {
       faq: [
         {
           title: 'كيف أربط tidlly بـDeepSeek Harness؟',
-          content: 'احفظ ملف التعديل الظاهر في هذه الصفحة باسم tidlly.cordis.yml: يضيف مدخل عميل MCP فيه transport بقيمة streamable-http وurl بقيمة ‎{api}/mcp وترويسة Authorization. اضبط TADWEEN_API_KEY على مفتاحك البرمجي في tidlly، ثم شغّل واجهة الويب بالأمر npx @deepseek-ai/dsh web --patch يليه مسار الملف.',
+          content: 'احفظ ملف التعديل الظاهر في هذه الصفحة باسم tidlly.cordis.yml: يضيف مدخل عميل MCP فيه transport بقيمة streamable-http وurl بقيمة ‎{api}/mcp وترويسة Authorization. اضبط TIDLLY_API_KEY على مفتاحك البرمجي في tidlly، ثم شغّل واجهة الويب بالأمر npx @deepseek-ai/dsh web --patch يليه مسار الملف.',
         },
         {
           title: 'هل أستطيع تسجيل الدخول بدل المفتاح البرمجي؟',
@@ -1479,7 +1479,7 @@ export const aiClientsAr: AiClientsDict = {
         },
         {
           title: 'هل أستطيع إبقاء المفتاح خارج ملف الإعدادات؟',
-          content: 'نعم. اجعل قيمة الترويسة "Bearer ${TADWEEN_API_KEY}" وعرّف المتغير TADWEEN_API_KEY لعملية الـGateway. والأمر openclaw mcp doctor ينبّه إلى المفاتيح المكتوبة نصًّا في الترويسات.',
+          content: 'نعم. اجعل قيمة الترويسة "Bearer ${TIDLLY_API_KEY}" وعرّف المتغير TIDLLY_API_KEY لعملية الـGateway. والأمر openclaw mcp doctor ينبّه إلى المفاتيح المكتوبة نصًّا في الترويسات.',
         },
         {
           title: 'هل يستطيع كل شخص على الـGateway أن يدخل بحسابه في tidlly؟',
@@ -1585,7 +1585,7 @@ export const aiClientsAr: AiClientsDict = {
         {
           title: 'هل أستطيع كتابة الخادم في config.yaml يدويًا؟',
           content:
-            'نعم. تحت mcp_servers في ‎~/.hermes/config.yaml أضف tidlly بالعنوان ‎{api}/mcp مع ترويسة Authorization بقيمة "Bearer ${TADWEEN_API_KEY}"، ثم ضع TADWEEN_API_KEY=<your-api-key> في ‎~/.hermes/.env.',
+            'نعم. تحت mcp_servers في ‎~/.hermes/config.yaml أضف tidlly بالعنوان ‎{api}/mcp مع ترويسة Authorization بقيمة "Bearer ${TIDLLY_API_KEY}"، ثم ضع TIDLLY_API_KEY=<your-api-key> في ‎~/.hermes/.env.',
         },
         {
           title: 'هل أستطيع تحديد أدوات tidlly التي يراها Hermes؟',
@@ -1831,7 +1831,7 @@ export const aiClientsAr: AiClientsDict = {
           label: 'مفتاح برمجي',
           how: 'مفتاح يُقرأ من بيئتك',
           steps: [
-            'انسخ مفتاحك من صفحة API وMCP في إعدادات tidlly واضبط TADWEEN_API_KEY في ملف إعدادات الطرفية، ليقرأه التطبيق:',
+            'انسخ مفتاحك من صفحة API وMCP في إعدادات tidlly واضبط TIDLLY_API_KEY في ملف إعدادات الطرفية، ليقرأه التطبيق:',
             'أضف هذا إلى ‎~/.cursor/mcp.json. يقرأ Cursor المفتاح من المتغيّر، فلا يُكتب في الملف أبدًا:',
             'احفظ الملف وأعد تشغيل التطبيق، ثم راجع الخادم من Customize → MCPs.',
           ],
@@ -1863,7 +1863,7 @@ export const aiClientsAr: AiClientsDict = {
         head: ['الطريقة', 'تسجيل الدخول (OAuth)', 'مفتاح برمجي'],
         rows: [
           ['العنوان', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
-          ['ما يُكتب في mcp.json', 'العنوان فقط', 'العنوان وترويسة Authorization تقرأ ‎${env:TADWEEN_API_KEY}'],
+          ['ما يُكتب في mcp.json', 'العنوان فقط', 'العنوان وترويسة Authorization تقرأ ‎${env:TIDLLY_API_KEY}'],
           ['أين يُحفظ السر', 'لا مكان في ملفاتك: توافق على Cursor في نافذة tidlly', 'في متغيّر بيئة في ملف إعدادات الطرفية'],
           ['كيف توقفه', 'ألغِ Cursor من الإعدادات، التطبيقات المعتمدة', 'جدّد المفتاح من الإعدادات، API وMCP'],
         ],
@@ -1891,7 +1891,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
       trouble: [
         'الخادم لا يظهر: احفظ الملف وأعد تشغيل التطبيق وانظر في Customize → MCPs.',
-        'مع المفتاح: يجب أن يكون TADWEEN_API_KEY مضبوطًا حيث يبدأ التطبيق. أعد تشغيل التطبيق بعد تعديل ملف إعدادات الطرفية، وتأكد أن المفتاح لم يُجدَّد.',
+        'مع المفتاح: يجب أن يكون TIDLLY_API_KEY مضبوطًا حيث يبدأ التطبيق. أعد تشغيل التطبيق بعد تعديل ملف إعدادات الطرفية، وتأكد أن المفتاح لم يُجدَّد.',
         'tidlly غير مفعّل: افتح Customize → MCPs في الشريط الجانبي وفعّل tidlly.',
       ],
       faq: [
@@ -1905,11 +1905,11 @@ export const aiClientsAr: AiClientsDict = {
         },
         {
           title: 'هل أستطيع إبقاء المفتاح خارج mcp.json؟',
-          content: 'نعم. طريقة المفتاح أعلاه تستخدم ‎${env:TADWEEN_API_KEY}، فلا يوجد في الملف سوى اسم المتغيّر. ومع تسجيل الدخول لا مفتاح إطلاقًا.',
+          content: 'نعم. طريقة المفتاح أعلاه تستخدم ‎${env:TIDLLY_API_KEY}، فلا يوجد في الملف سوى اسم المتغيّر. ومع تسجيل الدخول لا مفتاح إطلاقًا.',
         },
         {
           title: 'الأدوات لا تظهر. ماذا أراجع؟',
-          content: 'تأكد أن العنوان مكتوب بدقة، واحفظ الملف وأعد تشغيل التطبيق، ثم انظر في Customize → MCPs. ومع المفتاح يجب أن يكون TADWEEN_API_KEY مضبوطًا حيث يبدأ التطبيق، وألا يكون المفتاح قد جُدِّد.',
+          content: 'تأكد أن العنوان مكتوب بدقة، واحفظ الملف وأعد تشغيل التطبيق، ثم انظر في Customize → MCPs. ومع المفتاح يجب أن يكون TIDLLY_API_KEY مضبوطًا حيث يبدأ التطبيق، وألا يكون المفتاح قد جُدِّد.',
         },
       ],
     },

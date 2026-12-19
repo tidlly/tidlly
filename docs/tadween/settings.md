@@ -101,9 +101,9 @@ app's pre-registered client.
 | Claude Code | `claude mcp add --transport http …` with a Bearer header, or the OAuth URL + `/mcp` → Authenticate | |
 | ChatGPT | Developer mode → Create, OAuth URL | |
 | Cursor, VS Code, Windsurf | JSON config with a Bearer header, or the OAuth URL (Cursor, VS Code) | VS Code uses an `inputs` prompt so the key is not written in the file |
-| n8n | MCP Client Tool (HTTP Streamable, Bearer Auth), or an HTTP Request node to `/public/v1/integrations` with the raw key | No community node: `n8n-nodes-tadween` is not on npm yet |
+| n8n | MCP Client Tool (HTTP Streamable, Bearer Auth), or an HTTP Request node to `/public/v1/integrations` with the raw key | No community node: `n8n-nodes-tidlly` is not on npm yet |
 | Make & Zapier | HTTP request to `POST /public/v1/posts`; Settings → Webhooks for events | |
-| Terminal (API) | `<SLUG>_API_URL` and `<SLUG>_API_KEY` env vars, then `curl` (or `Invoke-RestMethod`) on `/integrations` (macOS/Linux and PowerShell tabs) | Nothing to install: the `tadween` CLI (source tidlly/tidlly-agent, reads `TADWEEN_API_URL` / `TADWEEN_API_KEY`) is not on npm yet. Packages: docs/tadween/npm-packages.md |
+| Terminal (API) | `<SLUG>_API_URL` and `<SLUG>_API_KEY` env vars, then `curl` (or `Invoke-RestMethod`) on `/integrations` (macOS/Linux and PowerShell tabs) | Nothing to install: the `tidlly` CLI (source tidlly/tidlly-agent, reads `TIDLLY_API_URL` / `TIDLLY_API_KEY`) is not on npm yet. Packages: docs/tadween/npm-packages.md |
 | Grok | Chat instructions (the public API of this instance; the agent asks for the key) | |
 | Other MCP clients | Streamable HTTP + header, or the OAuth URL | |
 

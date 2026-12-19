@@ -39,7 +39,7 @@ export const postsEn: PostsDict = {
     },
   },
   items: {
-    'whats-new-in-tadween-december-2026': {
+    'whats-new-in-tidlly-december-2026': {
       title: 'What’s new in tidlly, December 2026',
       description: 'December in tidlly: founder prices to the cent, 30 posts a month on the free plan, TikTok settings that follow TikTok’s rules, and 14 schedulers compared.',
       h1: 'What’s new in tidlly: December 2026',
