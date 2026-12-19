@@ -5,7 +5,8 @@ import {
 
 @AuthProvider({ provider: 'GENERIC' })
 export class OauthProvider extends AuthProviderAbstract {
-  displayName = 'single sign-on';
+  // the name on the sign-in button (frontend oauth.provider.tsx)
+  displayName = process.env.NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME || 'OAuth';
 
   override isConfigured() {
     try {
@@ -102,7 +103,15 @@ export class OauthProvider extends AuthProviderAbstract {
     }
 
     const { email, sub: id, email_verified } = await response.json();
-    // OIDC's email_verified claim, a boolean (some servers send "true")
-    return { email, id, emailVerified: String(email_verified) === 'true' };
+    // OIDC's email_verified claim, a boolean (some servers send "true"),
+    // when the server sends it
+    return {
+      email,
+      id,
+      emailVerified:
+        email_verified === undefined
+          ? undefined
+          : String(email_verified) === 'true',
+    };
   }
 }

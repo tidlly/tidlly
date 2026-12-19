@@ -22,10 +22,10 @@ import {
   AuthSignInMethods,
   AuthSubmit,
   AuthSwitch,
-  readSignInMethods,
   SignInMethods,
 } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { SIGNUP_EMAIL_KEY } from '@gitroom/frontend/components/auth/activate';
+import { readSignInMethods } from '@gitroom/frontend/components/auth/login';
 type Inputs = {
   email: string;
   password: string;
@@ -188,7 +188,17 @@ export function RegisterAfter({
           const message = await response.text();
           if (isAfterProvider) {
             setExisting(methods);
-            setProviderError(message);
+            // Tadween: the provider said the email isn't verified, in the
+            // reader's language
+            setProviderError(
+              message ===
+                'The email on that account isn’t verified yet. Verify it there, then sign in again.'
+                ? t(
+                    'tdw_auth_unverified_email',
+                    'The email on that account isn’t verified yet. Verify it there, then sign in again.'
+                  )
+                : message
+            );
           } else if (methods) {
             setExisting(methods);
           } else {
@@ -224,7 +234,12 @@ export function RegisterAfter({
     return providerError ? (
       existing ? (
         <div>
-          <AuthHeading title={t('tdw_auth_login_title', 'Welcome back')} />
+          <AuthHeading
+            title={t(
+              'tdw_auth_register_failed_title',
+              'We couldn’t create your account'
+            )}
+          />
           <AuthSignInMethods reason="exists" methods={existing} />
         </div>
       ) : (

@@ -56,13 +56,21 @@ export class GithubProvider extends AuthProviderAbstract {
       })
     ).json();
 
-    const [{ email, verified }] = await (
-      await fetch('https://api.github.com/user/emails', {
-        headers: {
-          Authorization: `token ${access_token}`,
-        },
-      })
-    ).json();
+    const emails: { email: string; primary: boolean; verified: boolean }[] =
+      await (
+        await fetch('https://api.github.com/user/emails', {
+          headers: {
+            Authorization: `token ${access_token}`,
+          },
+        })
+      ).json();
+    // the primary address GitHub verified, else a verified one, else the
+    // primary (unverified: it never makes or opens an account)
+    const { email, verified } =
+      emails.find((e) => e.primary && e.verified) ||
+      emails.find((e) => e.verified) ||
+      emails.find((e) => e.primary) ||
+      emails[0];
 
     return {
       email: email,

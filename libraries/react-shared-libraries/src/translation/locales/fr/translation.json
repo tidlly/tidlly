@@ -916,5 +916,6 @@
   "tdw_auth_exists_password": "Connectez-vous avec votre e-mail et votre mot de passe. Si vous l’avez oublié, vous pouvez le réinitialiser.",
   "tdw_auth_exists_none": "Définissez un mot de passe via « Mot de passe oublié ? », puis connectez-vous.",
   "tdw_auth_no_password_provider": "Ce compte se connecte avec {{provider}}. Utilisez ce bouton, ou définissez un mot de passe via « Mot de passe oublié ? ».",
-  "tdw_auth_no_password": "Ce compte n’a pas encore de mot de passe. Définissez-en un via « Mot de passe oublié ? »."
+  "tdw_auth_no_password": "Ce compte n’a pas encore de mot de passe. Définissez-en un via « Mot de passe oublié ? ».",
+  "tdw_auth_unverified_email": "L’adresse e-mail de ce compte n’est pas encore vérifiée. Vérifiez-la là-bas, puis reconnectez-vous."
 }

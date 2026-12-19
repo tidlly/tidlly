@@ -15,10 +15,8 @@ import { Response, Request } from 'express';
 
 import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
-import {
-  AuthService,
-  SignInMethodsException,
-} from '@gitroom/backend/services/auth/auth.service';
+import { AuthService } from '@gitroom/backend/services/auth/auth.service';
+import { SignInMethodsException } from '@gitroom/backend/services/auth/sign.in.methods.exception';
 import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot-return.password.dto';
 import { ForgotPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot.password.dto';
 import { ResendActivationDto } from '@gitroom/nestjs-libraries/dtos/auth/resend-activation.dto';

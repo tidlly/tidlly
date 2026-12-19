@@ -916,5 +916,6 @@
   "tdw_auth_exists_password": "E-posta adresiniz ve şifrenizle giriş yapın. Şifrenizi unuttuysanız sıfırlayabilirsiniz.",
   "tdw_auth_exists_none": "“Şifrenizi mi unuttunuz?” ile bir şifre belirleyin, ardından giriş yapın.",
   "tdw_auth_no_password_provider": "Bu hesaba {{provider}} ile giriş yapılıyor. O düğmeyi kullanın veya “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin.",
-  "tdw_auth_no_password": "Bu hesabın henüz bir şifresi yok. “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin."
+  "tdw_auth_no_password": "Bu hesabın henüz bir şifresi yok. “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin.",
+  "tdw_auth_unverified_email": "Bu hesaptaki e-posta adresi henüz doğrulanmadı. Orada doğrulayın, ardından tekrar giriş yapın."
 }

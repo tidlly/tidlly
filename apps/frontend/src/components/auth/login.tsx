@@ -16,7 +16,6 @@ import {
   AuthSignInMethods,
   AuthSubmit,
   AuthSwitch,
-  readSignInMethods,
   SignInMethods,
 } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { useInstanceSettings } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
@@ -25,6 +24,26 @@ type Inputs = {
   password: string;
   providerToken: '';
   provider: 'LOCAL';
+};
+// Tadween: how the account with the email signs in, when the API refuses a
+// sign-up or a password sign-in because of it (the sign-in-methods header,
+// sent with its English message). Also read by register.tsx.
+export const readSignInMethods = (response: Response): SignInMethods | null => {
+  const header = response.headers.get('sign-in-methods');
+  if (!header) {
+    return null;
+  }
+  try {
+    const methods = JSON.parse(decodeURIComponent(header));
+    return {
+      password: methods?.password === true,
+      providers: Array.isArray(methods?.providers)
+        ? methods.providers.filter((p: unknown) => typeof p === 'string')
+        : [],
+    };
+  } catch (e) {
+    return null;
+  }
 };
 export function Login() {
   const t = useT();

@@ -142,7 +142,7 @@ export class GoogleProvider extends AuthProviderAbstract {
       email: data.email!,
       name: data.name || undefined,
       picture: largePicture(data.picture),
-      emailVerified: data.verified_email === true,
+      emailVerified: data.verified_email ?? undefined,
     };
   }
 }

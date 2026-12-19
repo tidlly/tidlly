@@ -8,8 +8,10 @@ export abstract class AuthProviderAbstract {
   abstract getToken(code: string, redirectUri?: string): Promise<string>;
   // name and picture (a public image URL) are optional: a provider that
   // shares them fills in the profile of the account it signs in.
-  // emailVerified is true only when the provider says the person owns the
-  // email: only then can the sign-in open an account that already has it.
+  // emailVerified is true when the provider says the person owns the email
+  // (only then can the sign-in open an account that already has it), false
+  // when it says they don't (no account is made with it), and left out when
+  // the provider doesn't say.
   abstract getUser(providerToken: string):
     | Promise<{
         email: string;

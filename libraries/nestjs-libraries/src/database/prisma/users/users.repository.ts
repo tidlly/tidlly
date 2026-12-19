@@ -19,7 +19,8 @@ export class UsersRepository {
     private _user: PrismaRepository<'user'>,
     private _transaction: PrismaTransaction,
     private _userDevice: PrismaRepository<'userDevice'>,
-    private _userOnboarding: PrismaRepository<'userOnboarding'>
+    private _userOnboarding: PrismaRepository<'userOnboarding'>,
+    private _userOrganization: PrismaRepository<'userOrganization'>
   ) {}
 
   async switchUserCredentials(currentUserId: string, targetUserId: string) {
@@ -147,10 +148,11 @@ export class UsersRepository {
   }
 
   // Every account with this exact address (any letter case), whatever it
-  // signs in with, the most recently used first. One email is one account;
-  // the few made before that rule (the same email once with a password and
-  // once through Google) stay as they are. Only the address itself counts,
-  // as in getUserByEmail.
+  // signs in with, the first one made first (so look-alike addresses made
+  // later can't push it out of the 50). One email is one account; the few
+  // made before that rule (the same email once with a password and once
+  // through Google) stay as they are. Only the address itself counts, as in
+  // getUserByEmail.
   async getUsersByEmail(email: string) {
     const users = await this._user.model.user.findMany({
       where: {
@@ -168,7 +170,7 @@ export class UsersRepository {
           },
         },
       },
-      orderBy: { lastOnline: 'desc' },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
       take: 50,
     });
 
@@ -178,18 +180,31 @@ export class UsersRepository {
   }
 
   // A password account whose email was never confirmed, opened through a
-  // provider that confirmed the email: whoever chose that password (maybe
-  // not the owner of the address) loses it, the activation link and any
-  // session stop working, and the account counts as activated
+  // provider that confirmed the email. Whoever chose that password may not
+  // own the address: the password goes, and so does what they could add
+  // before activation (a teammate seat in another workspace, through an
+  // invite link). The activation link and any session stop working and the
+  // account counts as activated. One transaction: a failure changes nothing.
   async claimUnactivatedUser(id: string) {
-    await this._user.model.user.updateMany({
-      where: { id, activated: false },
-      data: {
-        password: '',
-        activated: true,
-        sessionsValidAfter: new Date(),
-      },
-    });
+    const unactivated = { providerName: Provider.LOCAL, activated: false };
+    await this._transaction.model.$transaction([
+      this._userOrganization.model.userOrganization.deleteMany({
+        where: {
+          userId: id,
+          role: { not: Role.SUPERADMIN },
+          user: unactivated,
+        },
+      }),
+      this._user.model.user.updateMany({
+        where: { id, ...unactivated },
+        data: {
+          password: '',
+          inviteId: null,
+          activated: true,
+          sessionsValidAfter: new Date(),
+        },
+      }),
+    ]);
   }
 
   // The same person signed up another way (Google, ...) with this email, after

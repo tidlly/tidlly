@@ -916,5 +916,6 @@
   "tdw_auth_exists_password": "请使用你的邮箱和密码登录。如果忘记了密码，可以重置。",
   "tdw_auth_exists_none": "请先通过“忘记密码？”设置密码，然后登录。",
   "tdw_auth_no_password_provider": "此账户通过 {{provider}} 登录。请使用该按钮，或通过“忘记密码？”设置密码。",
-  "tdw_auth_no_password": "此账户还没有密码。请通过“忘记密码？”设置一个。"
+  "tdw_auth_no_password": "此账户还没有密码。请通过“忘记密码？”设置一个。",
+  "tdw_auth_unverified_email": "该账户的邮箱尚未验证。请先在那里完成验证，然后重新登录。"
 }

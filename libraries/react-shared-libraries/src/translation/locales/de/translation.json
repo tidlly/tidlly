@@ -916,5 +916,6 @@
   "tdw_auth_exists_password": "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an. Wenn du es vergessen hast, kannst du es zurücksetzen.",
   "tdw_auth_exists_none": "Lege über „Passwort vergessen?“ ein Passwort fest und melde dich dann an.",
   "tdw_auth_no_password_provider": "Dieses Konto meldet sich mit {{provider}} an. Nutze diesen Button oder lege über „Passwort vergessen?“ ein Passwort fest.",
-  "tdw_auth_no_password": "Dieses Konto hat noch kein Passwort. Lege über „Passwort vergessen?“ eines fest."
+  "tdw_auth_no_password": "Dieses Konto hat noch kein Passwort. Lege über „Passwort vergessen?“ eines fest.",
+  "tdw_auth_unverified_email": "Die E-Mail-Adresse dieses Kontos ist noch nicht bestätigt. Bestätige sie dort und melde dich dann erneut an."
 }

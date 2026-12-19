@@ -147,7 +147,10 @@ export class AppleProvider extends AuthProviderAbstract {
       id: payload.sub,
       email: payload.email,
       // Apple sends it as a boolean or as the string "true"
-      emailVerified: String(payload.email_verified) === 'true',
+      emailVerified:
+        payload.email_verified === undefined
+          ? undefined
+          : String(payload.email_verified) === 'true',
     };
   }
 }

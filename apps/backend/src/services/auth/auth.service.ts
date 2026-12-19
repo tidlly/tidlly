@@ -20,21 +20,7 @@ import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
-
-// Tadween: one email is one account, whatever it signs in with. A refused
-// sign-up, or a password sign-in of an account that has no password, says how
-// that account signs in: the message reads on its own for clients that show
-// it as sent (the mobile app), and the controller hands the methods to the
-// web app (the sign-in-methods header) for its own copy, in the reader's
-// language.
-export class SignInMethodsException extends Error {
-  constructor(
-    message: string,
-    public methods: { password: boolean; providers: string[] }
-  ) {
-    super(message);
-  }
-}
+import { SignInMethodsException } from '@gitroom/backend/services/auth/sign.in.methods.exception';
 
 @Injectable()
 export class AuthService {
@@ -164,9 +150,7 @@ export class AuthService {
         return obj;
       }
 
-      // the account that has a password (of two made with the same email
-      // before this rule, the password one)
-      const user = users.find((u) => !!u.password);
+      const user = this.passwordAccount(users);
       if (!user && users.length) {
         throw this.signInMethods('no_password', users);
       }
@@ -240,7 +224,8 @@ export class AuthService {
   }
 
   // Tadween: how the accounts with an email sign in, as a refusal that sends
-  // the person to the right button (SignInMethodsException)
+  // the person to the right button (SignInMethodsException). The same words
+  // as the web app's copy (AuthSignInMethods).
   private signInMethods(
     reason: 'exists' | 'no_password',
     users: Pick<User, 'password' | 'providerName'>[]
@@ -256,13 +241,13 @@ export class AuthService {
           )
       ),
     ];
-    const via = providers.join(' or ');
+    const via = providers.join(' / ');
 
     if (reason === 'no_password') {
       return new SignInMethodsException(
         via
-          ? `This account signs in with ${via}. Use that button, or set a password with Forgot password.`
-          : "This account doesn't have a password yet. Set one with Forgot password.",
+          ? `This account signs in with ${via}. Use that button, or choose “Forgot password?” to set a password.`
+          : 'This account doesn’t have a password yet. Choose “Forgot password?” to set one.',
         { password, providers }
       );
     }
@@ -271,18 +256,30 @@ export class AuthService {
       via && password
         ? `Sign in with ${via} or with your password.`
         : via
-        ? `Sign in with ${via}, or set a password with Forgot password.`
+        ? `You signed up with ${via}. Sign in with ${via}, or choose “Forgot password?” to set a password.`
         : password
-        ? 'Sign in with your password, or reset it with Forgot password.'
-        : 'Set a password with Forgot password, then sign in.';
+        ? 'Sign in with your email and password. If you forgot your password, you can reset it.'
+        : 'Choose “Forgot password?” to set a password, then sign in.';
     return new SignInMethodsException(
-      `Hi, you already have an account with this email. ${how}`,
+      `Hi, you already have an account. ${how}`,
       { password, providers }
     );
   }
 
+  // Tadween: among the accounts with one email (the few made before one
+  // email was one account), the one a password sign-in takes: an activated
+  // one with a password, else any with a password
+  private passwordAccount<T extends Pick<User, 'password' | 'activated'>>(
+    users: T[]
+  ) {
+    return (
+      users.find((u) => !!u.password && u.activated) ||
+      users.find((u) => !!u.password)
+    );
+  }
+
   // Tadween: the account a provider sign-in opens. The one made with this
-  // provider identity first (of two with the same email, that one); else,
+  // provider identity first (of two with the same email, that one). Else,
   // since one email is one account, the account that already has the email,
   // only when the provider confirmed the person owns it. Nothing is stored
   // for the link: the next sign-in finds the account the same way.
@@ -294,11 +291,42 @@ export class AuthService {
       providerUser.id,
       provider
     );
-    if (user || !providerUser.email || !providerUser.emailVerified) {
+    if (user || !providerUser.email || providerUser.emailVerified !== true) {
       return user;
     }
 
-    return this._userService.getUserByVerifiedEmail(providerUser.email);
+    // Without an email provider a password account is activated at sign-up,
+    // so it never proved the email: not one to open this way
+    const users = (
+      await this._userService.getUsersByEmail(providerUser.email)
+    ).filter(
+      (u) =>
+        u.providerName !== Provider.LOCAL || this._emailService.hasProvider()
+    );
+    const activated = users.find((u) => u.activated);
+    if (activated) {
+      return activated;
+    }
+
+    // A password account whose email was never confirmed may have been made
+    // by someone else with this address: it is claimed first
+    // (claimUnactivatedUser). Any other account that isn't activated was
+    // switched off by an admin and isn't opened here.
+    const unconfirmed = users.find((u) => u.providerName === Provider.LOCAL);
+    if (!unconfirmed) {
+      return null;
+    }
+    await this._userService.claimUnactivatedUser(unconfirmed.id);
+    // read again: a token made from the old row says "not activated"
+    const claimed = await this._userService.getUserById(unconfirmed.id);
+    if (!claimed?.activated) {
+      return null;
+    }
+
+    // activated now, as through its activation link
+    NewsletterService.register(claimed.email).catch((err) => {});
+    await this.sendWelcome(claimed);
+    return claimed;
   }
 
   // Tadween: how a new workspace gets in. A team invite (the teammate's own
@@ -522,6 +550,14 @@ export class AuthService {
       throw this.signInMethods('exists', sameEmail);
     }
 
+    // nor a new account with an email the provider says isn't verified: a
+    // later sign-in that does prove the email would open it
+    if (providerUser.emailVerified === false) {
+      throw new Error(
+        'The email on that account isn’t verified yet. Verify it there, then sign in again.'
+      );
+    }
+
     if (!(await this.canRegister(provider, hasInvite))) {
       throw new Error('Registration is disabled');
     }
@@ -625,10 +661,15 @@ export class AuthService {
   async forgot(email: string) {
     // Any account can set a password through its email, also one made with
     // Google or Apple (the reset sets its first one). When two accounts
-    // share the email (made before one email was one account), the one a
-    // password sign-in takes.
+    // share the email (made before one email was one account), an
+    // activated one first, the one with a password among them, so the
+    // password sign-in (passwordAccount) takes the account reset here.
     const users = await this._userService.getUsersByEmail(email);
-    const user = users.find((u) => !!u.password) || users[0];
+    const user =
+      users.find((u) => !!u.password && u.activated) ||
+      users.find((u) => u.activated) ||
+      users.find((u) => !!u.password) ||
+      users[0];
     if (!user) {
       return false;
     }

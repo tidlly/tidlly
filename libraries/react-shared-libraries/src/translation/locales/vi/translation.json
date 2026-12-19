@@ -916,5 +916,6 @@
   "tdw_auth_exists_password": "Hãy đăng nhập bằng email và mật khẩu của bạn. Nếu quên mật khẩu, bạn có thể đặt lại.",
   "tdw_auth_exists_none": "Hãy đặt mật khẩu qua “Quên mật khẩu?”, rồi đăng nhập.",
   "tdw_auth_no_password_provider": "Tài khoản này đăng nhập bằng {{provider}}. Hãy dùng nút đó, hoặc đặt mật khẩu qua “Quên mật khẩu?”.",
-  "tdw_auth_no_password": "Tài khoản này chưa có mật khẩu. Hãy đặt một mật khẩu qua “Quên mật khẩu?”."
+  "tdw_auth_no_password": "Tài khoản này chưa có mật khẩu. Hãy đặt một mật khẩu qua “Quên mật khẩu?”.",
+  "tdw_auth_unverified_email": "Email của tài khoản đó chưa được xác minh. Hãy xác minh ở đó, rồi đăng nhập lại."
 }

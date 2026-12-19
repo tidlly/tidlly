@@ -47,21 +47,8 @@ export class UsersService {
     return this._usersRepository.getUsersByEmail(email);
   }
 
-  // The account a provider sign-in opens when no account has its identity
-  // yet but one has the email the provider confirmed: an activated one
-  // first, the most recently used of them. A password account whose email
-  // was never confirmed may have been made by someone else with this
-  // address, so its password and activation link stop working first.
-  async getUserByVerifiedEmail(email: string) {
-    const users = await this._usersRepository.getUsersByEmail(email);
-    const user = users.find((u) => u.activated) || users[0];
-    if (!user || user.activated) {
-      return user || null;
-    }
-
-    await this._usersRepository.claimUnactivatedUser(user.id);
-    // read again: a token made from the old row says "not activated"
-    return this._usersRepository.getUserById(user.id);
+  claimUnactivatedUser(id: string) {
+    return this._usersRepository.claimUnactivatedUser(id);
   }
 
   getUserById(id: string) {

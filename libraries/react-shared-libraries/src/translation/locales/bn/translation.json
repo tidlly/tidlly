@@ -911,9 +911,10 @@
   "billing_cancel_unpaid_confirmation": "আপনার সর্বশেষ পেমেন্ট সফল হয়নি, তাই বাতিলের সিদ্ধান্ত অবিলম্বে কার্যকর হবে। আপনি নিশ্চিত করা মাত্রই tidlly-এ আপনার প্রবেশাধিকার হারাবেন। আপনি কি নিশ্চিত?",
   "tdw_auth_exists_title": "Hi, you already have an account",
   "tdw_auth_exists_both": "Sign in with {{provider}} or with your password.",
-  "tdw_auth_exists_provider": "You signed up with {{provider}}. Sign in with {{provider}}, or set a password with Forgot password.",
-  "tdw_auth_exists_password": "Sign in with your email and password. If you forgot it, you can reset it.",
-  "tdw_auth_exists_none": "Set a password with Forgot password, then sign in.",
-  "tdw_auth_no_password_provider": "This account signs in with {{provider}}. Use that button, or set a password with Forgot password.",
-  "tdw_auth_no_password": "This account doesn’t have a password yet. Set one with Forgot password."
+  "tdw_auth_exists_provider": "You signed up with {{provider}}. Sign in with {{provider}}, or choose “Forgot password?” to set a password.",
+  "tdw_auth_exists_password": "Sign in with your email and password. If you forgot your password, you can reset it.",
+  "tdw_auth_exists_none": "Choose “Forgot password?” to set a password, then sign in.",
+  "tdw_auth_no_password_provider": "This account signs in with {{provider}}. Use that button, or choose “Forgot password?” to set a password.",
+  "tdw_auth_no_password": "This account doesn’t have a password yet. Choose “Forgot password?” to set one.",
+  "tdw_auth_unverified_email": "The email on that account isn’t verified yet. Verify it there, then sign in again."
 }
