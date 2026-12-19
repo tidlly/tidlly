@@ -165,7 +165,9 @@ export class AuthService {
       // can claim a never-activated account at any moment
       // (claimUnactivatedUser), so a seat its password added (even in a
       // login racing that claim) could outlive it. Once activated, opening
-      // the invite link again joins the team (/user/join-org).
+      // the invite link again joins the team (/user/join-org). A sign-up
+      // with an invite still adds its seat right away: that account is new,
+      // and the claim removes the seat too.
       const addedOrg =
         user.activated && addToOrg && typeof addToOrg !== 'boolean'
           ? await this._organizationService.addUserToOrg(
@@ -324,7 +326,7 @@ export class AuthService {
     }
 
     // activated now, as through its activation link
-    NewsletterService.register(claimed.email).catch((err) => {});
+    await NewsletterService.register(claimed.email).catch((err) => {});
     await this.sendWelcome(claimed);
     return claimed;
   }
@@ -668,7 +670,7 @@ export class AuthService {
     const user =
       users.find((u) => !!u.password && u.activated) ||
       users.find((u) => u.activated) ||
-      users.find((u) => !!u.password) ||
+      this.passwordAccount(users) ||
       users[0];
     if (!user) {
       return false;

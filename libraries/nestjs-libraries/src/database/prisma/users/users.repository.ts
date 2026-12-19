@@ -185,6 +185,8 @@ export class UsersRepository {
   // before activation (a teammate seat in another workspace, through an
   // invite link). The activation link and any session stop working and the
   // account counts as activated. One transaction: a failure changes nothing.
+  // No OAuth grants to revoke (deleteTeamMember): an account that was never
+  // activated never had a session to authorize an app with.
   async claimUnactivatedUser(id: string) {
     const unactivated = { providerName: Provider.LOCAL, activated: false };
     await this._transaction.model.$transaction([
