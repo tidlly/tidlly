@@ -117,10 +117,13 @@ export class AppleProvider extends AuthProviderAbstract {
     }
 
     // native tokens carry the app bundle id as audience instead of the
-    // web services id
-    const audience: [string, ...string[]] = process.env.APPLE_APP_BUNDLE_ID
-      ? [clientId, process.env.APPLE_APP_BUNDLE_ID]
-      : [clientId];
+    // web services id; APPLE_APP_BUNDLE_ID can list several apps, comma
+    // separated (app.tadween.studio and com.tidlly.app)
+    const bundleIds = (process.env.APPLE_APP_BUNDLE_ID || '')
+      .split(',')
+      .map((id) => id.trim())
+      .filter(Boolean);
+    const audience: [string, ...string[]] = [clientId, ...bundleIds];
 
     // the id_token must be verified against Apple's public keys because it is
     // sent back from the client as the providerToken during registration
