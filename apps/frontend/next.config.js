@@ -63,6 +63,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // The public images moved from /tadween/ to /tidlly/ on 19 Dec 2026; emails
+      // already sent and outside listings still link the old paths.
+      {
+        source: '/tadween/:path*',
+        destination: '/tidlly/:path*',
+        permanent: true,
+      },
       {
         source: '/api/uploads/:path*',
         destination:

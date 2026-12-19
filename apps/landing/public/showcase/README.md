@@ -2,7 +2,7 @@
 
 Photos used by the example posts in the marketing site hero
 (`apps/landing/src/components/PostShowcase.tsx`). They are the same files as the app's sign-in
-showcase (`apps/frontend/public/tadween/auth`). All of them are free photos under the
+showcase (`apps/frontend/public/tidlly/auth`). All of them are free photos under the
 [Unsplash License](https://unsplash.com/license), which allows commercial use without permission or
 attribution. The credits below are kept anyway. The brands in the example posts are made up.
 

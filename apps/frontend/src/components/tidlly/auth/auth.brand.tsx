@@ -4,7 +4,7 @@
 // shows them (X, LinkedIn, Instagram, Facebook, Threads, TikTok), each with the
 // Tadween status it would have (scheduled / published), drifting slowly in two
 // columns, plus the bilingual tagline. Presentation only: the brands are made
-// up, the photos are Unsplash (public/tadween/auth/README.md), and the post
+// up, the photos are Unsplash (public/tidlly/auth/README.md), and the post
 // bodies are content in their own language, so only the feed chrome is
 // translated. Motion lives in app/tidlly/auth.scss and stops under
 // prefers-reduced-motion. On phones the pane becomes a short band below the form.
@@ -40,7 +40,7 @@ const POSTS: ShowcasePost[][] = [
       color: '#1f2937',
       lang: 'en',
       text: 'New walkthrough: ship a Next.js app to production in 3 minutes, from an empty repo to a live URL. Link in the replies.',
-      image: { src: '/tadween/auth/desk.webp', width: 800, height: 450 },
+      image: { src: '/tidlly/auth/desk.webp', width: 800, height: 450 },
       status: 'published',
       when: ['tdw_auth_showcase_published_2h', 'Published · 2h ago'],
       stats: { a: '48', b: '212', c: '1.4K', d: '38K' },
@@ -53,7 +53,7 @@ const POSTS: ShowcasePost[][] = [
       color: '#b45309',
       lang: 'ar',
       text: 'تشكيلة الجليز الجديدة: أخضر النيل ولون الرمل 🌿 الحجز يبدأ الخميس من الموقع.',
-      image: { src: '/tadween/auth/ceramics.webp', width: 720, height: 720 },
+      image: { src: '/tidlly/auth/ceramics.webp', width: 720, height: 720 },
       status: 'scheduled',
       when: ['tdw_auth_showcase_scheduled_thu', 'Scheduled · Thu 18:00'],
     },
@@ -65,7 +65,7 @@ const POSTS: ShowcasePost[][] = [
       color: '#be123c',
       lang: 'ar',
       text: 'كشري الجمعة رجع 🍋 التوصيل متاح من ١٢ الظهر لحد ١٢ بالليل في مدينة نصر والتجمع.',
-      image: { src: '/tadween/auth/koshary.webp', width: 800, height: 640 },
+      image: { src: '/tidlly/auth/koshary.webp', width: 800, height: 640 },
       status: 'published',
       when: ['tdw_auth_showcase_published_yesterday', 'Published · Yesterday'],
       stats: { a: '2.3K', b: '184', c: '96' },
@@ -80,7 +80,7 @@ const POSTS: ShowcasePost[][] = [
       color: '#0b7062',
       lang: 'ar',
       text: 'بدأنا النهاردة تسليم المرحلة الأولى في المعادي 🔑 ٤٨ شقة بتشطيب كامل وإطلالة على الحديقة. شكرًا لكل عميل وثق فينا.',
-      image: { src: '/tadween/auth/living-room.webp', width: 800, height: 560 },
+      image: { src: '/tidlly/auth/living-room.webp', width: 800, height: 560 },
       status: 'scheduled',
       when: ['tdw_auth_showcase_scheduled_tue', 'Scheduled · Tue 09:30'],
     },
@@ -92,7 +92,7 @@ const POSTS: ShowcasePost[][] = [
       color: '#0e7490',
       lang: 'en',
       text: 'Sunset sail from Garden City, tea on board 🌅 #Cairo #Nile',
-      image: { src: '/tadween/auth/nile-felucca.webp', width: 540, height: 960 },
+      image: { src: '/tidlly/auth/nile-felucca.webp', width: 540, height: 960 },
       status: 'published',
       when: ['tdw_auth_showcase_published_5h', 'Published · 5h ago'],
       stats: { a: '48.2K', b: '1,032', c: '3,410', d: '912' },
@@ -105,7 +105,7 @@ const POSTS: ShowcasePost[][] = [
       color: '#7c2d12',
       lang: 'en',
       text: 'Quiet tables, loud flavour. A new single origin from Harar is on the bar in Zamalek this week ☕',
-      image: { src: '/tadween/auth/latte.webp', width: 640, height: 800 },
+      image: { src: '/tidlly/auth/latte.webp', width: 640, height: 800 },
       status: 'scheduled',
       when: ['tdw_auth_showcase_scheduled_fri', 'Scheduled · Fri 08:00'],
     },
