@@ -18,6 +18,7 @@ import {
   EmailLanguage,
   EmailTemplate,
   EmailTemplateData,
+  digestFromFragment,
   emailLanguage,
   renderEmail,
 } from '@gitroom/nestjs-libraries/emails/templates/email.templates';
@@ -37,6 +38,37 @@ const app = 'https://app.tidlly.com';
 const in3days = new Date(Date.UTC(2026, 9, 16));
 const today = new Date(Date.UTC(2026, 9, 13));
 const in30days = new Date(Date.UTC(2026, 10, 12));
+
+// The digest as the workflows send it: stored English sentences joined with
+// <br/>, read back like EmailService does (these names stand in for the
+// IntegrationManager's). The last line names a network the app doesn't know,
+// so it stays as it was sent.
+const DIGEST_NETWORKS: Record<string, string> = {
+  linkedin: 'LinkedIn',
+  'instagram-standalone': 'Instagram (Standalone)',
+  threads: 'Threads',
+  x: 'X',
+};
+const digestFragment = [
+  'Your post has been published on Linkedin at https://www.linkedin.com/feed/update/urn:li:share:7271234567890',
+  'Your post has been published on Instagram-standalone at https://www.instagram.com/p/C1xYz9AbCdE/',
+  'An error occurred while posting on threads: The image is larger than 8 MB.',
+  'An error occurred while posting comments on x',
+  'Your post has been published on Myspace at https://myspace.com/nilestudio/post/1',
+].join('<br/>');
+// UsersService.claimReviewAskEmail's block, added after the last line (off on
+// tidlly for now: its review url is empty)
+const reviewAsk = `
+      <div style="margin-top: 32px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
+        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is tidlly working for you?</div>
+        <div style="font-size: 14px; color: #4b5563; margin-bottom: 16px;">We'd love an honest review on Trustpilot. It takes about 2 minutes.</div>
+        <a href="${app}/review-ask?action=review" style="display: inline-block; padding: 8px 16px; border: 1px solid #612bd3; border-radius: 6px; color: #612bd3; font-size: 14px; font-weight: 500; text-decoration: none;">Review us on Trustpilot</a>
+        <div style="margin-top: 12px; font-size: 12px;">
+          <a href="${app}/review-ask?action=stop" style="color: #6b7280;">Don't ask me again</a>
+        </div>
+      </div>
+      `;
+const digestNetwork = (identifier: string) => DIGEST_NETWORKS[identifier];
 
 const SAMPLES: Sample[] = [
   sample('activateAccount', 'activateAccount', { url: `${app}/auth/activate/eyJhbGciOi…` }),
@@ -63,13 +95,16 @@ const SAMPLES: Sample[] = [
     variant: 'unconfirmed',
   }),
   sample('channelReconnect', 'channelReconnect', { network: 'Facebook', channel: 'Nile Studio' }),
-  sample('digest', 'digest', {
-    items: [
-      { html: 'Your post has been published on Linkedin', link: 'https://www.linkedin.com/feed/update/urn:li:share:1' },
-      { html: 'Your post has been published on Instagram', link: 'https://www.instagram.com/p/C1/' },
-      { html: 'Your post has been published on Threads' },
-    ],
-  }),
+  sample('digest', 'digest', digestFromFragment(digestFragment, digestNetwork)),
+  sample(
+    'digest-review-ask',
+    'digest',
+    digestFromFragment(
+      'Your post has been published on Linkedin at https://www.linkedin.com/feed/update/urn:li:share:7271234567890' +
+        reviewAsk,
+      digestNetwork
+    )
+  ),
   sample('loginChanged', 'loginChanged', { email: 'mona@nilestudio.co' }),
   sample('subscriptionCancelled', 'subscriptionCancelled', {
     workspace: 'Nile Studio',
@@ -160,6 +195,7 @@ const brand = (logoUrl: string): EmailBrand => ({
   name: 'tidlly',
   appUrl: app,
   logoUrl,
+  wordmarkUrl: arg('wordmark-url') || `${app}/tidlly/brand/email-wordmark.png`,
   supportEmail: 'usetidlly@gmail.com',
   company: 'Xerk LLC, 30 N Gould St Ste R, Sheridan, WY 82801, United States',
 });

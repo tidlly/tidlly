@@ -11,13 +11,14 @@ import { tidllyEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidl
 import { randomUUID } from 'crypto';
 import { WorkflowExecutionAlreadyStartedError } from '@temporalio/client';
 import { UsersRepository } from '@gitroom/nestjs-libraries/database/prisma/users/users.repository';
+import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
 import {
   EmailBrand,
   EmailLanguage,
   EmailTemplate,
   EmailTemplateData,
+  digestFromFragment,
   emailLanguage,
-  esc,
   isRenderedEmail,
   renderEmail,
 } from '@gitroom/nestjs-libraries/emails/templates/email.templates';
@@ -40,7 +41,6 @@ const COMPANY_ADDRESS =
 // The digest workflow's subject for several notifications (its "[Postiz]"
 // prefix is removed before this is checked)
 const DIGEST_SUBJECT = /^Your latest notifications$/;
-const URL_IN_TEXT = /\s*(?:at\s+)?(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])\s*$/;
 
 @Injectable()
 export class EmailService {
@@ -48,7 +48,8 @@ export class EmailService {
   constructor(
     private _temporalService: TemporalService,
     private _platformSettings: PlatformSettingsService,
-    private _usersRepository: UsersRepository
+    private _usersRepository: UsersRepository,
+    private _integrationManager: IntegrationManager
   ) {
     this.emailService = this.selectProvider(process.env.EMAIL_PROVIDER!);
     console.log('Email service provider:', this.emailService.name);
@@ -143,6 +144,9 @@ export class EmailService {
       name: branding.instanceName || process.env.EMAIL_FROM_NAME || 'tidlly',
       appUrl,
       logoUrl: process.env.EMAIL_LOGO_URL || `${appUrl}/favicon.png`,
+      wordmarkUrl:
+        process.env.EMAIL_WORDMARK_URL ||
+        `${appUrl}/tidlly/brand/email-wordmark.png`,
       supportEmail: await this.supportEmail(),
       company: process.env.EMAIL_COMPANY_ADDRESS || COMPANY_ADDRESS,
     };
@@ -199,20 +203,19 @@ export class EmailService {
   // workflows, agencies): the same layout, in the recipient's language
   private async wrapFragment(to: string, subject: string, html: string) {
     const lang = await this.recipientLanguage(to);
-    if (DIGEST_SUBJECT.test(subject)) {
-      return this.render('digest', lang, {
-        items: html
-          .split(/<br\s*\/?>/i)
-          .map((line) => line.trim())
-          .filter(Boolean)
-          .map((line) => {
-            const link = line.match(URL_IN_TEXT);
-            return {
-              html: esc(link ? line.slice(0, link.index) : line),
-              link: link?.[1],
-            };
-          }),
-      });
+    // each line in the recipient's language when its network is known here
+    const digest = digestFromFragment(html, (identifier) =>
+      this._integrationManager
+        .getSocialIntegration(identifier)
+        ?.name.replace(/\s*\n\s*/g, ' ')
+    );
+    // a lone notification comes under its own title: it gets the digest's
+    // layout when its line is one the emails know
+    if (
+      DIGEST_SUBJECT.test(subject) ||
+      (digest.items.length === 1 && digest.items[0].kind)
+    ) {
+      return this.render('digest', lang, digest);
     }
     return this.render('notification', lang, { title: subject, html });
   }
