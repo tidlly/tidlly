@@ -227,7 +227,7 @@ From the company documents (Articles of Organization, Operating Agreement, Wyomi
 NEXT_PUBLIC_LEGAL_COMPANY="Xerk LLC"
 NEXT_PUBLIC_LEGAL_STATE="Wyoming"
 NEXT_PUBLIC_LEGAL_ADDRESS="30 N Gould St Ste R, Sheridan, WY 82801, United States"
-NEXT_PUBLIC_SUPPORT_EMAIL="support@xerk.io"
+NEXT_PUBLIC_SUPPORT_EMAIL="usetidlly@gmail.com"
 NEXT_PUBLIC_LEGAL_PHONE="+1 945 395 2211"
 NEXT_PUBLIC_LEGAL_GOVERNING_LAW="Wyoming"
 NEXT_PUBLIC_LEGAL_VENUE="Sheridan County, Wyoming"

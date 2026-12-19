@@ -237,7 +237,7 @@ export const aiClientsEn: AiClientsDict = {
           how: 'Add the server, then log in',
           steps: [
             'Run the command above in a terminal. It adds tidlly as a Streamable HTTP server.',
-            'Run codex mcp login tadween and finish the sign-in to tidlly in your browser. tidlly doesn’t advertise CIMD, so Codex uses dynamic client registration (DCR).',
+            'Run codex mcp login tidlly and finish the sign-in to tidlly in your browser. tidlly doesn’t advertise CIMD, so Codex uses dynamic client registration (DCR).',
             'Start codex and type /mcp to see your active MCP servers. The IDE extension and Codex in the ChatGPT desktop app share this configuration.',
           ],
         },
@@ -254,7 +254,7 @@ export const aiClientsEn: AiClientsDict = {
       },
       connect: {
         title: 'Add tidlly with one command',
-        body: 'Run this in a terminal. Then run codex mcp login tadween and sign in to tidlly in your browser.',
+        body: 'Run this in a terminal. Then run codex mcp login tidlly and sign in to tidlly in your browser.',
       },
       demo: {
         lang: 'en',
@@ -278,7 +278,7 @@ export const aiClientsEn: AiClientsDict = {
         head: ['Method', 'Sign in (OAuth)', 'API key'],
         rows: [
           ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
-          ['What you run', 'codex mcp add with --url, then codex mcp login tadween', 'codex mcp add with --url and --bearer-token-env-var, or a block in ~/.codex/config.toml'],
+          ['What you run', 'codex mcp add with --url, then codex mcp login tidlly', 'codex mcp add with --url and --bearer-token-env-var, or a block in ~/.codex/config.toml'],
           ['Where the secret lives', 'There is no key: you approve Codex in a tidlly window', 'In an environment variable. The configuration holds the variable’s name, not the key'],
           ['How to switch it off', 'Revoke Codex under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
         ],
@@ -305,14 +305,14 @@ export const aiClientsEn: AiClientsDict = {
         'ChatGPT on the web doesn’t read local Codex configuration, and Codex cloud tasks use plugins instead.',
       ],
       trouble: [
-        'tadween isn’t signed in: run codex mcp login tadween again and finish the sign-in in your browser.',
-        'With a key: TADWEEN_API_KEY must be set in the environment Codex starts from. Check too that the key wasn’t rotated.',
+        'tidlly isn’t signed in: run codex mcp login tidlly again and finish the sign-in in your browser.',
+        'With a key: TIDLLY_API_KEY must be set in the environment Codex starts from. Check too that the key wasn’t rotated.',
         'Codex sees no channels: connect your social accounts in tidlly first, then ask it to list your channels.',
       ],
       faq: [
         {
           title: 'How do I connect tidlly to Codex?',
-          content: 'Run codex mcp add tadween --url {api}/mcp-oauth-dynamic in a terminal, then codex mcp login tadween, and sign in to tidlly in your browser. Start codex and type /mcp to see the server.',
+          content: 'Run codex mcp add tidlly --url {api}/mcp-oauth-dynamic in a terminal, then codex mcp login tidlly, and sign in to tidlly in your browser. Start codex and type /mcp to see the server.',
         },
         {
           title: 'Can I add it from the ChatGPT desktop app or the IDE extension instead?',
@@ -460,7 +460,7 @@ export const aiClientsEn: AiClientsDict = {
             'In VS Code, select Copilot in the Session Target dropdown of a chat session.',
             'Run Chat: Open Customizations from the Command Palette and select MCP Servers. Then select Add Server (+) in the User group.',
             'Choose HTTP (HTTP or Server-Sent Events) and enter the Server URL above.',
-            'Enter a unique server ID, such as tadween.',
+            'Enter a unique server ID, such as tidlly.',
             'Select Global, then Copilot Global.',
             'Review the server trust request, then finish the sign-in to tidlly in your browser when VS Code asks. If it doesn’t ask, use Authenticate in the session’s server actions.',
           ],
@@ -469,9 +469,9 @@ export const aiClientsEn: AiClientsDict = {
           label: 'API key',
           how: 'A key read from your environment',
           steps: [
-            'Copy your key from tidlly (Settings, API & MCP) and set TADWEEN_API_KEY in the environment of the machine where Copilot runs, then restart VS Code:',
+            'Copy your key from tidlly (Settings, API & MCP) and set TIDLLY_API_KEY in the environment of the machine where Copilot runs, then restart VS Code:',
             'Add tidlly to your personal Copilot configuration, ~/.copilot/mcp-config.json (or $COPILOT_HOME/mcp-config.json if COPILOT_HOME is set):',
-            'Run Chat: Open Customizations and select MCP Servers to check that tadween is listed, then ask Copilot to use it.',
+            'Run Chat: Open Customizations and select MCP Servers to check that tidlly is listed, then ask Copilot to use it.',
           ],
         },
       },
@@ -502,7 +502,7 @@ export const aiClientsEn: AiClientsDict = {
         rows: [
           ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
           ['Where you add it', 'Chat: Open Customizations → MCP Servers → Add Server (+), saved to Copilot Global', 'An mcpServers block in ~/.copilot/mcp-config.json'],
-          ['Where the secret lives', 'There is no key: you approve the sign-in in a tidlly window', 'In an environment variable. The file holds ${TADWEEN_API_KEY}, not the key'],
+          ['Where the secret lives', 'There is no key: you approve the sign-in in a tidlly window', 'In an environment variable. The file holds ${TIDLLY_API_KEY}, not the key'],
           ['How to switch it off', 'Revoke the app under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
         ],
         note: 'These steps use the Copilot harness. The older .vscode/mcp.json format, with servers and inputs prompts, belongs to the deprecated Local harness, and servers that use ${input:…} aren’t forwarded to Copilot sessions.',
@@ -530,12 +530,12 @@ export const aiClientsEn: AiClientsDict = {
       trouble: [
         'VS Code didn’t ask you to sign in: use Authenticate in the session’s server actions.',
         'It doesn’t work on a work account: on Copilot Business and Enterprise, an admin must enable the “MCP servers in Copilot” policy.',
-        'With a key: TADWEEN_API_KEY must be set in the environment where Copilot runs. Restart VS Code after you set it, and check that the key wasn’t rotated.',
+        'With a key: TIDLLY_API_KEY must be set in the environment where Copilot runs. Restart VS Code after you set it, and check that the key wasn’t rotated.',
       ],
       faq: [
         {
           title: 'How do I connect tidlly to GitHub Copilot in VS Code?',
-          content: 'With Copilot selected in a chat session, run Chat: Open Customizations, select MCP Servers, then Add Server (+) in the User group. Choose HTTP, enter {api}/mcp-oauth-dynamic and the ID tadween, select Global then Copilot Global, and sign in to tidlly when VS Code asks.',
+          content: 'With Copilot selected in a chat session, run Chat: Open Customizations, select MCP Servers, then Add Server (+) in the User group. Choose HTTP, enter {api}/mcp-oauth-dynamic and the ID tidlly, select Global then Copilot Global, and sign in to tidlly when VS Code asks.',
         },
         {
           title: 'Can I still use .vscode/mcp.json with inputs?',
@@ -543,7 +543,7 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'Can I keep the key out of the file?',
-          content: 'Yes. The key method writes ${TADWEEN_API_KEY} in the header, so the file holds a reference and the key stays in your environment. With sign-in there is no key at all.',
+          content: 'Yes. The key method writes ${TIDLLY_API_KEY} in the header, so the file holds a reference and the key stays in your environment. With sign-in there is no key at all.',
         },
         {
           title: 'My company uses Copilot Business. Will it work?',
@@ -564,7 +564,7 @@ export const aiClientsEn: AiClientsDict = {
           steps: [
             'Run the command above in a terminal to add tidlly.',
             'Start grok in your project. tidlly requires OAuth, so a browser sign-in opens on first use; sign in to tidlly and approve access.',
-            'To sign in again later, type /mcps, select tadween and press i to authenticate.',
+            'To sign in again later, type /mcps, select tidlly and press i to authenticate.',
           ],
         },
         key: {
@@ -603,7 +603,7 @@ export const aiClientsEn: AiClientsDict = {
         head: ['Method', 'Sign in (OAuth)', 'API key'],
         rows: [
           ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
-          ['What you run', 'grok mcp add, then start grok and sign in on first use', 'grok mcp add with an Authorization header, then grok mcp doctor tadween'],
+          ['What you run', 'grok mcp add, then start grok and sign in on first use', 'grok mcp add with an Authorization header, then grok mcp doctor tidlly'],
           ['Where the secret lives', 'OAuth tokens are stored in ~/.grok/mcp_credentials.json', 'The key is saved in ~/.grok/config.toml when the command runs'],
           ['How to switch it off', 'Revoke Grok Build under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
         ],
@@ -631,14 +631,14 @@ export const aiClientsEn: AiClientsDict = {
         'Enterprise admins can restrict which MCP servers run, with an MCP allowlist.',
       ],
       trouble: [
-        'You need to sign in again: type /mcps, select tadween and press i to authenticate.',
-        'With a key: run grok mcp doctor tadween to check the configuration and the connection, and check that the key wasn’t rotated.',
+        'You need to sign in again: type /mcps, select tidlly and press i to authenticate.',
+        'With a key: run grok mcp doctor tidlly to check the configuration and the connection, and check that the key wasn’t rotated.',
         'Grok Build sees no channels: connect your social accounts in tidlly first, then ask it to list your channels.',
       ],
       faq: [
         {
           title: 'How do I connect tidlly to Grok Build?',
-          content: 'Run grok mcp add --transport http tadween {api}/mcp-oauth-dynamic in a terminal, then start grok in your project. A browser sign-in opens on first use; sign in to tidlly and approve access.',
+          content: 'Run grok mcp add --transport http tidlly {api}/mcp-oauth-dynamic in a terminal, then start grok in your project. A browser sign-in opens on first use; sign in to tidlly and approve access.',
         },
         {
           title: 'Is Grok Build the same as Cursor?',
@@ -646,7 +646,7 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'Where does my API key end up?',
-          content: 'Grok Build’s own examples put the header in double quotes, so your shell replaces ${TADWEEN_API_KEY} with the key when the command runs, and the key itself is saved in ~/.grok/config.toml. Keep that file private, or use sign-in, which needs no key.',
+          content: 'Grok Build’s own examples put the header in double quotes, so your shell replaces ${TIDLLY_API_KEY} with the key when the command runs, and the key itself is saved in ~/.grok/config.toml. Keep that file private, or use sign-in, which needs no key.',
         },
         {
           title: 'I already added tidlly to Claude Code or Cursor. Do I add it again?',
@@ -1092,8 +1092,8 @@ export const aiClientsEn: AiClientsDict = {
           how: 'A key read from your environment',
           steps: [
             'Create an API key in tidlly (Settings, API & MCP) and add the entry above to ~/.kimi-code/mcp.json. bearerTokenEnvVar names the environment variable that holds the key.',
-            'Set the variable in the shell you start Kimi Code from: export TADWEEN_API_KEY=<your-api-key>. Then run kimi to start a new session.',
-            'Run /mcp to check that tadween is connected.',
+            'Set the variable in the shell you start Kimi Code from: export TIDLLY_API_KEY=<your-api-key>. Then run kimi to start a new session.',
+            'Run /mcp to check that tidlly is connected.',
           ],
         },
         oauth: {
@@ -1102,13 +1102,13 @@ export const aiClientsEn: AiClientsDict = {
           steps: [
             'Add tidlly to your user-level config, ~/.kimi-code/mcp.json, or run /mcp-config in Kimi Code to add it interactively. An entry with a url and no transport is an HTTP server:',
             'Start a new Kimi Code session, then authorize in the browser:',
-            'Run /mcp to check that tadween is connected.',
+            'Run /mcp to check that tidlly is connected.',
           ],
         },
       },
       connect: {
         title: 'Add tidlly to mcp.json',
-        body: 'Add this to ~/.kimi-code/mcp.json, set TADWEEN_API_KEY in your shell and start a new Kimi Code session. Only the variable’s name is in the file, never the key.',
+        body: 'Add this to ~/.kimi-code/mcp.json, set TIDLLY_API_KEY in your shell and start a new Kimi Code session. Only the variable’s name is in the file, never the key.',
       },
       demo: {
         lang: 'en',
@@ -1133,7 +1133,7 @@ export const aiClientsEn: AiClientsDict = {
         rows: [
           ['Address', '{api}/mcp', '{api}/mcp-oauth-dynamic'],
           ['What goes in mcp.json', 'The address and bearerTokenEnvVar, the name of the variable that holds the key', 'The address only'],
-          ['How you authorize', 'Set TADWEEN_API_KEY in the shell you start Kimi Code from', 'Run /mcp-config login tadween and approve in the browser'],
+          ['How you authorize', 'Set TIDLLY_API_KEY in the shell you start Kimi Code from', 'Run /mcp-config login tidlly and approve in the browser'],
           ['How to switch it off', 'Rotate the key under Settings, API & MCP', 'Revoke Kimi Code under Settings, Approved apps'],
         ],
         note: 'Kimi Code’s documentation doesn’t say how it registers itself for OAuth, and tidlly’s sign-in address relies on dynamic client registration. If /mcp-config login doesn’t complete, use the key.',
@@ -1160,15 +1160,15 @@ export const aiClientsEn: AiClientsDict = {
         'A project-level .kimi-code/mcp.json is enabled only in trusted workspaces.',
       ],
       trouble: [
-        'tadween isn’t listed under /mcp: mcp.json is read when a session starts, so start a new one.',
-        'With a key: TADWEEN_API_KEY must be set in the shell you start Kimi Code from, and the key must not have been rotated.',
+        'tidlly isn’t listed under /mcp: mcp.json is read when a session starts, so start a new one.',
+        'With a key: TIDLLY_API_KEY must be set in the shell you start Kimi Code from, and the key must not have been rotated.',
         'The browser sign-in doesn’t complete: use the key method. Kimi Code’s documentation doesn’t say how it registers itself for OAuth.',
         'Kimi Code sees no channels: connect your social accounts in tidlly first, then ask it to list your channels.',
       ],
       faq: [
         {
           title: 'How do I connect tidlly to Kimi Code?',
-          content: 'Add a tadween entry to ~/.kimi-code/mcp.json with the url {api}/mcp and bearerTokenEnvVar set to TADWEEN_API_KEY. Set that variable to your tidlly API key in the shell you start Kimi Code from, start a new session, and run /mcp to check that tadween is connected.',
+          content: 'Add a tidlly entry to ~/.kimi-code/mcp.json with the url {api}/mcp and bearerTokenEnvVar set to TIDLLY_API_KEY. Set that variable to your tidlly API key in the shell you start Kimi Code from, start a new session, and run /mcp to check that tidlly is connected.',
         },
         {
           title: 'Why does this page lead with the API key?',
@@ -1195,15 +1195,15 @@ export const aiClientsEn: AiClientsDict = {
           label: 'API key',
           how: 'An overlay file, with your key in the environment',
           steps: [
-            'Create an API key in tidlly (Settings, API & MCP). Save the overlay above as tadween.cordis.yml. It inserts one MCP client entry for a remote Streamable HTTP server.',
-            'Put your key in the environment and start the DSH web UI with the overlay: export TADWEEN_API_KEY=<your-api-key>, then npx @deepseek-ai/dsh web --patch "$PWD/tadween.cordis.yml".',
-            'Wait for the mcp__tadween__… tools to appear, then use them in a session. To keep the server across runs, merge the insert patch into $DSH_HOME/cordis.patch.yml (every profile) or $DSH_HOME/profiles/<name>/cordis.patch.yml (one profile).',
+            'Create an API key in tidlly (Settings, API & MCP). Save the overlay above as tidlly.cordis.yml. It inserts one MCP client entry for a remote Streamable HTTP server.',
+            'Put your key in the environment and start the DSH web UI with the overlay: export TIDLLY_API_KEY=<your-api-key>, then npx @deepseek-ai/dsh web --patch "$PWD/tidlly.cordis.yml".',
+            'Wait for the mcp__tidlly__… tools to appear, then use them in a session. To keep the server across runs, merge the insert patch into $DSH_HOME/cordis.patch.yml (every profile) or $DSH_HOME/profiles/<name>/cordis.patch.yml (one profile).',
           ],
         },
       },
       connect: {
         title: 'Add tidlly with one overlay file',
-        body: 'Save this as tadween.cordis.yml, set TADWEEN_API_KEY in your shell and start the DSH web UI with --patch. The key is read from your environment, so it is never written in the file.',
+        body: 'Save this as tidlly.cordis.yml, set TIDLLY_API_KEY in your shell and start the DSH web UI with --patch. The key is read from your environment, so it is never written in the file.',
       },
       demo: {
         lang: 'en',
@@ -1226,7 +1226,7 @@ export const aiClientsEn: AiClientsDict = {
         sub: 'DeepSeek Harness takes the same insert patch in three places. Try it for one run first, then keep it once it works.',
         head: ['Scope', 'Where the patch goes', 'How long it lasts'],
         rows: [
-          ['One run', 'tadween.cordis.yml, passed with --patch when you start dsh web', 'That launch only'],
+          ['One run', 'tidlly.cordis.yml, passed with --patch when you start dsh web', 'That launch only'],
           ['Every profile', '$DSH_HOME/cordis.patch.yml', 'Across runs, for every profile'],
           ['One profile', '$DSH_HOME/profiles/<name>/cordis.patch.yml', 'Across runs, for that profile'],
         ],
@@ -1254,7 +1254,7 @@ export const aiClientsEn: AiClientsDict = {
         'This is not the DeepSeek chat app (chat.deepseek.com and the mobile apps). We found no DeepSeek documentation for adding a custom MCP server to the chat app.',
       ],
       trouble: [
-        'No mcp__tadween__… tools appear: check that TADWEEN_API_KEY is set in the shell you ran npx from, and that --patch has the full path to tadween.cordis.yml.',
+        'No mcp__tidlly__… tools appear: check that TIDLLY_API_KEY is set in the shell you ran npx from, and that --patch has the full path to tidlly.cordis.yml.',
         'The tools stop working: your key may have been rotated. Set the new key and start dsh web again.',
         'The config is rejected: DeepSeek Harness is a developer preview, so check DeepSeek’s docs, linked above, for the current format.',
         'DeepSeek Harness sees no channels: connect your social accounts in tidlly first, then ask it to list your channels.',
@@ -1262,7 +1262,7 @@ export const aiClientsEn: AiClientsDict = {
       faq: [
         {
           title: 'How do I connect tidlly to DeepSeek Harness?',
-          content: 'Save the overlay on this page as tadween.cordis.yml: it inserts an MCP client entry with the transport streamable-http, the url {api}/mcp and an Authorization header. Set TADWEEN_API_KEY to your tidlly API key, then start the web UI with npx @deepseek-ai/dsh web --patch and the path to the file.',
+          content: 'Save the overlay on this page as tidlly.cordis.yml: it inserts an MCP client entry with the transport streamable-http, the url {api}/mcp and an Authorization header. Set TIDLLY_API_KEY to your tidlly API key, then start the web UI with npx @deepseek-ai/dsh web --patch and the path to the file.',
         },
         {
           title: 'Can I sign in instead of using an API key?',
@@ -1295,8 +1295,8 @@ export const aiClientsEn: AiClientsDict = {
           steps: [
             'Run the command above in a terminal. Add --scope user to use tidlly in every project.',
             'Start Claude Code and type /mcp to open the MCP panel.',
-            'Select tadween from the list, press Enter, and choose Authenticate. Your browser opens; sign in to tidlly and approve access.',
-            'Or sign in from your shell instead of the /mcp panel: run claude mcp login tadween.',
+            'Select tidlly from the list, press Enter, and choose Authenticate. Your browser opens; sign in to tidlly and approve access.',
+            'Or sign in from your shell instead of the /mcp panel: run claude mcp login tidlly.',
           ],
         },
         key: {
@@ -1304,7 +1304,7 @@ export const aiClientsEn: AiClientsDict = {
           how: 'Add the server with your key',
           steps: [
             'Copy your key from tidlly (Settings, API & MCP) and run this in a terminal, with the key in place of <your-api-key>:',
-            'Start Claude Code and type /mcp to check that tadween is connected.',
+            'Start Claude Code and type /mcp to check that tidlly is connected.',
           ],
         },
       },
@@ -1334,11 +1334,11 @@ export const aiClientsEn: AiClientsDict = {
         head: ['Method', 'Sign in (OAuth)', 'API key'],
         rows: [
           ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
-          ['What you run', 'claude mcp add, then Authenticate from /mcp, or claude mcp login tadween', 'claude mcp add with an Authorization header'],
+          ['What you run', 'claude mcp add, then Authenticate from /mcp, or claude mcp login tidlly', 'claude mcp add with an Authorization header'],
           ['Where the secret lives', 'There is no key: you approve Claude Code in a tidlly window', 'In the header you pass on the command line'],
           ['How to switch it off', 'Revoke Claude Code under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
         ],
-        note: 'A claude -p run has no /mcp panel, so sign in first, in an interactive session or with claude mcp login tadween.',
+        note: 'A claude -p run has no /mcp panel, so sign in first, in an interactive session or with claude mcp login tidlly.',
       },
       prompts: [
         { tag: 'From commits', nets: ['linkedin'], title: 'Turn commits into a post', text: 'Write a LinkedIn post from the last five commits and save it as a draft.', lang: 'en' },
@@ -1362,14 +1362,14 @@ export const aiClientsEn: AiClientsDict = {
         'Keep the key out of shared scripts and repositories. Use the sign-in method on shared machines.',
       ],
       trouble: [
-        'tadween isn’t connected: type /mcp, select tadween and choose Authenticate, or run claude mcp login tadween.',
+        'tidlly isn’t connected: type /mcp, select tidlly and choose Authenticate, or run claude mcp login tidlly.',
         'With a key: check that the key has no extra spaces and wasn’t rotated.',
         'Claude Code sees no channels: connect your social accounts in tidlly first, then ask it to list your channels.',
       ],
       faq: [
         {
           title: 'How do I connect tidlly to Claude Code?',
-          content: 'Run claude mcp add --transport http tadween {api}/mcp-oauth-dynamic in a terminal. Start Claude Code, type /mcp, select tadween and choose Authenticate, then sign in to tidlly in your browser.',
+          content: 'Run claude mcp add --transport http tidlly {api}/mcp-oauth-dynamic in a terminal. Start Claude Code, type /mcp, select tidlly and choose Authenticate, then sign in to tidlly in your browser.',
         },
         {
           title: 'Sign in or API key: which should I use?',
@@ -1381,7 +1381,7 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'The tools don’t show up. What should I check?',
-          content: 'Type /mcp in Claude Code and check that tadween is connected. If it isn’t, choose Authenticate again, or check that the key has no extra spaces and wasn’t rotated.',
+          content: 'Type /mcp in Claude Code and check that tidlly is connected. If it isn’t, choose Authenticate again, or check that the key has no extra spaces and wasn’t rotated.',
         },
       ],
     },
@@ -1397,8 +1397,8 @@ export const aiClientsEn: AiClientsDict = {
           how: 'Save the server, then sign in',
           steps: [
             'On the machine that runs your OpenClaw Gateway, run the command above. It saves tidlly as a Streamable HTTP server that signs in with OAuth.',
-            'With the Gateway running, run openclaw mcp login tadween. OpenClaw prints a sign-in link; open it, sign in to tidlly and approve access until the page says You’re connected.',
-            'Run openclaw mcp doctor tadween --probe to check that the server connects and lists its tools.',
+            'With the Gateway running, run openclaw mcp login tidlly. OpenClaw prints a sign-in link; open it, sign in to tidlly and approve access until the page says You’re connected.',
+            'Run openclaw mcp doctor tidlly --probe to check that the server connects and lists its tools.',
             'Send your agent a new message. No Gateway restart is needed after sign-in.',
           ],
         },
@@ -1413,7 +1413,7 @@ export const aiClientsEn: AiClientsDict = {
       },
       connect: {
         title: 'Save tidlly on your Gateway',
-        body: 'Run this on the machine that runs your OpenClaw Gateway. Then run openclaw mcp login tadween and open the sign-in link it prints.',
+        body: 'Run this on the machine that runs your OpenClaw Gateway. Then run openclaw mcp login tidlly and open the sign-in link it prints.',
       },
       demo: {
         lang: 'en',
@@ -1437,7 +1437,7 @@ export const aiClientsEn: AiClientsDict = {
         head: ['Method', 'Sign in (OAuth)', 'API key'],
         rows: [
           ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
-          ['What you run', 'openclaw mcp set with "auth":"oauth", then openclaw mcp login tadween', 'openclaw mcp set with an Authorization header'],
+          ['What you run', 'openclaw mcp set with "auth":"oauth", then openclaw mcp login tidlly', 'openclaw mcp set with an Authorization header'],
           ['Where the secret lives', 'There is no key: you approve OpenClaw in a tidlly window', 'In the header of the saved entry, or in an environment variable the Gateway reads'],
           ['How to switch it off', 'Revoke OpenClaw under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
         ],
@@ -1461,11 +1461,11 @@ export const aiClientsEn: AiClientsDict = {
       notes: [
         'OpenClaw is self-hosted: you run the Gateway yourself, and these commands run on the Gateway host.',
         'Keep "transport":"streamable-http" in the entry. When a URL entry has no transport, OpenClaw uses SSE.',
-        'An administrator can sign in from the Control UI instead of openclaw mcp login: Settings → MCP, then Sign in on the tadween server.',
+        'An administrator can sign in from the Control UI instead of openclaw mcp login: Settings → MCP, then Sign in on the tidlly server.',
         'MCP tools are exposed in the coding and messaging tool profiles, not in the minimal profile.',
       ],
       trouble: [
-        'The server doesn’t connect: run openclaw mcp doctor tadween --probe, and check that the entry says "transport":"streamable-http".',
+        'The server doesn’t connect: run openclaw mcp doctor tidlly --probe, and check that the entry says "transport":"streamable-http".',
         'The key seems ignored: a static Authorization header is ignored while auth is "oauth". Save the key entry without auth.',
         'The agent has no tidlly tools: check that it uses the coding or messaging tool profile, not minimal.',
         'OpenClaw sees no channels: connect your social accounts in tidlly first, then ask it to list your channels.',
@@ -1474,7 +1474,7 @@ export const aiClientsEn: AiClientsDict = {
         {
           title: 'How do I connect tidlly to OpenClaw?',
           content:
-            'On the Gateway host, run openclaw mcp set tadween with the address {api}/mcp-oauth-dynamic, "transport":"streamable-http" and "auth":"oauth", as shown on this page. Then run openclaw mcp login tadween, open the link it prints and sign in to tidlly.',
+            'On the Gateway host, run openclaw mcp set tidlly with the address {api}/mcp-oauth-dynamic, "transport":"streamable-http" and "auth":"oauth", as shown on this page. Then run openclaw mcp login tidlly, open the link it prints and sign in to tidlly.',
         },
         {
           title: 'Do I have to restart the Gateway?',
@@ -1482,7 +1482,7 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'Can I keep the API key out of the config?',
-          content: 'Yes. Set the header value to "Bearer ${TADWEEN_API_KEY}" and set TADWEEN_API_KEY for the Gateway process. openclaw mcp doctor warns about literal keys in headers.',
+          content: 'Yes. Set the header value to "Bearer ${TIDLLY_API_KEY}" and set TIDLLY_API_KEY for the Gateway process. openclaw mcp doctor warns about literal keys in headers.',
         },
         {
           title: 'Can each person on my Gateway sign in with their own tidlly account?',
@@ -1567,7 +1567,7 @@ export const aiClientsEn: AiClientsDict = {
       notes: [
         'Hermes is self-hosted: it runs on your machine or server, and these commands run there.',
         'The OAuth callback listens on a local loopback port (27890 to 27894 on a first sign-in). On a remote host, use hermes mcp login over SSH port-forwarding, or the paste-back prompt.',
-        'For a headless messaging gateway, add the entry and then run hermes mcp login tadween from a terminal; the in-session auto-reload waits only 30 seconds.',
+        'For a headless messaging gateway, add the entry and then run hermes mcp login tidlly from a terminal; the in-session auto-reload waits only 30 seconds.',
         'Keep the key out of shared scripts and repositories. Hermes stores it in ~/.hermes/.env, not in config.yaml.',
       ],
       trouble: [
@@ -1579,7 +1579,7 @@ export const aiClientsEn: AiClientsDict = {
       faq: [
         {
           title: 'How do I connect tidlly to Hermes Agent?',
-          content: 'Run hermes mcp add tadween --url {api}/mcp-oauth-dynamic --auth oauth on the machine that runs Hermes. Approve access in the browser, pick the tools from the checklist, then start a new session or run /reload mcp.',
+          content: 'Run hermes mcp add tidlly --url {api}/mcp-oauth-dynamic --auth oauth on the machine that runs Hermes. Approve access in the browser, pick the tools from the checklist, then start a new session or run /reload mcp.',
         },
         {
           title: 'Hermes runs on a server with no browser. How do I sign in?',
@@ -1588,7 +1588,7 @@ export const aiClientsEn: AiClientsDict = {
         {
           title: 'Can I write the server into config.yaml by hand?',
           content:
-            'Yes. Under mcp_servers in ~/.hermes/config.yaml, add tadween with the url {api}/mcp and a headers entry Authorization: "Bearer ${TADWEEN_API_KEY}", then put TADWEEN_API_KEY=<your-api-key> in ~/.hermes/.env.',
+            'Yes. Under mcp_servers in ~/.hermes/config.yaml, add tidlly with the url {api}/mcp and a headers entry Authorization: "Bearer ${TIDLLY_API_KEY}", then put TIDLLY_API_KEY=<your-api-key> in ~/.hermes/.env.',
         },
         {
           title: 'Can I limit which tidlly tools Hermes sees?',
@@ -1834,7 +1834,7 @@ export const aiClientsEn: AiClientsDict = {
           label: 'API key',
           how: 'A key read from your environment',
           steps: [
-            'Copy your key from tidlly (Settings, API & MCP) and set TADWEEN_API_KEY in your shell profile, so the app can read it:',
+            'Copy your key from tidlly (Settings, API & MCP) and set TIDLLY_API_KEY in your shell profile, so the app can read it:',
             'Add this to ~/.cursor/mcp.json. Cursor reads the key from the variable, so it is never written in the file:',
             'Save the file and restart the app, then check the server under Customize → MCPs.',
           ],
@@ -1866,7 +1866,7 @@ export const aiClientsEn: AiClientsDict = {
         head: ['Method', 'Sign in (OAuth)', 'API key'],
         rows: [
           ['Address', '{api}/mcp-oauth-dynamic', '{api}/mcp'],
-          ['What goes in mcp.json', 'The address only', 'The address and an Authorization header that reads ${env:TADWEEN_API_KEY}'],
+          ['What goes in mcp.json', 'The address only', 'The address and an Authorization header that reads ${env:TIDLLY_API_KEY}'],
           ['Where the secret lives', 'Nowhere in your files: you approve Cursor in a tidlly window', 'In an environment variable in your shell profile'],
           ['How to switch it off', 'Revoke Cursor under Settings, Approved apps', 'Rotate the key under Settings, API & MCP'],
         ],
@@ -1894,13 +1894,13 @@ export const aiClientsEn: AiClientsDict = {
       ],
       trouble: [
         'The server doesn’t appear: save the file, restart the app and look under Customize → MCPs.',
-        'With a key: TADWEEN_API_KEY must be set where the app starts. Restart the app after you edit your shell profile, and check that the key wasn’t rotated.',
-        'tidlly is off: open Customize → MCPs in the sidebar and turn tadween on.',
+        'With a key: TIDLLY_API_KEY must be set where the app starts. Restart the app after you edit your shell profile, and check that the key wasn’t rotated.',
+        'tidlly is off: open Customize → MCPs in the sidebar and turn tidlly on.',
       ],
       faq: [
         {
           title: 'How do I connect tidlly to Cursor?',
-          content: 'Add a tadween server with the address {api}/mcp-oauth-dynamic to ~/.cursor/mcp.json, save and restart the app. Finish the sign-in to tidlly in your browser when it asks, then check the server under Customize → MCPs.',
+          content: 'Add a tidlly server with the address {api}/mcp-oauth-dynamic to ~/.cursor/mcp.json, save and restart the app. Finish the sign-in to tidlly in your browser when it asks, then check the server under Customize → MCPs.',
         },
         {
           title: 'Global or per-project config?',
@@ -1908,11 +1908,11 @@ export const aiClientsEn: AiClientsDict = {
         },
         {
           title: 'Can I keep the key out of mcp.json?',
-          content: 'Yes. The key method above uses ${env:TADWEEN_API_KEY}, so only the variable name is in the file. With sign-in there is no key at all.',
+          content: 'Yes. The key method above uses ${env:TIDLLY_API_KEY}, so only the variable name is in the file. With sign-in there is no key at all.',
         },
         {
           title: 'The tools don’t show up. What should I check?',
-          content: 'Check that the address is exact, save the file and restart the app, then look under Customize → MCPs. With a key, TADWEEN_API_KEY must be set where the app starts, and the key must not have been rotated.',
+          content: 'Check that the address is exact, save the file and restart the app, then look under Customize → MCPs. With a key, TIDLLY_API_KEY must be set where the app starts, and the key must not have been rotated.',
         },
       ],
     },
@@ -2053,7 +2053,7 @@ export const aiClientsEn: AiClientsDict = {
         {
           title: 'What does NanoClaw document for a remote MCP server?',
           content:
-            'A command: ncl groups config add-mcp-server --id <group-id> --name tadween --url {api}/mcp, then ncl groups restart --id <group-id>. That adds the server by its address. It doesn’t send your tidlly key, and NanoClaw’s docs don’t show how the vault would.',
+            'A command: ncl groups config add-mcp-server --id <group-id> --name tidlly --url {api}/mcp, then ncl groups restart --id <group-id>. That adds the server by its address. It doesn’t send your tidlly key, and NanoClaw’s docs don’t show how the vault would.',
         },
         {
           title: 'Can I put my tidlly key in --headers?',

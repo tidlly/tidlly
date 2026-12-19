@@ -215,12 +215,12 @@ export const useBrandLinks = () => {
     const name = branding?.instanceName || 'tidlly';
     return {
       name,
-      // the name an MCP client lists this server under ("tadween")
+      // the name an MCP client lists this server under ("tidlly")
       slug:
         name
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '') || 'tadween',
+          .replace(/^-+|-+$/g, '') || 'tidlly',
       supportEmail: branding?.supportEmail || '',
       websiteUrl: branding?.websiteUrl || '',
       termsUrl: branding?.termsUrl || '',

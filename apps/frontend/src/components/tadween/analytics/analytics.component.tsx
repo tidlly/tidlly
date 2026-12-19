@@ -294,7 +294,7 @@ export const TadweenAnalytics: FC = () => {
       postsByDay[date]?.length || 0,
     ]);
     downloadCsv(
-      `tadween-analytics-${(channel?.name || 'all-channels')
+      `tidlly-analytics-${(channel?.name || 'all-channels')
         .toLowerCase()
         .replace(/[^a-z0-9\u0600-\u06ff]+/gi, '-')}-${range.from}_${range.to}.csv`,
       [header, ...rows]

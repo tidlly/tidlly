@@ -71,7 +71,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'tadween',
+          id: 'tidlly',
           title: 'الطريقة الثانية: الجدولة بـ tidlly',
           body: ['تناسب هذه الطريقة من يدير أكثر من حساب أو أكثر من شبكة، أو يكتب بالعربية والإنجليزية.'],
           steps: [
@@ -185,7 +185,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'tadween',
+          id: 'tidlly',
           title: 'الطريقة الثانية: الجدولة بـ tidlly',
           body: ['تناسب هذه الطريقة من يدير عدة صفحات، أو ينشر على فيسبوك مع شبكات أخرى، أو يكتب بالعربية والإنجليزية.'],
           steps: [
@@ -285,7 +285,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'tadween',
+          id: 'tidlly',
           title: 'الطريقة الثانية: الجدولة بـ tidlly',
           body: ['تناسب هذه الطريقة من ينشر على حسابه وعلى صفحة شركته، أو على لينكدإن مع شبكات أخرى، أو يكتب بالعربية والإنجليزية.'],
           steps: [
@@ -464,7 +464,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'connect-tadween',
+          id: 'connect-tidlly',
           title: 'ربط tidlly بـClaude أو ChatGPT',
           body: ['تذكر صفحتا Claude وChatGPT في tidlly كل الخطوات وعنوان الخادم. وباختصار:'],
           steps: [
@@ -555,7 +555,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'كيف تدير الفريق والعملاء في tidlly',
           steps: [
             'ادعُ زملاءك وحدّد دور كل واحد منهم.',
@@ -647,7 +647,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'كيف تفعل ذلك في tidlly',
           points: [
             'يكتب الوكيل المنشورات بلغتك، مناسبة لكل شبكة وحدّ أحرفها، ويسألك قبل أن يجدول أي شيء.',
@@ -734,7 +734,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'كيف تتابع الأداء في tidlly',
           steps: [
             'افتح التحليلات واختر القناة.',
@@ -807,7 +807,7 @@ export const guidesAr: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'كيف تبدأ في tidlly',
           steps: [
             'أنشئ حسابًا على الخطة المجانية، واختر العربية للواجهة.',

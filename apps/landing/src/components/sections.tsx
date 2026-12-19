@@ -444,7 +444,7 @@ export function PowerSection({ t }: { t: Dict }) {
               </p>
               {c.claudeCode.calls.map((call, i) => (
                 <p key={call.tool} className="is-call" data-step style={delay(2 + i)}>
-                  <b>●</b> tadween · {call.tool} <i>(MCP)</i>
+                  <b>●</b> tidlly · {call.tool} <i>(MCP)</i>
                   <span lang={t.lang} dir={t.dir}>
                     {call.label}
                   </span>

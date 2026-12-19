@@ -130,9 +130,9 @@ Tadween has no listed app in any vendor's store. So a client gets a page only if
 | `/perplexity` | OAuth (custom remote connector, Streamable HTTP) | https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors |
 | `/claude-code` | OAuth or key (`--header`) | https://code.claude.com/docs/en/mcp |
 | `/codex` | OAuth (`codex mcp add --url`, `codex mcp login`) or key (`bearer_token_env_var`) | https://learn.chatgpt.com/docs/extend/mcp |
-| `/cursor` | OAuth or key (`${env:TADWEEN_API_KEY}` in `headers` in mcp.json) | https://cursor.com/docs/mcp |
+| `/cursor` | OAuth or key (`${env:TIDLLY_API_KEY}` in `headers` in mcp.json) | https://cursor.com/docs/mcp |
 | `/vscode` | OAuth or key (`inputs` + `headers`, kept in secret storage) | https://code.visualstudio.com/docs/copilot/reference/mcp-configuration, https://docs.github.com/en/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-mcp-server-access |
-| `/grok-build` | OAuth (browser flow on first use) or key (`--header` in single quotes, so Grok Build expands `${TADWEEN_API_KEY}`, not the shell) | https://docs.x.ai/build/features/mcp-servers |
+| `/grok-build` | OAuth (browser flow on first use) or key (`--header` in single quotes, so Grok Build expands `${TIDLLY_API_KEY}`, not the shell) | https://docs.x.ai/build/features/mcp-servers |
 
 **Plan caveats shown on the pages:**
 - **ChatGPT:** OpenAI's help center (updated 2026-10-08) says full MCP support, including write actions, is a beta on Business, Enterprise and Edu. On Pro, custom MCP apps are read/fetch only, so ChatGPT can't schedule there. Custom MCP apps are web only.
@@ -176,7 +176,7 @@ The pages follow the vendors' current docs where the in-app guide (`api.settings
 | `tdw_api_cursor_s1`, `tdw_api_cursor_o1` | "Open Cursor Settings → MCP and click New MCP server" | Cursor's docs manage servers from **Customize** in the sidebar or in `mcp.json`: "Add this to ~/.cursor/mcp.json (or .cursor/mcp.json in one project)" |
 | `tdw_api_cursor_s3` | "Back in Settings → MCP, {{name}} turns green with its tools listed." | "Restart Cursor, then open Customize in the sidebar and check that tadween is on." |
 | `tdw_api_cursor_o2` | "Click Login next to {{name}} …" | "Open Customize … When Cursor asks you to sign in, sign in to Tadween …" |
-| Cursor key snippet | `"Authorization": "Bearer <key>"` written in mcp.json | `"Authorization": "Bearer ${env:TADWEEN_API_KEY}"` plus `export TADWEEN_API_KEY=…` (Cursor resolves `${env:NAME}` in `headers`) |
+| Cursor key snippet | `"Authorization": "Bearer <key>"` written in mcp.json | `"Authorization": "Bearer ${env:TIDLLY_API_KEY}"` plus `export TIDLLY_API_KEY=…` (Cursor resolves `${env:NAME}` in `headers`) |
 | Windsurf guide | `~/.codeium/windsurf/mcp_config.json`, Settings → Cascade → MCP servers | Windsurf is now Devin Desktop: `~/.config/devin/mcp_config.json` (Windows `%APPDATA%\devin\mcp_config.json`), Cascade panel `…` → Open MCP config file |
 | n8n guide | "Server Transport to HTTP Streamable" | n8n's official node page documents only an "SSE Endpoint"; the option is described by third parties only |
 

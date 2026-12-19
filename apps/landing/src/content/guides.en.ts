@@ -154,7 +154,7 @@ export const guidesEn: GuidesDict = {
           ],
         },
         {
-          id: 'connect-tadween',
+          id: 'connect-tidlly',
           title: 'Connecting tidlly to Claude or ChatGPT',
           body: ['tidlly’s Claude and ChatGPT pages list every step and the server address. In short:'],
           steps: [
@@ -245,7 +245,7 @@ export const guidesEn: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'Running a team and clients in tidlly',
           steps: [
             'Invite your teammates and give each one a role.',
@@ -337,7 +337,7 @@ export const guidesEn: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'Doing it in tidlly',
           points: [
             'The agent writes posts in your language, shaped for each network and its character limit, and asks before it schedules anything.',
@@ -420,7 +420,7 @@ export const guidesEn: GuidesDict = {
           ],
         },
         {
-          id: 'in-tadween',
+          id: 'in-tidlly',
           title: 'Starting free in tidlly',
           steps: [
             'Sign up for the free plan; no card is needed.',

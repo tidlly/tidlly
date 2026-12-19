@@ -359,7 +359,7 @@ export class AdminConsoleController {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="tadween-payouts-${new Date().toISOString().slice(0, 10)}.csv"`
+      `attachment; filename="tidlly-payouts-${new Date().toISOString().slice(0, 10)}.csv"`
     );
     res.send(csv);
   }

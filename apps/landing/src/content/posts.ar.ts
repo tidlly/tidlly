@@ -39,7 +39,7 @@ export const postsAr: PostsDict = {
     },
   },
   items: {
-    'tadween-news-december-2026': {
+    'tidlly-news-december-2026': {
       title: 'الجديد في tidlly: ديسمبر 2026',
       description: 'ما تغيّر في tidlly في ديسمبر: أسعار المؤسسين بالسنت، و30 منشورًا في الشهر على الخطة المجانية، وإعدادات تيك توك وفق قواعده، ومقارنة مع 14 أداة جدولة.',
       h1: 'الجديد في tidlly: ديسمبر 2026',
