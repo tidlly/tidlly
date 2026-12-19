@@ -29,7 +29,10 @@ export const emailLanguage = (
 export interface EmailBrand {
   name: string;
   appUrl: string;
+  // the square mark: the footer, and the header of an instance with another name
   logoUrl: string;
+  // tidlly's wordmark on the header band (an opaque PNG on the band's teal)
+  wordmarkUrl: string;
   supportEmail: string;
   company: string;
 }
@@ -50,12 +53,20 @@ export const esc = (value: unknown) =>
 
 type Category = keyof EmailStrings['footer']['reason'];
 
+type Tone = 'neutral' | 'warning' | 'success' | 'danger';
+
 type Block =
   | { p: string }
   | { note: string }
+  // numbered, only when the order matters
+  | { steps: string[] }
   | { list: string[] }
   | { rows: [string, string][] }
+  | { notice: string; tone?: Tone; label?: string }
   | { quote: string; label: string }
+  | {
+      items: { html: string; link?: string; icon?: string; iconAlt?: string }[];
+    }
   | { raw: string };
 
 interface EmailContent {
@@ -79,9 +90,8 @@ interface Format {
   plan: (name?: string) => string;
 }
 
-// tidlly's t icon already shows the name, and the brand never sets the icon beside the word
-// "tidlly" (the wordmark has its own t). So the header shows the icon alone for tidlly, and the
-// icon plus the name only for an instance with another name.
+// tidlly's header carries its wordmark, and the brand never sets the square mark beside the
+// word "tidlly". An instance with another name shows its mark plus its name instead.
 const ownBrand = (brand: EmailBrand) => brand.name.trim().toLowerCase() === 'tidlly';
 
 const formatFor = (t: EmailStrings, brand: EmailBrand): Format => ({
@@ -107,6 +117,114 @@ const formatFor = (t: EmailStrings, brand: EmailBrand): Format => ({
   url: (path) => `${brand.appUrl.replace(/\/$/, '')}${path}`,
   plan: (name) => esc(name || brand.name),
 });
+
+// ── The digest ────────────────────────────────────────────────────────────────
+// The digest workflows (unchangeable once deployed) send one fragment: the
+// notification sentences joined with <br/>, in English, then the review ask.
+// Each line is read back here, so the email can say it in the recipient's
+// language with the network's icon.
+
+export type DigestKind = 'published' | 'failed' | 'failedComments';
+
+export interface DigestItem {
+  // the line as it was sent, escaped: shown when the sentence isn't known
+  html: string;
+  link?: string;
+  kind?: DigestKind;
+  // the provider identifier and its display name
+  provider?: string;
+  network?: string;
+  // the network's own message, for a failure
+  reason?: string;
+}
+
+// The sentences the post workflows store (every version in the repo): group 1
+// is the provider identifier (capitalized by some workflows), group 2 the
+// network's message
+const DIGEST_LINES: { kind: DigestKind; match: RegExp }[] = [
+  {
+    kind: 'published',
+    match: /^Your post has been published on (\S+)(?:\s+at(?:\s.*)?)?$/,
+  },
+  {
+    kind: 'failedComments',
+    match:
+      /^An error occurred while posting comments on ([^\s:]+)(?::\s*([\s\S]*))?$/,
+  },
+  {
+    kind: 'failed',
+    match: /^An error occurred while posting on ([^\s:]+)(?::\s*([\s\S]*))?$/,
+  },
+];
+const URL_IN_TEXT = /\s*(?:at\s+)?(https?:\/\/[^\s<>"']*[^\s<>"'.,;:!?)])\s*$/;
+// The block UsersService.claimReviewAskEmail adds after the last line, with no
+// <br/> before it. Only that exact block is kept as HTML: everything else in
+// the fragment is escaped (a network's message is not ours).
+const REVIEW_ASK =
+  /\s*<div style="margin-top: 32px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">[\s\S]*<\/div>\s*$/;
+
+// Only divs and links, no event handlers or script URLs: a network's message
+// that happens to end like the block stays escaped text
+const onlyReviewAskMarkup = (block: string) =>
+  (block.match(/<\/?([a-z0-9]+)/gi) || []).every((tag) =>
+    /^<\/?(div|a)$/i.test(tag)
+  ) && !/\son\w+\s*=|javascript:/i.test(block);
+// The stored sentences are short: a longer line stays as sent, and only its
+// end is searched for a link
+const LINE_LIMIT = 2000;
+
+// `network` gives the display name of a provider identifier, nothing when the
+// app doesn't know it (the line then stays as it was sent)
+export const digestFromFragment = (
+  fragment: string,
+  network: (identifier: string) => string | undefined
+): { items: DigestItem[]; raw?: string } => {
+  const found = (fragment || '').match(REVIEW_ASK);
+  const reviewAsk = found && onlyReviewAskMarkup(found[0]) ? found : null;
+  const lines = reviewAsk ? fragment.slice(0, reviewAsk.index) : fragment || '';
+
+  const items = lines
+    .split(/<br\s*\/?>/i)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line): DigestItem => {
+      const start = Math.max(0, line.length - LINE_LIMIT);
+      const link = line.slice(start).match(URL_IN_TEXT);
+      const sent: DigestItem = {
+        html: esc(link ? line.slice(0, start + link.index!) : line),
+        link: link?.[1],
+      };
+      if (line.length > LINE_LIMIT) {
+        return sent;
+      }
+
+      for (const { kind, match } of DIGEST_LINES) {
+        const found = line.match(match);
+        if (!found) {
+          continue;
+        }
+        const provider = found[1].toLowerCase();
+        const name = network(provider);
+        if (!name) {
+          // a URL at the end of a failure is the network's, not a post
+          return kind === 'published' ? sent : { ...sent, link: undefined };
+        }
+        return {
+          ...sent,
+          kind,
+          provider,
+          network: name,
+          // a failure's link belongs to the network's message
+          ...(kind === 'published'
+            ? {}
+            : { link: undefined, reason: found[2]?.trim() || undefined }),
+        };
+      }
+      return sent;
+    });
+
+  return { items, ...(reviewAsk ? { raw: reviewAsk[0].trim() } : {}) };
+};
 
 // ── The emails ────────────────────────────────────────────────────────────────
 // Each builder gets the strings of the recipient's language, formatters and
@@ -171,7 +289,9 @@ const templates = {
         ? [{ p: t.postFailed.unconfirmed(channel || network) }]
         : [
             { p: t.postFailed.body(network, channel) },
-            ...(d.variant === 'disabled' ? [{ p: t.postFailed.disabled }] : []),
+            ...(d.variant === 'disabled'
+              ? [{ notice: t.postFailed.disabled, tone: 'danger' as const }]
+              : []),
             ...(d.reason
               ? [{ quote: esc(d.reason), label: t.postFailed.reason }]
               : []),
@@ -199,27 +319,56 @@ const templates = {
   digest: (
     t: EmailStrings,
     f: Format,
-    d: { items: { html: string; link?: string }[] }
-  ): EmailContent => ({
-    subject: t.digest.subject,
-    preheader: t.digest.preheader,
-    title: t.digest.title,
-    blocks: [
-      { p: t.digest.body },
-      {
-        list: d.items.map(
-          (item) =>
-            item.html +
-            (item.link
-              ? ` <a href="${esc(item.link)}" style="color:#0e3b3f;text-decoration:underline;" class="link">${t.digest.link}</a>`
-              : '')
-        ),
-      },
-    ],
-    button: { label: t.digest.button, url: f.url('/launches') },
-    category: 'notification',
-    manage: true,
-  }),
+    d: { items: DigestItem[]; raw?: string }
+  ): EmailContent => {
+    // a sentence the emails know, on a network the app knows: said in the
+    // recipient's language
+    const sentenceOf = (item: DigestItem, network: string) =>
+      item.kind === 'published'
+        ? t.push.published(network)
+        : item.kind === 'failedComments'
+        ? t.digest.failedComments(network)
+        : t.postFailed.title(network);
+    // one known line (the workflow sends a lone notification under its own
+    // title) reads as that line, not as a list of notifications
+    const only =
+      d.items.length === 1 && d.items[0].kind && d.items[0].network
+        ? d.items[0]
+        : undefined;
+    return {
+      subject: only ? sentenceOf(only, only.network!) : t.digest.subject,
+      preheader: t.digest.preheader,
+      title: only ? sentenceOf(only, esc(only.network!)) : t.digest.title,
+      blocks: [
+        { p: t.digest.body },
+        {
+          items: d.items.map((item) => {
+            // with the network's icon
+            if (!item.kind || !item.network || !item.provider) {
+              return { html: item.html, link: item.link };
+            }
+            const sentence = sentenceOf(item, esc(item.network));
+            return {
+              html: item.reason
+                ? `${sentence}<br><span class="muted" dir="auto" style="color:${C.muted};font-size:14px;line-height:22px;word-break:break-word;">${esc(item.reason)}</span>`
+                : sentence,
+              link: item.link,
+              icon: f.url(
+                `/icons/platforms/${encodeURIComponent(item.provider)}.png`
+              ),
+              // the sentence already names the network
+              iconAlt: '',
+            };
+          }),
+        },
+        // claimReviewAskEmail's block, when the digest workflow added one
+        ...(d.raw ? [{ raw: d.raw }] : []),
+      ],
+      button: { label: t.digest.button, url: f.url('/launches') },
+      category: 'notification',
+      manage: true,
+    };
+  },
 
   loginChanged: (t: EmailStrings, f: Format, d: { email: string }): EmailContent => ({
     subject: t.loginChanged.subject,
@@ -319,7 +468,7 @@ const templates = {
     title: t.welcome.title(esc(d.name || '')),
     blocks: [
       { p: t.welcome.body },
-      { list: t.welcome.steps },
+      { steps: t.welcome.steps },
       ...(d.referral
         ? [
             {
@@ -346,7 +495,7 @@ const templates = {
     title: t.waitlisted.title(esc(d.name || '')),
     blocks: [
       { p: t.waitlisted.body },
-      { note: t.waitlisted.position(f.num(d.position)) },
+      { notice: t.waitlisted.position(f.num(d.position)) },
       { p: t.waitlisted.next },
     ],
     button: { label: t.waitlisted.button, url: f.url('/launches') },
@@ -362,7 +511,7 @@ const templates = {
     subject: t.waitlistAdmitted.subject,
     preheader: t.waitlistAdmitted.preheader,
     title: t.waitlistAdmitted.title(esc(d.name || '')),
-    blocks: [{ p: t.waitlistAdmitted.body }, { list: t.welcome.steps }],
+    blocks: [{ p: t.waitlistAdmitted.body }, { steps: t.welcome.steps }],
     // straight into onboarding, which the waitlist skipped
     button: {
       label: t.waitlistAdmitted.button,
@@ -413,6 +562,7 @@ const templates = {
     title: t.paymentFailed.title,
     blocks: [
       { p: t.paymentFailed.body(`<strong>${f.money(d.amountCents, d.currency)}</strong>`) },
+      { notice: t.paymentFailed.retry },
     ],
     button: { label: t.paymentFailed.button, url: f.url('/billing') },
     category: 'billing',
@@ -575,7 +725,7 @@ const templates = {
             f.percent(d.rate)
           ),
         },
-        { note: t.affiliateCommissionPending.hold(f.date(d.availableAt)) },
+        { notice: t.affiliateCommissionPending.hold(f.date(d.availableAt)) },
       ],
       button: { label: t.affiliateCommissionPending.button, url: f.url('/partners') },
       category: 'partners',
@@ -664,7 +814,7 @@ const templates = {
       title: r.title,
       blocks: [
         { p: r[d.reason](`<strong>${f.money(d.amountCents)}</strong>`) },
-        ...(d.alreadyPaid ? [{ note: r.paid }] : []),
+        ...(d.alreadyPaid ? [{ notice: r.paid }] : []),
       ],
       button: { label: r.button, url: f.url('/partners') },
       category: 'partners',
@@ -680,58 +830,182 @@ export type EmailTemplateData<T extends EmailTemplate> = Parameters<
 export const EMAIL_TEMPLATES = Object.keys(templates) as EmailTemplate[];
 
 // ── The layout ────────────────────────────────────────────────────────────────
-// Design system tokens (light / dark): background, card, foreground,
-// muted-foreground, border, primary, primary-foreground.
+// A letter on tidlly letterhead: a teal band with the wordmark and the email's
+// kind, a white card, a footer on the cream page. Light values here; the dark
+// ones only in the <style> block.
 const C = {
   page: '#faf4e8',
   card: '#ffffff',
+  band: '#0e3b3f',
+  onBand: '#f2e3c6',
   fg: '#082527',
-  muted: '#566b6c',
+  muted: '#4d6567',
   border: '#e7dcc8',
   soft: '#f5eee2',
   primary: '#0e3b3f',
   onPrimary: '#f2e3c6',
+  token: '#f2e3c6',
+  warning: '#b54708',
+  warningSoft: '#fdefe2',
+  success: '#1d7a3c',
+  successSoft: '#e3f5e8',
+  danger: '#cc1f2f',
+  dangerSoft: '#fdecec',
 };
-const FONT =
-  "'DM Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, Roboto, Helvetica, Arial, sans-serif";
+const FONT_EN =
+  "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+const FONT_AR =
+  "'IBM Plex Sans Arabic', 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, 'Geeza Pro', Arial, sans-serif";
 
-const block = (b: Block, t: EmailStrings, align: string) => {
-  const text = `font-family:${FONT};color:${C.fg};text-align:${align};`;
+// The bar and tint of a chip (notice, quote, digest item)
+const TONES: Record<Tone, { bar: string; tint: string }> = {
+  neutral: { bar: C.primary, tint: C.soft },
+  warning: { bar: C.warning, tint: C.warningSoft },
+  success: { bar: C.success, tint: C.successSoft },
+  danger: { bar: C.danger, tint: C.dangerSoft },
+};
+
+// What every block needs: the strings, the font and which side is the start
+interface Ctx {
+  t: EmailStrings;
+  font: string;
+  start: string;
+  end: string;
+  ar: boolean;
+}
+
+const block = (b: Block, x: Ctx) => {
+  const { t, font, start, end, ar } = x;
+  const body = ar ? 'font-size:16px;line-height:28px;' : 'font-size:16px;line-height:26px;';
+  const small = ar ? 'font-size:15px;line-height:26px;' : 'font-size:15px;line-height:24px;';
+  const text = `font-family:${font};color:${C.fg};text-align:${start};`;
+  // the only physical values that swap with the direction
+  const barRadius = t.dir === 'rtl' ? '0 3px 3px 0' : '3px 0 0 3px';
+  const chipRadius = t.dir === 'rtl' ? '10px 0 0 10px' : '0 10px 10px 0';
+  const chip = (tone: Tone, content: string) =>
+    `<td class="bar-${tone}" width="3" bgcolor="${TONES[tone].bar}" style="width:3px;background:${TONES[tone].bar};border-radius:${barRadius};font-size:0;line-height:0;">&nbsp;</td><td class="chip-${tone}" bgcolor="${TONES[tone].tint}" style="background:${TONES[tone].tint};border-radius:${chipRadius};padding:12px 16px;text-align:${start};">${content}</td>`;
+
   if ('p' in b) {
-    return `<p class="fg" style="margin:0 0 16px;${text}font-size:16px;line-height:26px;">${b.p}</p>`;
+    return `<p class="fg" style="margin:0 0 20px;${text}${body}">${b.p}</p>`;
   }
   if ('note' in b) {
-    return `<p class="muted" style="margin:0 0 16px;${text}color:${C.muted};font-size:14px;line-height:22px;">${b.note}</p>`;
+    return `<p class="muted" style="margin:0 0 20px;font-family:${font};color:${C.muted};text-align:${start};font-size:14px;line-height:${ar ? 24 : 22}px;">${b.note}</p>`;
   }
   if ('raw' in b) {
-    return `<div class="fg" style="margin:0 0 16px;${text}font-size:16px;line-height:26px;">${b.raw}</div>`;
+    return `<div class="fg" style="margin:0 0 20px;${text}${body}">${b.raw}</div>`;
+  }
+  if ('steps' in b) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:0 0 12px;">${b.steps
+      .map(
+        (item, i) =>
+          `<tr><td width="42" valign="top" style="width:42px;padding:0 0 12px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr><td class="tok" width="28" height="28" align="center" valign="middle" bgcolor="${C.token}" style="width:28px;height:28px;background:${C.token};border-radius:14px;font-family:${FONT_EN};font-size:14px;line-height:28px;font-weight:700;color:${C.primary};text-align:center;">${i + 1}</td></tr></table></td><td class="fg" valign="top" style="${text}${body}padding:1px 0 12px;">${item}</td></tr>`
+      )
+      .join('')}</table>`;
   }
   if ('list' in b) {
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:0 0 16px;">${b.list
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:0 0 14px;">${b.list
       .map(
         (item) =>
-          `<tr><td width="20" valign="top" class="primary" style="font-family:${FONT};color:${C.primary};font-size:16px;line-height:26px;text-align:${align};">&#8226;</td><td class="fg" style="${text}font-size:16px;line-height:26px;padding-bottom:6px;">${item}</td></tr>`
+          `<tr><td width="22" valign="top" style="width:22px;padding:${ar ? 11 : 10}px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr><td class="dot" width="6" height="6" bgcolor="${C.primary}" style="width:6px;height:6px;background:${C.primary};border-radius:3px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td><td class="fg" valign="top" style="${text}${body}padding:0 0 6px;">${item}</td></tr>`
       )
       .join('')}</table>`;
   }
   if ('rows' in b) {
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" class="soft" style="margin:0 0 16px;background:${C.soft};border-radius:10px;">${b.rows
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" class="rule" style="margin:0 0 20px;border-top:1px solid ${C.border};">${b.rows
       .map(
         ([label, value]) =>
-          `<tr><td class="muted" style="font-family:${FONT};color:${C.muted};font-size:14px;line-height:20px;padding:10px 16px;text-align:${align};">${label}</td><td class="fg" style="font-family:${FONT};color:${C.fg};font-size:14px;line-height:20px;font-weight:600;padding:10px 16px;text-align:${align === 'left' ? 'right' : 'left'};">${value}</td></tr>`
+          `<tr><td class="muted rule" valign="top" style="font-family:${font};color:${C.muted};font-size:14px;line-height:22px;padding:11px 0;border-bottom:1px solid ${C.border};text-align:${start};">${label}</td><td class="fg rule" valign="top" style="font-family:${font};color:${C.fg};font-size:14px;line-height:22px;font-weight:600;padding:11px 0;border-bottom:1px solid ${C.border};text-align:${end};">${value}</td></tr>`
       )
       .join('')}</table>`;
   }
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" class="soft" style="margin:0 0 16px;background:${C.soft};border-radius:10px;"><tr><td style="padding:12px 16px;text-align:${align};"><p class="muted" style="margin:0 0 4px;font-family:${FONT};color:${C.muted};font-size:13px;line-height:18px;">${b.label}</p><p class="fg" dir="auto" style="margin:0;font-family:${FONT};color:${C.fg};font-size:15px;line-height:24px;white-space:pre-wrap;word-break:break-word;">${b.quote}</p></td></tr></table>`;
+  if ('items' in b) {
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:0 0 14px;">${b.items
+      .map(
+        (item) =>
+          `<tr><td style="padding:0 0 8px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr>${chip(
+            'neutral',
+            `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr>${
+              item.icon
+                ? `<td width="40" valign="middle" style="width:40px;"><img src="${esc(item.icon)}" width="28" height="28" alt="${esc(item.iconAlt || '')}" style="display:block;border:0;width:28px;height:28px;border-radius:7px;"></td>`
+                : ''
+            }<td class="fg" valign="middle" style="${text}${small}">${item.html}</td>${
+              item.link
+                ? `<td valign="middle" style="padding-${start}:16px;text-align:${end};white-space:nowrap;font-family:${font};font-size:14px;line-height:22px;font-weight:600;"><a href="${esc(item.link)}" class="link" style="color:${C.primary};text-decoration:underline;">${t.digest.link}</a></td>`
+                : ''
+            }</tr></table>`
+          )}</tr></table></td></tr>`
+      )
+      .join('')}</table>`;
+  }
+  // notice or quote: a chip with an optional label above the text (a quote
+  // keeps the direction and the line breaks of what it quotes)
+  const label = b.label
+    ? `<p class="muted" style="margin:0 0 2px;font-family:${font};color:${C.muted};font-size:13px;line-height:20px;text-align:${start};">${b.label}</p>`
+    : '';
+  const content =
+    'quote' in b
+      ? `<p class="fg" dir="auto" style="margin:0;${text}${small}white-space:pre-wrap;word-break:break-word;">${b.quote}</p>`
+      : `<p class="fg" style="margin:0;${text}${small}">${b.notice}</p>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:0 0 20px;"><tr>${chip(
+    ('notice' in b && b.tone) || 'neutral',
+    label + content
+  )}</tr></table>`;
 };
 
-const button = (label: string, url: string) => {
+const button = (label: string, url: string, x: Ctx) => {
   const href = esc(url);
   // VML for Outlook on Windows, a padded link everywhere else
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;"><tr><td>
-<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${href}" style="height:46px;v-text-anchor:middle;width:240px;" arcsize="22%" stroke="f" fillcolor="${C.primary}"><w:anchorlock/><center style="color:${C.onPrimary};font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${label}</center></v:roundrect><![endif]-->
-<!--[if !mso]><!--><a href="${href}" class="btn" style="display:inline-block;background:${C.primary};color:${C.onPrimary};font-family:${FONT};font-size:16px;font-weight:700;line-height:22px;text-decoration:none;padding:12px 24px;border-radius:10px;mso-hide:all;">${label}</a><!--<![endif]-->
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${x.t.dir}" class="btn-wrap" style="margin:4px 0 28px;"><tr><td align="${x.start}">
+<!--[if mso]><v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="${href}" style="height:50px;v-text-anchor:middle;width:260px;" arcsize="20%" stroke="f" fillcolor="${C.primary}"><w:anchorlock/><center style="color:${C.onPrimary};font-family:Arial,sans-serif;font-size:16px;font-weight:bold;">${label}</center></v:roundrect><![endif]-->
+<!--[if !mso]><!--><a href="${href}" class="btn" style="display:inline-block;background:${C.primary};color:${C.onPrimary};font-family:${x.font};font-size:16px;font-weight:700;line-height:22px;text-decoration:none;padding:14px 28px;border-radius:10px;mso-hide:all;">${label}</a><!--<![endif]-->
 </td></tr></table>`;
+};
+
+// The band: the wordmark (or another instance's mark and name) and the email's kind
+const header = (brand: EmailBrand, c: EmailContent, x: Ctx) => {
+  const { t, font, start, end } = x;
+  // with images blocked, the alt text reads "tidlly" in sand on the band
+  const logo = ownBrand(brand)
+    ? `<a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.wordmarkUrl)}" width="110" height="48" alt="tidlly" class="wordmark" style="display:block;border:0;width:110px;height:48px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:48px;font-weight:700;color:${C.onBand};"></a>`
+    : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr><td valign="middle"><a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.logoUrl)}" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px;border-radius:9px;"></a></td><td valign="middle" style="padding:0 12px;font-family:${font};font-size:20px;line-height:26px;font-weight:700;color:${C.onBand};">${esc(brand.name)}</td></tr></table>`;
+  return `<tr><td class="band" bgcolor="${C.band}" style="background:${C.band};border-radius:14px 14px 0 0;padding:26px 40px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr>
+<td valign="middle" align="${start}" style="text-align:${start};">${logo}</td>
+<td valign="middle" align="${end}" style="text-align:${end};font-family:${font};font-size:13px;line-height:20px;font-weight:500;color:${C.onBand};">${t.header.category[c.category]}</td>
+</tr></table>
+</td></tr>`;
+};
+
+// On the page colour: why this email came, where to ask, then the mark and the
+// company. The mark stands alone: the word "tidlly" is never set beside it.
+const footer = (brand: EmailBrand, c: EmailContent, x: Ctx) => {
+  const { t, font, start, ar } = x;
+  const line = (html: string, marginBottom: number) =>
+    `<p class="muted" style="margin:0 0 ${marginBottom}px;font-family:${font};font-size:13px;line-height:${ar ? 22 : 20}px;color:${C.muted};text-align:${start};">${html}</p>`;
+  const manageUrl = `${brand.appUrl.replace(/\/$/, '')}/settings?tab=notifications`;
+  return `<tr><td class="foot" style="padding:28px 40px 0;text-align:${start};">
+${line(t.footer.reason[c.category], 4)}
+${
+  brand.supportEmail && c.category !== 'internal'
+    ? line(
+        t.footer.help(
+          `<a href="mailto:${esc(brand.supportEmail)}" class="muted" dir="ltr" style="color:${C.muted};text-decoration:underline;">${esc(brand.supportEmail)}</a>`
+        ),
+        0
+      )
+    : ''
+}
+${
+  c.manage
+    ? `<p style="margin:12px 0 0;font-family:${font};font-size:13px;line-height:20px;text-align:${start};"><a href="${esc(manageUrl)}" class="link" style="color:${C.primary};font-weight:600;text-decoration:underline;">${t.footer.manage}</a></p>`
+    : ''
+}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:22px 0 0;"><tr><td class="rule" style="border-top:1px solid ${C.border};font-size:0;line-height:0;height:1px;">&nbsp;</td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" style="margin:18px 0 0;"><tr>
+<td valign="middle" width="40" style="width:40px;"><img src="${esc(brand.logoUrl)}" width="28" height="28" alt="" style="display:block;border:0;width:28px;height:28px;border-radius:7px;"></td>
+<td valign="middle" class="muted" dir="ltr" style="font-family:${FONT_EN};font-size:12px;line-height:18px;color:${C.muted};text-align:${start};">${ownBrand(brand) ? '' : `${esc(brand.name)}, `}${esc(brand.company)}</td>
+</tr></table>
+</td></tr>`;
 };
 
 const layout = (
@@ -740,24 +1014,17 @@ const layout = (
   brand: EmailBrand,
   c: EmailContent
 ) => {
-  const align = t.dir === 'rtl' ? 'right' : 'left';
-  const manageUrl = `${brand.appUrl.replace(/\/$/, '')}/settings?tab=notifications`;
-  const footer = [
-    t.footer.reason[c.category],
-    ...(c.manage
-      ? [
-          `<a href="${esc(manageUrl)}" class="muted" style="color:${C.muted};text-decoration:underline;">${t.footer.manage}</a>`,
-        ]
-      : []),
-    ...(brand.supportEmail && c.category !== 'internal'
-      ? [
-          t.footer.help(
-            `<a href="mailto:${esc(brand.supportEmail)}" class="muted" style="color:${C.muted};text-decoration:underline;">${esc(brand.supportEmail)}</a>`
-          ),
-        ]
-      : []),
-    `${esc(brand.name)} · ${esc(brand.company)}`,
-  ];
+  const ar = t.dir === 'rtl';
+  const x: Ctx = {
+    t,
+    font: ar ? FONT_AR : FONT_EN,
+    start: ar ? 'right' : 'left',
+    end: ar ? 'left' : 'right',
+    ar,
+  };
+  const titleSize = ar
+    ? 'font-size:26px;line-height:40px;'
+    : 'font-size:28px;line-height:36px;letter-spacing:-0.01em;';
 
   return `${RENDERED_EMAIL_MARKER}
 <!DOCTYPE html>
@@ -777,55 +1044,69 @@ const layout = (
   a { color:${C.primary}; }
   @media (max-width: 620px) {
     .container { width:100% !important; }
-    .pad { padding-left:20px !important; padding-right:20px !important; }
-    .card-pad { padding:24px 20px !important; }
-    .title { font-size:22px !important; line-height:30px !important; }
+  }
+  @media (max-width: 480px) {
+    .outer { padding:16px 8px 24px !important; }
+    .band { padding:20px 24px !important; }
+    .wordmark { width:92px !important; height:40px !important; }
+    .card { padding:28px 24px 24px !important; }
+    .foot { padding:24px 24px 0 !important; }
+    .title { font-size:24px !important; line-height:32px !important; }
+    .title-ar { font-size:23px !important; line-height:36px !important; }
+    .btn-wrap { width:100% !important; }
+    .btn { display:block !important; text-align:center !important; }
   }
   @media (prefers-color-scheme: dark) {
     .page { background:#061a1c !important; }
-    .card { background:#0b2629 !important; border-color:#1a3c3f !important; }
-    .soft { background:#123235 !important; }
+    .band { background:#0e3b3f !important; }
+    .card { background:#0b2629 !important; border-color:#17393c !important; }
     .fg, .fg p, .fg td, .fg strong { color:#faf4e8 !important; }
-    .muted, .muted a { color:#9fb4b3 !important; }
-    .primary, .link { color:#f2e3c6 !important; }
+    .muted, .muted a { color:#a7bbbc !important; }
+    .link { color:#f2e3c6 !important; }
+    .rule { border-color:#17393c !important; }
     .btn { background:#f2e3c6 !important; color:#082527 !important; }
-    .rule { border-color:#1a3c3f !important; }
+    .tok { background:#17393c !important; color:#f2e3c6 !important; }
+    .dot, .bar-neutral { background:#f2e3c6 !important; }
+    .chip-neutral { background:#123134 !important; }
+    .bar-warning { background:#ff9f5a !important; }
+    .chip-warning { background:#2e1a0b !important; }
+    .bar-success { background:#5bd47f !important; }
+    .chip-success { background:#10291a !important; }
+    .bar-danger { background:#ff6b6b !important; }
+    .chip-danger { background:#2f1214 !important; }
   }
-  [data-ogsc] .page { background:#061a1c !important; }
-  [data-ogsc] .card { background:#0b2629 !important; }
-  [data-ogsc] .fg { color:#faf4e8 !important; }
-  [data-ogsc] .muted { color:#9fb4b3 !important; }
+  [data-ogsb] .page { background:#061a1c !important; }
+  [data-ogsb] .band { background:#0e3b3f !important; }
+  [data-ogsb] .card { background:#0b2629 !important; border-color:#17393c !important; }
+  [data-ogsb] .chip-neutral { background:#123134 !important; }
+  [data-ogsb] .chip-warning { background:#2e1a0b !important; }
+  [data-ogsb] .chip-success { background:#10291a !important; }
+  [data-ogsb] .chip-danger { background:#2f1214 !important; }
+  [data-ogsb] .btn { background:#f2e3c6 !important; }
+  [data-ogsb] .tok { background:#17393c !important; }
+  [data-ogsc] .fg, [data-ogsc] .fg p, [data-ogsc] .fg td { color:#faf4e8 !important; }
+  [data-ogsc] .muted, [data-ogsc] .muted a { color:#a7bbbc !important; }
+  [data-ogsc] .link, [data-ogsc] .tok { color:#f2e3c6 !important; }
+  [data-ogsc] .btn { color:#082527 !important; }
 </style>
 </head>
 <body class="page" dir="${t.dir}" style="margin:0;padding:0;background:${C.page};">
 <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${C.page};opacity:0;">${esc(c.preheader)}&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;&#8203;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" class="page" style="background:${C.page};">
-<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" class="page" bgcolor="${C.page}" style="background:${C.page};">
+<tr><td align="center" class="outer" style="padding:32px 12px 40px;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" class="container" style="width:600px;max-width:600px;">
-<tr><td class="pad" style="padding:0 8px 20px;text-align:${align};">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}" align="${align}"><tr>
-<td style="vertical-align:middle;"><a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.logoUrl)}" width="36" height="36" alt="" style="display:block;border:0;border-radius:8px;width:36px;height:36px;"></a></td>
-${ownBrand(brand) ? '' : `<td class="fg" style="vertical-align:middle;padding:0 10px;font-family:${FONT};font-size:19px;font-weight:700;letter-spacing:-0.3px;color:${C.fg};">${esc(brand.name)}</td>`}
-</tr></table>
-</td></tr>
-<tr><td class="card card-pad" style="background:${C.card};border:1px solid ${C.border};border-radius:14px;padding:36px 40px;text-align:${align};">
-<h1 class="fg title" style="margin:0 0 16px;font-family:${FONT};font-size:24px;line-height:32px;font-weight:700;color:${C.fg};text-align:${align};">${c.title}</h1>
-${c.blocks.map((b) => block(b, t, align)).join('\n')}
-${c.button ? button(c.button.label, c.button.url) : ''}
+${header(brand, c, x)}
+<tr><td class="card" bgcolor="${C.card}" style="background:${C.card};border:1px solid ${C.border};border-top:0;border-radius:0 0 14px 14px;padding:36px 40px 32px;text-align:${x.start};">
+<h1 class="fg ${ar ? 'title-ar' : 'title'}" style="margin:0 0 12px;font-family:${x.font};${titleSize}font-weight:700;color:${C.fg};text-align:${x.start};">${c.title}</h1>
+${c.blocks.map((b) => block(b, x)).join('\n')}
+${c.button ? button(c.button.label, c.button.url, x) : ''}
 ${
   c.button
-    ? `<p class="muted" style="margin:0;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};text-align:${align};">${t.footer.buttonFallback}<br><a href="${esc(c.button.url)}" class="muted" style="color:${C.muted};word-break:break-all;" dir="ltr">${esc(c.button.url)}</a></p>`
+    ? `<p class="muted" style="margin:0;font-family:${x.font};font-size:12px;line-height:${ar ? 20 : 18}px;color:${C.muted};text-align:${x.start};">${t.footer.buttonFallback}<br><a href="${esc(c.button.url)}" class="muted" dir="ltr" style="color:${C.muted};text-decoration:underline;word-break:break-all;">${esc(c.button.url)}</a></p>`
     : ''
 }
 </td></tr>
-<tr><td class="pad" style="padding:24px 8px 0;text-align:${align};">
-${footer
-  .map(
-    (line) =>
-      `<p class="muted" style="margin:0 0 6px;font-family:${FONT};font-size:12px;line-height:18px;color:${C.muted};text-align:${align};">${line}</p>`
-  )
-  .join('\n')}
-</td></tr>
+${footer(brand, c, x)}
 </table>
 </td></tr>
 </table>

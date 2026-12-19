@@ -6,6 +6,17 @@
 const en = {
   dir: 'ltr' as 'ltr' | 'rtl',
   locale: 'en-GB',
+  // the email's kind, at the end of the header band
+  header: {
+    category: {
+      transactional: 'Account',
+      notification: 'Notifications',
+      billing: 'Billing',
+      partners: 'Partners',
+      invite: 'Invitation',
+      internal: 'Internal',
+    },
+  },
   footer: {
     reason: {
       transactional: 'You got this email because of an action on your tidlly account.',
@@ -85,6 +96,8 @@ const en = {
     body: 'Here’s what happened since the last update.',
     button: 'Open tidlly',
     link: 'View post',
+    // a line of the digest (a post published or failed reads like the push and the failure email)
+    failedComments: (network: string) => `We couldn’t post the comments on ${network}`,
   },
   loginChanged: {
     subject: 'Your login was changed',
@@ -185,7 +198,8 @@ const en = {
     preheader: 'Update your card to keep your plan.',
     title: 'Your payment didn’t go through',
     body: (amount: string) =>
-      `We couldn’t charge ${amount} for your tidlly plan. Update your card so your posts keep going out. We’ll retry the payment automatically.`,
+      `We couldn’t charge ${amount} for your tidlly plan. Update your card so your posts keep going out.`,
+    retry: 'We’ll retry the payment automatically.',
     button: 'Update card',
   },
   paymentReceipt: {
@@ -317,6 +331,16 @@ const ar: EmailStrings = {
   dir: 'rtl',
   // Arabic text with Western digits (0-9): the owner wants English numbers everywhere
   locale: 'ar-EG-u-nu-latn',
+  header: {
+    category: {
+      transactional: 'الحساب',
+      notification: 'الإشعارات',
+      billing: 'الفوترة',
+      partners: 'الشركاء',
+      invite: 'دعوة',
+      internal: 'داخلي',
+    },
+  },
   footer: {
     reason: {
       transactional: 'وصلتك هذه الرسالة بسبب إجراء على حسابك في tidlly.',
@@ -395,6 +419,7 @@ const ar: EmailStrings = {
     body: 'هذا ما حدث منذ آخر تحديث.',
     button: 'افتح tidlly',
     link: 'اعرض المنشور',
+    failedComments: (network: string) => `تعذّر نشر التعليقات على ${network}`,
   },
   loginChanged: {
     subject: 'تغيّر بريد تسجيل الدخول',
@@ -493,7 +518,8 @@ const ar: EmailStrings = {
     preheader: 'حدّث بطاقتك لتحتفظ بخطتك.',
     title: 'لم تنجح عملية الدفع',
     body: (amount: string) =>
-      `لم نتمكن من خصم ${amount} لخطتك في tidlly. حدّث بطاقتك لتستمر منشوراتك في الصدور. سنعيد محاولة الدفع تلقائيًا.`,
+      `لم نتمكن من خصم ${amount} لخطتك في tidlly. حدّث بطاقتك لتستمر منشوراتك في الصدور.`,
+    retry: 'سنعيد محاولة الدفع تلقائيًا.',
     button: 'حدّث البطاقة',
   },
   paymentReceipt: {
