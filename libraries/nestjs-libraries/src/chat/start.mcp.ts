@@ -128,7 +128,7 @@ export const startMcp = async (app: INestApplication) => {
     },
     integrationList: {
       description:
-        'Lists the social media channels connected to the workspace that posts can be created on, with the id, name, platform identifier and picture of each. Can be filtered by group (customer) id.',
+        'Lists the social media channels connected to the workspace, with the id, name, platform identifier and picture of each. Can be filtered by group (customer) id.',
       input: {
         'properties.group': 'Optional group (customer) id to filter the channels by',
       },
@@ -175,11 +175,11 @@ export const startMcp = async (app: INestApplication) => {
     },
     mediaListTool: {
       description:
-        "Lists the images and videos in the workspace's media library, newest first, 18 per page, optionally filtered by original filename. Each item has its id, name, original filename, path (its hosted URL, usable as a post attachment) and upload date, and the result gives the number of pages.",
+        "Lists the images and videos in the workspace's media library, newest first, 18 per page, optionally filtered by original filename. Each item has its id, name, original filename, path (its hosted URL, usable as a post attachment) and upload date, and the result gives the number of pages. Media still being processed are not listed until they are ready.",
     },
     mediaStatusTool: {
       description:
-        'Returns the status of an uploaded media by its id: "processing" while it is being adjusted to the platforms\' limits, "ready" once the adjusted file is in place at the same path, "ready" with a warning when the adjustment failed and the original file was kept, or "failed" with an error when the original file cannot be used either. Only media uploaded with adjust enabled go through processing. A post published while its media is processing uses the original, unadjusted file. Returns an error when the media is not found.',
+        'Returns the status of an uploaded media by its id: "processing" while it is being adjusted to the platforms\' limits, "ready" once the adjusted file is in place, with its current path (the same path, or a new one when the format changed, such as .mov to .mp4), "ready" with a warning when the adjustment failed and the original file was kept, or "failed" with an error when the original file cannot be used either. Only media uploaded with adjust enabled go through processing. A post published while its media is processing uses the original, unadjusted file. Returns an error when the media is not found.',
     },
     postSettingsTool: {
       description:
@@ -203,7 +203,7 @@ export const startMcp = async (app: INestApplication) => {
     },
     uploadFromUrlTool: {
       description:
-        'Uploads an image or video from a public http(s) URL to the workspace\'s media library. Returns the media { id, path, status }, where path is the hosted URL usable as a post attachment, or { error } on failure. Local files and private hosts cannot be fetched. With adjust set to true the media is then adjusted to the platforms\' limits: videos get their short side scaled to 1080 px (up or down, long side at most 1920 px) and are re-encoded to H.264 MP4 with AAC audio at up to 60 fps; images are only scaled down (short side at most 1080 px, long side at most 1920 px) and keep their format; GIF, AVIF, BMP and TIFF files are stored as uploaded. Without adjust the status is "ready" right away. With adjust it is "processing" until the adjusted file replaces the original at the same path, usually within seconds, and a post published before that uses the original, unadjusted file.',
+        'Uploads an image or video from a public http(s) URL to the workspace\'s media library. Returns the media { id, path, status }, where path is the hosted URL usable as a post attachment, or { error } on failure. Local files and private hosts cannot be fetched. With adjust set to true the media is then adjusted to the platforms\' limits: videos get their short side scaled to 1080 px (up or down, long side at most 1920 px) and are re-encoded to H.264 MP4 with AAC audio at up to 60 fps; images are only scaled down (short side at most 1080 px, long side at most 1920 px) and keep their format; GIF, AVIF, BMP and TIFF files are stored as uploaded. Without adjust the status is "ready" right away. With adjust it is "processing" until the adjusted file replaces the original, usually within seconds, and a post published before that uses the original, unadjusted file. The adjusted file keeps the same path unless its format changed (such as .mov to .mp4), in which case the media gets a new path.',
       input: {
         'properties.url':
           'The public http(s) URL of the image or video to upload. Local files and private hosts are not supported',
@@ -242,15 +242,18 @@ export const startMcp = async (app: INestApplication) => {
       const copy = cloneDeep(jsonSchema);
       for (const [path, description] of Object.entries(descriptions)) {
         const node = get(copy, path);
-        if (node) {
-          node.description = description;
+        if (!node) {
+          console.error(`The Claude directory description of ${path} has no field to replace, it is listed with its default one`);
+          continue;
         }
+        node.description = description;
       }
       return copy;
     };
 
     return Object.create(schema, {
       '~standard': {
+        enumerable: true,
         value: {
           ...standard,
           jsonSchema: {
@@ -269,6 +272,7 @@ export const startMcp = async (app: INestApplication) => {
       Object.entries(source).map(([name, tool]) => {
         const claude = claudeDescriptions[name];
         if (!claude) {
+          console.error(`${name} has no Claude directory description, it is listed with its default one`);
           return [name, tool];
         }
 
