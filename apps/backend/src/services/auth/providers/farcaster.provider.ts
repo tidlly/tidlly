@@ -10,6 +10,8 @@ const client = new NeynarAPIClient({
 
 @AuthProvider({ provider: 'FARCASTER' })
 export class FarcasterProvider extends AuthProviderAbstract {
+  displayName = 'Farcaster';
+
   override isConfigured() {
     return !!process.env.NEYNAR_SECRET_KEY;
   }

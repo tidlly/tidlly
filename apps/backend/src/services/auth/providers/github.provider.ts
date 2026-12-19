@@ -5,6 +5,8 @@ import {
 
 @AuthProvider({ provider: 'GITHUB' })
 export class GithubProvider extends AuthProviderAbstract {
+  displayName = 'GitHub';
+
   override isConfigured() {
     return !!process.env.GITHUB_CLIENT_ID && !!process.env.GITHUB_CLIENT_SECRET;
   }
@@ -44,6 +46,7 @@ export class GithubProvider extends AuthProviderAbstract {
     id: string;
     name?: string;
     picture?: string;
+    emailVerified?: boolean;
   }> {
     const data = await (
       await fetch('https://api.github.com/user', {
@@ -53,7 +56,7 @@ export class GithubProvider extends AuthProviderAbstract {
       })
     ).json();
 
-    const [{ email }] = await (
+    const [{ email, verified }] = await (
       await fetch('https://api.github.com/user/emails', {
         headers: {
           Authorization: `token ${access_token}`,
@@ -66,6 +69,7 @@ export class GithubProvider extends AuthProviderAbstract {
       id: String(data.id),
       name: data.name || data.login || undefined,
       picture: data.avatar_url || undefined,
+      emailVerified: verified === true,
     };
   }
 }

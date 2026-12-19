@@ -908,5 +908,13 @@
   "telegram_open_in_telegram": "Abrir en Telegram",
   "telegram_bot_added": "Ya añadí el bot, continuar",
   "telegram_still_waiting": "¿Sigues esperando? Comprueba que el bot sea administrador del chat en el que enviaste el comando.",
-  "billing_cancel_unpaid_confirmation": "No se pudo procesar tu último pago, por lo que la cancelación será inmediata. Perderás el acceso a tidlly en cuanto la confirmes. ¿Seguro que quieres cancelar?"
+  "billing_cancel_unpaid_confirmation": "No se pudo procesar tu último pago, por lo que la cancelación será inmediata. Perderás el acceso a tidlly en cuanto la confirmes. ¿Seguro que quieres cancelar?",
+  "tdw_auth_forgot": "¿Olvidaste tu contraseña?",
+  "tdw_auth_exists_title": "Hola, ya tienes una cuenta",
+  "tdw_auth_exists_both": "Inicia sesión con {{provider}} o con tu contraseña.",
+  "tdw_auth_exists_provider": "Te registraste con {{provider}}. Inicia sesión con {{provider}} o crea una contraseña desde «¿Olvidaste tu contraseña?».",
+  "tdw_auth_exists_password": "Inicia sesión con tu correo y tu contraseña. Si la olvidaste, puedes restablecerla.",
+  "tdw_auth_exists_none": "Crea una contraseña desde «¿Olvidaste tu contraseña?» y luego inicia sesión.",
+  "tdw_auth_no_password_provider": "Esta cuenta inicia sesión con {{provider}}. Usa ese botón o crea una contraseña desde «¿Olvidaste tu contraseña?».",
+  "tdw_auth_no_password": "Esta cuenta todavía no tiene contraseña. Crea una desde «¿Olvidaste tu contraseña?»."
 }

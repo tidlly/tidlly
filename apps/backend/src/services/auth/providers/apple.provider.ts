@@ -47,6 +47,8 @@ const clientSecret = () => {
 
 @AuthProvider({ provider: 'APPLE' })
 export class AppleProvider extends AuthProviderAbstract {
+  displayName = 'Apple';
+
   generateLink(query?: { redirect_uri?: string; state?: string }) {
     const { clientId } = getConfig();
     const url = new URL('https://appleid.apple.com/auth/authorize');
@@ -135,11 +137,17 @@ export class AppleProvider extends AuthProviderAbstract {
         audience,
         issuer: 'https://appleid.apple.com',
       }
-    ) as unknown as { sub: string; email: string };
+    ) as unknown as {
+      sub: string;
+      email: string;
+      email_verified?: boolean | string;
+    };
 
     return {
       id: payload.sub,
       email: payload.email,
+      // Apple sends it as a boolean or as the string "true"
+      emailVerified: String(payload.email_verified) === 'true',
     };
   }
 }

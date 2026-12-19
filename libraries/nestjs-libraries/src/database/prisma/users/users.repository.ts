@@ -146,6 +146,52 @@ export class UsersRepository {
     );
   }
 
+  // Every account with this exact address (any letter case), whatever it
+  // signs in with, the most recently used first. One email is one account;
+  // the few made before that rule (the same email once with a password and
+  // once through Google) stay as they are. Only the address itself counts,
+  // as in getUserByEmail.
+  async getUsersByEmail(email: string) {
+    const users = await this._user.model.user.findMany({
+      where: {
+        email: {
+          equals: email,
+          mode: 'insensitive',
+        },
+        deletedAt: null,
+      },
+      include: {
+        picture: {
+          select: {
+            id: true,
+            path: true,
+          },
+        },
+      },
+      orderBy: { lastOnline: 'desc' },
+      take: 50,
+    });
+
+    return users.filter(
+      (user) => user.email.toLowerCase() === email.toLowerCase()
+    );
+  }
+
+  // A password account whose email was never confirmed, opened through a
+  // provider that confirmed the email: whoever chose that password (maybe
+  // not the owner of the address) loses it, the activation link and any
+  // session stop working, and the account counts as activated
+  async claimUnactivatedUser(id: string) {
+    await this._user.model.user.updateMany({
+      where: { id, activated: false },
+      data: {
+        password: '',
+        activated: true,
+        sessionsValidAfter: new Date(),
+      },
+    });
+  }
+
   // The same person signed up another way (Google, ...) with this email, after
   // the password account. An account that is newer than the provider one must
   // never reach into it, even with an activated email. Only the address
@@ -259,11 +305,12 @@ export class UsersRepository {
     });
   }
 
+  // Any account can have a password, also one made through Google or Apple:
+  // a reset link sent to its email sets the first one
   updatePassword(id: string, password: string) {
     return this._user.model.user.update({
       where: {
         id,
-        providerName: Provider.LOCAL,
       },
       data: {
         password: AuthService.hashPassword(password),

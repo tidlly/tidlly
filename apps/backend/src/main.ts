@@ -38,6 +38,7 @@ async function start() {
       'reload',
       'onboarding',
       'activate',
+      'sign-in-methods',
       'x-copilotkit-runtime-client-gql-version',
       ...(process.env.NOT_SECURED ? ['auth', 'showorg', 'impersonate'] : []),
     ],

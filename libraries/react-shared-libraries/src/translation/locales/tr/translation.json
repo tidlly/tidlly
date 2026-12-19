@@ -908,5 +908,13 @@
   "telegram_open_in_telegram": "Telegram'da aç",
   "telegram_bot_added": "Botu ekledim, devam et",
   "telegram_still_waiting": "Hâlâ bekliyor musunuz? Botun, komutu gönderdiğiniz sohbette yönetici olup olmadığını kontrol edin.",
-  "billing_cancel_unpaid_confirmation": "Son ödemeniz gerçekleşmediği için iptal işlemi hemen yürürlüğe girecek. İptali onayladığınız anda tidlly’e erişiminizi kaybedeceksiniz. Emin misiniz?"
+  "billing_cancel_unpaid_confirmation": "Son ödemeniz gerçekleşmediği için iptal işlemi hemen yürürlüğe girecek. İptali onayladığınız anda tidlly’e erişiminizi kaybedeceksiniz. Emin misiniz?",
+  "tdw_auth_forgot": "Şifrenizi mi unuttunuz?",
+  "tdw_auth_exists_title": "Merhaba, zaten bir hesabınız var",
+  "tdw_auth_exists_both": "{{provider}} ile veya şifrenizle giriş yapın.",
+  "tdw_auth_exists_provider": "{{provider}} ile kaydoldunuz. {{provider}} ile giriş yapın veya “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin.",
+  "tdw_auth_exists_password": "E-posta adresiniz ve şifrenizle giriş yapın. Şifrenizi unuttuysanız sıfırlayabilirsiniz.",
+  "tdw_auth_exists_none": "“Şifrenizi mi unuttunuz?” ile bir şifre belirleyin, ardından giriş yapın.",
+  "tdw_auth_no_password_provider": "Bu hesaba {{provider}} ile giriş yapılıyor. O düğmeyi kullanın veya “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin.",
+  "tdw_auth_no_password": "Bu hesabın henüz bir şifresi yok. “Şifrenizi mi unuttunuz?” ile bir şifre belirleyin."
 }

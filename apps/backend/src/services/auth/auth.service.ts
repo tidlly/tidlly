@@ -21,6 +21,21 @@ import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 
+// Tadween: one email is one account, whatever it signs in with. A refused
+// sign-up, or a password sign-in of an account that has no password, says how
+// that account signs in: the message reads on its own for clients that show
+// it as sent (the mobile app), and the controller hands the methods to the
+// web app (the sign-in-methods header) for its own copy, in the reader's
+// language.
+export class SignInMethodsException extends Error {
+  constructor(
+    message: string,
+    public methods: { password: boolean; providers: string[] }
+  ) {
+    super(message);
+  }
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -75,10 +90,12 @@ export class AuthService {
       if (body instanceof CreateOrgUserDto) {
         body.email = body.email.toLowerCase();
       }
-      const user = await this._userService.getUserByEmail(body.email);
+      // one email is one account: every account with this email, whatever
+      // it signs in with
+      const users = await this._userService.getUsersByEmail(body.email);
       if (body instanceof CreateOrgUserDto) {
-        if (user) {
-          throw new Error('Email already exists');
+        if (users.length) {
+          throw this.signInMethods('exists', users);
         }
 
         if (
@@ -147,6 +164,13 @@ export class AuthService {
         return obj;
       }
 
+      // the account that has a password (of two made with the same email
+      // before this rule, the password one)
+      const user = users.find((u) => !!u.password);
+      if (!user && users.length) {
+        throw this.signInMethods('no_password', users);
+      }
+
       if (!user || !AuthChecker.comparePassword(body.password, user.password)) {
         throw new Error('Invalid user name or password');
       }
@@ -213,6 +237,68 @@ export class AuthService {
         user.createdAt
       )) || user
     );
+  }
+
+  // Tadween: how the accounts with an email sign in, as a refusal that sends
+  // the person to the right button (SignInMethodsException)
+  private signInMethods(
+    reason: 'exists' | 'no_password',
+    users: Pick<User, 'password' | 'providerName'>[]
+  ) {
+    const password = users.some((user) => !!user.password);
+    const providers = [
+      ...new Set(
+        users
+          .filter((user) => user.providerName !== Provider.LOCAL)
+          .map(
+            (user) =>
+              this._providerManager.getProvider(user.providerName).displayName
+          )
+      ),
+    ];
+    const via = providers.join(' or ');
+
+    if (reason === 'no_password') {
+      return new SignInMethodsException(
+        via
+          ? `This account signs in with ${via}. Use that button, or set a password with Forgot password.`
+          : "This account doesn't have a password yet. Set one with Forgot password.",
+        { password, providers }
+      );
+    }
+
+    const how =
+      via && password
+        ? `Sign in with ${via} or with your password.`
+        : via
+        ? `Sign in with ${via}, or set a password with Forgot password.`
+        : password
+        ? 'Sign in with your password, or reset it with Forgot password.'
+        : 'Set a password with Forgot password, then sign in.';
+    return new SignInMethodsException(
+      `Hi, you already have an account with this email. ${how}`,
+      { password, providers }
+    );
+  }
+
+  // Tadween: the account a provider sign-in opens. The one made with this
+  // provider identity first (of two with the same email, that one); else,
+  // since one email is one account, the account that already has the email,
+  // only when the provider confirmed the person owns it. Nothing is stored
+  // for the link: the next sign-in finds the account the same way.
+  private async providerAccount(
+    provider: Provider,
+    providerUser: { id: string; email: string; emailVerified?: boolean }
+  ) {
+    const user = await this._userService.getUserByProvider(
+      providerUser.id,
+      provider
+    );
+    if (user || !providerUser.email || !providerUser.emailVerified) {
+      return user;
+    }
+
+    return this._userService.getUserByVerifiedEmail(providerUser.email);
   }
 
   // Tadween: how a new workspace gets in. A team invite (the teammate's own
@@ -419,13 +505,21 @@ export class AuthService {
       throw new Error('Invalid provider token');
     }
 
-    const user = await this._userService.getUserByProvider(
-      providerUser.id,
-      provider
-    );
+    // before the registration mode: opening an existing account isn't a
+    // sign-up, also when sign-ups are invite-only or closed
+    const user = await this.providerAccount(provider, providerUser);
     if (user) {
       this.fillProfile(user, providerUser);
       return user;
+    }
+
+    // an email the provider didn't confirm never opens the account that has
+    // it, and never makes a second account with it either
+    const sameEmail = providerUser.email
+      ? await this._userService.getUsersByEmail(providerUser.email)
+      : [];
+    if (sameEmail.length) {
+      throw this.signInMethods('exists', sameEmail);
     }
 
     if (!(await this.canRegister(provider, hasInvite))) {
@@ -529,8 +623,13 @@ export class AuthService {
   }
 
   async forgot(email: string) {
-    const user = await this._userService.getUserByEmail(email);
-    if (!user || user.providerName !== Provider.LOCAL) {
+    // Any account can set a password through its email, also one made with
+    // Google or Apple (the reset sets its first one). When two accounts
+    // share the email (made before one email was one account), the one a
+    // password sign-in takes.
+    const users = await this._userService.getUsersByEmail(email);
+    const user = users.find((u) => !!u.password) || users[0];
+    if (!user) {
       return false;
     }
 
@@ -670,10 +769,8 @@ export class AuthService {
     if (!user) {
       throw new Error('Invalid user');
     }
-    const checkExists = await this._userService.getUserByProvider(
-      user.id,
-      provider as Provider
-    );
+    // the account this identity made, or the one with its confirmed email
+    const checkExists = await this.providerAccount(provider as Provider, user);
     if (checkExists) {
       this.fillProfile(checkExists, user);
       // Existing user signing in via OAuth while holding a valid team invite.

@@ -29,6 +29,8 @@ function hexToUint8Array(hex) {
 
 @AuthProvider({ provider: 'WALLET' })
 export class WalletProvider extends AuthProviderAbstract {
+  displayName = 'your wallet';
+
   async generateLink(params: { publicKey: string }) {
     if (!params.publicKey) {
       return;

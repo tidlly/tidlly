@@ -908,5 +908,13 @@
   "telegram_open_in_telegram": "Abrir no Telegram",
   "telegram_bot_added": "Já adicionei o bot, continuar",
   "telegram_still_waiting": "Ainda aguardando? Verifique se o bot é administrador do chat em que você enviou o comando.",
-  "billing_cancel_unpaid_confirmation": "Seu último pagamento não foi processado, por isso o cancelamento terá efeito imediato: você perderá o acesso ao tidlly assim que confirmar. Tem certeza?"
+  "billing_cancel_unpaid_confirmation": "Seu último pagamento não foi processado, por isso o cancelamento terá efeito imediato: você perderá o acesso ao tidlly assim que confirmar. Tem certeza?",
+  "tdw_auth_forgot": "Esqueceu a senha?",
+  "tdw_auth_exists_title": "Olá, você já tem uma conta",
+  "tdw_auth_exists_both": "Entre com {{provider}} ou com sua senha.",
+  "tdw_auth_exists_provider": "Você se cadastrou com {{provider}}. Entre com {{provider}} ou crie uma senha em “Esqueceu a senha?”.",
+  "tdw_auth_exists_password": "Entre com seu e-mail e sua senha. Se você esqueceu, pode redefini-la.",
+  "tdw_auth_exists_none": "Crie uma senha em “Esqueceu a senha?” e depois entre.",
+  "tdw_auth_no_password_provider": "Esta conta entra com {{provider}}. Use esse botão ou crie uma senha em “Esqueceu a senha?”.",
+  "tdw_auth_no_password": "Esta conta ainda não tem senha. Crie uma em “Esqueceu a senha?”."
 }

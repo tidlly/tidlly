@@ -352,6 +352,94 @@ export const AuthNotice: FC<{
   </div>
 );
 
+/* One email is one account. When sign-up finds an account with the email
+   ("exists"), or a password sign-in finds that it has no password, the API
+   says how it signs in (the sign-in-methods header, next to its own English
+   message): a password and/or the providers' names, never translated. */
+export type SignInMethods = { password: boolean; providers: string[] };
+
+export const readSignInMethods = (response: Response): SignInMethods | null => {
+  const header = response.headers.get('sign-in-methods');
+  if (!header) {
+    return null;
+  }
+  try {
+    const methods = JSON.parse(decodeURIComponent(header));
+    return {
+      password: methods?.password === true,
+      providers: Array.isArray(methods?.providers)
+        ? methods.providers.filter((p: unknown) => typeof p === 'string')
+        : [],
+    };
+  } catch (e) {
+    return null;
+  }
+};
+
+/* The way back in for that account: "Hi, you already have an account" on
+   sign-up, "This account signs in with Google" on sign-in, with the links */
+export const AuthSignInMethods: FC<{
+  reason: 'exists' | 'no_password';
+  methods: SignInMethods;
+}> = ({ reason, methods }) => {
+  const t = useT();
+  const provider = methods.providers.join(' / ');
+  const forgot = (
+    <Link href="/auth/forgot">{t('tdw_auth_forgot', 'Forgot password?')}</Link>
+  );
+
+  if (reason === 'no_password') {
+    return (
+      <AuthNotice tone="warning">
+        {provider
+          ? t(
+              'tdw_auth_no_password_provider',
+              'This account signs in with {{provider}}. Use that button, or set a password with Forgot password.',
+              { provider }
+            )
+          : t(
+              'tdw_auth_no_password',
+              'This account doesn’t have a password yet. Set one with Forgot password.'
+            )}
+        <br />
+        {forgot}
+      </AuthNotice>
+    );
+  }
+
+  return (
+    <AuthNotice
+      title={t('tdw_auth_exists_title', 'Hi, you already have an account')}
+    >
+      {provider && methods.password
+        ? t(
+            'tdw_auth_exists_both',
+            'Sign in with {{provider}} or with your password.',
+            { provider }
+          )
+        : provider
+        ? t(
+            'tdw_auth_exists_provider',
+            'You signed up with {{provider}}. Sign in with {{provider}}, or set a password with Forgot password.',
+            { provider }
+          )
+        : methods.password
+        ? t(
+            'tdw_auth_exists_password',
+            'Sign in with your email and password. If you forgot it, you can reset it.'
+          )
+        : t(
+            'tdw_auth_exists_none',
+            'Set a password with Forgot password, then sign in.'
+          )}
+      <br />
+      <Link href="/auth/login">{t('sign_in_1', 'Sign in')}</Link>
+      {' · '}
+      {forgot}
+    </AuthNotice>
+  );
+};
+
 /* "New to Tadween? Create an account" */
 export const AuthSwitch: FC<{
   prompt?: ReactNode;

@@ -19,8 +19,11 @@ import {
   AuthLegal,
   AuthLoading,
   AuthNotice,
+  AuthSignInMethods,
   AuthSubmit,
   AuthSwitch,
+  readSignInMethods,
+  SignInMethods,
 } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { SIGNUP_EMAIL_KEY } from '@gitroom/frontend/components/auth/activate';
 type Inputs = {
@@ -151,8 +154,11 @@ export function RegisterAfter({
   });
   const fetchData = useFetch();
   const [providerError, setProviderError] = useState('');
+  // one email is one account: how the account that has it signs in
+  const [existing, setExisting] = useState<SignInMethods | null>(null);
   const onSubmit: SubmitHandler<Inputs> = async (data) => {
     setLoading(true);
+    setExisting(null);
     await fetchData('/auth/register', {
       method: 'POST',
       body: JSON.stringify({
@@ -177,12 +183,17 @@ export function RegisterAfter({
               router.push('/auth/login');
             }
           });
-        } else if (isAfterProvider) {
-          setProviderError(await response.text());
         } else {
-          form.setError('email', {
-            message: await response.text(),
-          });
+          const methods = readSignInMethods(response);
+          const message = await response.text();
+          if (isAfterProvider) {
+            setExisting(methods);
+            setProviderError(message);
+          } else if (methods) {
+            setExisting(methods);
+          } else {
+            form.setError('email', { message });
+          }
         }
       })
       .catch((e) => {
@@ -211,20 +222,27 @@ export function RegisterAfter({
   }, [isAfterProvider]);
   if (isAfterProvider) {
     return providerError ? (
-      <div>
-        <AuthHeading
-          title={t(
-            'tdw_auth_register_failed_title',
-            'We couldn’t create your account'
-          )}
-        />
-        <AuthNotice tone="warning">{providerError}</AuthNotice>
-        <AuthSwitch
-          prompt={t('tdw_auth_have_account', 'Already have an account?')}
-          href="/auth/login"
-          action={t('sign_in_1', 'Sign in')}
-        />
-      </div>
+      existing ? (
+        <div>
+          <AuthHeading title={t('tdw_auth_login_title', 'Welcome back')} />
+          <AuthSignInMethods reason="exists" methods={existing} />
+        </div>
+      ) : (
+        <div>
+          <AuthHeading
+            title={t(
+              'tdw_auth_register_failed_title',
+              'We couldn’t create your account'
+            )}
+          />
+          <AuthNotice tone="warning">{providerError}</AuthNotice>
+          <AuthSwitch
+            prompt={t('tdw_auth_have_account', 'Already have an account?')}
+            href="/auth/login"
+            action={t('sign_in_1', 'Sign in')}
+          />
+        </div>
+      )
     ) : (
       <div className="tdw-auth-form">
         <AuthLoading
@@ -261,6 +279,9 @@ export function RegisterAfter({
             label={t('label_password', 'Password')}
             meter
           />
+          {!!existing && (
+            <AuthSignInMethods reason="exists" methods={existing} />
+          )}
           <AuthLegal />
           <AuthSubmit loading={loading}>
             {t('create_account', 'Create Account')}

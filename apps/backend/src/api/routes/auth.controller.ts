@@ -15,7 +15,10 @@ import { Response, Request } from 'express';
 
 import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
-import { AuthService } from '@gitroom/backend/services/auth/auth.service';
+import {
+  AuthService,
+  SignInMethodsException,
+} from '@gitroom/backend/services/auth/auth.service';
 import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot-return.password.dto';
 import { ForgotPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot.password.dto';
 import { ResendActivationDto } from '@gitroom/nestjs-libraries/dtos/auth/resend-activation.dto';
@@ -122,6 +125,14 @@ export class AuthController {
         register: true,
       });
     } catch (e: any) {
+      // the account with this email signs in another way: how, for the web
+      // app's own copy (encoded, a header only takes plain characters)
+      if (e instanceof SignInMethodsException) {
+        response.header(
+          'sign-in-methods',
+          encodeURIComponent(JSON.stringify(e.methods))
+        );
+      }
       response.status(400).type('text/plain').send(e.message);
     }
   }
@@ -189,6 +200,14 @@ export class AuthController {
         login: true,
       });
     } catch (e: any) {
+      // the account with this email signs in another way: how, for the web
+      // app's own copy (encoded, a header only takes plain characters)
+      if (e instanceof SignInMethodsException) {
+        response.header(
+          'sign-in-methods',
+          encodeURIComponent(JSON.stringify(e.methods))
+        );
+      }
       response.status(400).type('text/plain').send(e.message);
     }
   }
