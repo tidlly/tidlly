@@ -187,7 +187,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
       !integrationProvider[methodName]
     ) {
       throw new Error(
-        `Method "${methodName}" not found for this channel. Pick one of the helper functions listed with the posting rules of its platform.`
+        `Method "${methodName}" not found for this channel. Use one of the helper functions listed for its platform.`
       );
     }
 
