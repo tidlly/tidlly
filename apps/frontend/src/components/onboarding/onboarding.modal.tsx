@@ -661,7 +661,7 @@ const OnboardingStep2: FC<{
   const mcpBase = mcpUrl || backendUrl;
   const apiKey = user?.publicApi || '';
   const available = !!apiKey && !!user?.tier?.public_api;
-  // Tadween: directory connectors sign in through Postiz's cloud, opt-in only
+  // Tadween: the assistants' tidlly pages (mcpConnectorUrls), opt-in only
   const officialConnectors = !!mcpOfficialConnectors;
   const cliCommands = fillCliSteps(backendUrl, apiKey).map((step) => step.code);
 

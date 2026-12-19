@@ -1,4 +1,4 @@
-export const CLIPPING_WIDGET_URI = 'ui://postiz/clipping';
+export const CLIPPING_WIDGET_URI = 'ui://tidlly/clipping';
 
 // MCP Apps (SEP-1865) widget, same shape as the upload widget: a single
 // self-contained HTML document in the host's sandboxed iframe. A chat model
@@ -212,7 +212,7 @@ export const clippingWidgetHtml = (backendUrl: string) => `<!DOCTYPE html>
     return Promise.race([
       request('ui/update-model-context', {
         structuredContent: { clippingId: clippingId, status: clipping.status, clips: ready.map(function (p) { return { id: p.id, mediaId: p.mediaId, path: p.path, thumbnail: p.thumbnail }; }) },
-        content: [{ type: 'text', text: text + ' The clips are in structuredContent, clippingStatusTool has their titles and post texts.' }],
+        content: [{ type: 'text', text: text + ' The clips are in structuredContent, the status of the clipping has their titles and post texts.' }],
       }),
       wait(5000),
     ])
@@ -270,7 +270,7 @@ export const clippingWidgetHtml = (backendUrl: string) => `<!DOCTYPE html>
   }
 
   request('ui/initialize', {
-    appInfo: { name: 'postiz-clipping', version: '1.0.0' },
+    appInfo: { name: 'tidlly-clipping', version: '1.0.0' },
     appCapabilities: {},
     protocolVersion: '2026-01-26',
   }).then(

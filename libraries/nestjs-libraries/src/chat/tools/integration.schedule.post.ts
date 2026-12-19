@@ -244,7 +244,7 @@ If validation fails, the result contains output.errors describing what to fix; t
             if (!integration) {
               return {
                 output: {
-                  errors: `Channel ${post.integrationId} was not found, use integrationList to get a valid id`,
+                  errors: `Unknown channel id ${post.integrationId}. List the connected channels to get a valid id.`,
                 },
               };
             }
@@ -486,7 +486,7 @@ If validation fails, the result contains output.errors describing what to fix; t
             output: {
               errors: `${validation.name}: ${
                 validation.settingsError || 'Please fix your settings'
-              }, please fix it, and try integrationSchedulePostTool again.`,
+              }, please fix it and try again.`,
             },
           };
         }
@@ -494,7 +494,7 @@ If validation fails, the result contains output.errors describing what to fix; t
         if (validation.errors !== true) {
           return {
             output: {
-              errors: `${validation.name}: ${validation.errors}, please fix it, and try integrationSchedulePostTool again.`,
+              errors: `${validation.name}: ${validation.errors}, please fix it and try again.`,
             },
           };
         }
@@ -502,7 +502,7 @@ If validation fails, the result contains output.errors describing what to fix; t
         if (validation.tooLong) {
           return {
             output: {
-              errors: `${validation.name}: The maximum characters is ${validation.maximumCharacters}, please fix it, and try integrationSchedulePostTool again.`,
+              errors: `${validation.name}: The maximum characters is ${validation.maximumCharacters}, please fix it and try again.`,
             },
           };
         }
