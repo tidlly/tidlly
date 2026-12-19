@@ -1,10 +1,10 @@
 import { Ability, AbilityBuilder, AbilityClass } from '@casl/ability';
 import { Injectable } from '@nestjs/common';
-import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
+import { PlansService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
 import {
   AccessService,
   OrganizationAccess,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { SubscriptionService } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.service';
 import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';

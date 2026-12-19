@@ -1,14 +1,14 @@
 'use client';
 
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { TadweenNotifications } from '@gitroom/frontend/components/tadween/notifications/notifications.panel';
+import { TidllyNotifications } from '@gitroom/frontend/components/tidlly/notifications/notifications.panel';
 import useSWR from 'swr';
 import { FC, useCallback, useRef, useState } from 'react';
 import clsx from 'clsx';
 import dayjs from 'dayjs';
 import ReactLoading from '@gitroom/frontend/components/layout/loading';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 function replaceLinks(text: string) {
   const urlRegex =
     /(\bhttps?:\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gi;
@@ -79,7 +79,7 @@ export const NotificationOpenComponent = () => {
           </div>
         )}
         {!isLoading && !data.notifications.length && (
-          <TadweenEmptyState
+          <TidllyEmptyState
             size="sm"
             icon="bell"
             title={t('no_notifications', 'No notifications')}
@@ -168,7 +168,7 @@ const NotificationComponent = () => {
           )}
         </svg>
       </button>
-      <TadweenNotifications open={show} onClose={close} anchor={ref} />
+      <TidllyNotifications open={show} onClose={close} anchor={ref} />
     </div>
   );
 };

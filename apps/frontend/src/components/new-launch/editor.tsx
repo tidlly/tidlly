@@ -33,7 +33,7 @@ import { UpDownArrow } from '@gitroom/frontend/components/launches/up.down.arrow
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
 import { useCopilotAction, useCopilotReadable } from '@copilotkit/react-core';
-import { AiOnly } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiOnly } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import { useDropzone } from 'react-dropzone';
 import { useUppyUploader } from '@gitroom/frontend/components/media/new.uploader';
 import { Dashboard } from '@uppy/react';
@@ -74,10 +74,10 @@ import { DelayComponent } from '@gitroom/frontend/components/new-launch/delay.co
 import {
   EditorLockCard,
   EditorScopeNote,
-} from '@gitroom/frontend/components/tadween/editor/scope';
-import { EditorChecks } from '@gitroom/frontend/components/tadween/editor/checks';
-import { ComposerCounter } from '@gitroom/frontend/components/tadween/composer-mobile/counter.sheet';
-import { EditorDropHint } from '@gitroom/frontend/components/tadween/editor/drop.hint';
+} from '@gitroom/frontend/components/tidlly/editor/scope';
+import { EditorChecks } from '@gitroom/frontend/components/tidlly/editor/checks';
+import { ComposerCounter } from '@gitroom/frontend/components/tidlly/composer-mobile/counter.sheet';
+import { EditorDropHint } from '@gitroom/frontend/components/tidlly/editor/drop.hint';
 
 const MAX_UPLOAD_SIZE = 1024 * 1024 * 1024; // 1 GB
 

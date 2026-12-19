@@ -18,7 +18,7 @@ import {
   useFormContext,
 } from 'react-hook-form';
 import { Input } from '@gitroom/react/form/input';
-import { AiTextarea } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiTextarea } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import clsx from 'clsx';
 import { string, object } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';

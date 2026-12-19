@@ -33,7 +33,7 @@ const sample = <T extends EmailTemplate>(
   data: EmailTemplateData<T>
 ): Sample => ({ name, template, data } as Sample);
 
-const app = 'https://studio.tadween.app';
+const app = 'https://app.tidlly.com';
 const in3days = new Date(Date.UTC(2026, 9, 16));
 const today = new Date(Date.UTC(2026, 9, 13));
 const in30days = new Date(Date.UTC(2026, 10, 12));
@@ -160,7 +160,7 @@ const brand = (logoUrl: string): EmailBrand => ({
   name: 'tidlly',
   appUrl: app,
   logoUrl,
-  supportEmail: 'support@tadween.app',
+  supportEmail: 'usetidlly@gmail.com',
   company: 'Xerk LLC, 30 N Gould St Ste R, Sheridan, WY 82801, United States',
 });
 
@@ -327,7 +327,7 @@ const sendAll = async (to: string, dryRun: boolean) => {
       to,
       subject,
       html,
-      reply_to: process.env.EMAIL_REPLY_TO || 'support@tadween.app',
+      reply_to: process.env.EMAIL_REPLY_TO || 'usetidlly@gmail.com',
     });
     console.log(error ? `FAILED ${s.name}: ${error.message}` : `sent ${s.name}`);
     await new Promise((r) => setTimeout(r, 700));

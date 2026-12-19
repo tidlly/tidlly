@@ -11,7 +11,7 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
-import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tadween/admin.list.dto';
+import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.list.dto';
 
 // "Who invited you?"
 export class ClaimReferralDto {

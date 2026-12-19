@@ -1,7 +1,7 @@
 import {
   Button as TdwButton,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import { FC, useCallback, useState } from 'react';
 import clsx from 'clsx';
 import Loading from '@gitroom/frontend/components/layout/loading';
@@ -10,7 +10,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useLaunchStore } from '@gitroom/frontend/components/new-launch/store';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { useToaster } from '@gitroom/react/toaster/toaster';
-import { AiCreditsBadge } from '@gitroom/frontend/components/tadween/billing/ai.credits';
+import { AiCreditsBadge } from '@gitroom/frontend/components/tidlly/billing/ai.credits';
 const list = [
   'Realistic',
   'Cartoon',
@@ -83,7 +83,7 @@ ${style}
 
   // Tadween: the kit's field, style chips and the smart (Papyrus) action
   return (
-    <TadweenScope className="tdw-modal-form">
+    <TidllyScope className="tdw-modal-form">
       <div className="pz-field">
         <div className="flex items-center justify-between gap-[8px]">
           <label htmlFor="ai-image-prompt" className="pz-label">
@@ -131,7 +131,7 @@ ${style}
           {t('generate', 'Generate')}
         </TdwButton>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 

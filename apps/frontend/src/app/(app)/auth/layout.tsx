@@ -10,12 +10,12 @@ import {
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
 import { LogoHorizontal } from '@gitroom/frontend/components/new-layout/logo';
-import { AuthBrand } from '@gitroom/frontend/components/tadween/auth/auth.brand';
-import { AuthControls } from '@gitroom/frontend/components/tadween/auth/auth.parts';
+import { AuthBrand } from '@gitroom/frontend/components/tidlly/auth/auth.brand';
+import { AuthControls } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 
 // Tadween sign-in / sign-up shell: the form pane (lockup + language/theme
-// controls, then the card) beside the brand pane. Styles: app/tadween/auth.scss.
+// controls, then the card) beside the brand pane. Styles: app/tidlly/auth.scss.
 // Theme and direction are read from the same cookies the app uses and painted on
 // the shell itself, so the first render is already right (no dark/LTR flash);
 // AuthControls keeps <body>/<html> and the shell in sync after that.

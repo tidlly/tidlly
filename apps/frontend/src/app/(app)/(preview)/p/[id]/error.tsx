@@ -2,7 +2,7 @@
 
 import * as Sentry from '@sentry/nextjs';
 import { useEffect } from 'react';
-import { PostPageError } from '@gitroom/frontend/components/tadween/post-page/post.page.states';
+import { PostPageError } from '@gitroom/frontend/components/tidlly/post-page/post.page.states';
 
 export default function PostPreviewError({
   error,

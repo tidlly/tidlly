@@ -13,10 +13,10 @@ import {
   Icon,
   SegmentedControl,
   Spinner,
-  TadweenScope,
+  TidllyScope,
   Tooltip,
-} from '@gitroom/frontend/components/tadween/ui';
-import { CopyField } from '@gitroom/frontend/components/tadween/settings/settings.nav';
+} from '@gitroom/frontend/components/tidlly/ui';
+import { CopyField } from '@gitroom/frontend/components/tidlly/settings/settings.nav';
 
 interface TelegramLink {
   url: string;
@@ -105,9 +105,9 @@ export const TelegramProvider: FC<Web3ProviderInterface> = (props) => {
       clearTimeout(slowTimer.current);
     };
   }, []);
-  // Tadween: the dialog is built from the UI kit (app/tadween/telegram.scss)
+  // Tadween: the dialog is built from the UI kit (app/tidlly/telegram.scss)
   return (
-    <TadweenScope>
+    <TidllyScope>
       <div className="tdw-telegram">
         {!step && isLoading && (
           <div className="tdw-telegram-loading">
@@ -228,6 +228,6 @@ export const TelegramProvider: FC<Web3ProviderInterface> = (props) => {
           </>
         )}
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

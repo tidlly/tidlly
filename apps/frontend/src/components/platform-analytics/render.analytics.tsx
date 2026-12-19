@@ -5,7 +5,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { ChartSocial } from '@gitroom/frontend/components/analytics/chart-social';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { Button } from '@gitroom/react/form/button';
 
 interface AnalyticsDataItem {
@@ -128,7 +128,7 @@ const EmptyState: FC<{ onRefresh: () => void }> = ({ onRefresh }) => {
 
   return (
     <div className="col-span-full tdw-surface">
-      <TadweenEmptyState
+      <TidllyEmptyState
         icon="chart"
         title={t(
           'this_channel_needs_to_be_refreshed',

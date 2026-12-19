@@ -4,7 +4,7 @@ import 'react-tooltip/dist/react-tooltip.css';
 import '@copilotkit/react-ui/styles.css';
 import LayoutContext from '@gitroom/frontend/components/layout/layout.context';
 import { ReactNode } from 'react';
-import { tadweenFont as jakartaSans } from '@gitroom/frontend/app/fonts';
+import { tidllyFont as jakartaSans } from '@gitroom/frontend/app/fonts';
 import clsx from 'clsx';
 import { VariableContextComponent } from '@gitroom/react/helpers/variable.context';
 import { isGenericOauth } from '@gitroom/helpers/utils/is.generic.oauth';

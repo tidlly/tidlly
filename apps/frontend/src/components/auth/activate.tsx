@@ -9,7 +9,7 @@ import {
   AuthNotice,
   AuthSubmit,
   AuthSwitch,
-} from '@gitroom/frontend/components/tadween/auth/auth.parts';
+} from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 

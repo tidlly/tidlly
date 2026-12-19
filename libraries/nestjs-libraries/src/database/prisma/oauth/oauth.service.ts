@@ -10,7 +10,7 @@ import { extractBearerToken } from '@gitroom/nestjs-libraries/chat/oauth-types';
 import { createHash } from 'crypto';
 import { OAuthApp } from '@prisma/client';
 import type { SelfHostedInstance } from '@gitroom/nestjs-libraries/chat/mcp.relay.service';
-import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
 
 const openAiOAuthClientId = () =>

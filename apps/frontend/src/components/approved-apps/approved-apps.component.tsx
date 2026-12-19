@@ -7,7 +7,7 @@ import { Button } from '@gitroom/react/form/button';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import { deleteDialog } from '@gitroom/react/helpers/delete.dialog';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 const useApprovedApps = () => {
   const fetch = useFetch();
@@ -75,7 +75,7 @@ export const ApprovedAppsComponent: FC = () => {
 
       <div className="bg-sixth border-fifth border rounded-[4px] p-[24px]">
         {!apps?.length ? (
-          <TadweenEmptyState
+          <TidllyEmptyState
             size="sm"
             icon="key"
             title={t('no_approved_apps', 'No approved apps yet.')}

@@ -12,9 +12,9 @@ import {
 } from '@gitroom/frontend/components/oauth/self.hosted.component';
 import { McpClientIcon } from '@gitroom/frontend/components/public-api/mcp.client.icons';
 import { mcpClientFromRequest } from '@gitroom/helpers/utils/mcp.client.match';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
-import { useLegalLinks } from '@gitroom/frontend/components/tadween/auth/auth.parts';
-import { useOrganizations } from '@gitroom/frontend/components/tadween/shell/sidebar';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
+import { useLegalLinks } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
+import { useOrganizations } from '@gitroom/frontend/components/tidlly/shell/sidebar';
 import {
   Avatar,
   Button,
@@ -25,14 +25,14 @@ import {
   Select,
   Skeleton,
   Spinner,
-} from '@gitroom/frontend/components/tadween/ui';
+} from '@gitroom/frontend/components/tidlly/ui';
 
 // Consent screen of OAuth / MCP clients (ChatGPT, Claude, Cursor, …).
 // Flow, unchanged from Postiz: GET /oauth/authorize validates the request
 // (client, redirect_uri, PKCE), POST /oauth/authorize approves or denies for
 // the current user and workspace (showorg cookie) and answers with the URL to
 // send the browser to. Signed-out visitors sign in and come back here.
-// Styles: app/tadween/oauth.scss, inside the auth shell (oauth/authorize/layout.tsx).
+// Styles: app/tidlly/oauth.scss, inside the auth shell (oauth/authorize/layout.tsx).
 
 interface AuthorizeInfo {
   app: {

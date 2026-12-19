@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AdminReferralsPage } from '@gitroom/frontend/components/tadween/admin/admin.referrals';
+import { AdminReferralsPage } from '@gitroom/frontend/components/tidlly/admin/admin.referrals';
 
 export const dynamic = 'force-dynamic';
 

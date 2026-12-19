@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Tadween",
+  "name": "Tidlly",
   "version": "1.0.0",
-  "description": "Connect your Skool account to Tadween, so you can schedule and publish posts to your Skool communities from Tadween.",
+  "description": "Connect your Skool account to Tidlly, so you can schedule and publish posts to your Skool communities from Tidlly.",
   "icons": {
     "16": "icon-16.png",
     "32": "icon-32.png",

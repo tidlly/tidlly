@@ -5,7 +5,7 @@
 # for upstream syncs.
 #
 # Every merge into `main` builds the images that changed and tags them `production`; the
-# server pulls that tag and deploys it (var/tidlly/auto-deploy.sh, docs/tadween/deploy.md).
+# server pulls that tag and deploys it (var/tidlly/auto-deploy.sh, docs/tidlly/deploy.md).
 # A run from the Actions tab builds both images and only deploys with "deploy" ticked.
 name: "Build Tidlly images"
 
@@ -230,7 +230,7 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ github.token }}
-      # Public values only (docs/tadween/legal.md); the landing inlines them at build time.
+      # Public values only (docs/tidlly/legal.md); the landing inlines them at build time.
       - name: Build and push the landing site
         env:
           VERSION: ${{ needs.version.outputs.version }}

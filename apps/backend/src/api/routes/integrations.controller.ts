@@ -14,13 +14,13 @@ import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integ
 import {
   PROVIDER_NOT_AVAILABLE,
   ProviderSettingsService,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/provider-settings.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/provider-settings.service';
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
 import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
 import { Organization, User } from '@prisma/client';
 import { IntegrationFunctionDto } from '@gitroom/nestjs-libraries/dtos/integrations/integration.function.dto';
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { ApiTags } from '@nestjs/swagger';
 import { GetUserFromRequest } from '@gitroom/nestjs-libraries/user/user.from.request';
 import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';

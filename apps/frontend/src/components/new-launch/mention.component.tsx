@@ -4,8 +4,8 @@ import { computePosition, flip, shift } from '@floating-ui/dom';
 import { posToDOMRect, ReactRenderer } from '@tiptap/react';
 import {
   setMentionOrigin,
-  TadweenMentionList,
-} from '@gitroom/frontend/components/tadween/editor/mention.list';
+  TidllyMentionList,
+} from '@gitroom/frontend/components/tidlly/editor/mention.list';
 
 // Debounce utility for TipTap
 const debounce = <T extends any[]>(
@@ -89,7 +89,7 @@ export const suggestion = (
 
       return {
         onBeforeStart: (props: any) => {
-          component = new ReactRenderer(TadweenMentionList, {
+          component = new ReactRenderer(TidllyMentionList, {
             props: {
               ...props,
               loading: true,

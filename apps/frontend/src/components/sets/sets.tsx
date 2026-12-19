@@ -15,7 +15,7 @@ import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.m
 import { hasUnsavedPostChanges } from '@gitroom/frontend/components/new-launch/store';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 export const SaveSetModal: FC<{
   postData: any;
@@ -201,7 +201,7 @@ export const Sets: FC = () => {
             </div>
           )}
           {data && !data.length ? (
-            <TadweenEmptyState
+            <TidllyEmptyState
               size="sm"
               icon="layers"
               className="tdw-empty-with-next"

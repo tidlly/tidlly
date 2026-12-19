@@ -8,7 +8,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { useExistingData } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
 import { Check } from '@gitroom/frontend/components/launches/tags.component';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 
 const PlatformBadge: FC<{ integration: Integrations }> = ({ integration }) => {
   return integration.identifier === 'youtube' ? (
@@ -40,7 +40,7 @@ export const IntegrationListRow: FC<{
       className="flex items-center gap-[12px] py-[8px] cursor-pointer select-none"
     >
       <div className="relative">
-        <TadweenAvatarImage
+        <TidllyAvatarImage
           src={integration.picture}
           name={integration.name}
           className="rounded-[8px] w-[40px] h-[40px] min-w-[40px] min-h-[40px]"
@@ -143,7 +143,7 @@ export const PicksSocialsComponent: FC<{
                       : 'border-[#622FF6]'
                   )}
                 >
-                  <TadweenAvatarImage
+                  <TidllyAvatarImage
                     src={integration.picture}
                     name={integration.name}
                     className={clsx(

@@ -17,7 +17,7 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import useCookie from 'react-use-cookie';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 const allowedIntegrations = [
   'facebook',
   'instagram',
@@ -150,7 +150,7 @@ export const PlatformAnalytics = () => {
   if (!sortedIntegrations.length && !isLoading) {
     return (
       <div className="bg-newBgColorInner p-[20px] flex flex-col gap-[15px] transition-all flex-1 justify-center items-center text-center">
-        <TadweenEmptyState
+        <TidllyEmptyState
           icon="chart"
           title={t('can_t_show_analytics_yet', "Can't show analytics yet")}
           body={

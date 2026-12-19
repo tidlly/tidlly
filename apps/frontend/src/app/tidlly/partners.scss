@@ -1,0 +1,96 @@
+// Tadween partners program: the payout settings form (the drawer opened from
+// Invite & earn → Settings, referral/payout.preference.card.tsx) and the few
+// extras of the Growth pages of the admin console
+// (components/tidlly/admin/admin.partners|referrals|payouts.tsx). Invite &
+// earn itself is styled in referral.scss. Scoped to `.tdw-ui`; colours,
+// radii and shadows come only from the tokens (the kit's aliases), so light
+// and dark follow the theme. Logical properties keep RTL right.
+
+$partners-phone: '(max-width: 640px)';
+
+.tdw-ui {
+  // Numbers, amounts and dates read left to right in Arabic too
+  .tdw-partners-num {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Tables that may be wider than a phone
+  .tdw-partners-scroll {
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tdw-partners-link {
+    color: var(--tdw-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--tdw-primary-strong);
+    }
+  }
+
+  // ── Admin: commission row in the partner drawer ─────────────────────────
+  .tdw-partners-admin-commission {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+
+    > .pz-btn {
+      margin-top: 24px;
+    }
+
+    @media #{$partners-phone} {
+      grid-template-columns: minmax(0, 1fr);
+
+      > .pz-btn {
+        margin-top: 0;
+        justify-self: start;
+      }
+    }
+  }
+}
+
+// ── Payout settings form (inside the drawer, portalled out of the page) ─────
+.tdw-ui {
+  .tdw-partners-form {
+    display: grid;
+    gap: 16px;
+  }
+
+  // the form's fields; disabled (read-only) when the user can't change payouts
+  .tdw-partners-fieldset {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    &:disabled {
+      opacity: 0.7;
+    }
+  }
+
+  .tdw-partners-cash {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    background: var(--muted);
+  }
+
+  .tdw-partners-cash-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+
+    @media #{$partners-phone} {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

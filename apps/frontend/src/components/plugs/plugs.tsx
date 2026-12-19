@@ -16,7 +16,7 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import useCookie from 'react-use-cookie';
 import { SVGLine } from '@gitroom/frontend/components/launches/launches.component';
 import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
 export const Plugs = () => {
   const fetch = useFetch();
@@ -97,7 +97,7 @@ export const Plugs = () => {
   if (!sortedIntegrations.length && !isLoading) {
     return (
       <div className="bg-newBgColorInner p-[20px] flex flex-1 flex-col gap-[15px] transition-all items-center justify-center">
-        <TadweenEmptyState
+        <TidllyEmptyState
           icon="plug"
           title={t(
             'there_are_not_plugs_matching_your_channels',

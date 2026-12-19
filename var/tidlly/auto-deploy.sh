@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tidlly production auto-deploy. tidlly-auto-deploy.timer runs it every
 # 3 minutes on the server (installed at /opt/tidlly/auto-deploy.sh; see
-# docs/tadween/deploy.md).
+# docs/tidlly/deploy.md).
 #
 # "Build Tidlly images" tags the app and landing images `production` on
 # every merge into main. For each of the two services this pulls that tag

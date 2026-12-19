@@ -17,8 +17,8 @@ import {
   PreviewComment,
   usePreviewComments,
 } from '@gitroom/frontend/components/preview/preview.comments.context';
-import { Avatar, EmptyState } from '@gitroom/frontend/components/tadween/ui';
-import { RelativeTime } from '@gitroom/frontend/components/tadween/post-page/post.time';
+import { Avatar, EmptyState } from '@gitroom/frontend/components/tidlly/ui';
+import { RelativeTime } from '@gitroom/frontend/components/tidlly/post-page/post.time';
 
 const REVIEWER_NAME_KEY = 'preview-reviewer-name';
 

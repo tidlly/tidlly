@@ -9,8 +9,8 @@ import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import {
   PlansService,
   UNLIMITED,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/plans.service';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import {
   AiCreditAction,
   aiCreditCost,

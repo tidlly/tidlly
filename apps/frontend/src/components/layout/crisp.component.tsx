@@ -15,11 +15,11 @@ import { useTranslation } from 'react-i18next';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
-import { usePhoneLayout } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
+import { usePhoneLayout } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 import {
   hasOpenOverlay,
   useHasOpenOverlay,
-} from '@gitroom/frontend/components/tadween/ui/overlays';
+} from '@gitroom/frontend/components/tidlly/ui/overlays';
 
 // Set while the chat was opened on request (the account menu), until it is
 // closed: the chat then stays, even if a sheet below it closes, or on phones

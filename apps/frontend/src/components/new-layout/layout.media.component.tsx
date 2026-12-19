@@ -1,6 +1,6 @@
 'use client';
 
-import { MediaLibrary } from '@gitroom/frontend/components/tadween/media/media.library';
+import { MediaLibrary } from '@gitroom/frontend/components/tidlly/media/media.library';
 
 export const MediaLayoutComponent = () => {
   return (

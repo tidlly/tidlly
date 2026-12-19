@@ -6,7 +6,8 @@ import { NodeMailerProvider } from '@gitroom/nestjs-libraries/emails/node.mailer
 import { SesProvider } from '@gitroom/nestjs-libraries/emails/ses.provider';
 import { TemporalService } from 'nestjs-temporal-core';
 import { timer } from '@gitroom/helpers/utils/timer';
-import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tadween/platform-settings.service';
+import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/platform-settings.service';
+import { tidllyEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { randomUUID } from 'crypto';
 import { WorkflowExecutionAlreadyStartedError } from '@temporalio/client';
 import { UsersRepository } from '@gitroom/nestjs-libraries/database/prisma/users/users.repository';
@@ -120,13 +121,13 @@ export class EmailService {
   }
 
   // Where internal messages go and what the footer offers for questions:
-  // TADWEEN_SUPPORT_EMAIL, else the support email from Admin → Branding
+  // TIDLLY_SUPPORT_EMAIL, else the support email from Admin → Branding
   async supportEmail() {
     const branding = await this._platformSettings
       .getSavedBranding()
       .catch(() => ({} as { supportEmail?: string }));
     return (
-      process.env.TADWEEN_SUPPORT_EMAIL ||
+      tidllyEnv('SUPPORT_EMAIL') ||
       branding.supportEmail ||
       process.env.EMAIL_REPLY_TO ||
       ''

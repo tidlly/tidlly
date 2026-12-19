@@ -1,20 +1,20 @@
 'use client';
 
 import React, { ReactNode, useCallback, useEffect, useRef } from 'react';
-import { tadweenFont as jakartaSans } from '@gitroom/frontend/app/fonts';
+import { tidllyFont as jakartaSans } from '@gitroom/frontend/app/fonts';
 import {
   SidebarGlide,
   SidebarHeader,
   useOrganizations,
   useSidebarCollapsed,
-} from '@gitroom/frontend/components/tadween/shell/sidebar';
-import { AccountMenu } from '@gitroom/frontend/components/tadween/shell/account.menu';
-import { MobileDock } from '@gitroom/frontend/components/tadween/shell/dock';
-import { usePhoneLayout } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
+} from '@gitroom/frontend/components/tidlly/shell/sidebar';
+import { AccountMenu } from '@gitroom/frontend/components/tidlly/shell/account.menu';
+import { MobileDock } from '@gitroom/frontend/components/tidlly/shell/dock';
+import { usePhoneLayout } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 import {
   SidebarChannels,
   SidebarCreatePost,
-} from '@gitroom/frontend/components/tadween/shell/sidebar.channels';
+} from '@gitroom/frontend/components/tidlly/shell/sidebar.channels';
 
 import clsx from 'clsx';
 import {
@@ -35,7 +35,7 @@ import { NewSubscription } from '@gitroom/frontend/components/layout/new.subscri
 import { Support } from '@gitroom/frontend/components/layout/support';
 import { ContinueProvider } from '@gitroom/frontend/components/layout/continue.provider';
 import { ContextWrapper } from '@gitroom/frontend/components/layout/user.context';
-import { AiProvider } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiProvider } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Impersonate } from '@gitroom/frontend/components/layout/impersonate';
 import { AnnouncementBanner } from '@gitroom/frontend/components/layout/announcement.banner';
@@ -43,26 +43,26 @@ import {
   isBareTopBar,
   Title,
 } from '@gitroom/frontend/components/layout/title';
-import { TrialBanner } from '@gitroom/frontend/components/tadween/billing/trial.banner';
-import { OfflineBanner } from '@gitroom/frontend/components/tadween/shell/offline.banner';
-import { PaywallModal } from '@gitroom/frontend/components/tadween/billing/paywall.modal';
+import { TrialBanner } from '@gitroom/frontend/components/tidlly/billing/trial.banner';
+import { OfflineBanner } from '@gitroom/frontend/components/tidlly/shell/offline.banner';
+import { PaywallModal } from '@gitroom/frontend/components/tidlly/billing/paywall.modal';
 import { TopMenu } from '@gitroom/frontend/components/layout/top.menu';
 import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
 import { StreakComponent } from '@gitroom/frontend/components/layout/streak.component';
-import { UpgradeButton } from '@gitroom/frontend/components/tadween/billing/upgrade.link';
-import { InviteEarnButton } from '@gitroom/frontend/components/tadween/referral/invite.earn.button';
+import { UpgradeButton } from '@gitroom/frontend/components/tidlly/billing/upgrade.link';
+import { InviteEarnButton } from '@gitroom/frontend/components/tidlly/referral/invite.earn.button';
 import { PreConditionComponent } from '@gitroom/frontend/components/layout/pre-condition.component';
 import {
   FirstBillingComponent,
   useFirstBilling,
 } from '@gitroom/frontend/components/billing/first.billing.component';
 import { Onboarding } from '@gitroom/frontend/components/onboarding/onboarding';
-import { BootScreen } from '@gitroom/frontend/components/tadween/shell/boot.screen';
-import { WaitlistScreen } from '@gitroom/frontend/components/tadween/shell/waitlist.screen';
+import { BootScreen } from '@gitroom/frontend/components/tidlly/shell/boot.screen';
+import { WaitlistScreen } from '@gitroom/frontend/components/tidlly/shell/waitlist.screen';
 import { TrialTracker } from '@gitroom/frontend/components/layout/gtm.component';
 import { setSentryUser } from '@gitroom/react/sentry/initialize.sentry.client';
 import { setPostHogUser } from '@gitroom/react/helpers/posthog';
-import { useFeatureRouteGuard } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useFeatureRouteGuard } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 
 
 export const LayoutComponent = ({ children }: { children: ReactNode }) => {
@@ -71,7 +71,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
 
   const { backendUrl, billingEnabled, isGeneral } = useVariables();
 
-  // The Sentry feedback button lives in the account menu (tadween/shell/account.menu.tsx)
+  // The Sentry feedback button lives in the account menu (tidlly/shell/account.menu.tsx)
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const sidebar = useSidebarCollapsed();

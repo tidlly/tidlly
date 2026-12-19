@@ -28,7 +28,7 @@ import {
   imageCreditAction,
 } from '@gitroom/nestjs-libraries/openai/ai.config';
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { adTrackingAllowed } from '@gitroom/nestjs-libraries/track/track.cookies';
 import {

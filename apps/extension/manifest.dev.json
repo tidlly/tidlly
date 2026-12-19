@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Tadween (dev)",
+  "name": "Tidlly (dev)",
   "version": "1.0.0",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3frkQY7iF1N7kj/z5eVk56KMoKLljOfeDMpBjkfydh2iaqJtUG+tCDRRUoaROgIKSdRtTFrpQGIjvSFuKva+AzISIDHBtOv3rOaTH6Fik5OnEbp8Yz5lezAngrxP+KZZ5eS+taWEUBJ+Uj7ns5Cg+vFfJtGfUDzPsRhNqnCXquFS0JGhWy0Wnq78FJL4kmzc4dElmXrI4Y7FHMtDQ8cqKo+S6YtmRXxrEnka0mErxiF4lVAcsX+MBeRR235kki0Nbc55MCxDGdyV1DsMaAgU5uVxg+oztvrYCLBFhXr4m7wm/6+L/6Lnw80iU5Kd1lDyriebXw6vaXSoqeN9AUYplQIDAQAB",
-  "description": "Connect your Skool account to Tadween, so you can schedule and publish posts to your Skool communities from Tadween.",
+  "description": "Connect your Skool account to Tidlly, so you can schedule and publish posts to your Skool communities from Tidlly.",
   "icons": {
     "16": "icon-16.png",
     "32": "icon-32.png",

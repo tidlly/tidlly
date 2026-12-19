@@ -36,8 +36,8 @@ import copy from 'copy-to-clipboard';
 import {
   Button as TdwButton,
   Input as TdwInput,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 
 const RenameChannelModal: FC<{
   name: string;
@@ -58,7 +58,7 @@ const RenameChannelModal: FC<{
     close();
   }, [channelName, id]);
   return (
-    <TadweenScope>
+    <TidllyScope>
       <form
         className="tdw-modal-form"
         onSubmit={(e) => {
@@ -82,7 +82,7 @@ const RenameChannelModal: FC<{
           </TdwButton>
         </div>
       </form>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 
@@ -484,7 +484,7 @@ export const Menu: FC<{
         <div ref={showRef} />
       </div>
       {show && (
-        // phones: the menu is a sheet over this scrim (app/tadween/modals.scss)
+        // phones: the menu is a sheet over this scrim (app/tidlly/modals.scss)
         <div
           className="tdw-chmenu-scrim"
           aria-hidden="true"
@@ -501,7 +501,7 @@ export const Menu: FC<{
           onKeyDown={menuKeys}
           role="menu"
           style={{ left: show.x, top: show.y }}
-          // Tadween: styles in app/tadween/modals.scss (a bottom sheet on phones)
+          // Tadween: styles in app/tidlly/modals.scss (a bottom sheet on phones)
           className="tdw-chmenu fixed text-nowrap"
         >
           {canDisable && !findIntegration?.refreshNeeded && (

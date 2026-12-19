@@ -25,8 +25,8 @@ import {
   IconButton,
   Input,
   Skeleton,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 
 const SWR_OPTIONS = {
   refreshWhenHidden: false,
@@ -313,7 +313,7 @@ export function withContinueProvider<TItem, TSelection>(
     const showList = !loading && !failed && !!filteredData.length;
 
     return (
-      <TadweenScope>
+      <TidllyScope>
         <div
           ref={rootRef}
           tabIndex={onClose ? -1 : undefined}
@@ -537,7 +537,7 @@ export function withContinueProvider<TItem, TSelection>(
             ) : null}
           </form>
         </div>
-      </TadweenScope>
+      </TidllyScope>
     );
   };
 }

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AdminAccessPage } from '@gitroom/frontend/components/tadween/admin/admin.access';
+import { AdminAccessPage } from '@gitroom/frontend/components/tidlly/admin/admin.access';
 
 export const dynamic = 'force-dynamic';
 

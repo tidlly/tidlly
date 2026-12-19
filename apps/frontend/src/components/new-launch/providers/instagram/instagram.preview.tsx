@@ -6,7 +6,7 @@ import { hasExtension } from '@gitroom/helpers/utils/has.extension';
 import { FC, useLayoutEffect, useRef, useState } from 'react';
 import clsx from 'clsx';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 
 const escape = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -131,7 +131,7 @@ export const InstagramPreview: FC<{
     // direction
     <div className="lbox flex flex-col w-full bg-bgInstagram text-textInstagram rounded-[12px] overflow-hidden pb-[12px] text-[14px] leading-[18px] [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]">
       <div className="flex items-center gap-[10px] h-[54px] px-[12px]">
-        <TadweenAvatarImage
+        <TidllyAvatarImage
           src={integration?.picture}
           name={username}
           className="w-[32px] h-[32px] rounded-full object-cover flex-none"

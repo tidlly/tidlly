@@ -9,18 +9,18 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
-import { TopbarPopover } from '@gitroom/frontend/components/tadween/shell/topbar.popover';
+import { TopbarPopover } from '@gitroom/frontend/components/tidlly/shell/topbar.popover';
 import {
-  TadweenSheet,
+  TidllySheet,
   usePhoneLayout,
-} from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
+} from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 
 // Tadween: the flame opens the workspace's posting days (a popover, a sheet on
 // phones): the current streak, the best one in the last 12 months, and the
 // last five weeks with the days something was published. The streak itself is
 // the streak workflow's (orchestrator streak.workflow.ts): it starts with a
 // publish and ends after 24 hours without one, so a run of publishes less
-// than a day apart is one streak. Styles: app/tadween/consistency.scss.
+// than a day apart is one streak. Styles: app/tidlly/consistency.scss.
 
 dayjs.extend(isoWeek);
 
@@ -189,9 +189,9 @@ export const StreakComponent: FC = () => {
         <span className="tdw-streak-count">{streakDays}</span>
       </button>
       {phone ? (
-        <TadweenSheet open={open} onClose={close} title={title}>
+        <TidllySheet open={open} onClose={close} title={title}>
           {body}
-        </TadweenSheet>
+        </TidllySheet>
       ) : (
         <TopbarPopover
           open={open}

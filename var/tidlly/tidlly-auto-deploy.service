@@ -1,4 +1,4 @@
-# Installed at /etc/systemd/system/tidlly-auto-deploy.service (docs/tadween/deploy.md)
+# Installed at /etc/systemd/system/tidlly-auto-deploy.service (docs/tidlly/deploy.md)
 [Unit]
 Description=Tidlly auto-deploy: deploy new production images from GHCR
 Wants=network-online.target

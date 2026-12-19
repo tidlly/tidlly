@@ -15,8 +15,8 @@ import {
   AuthNotice,
   AuthSubmit,
   AuthSwitch,
-} from '@gitroom/frontend/components/tadween/auth/auth.parts';
-import { useInstanceSettings } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+} from '@gitroom/frontend/components/tidlly/auth/auth.parts';
+import { useInstanceSettings } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 type Inputs = {
   email: string;
   password: string;

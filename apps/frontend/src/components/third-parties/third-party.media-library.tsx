@@ -4,7 +4,7 @@ import React, { FC, useCallback, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import useSWR from 'swr';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import clsx from 'clsx';
@@ -102,7 +102,7 @@ const ThirdPartyMediaLibraryBrowser: FC<{
             </div>
           )}
           {!isLoading && (!data?.results || !data.results.length) && (
-            <TadweenEmptyState
+            <TidllyEmptyState
               size="sm"
               icon="media"
               title={t('no_media_found', 'No media found')}

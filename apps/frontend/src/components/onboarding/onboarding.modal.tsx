@@ -36,16 +36,16 @@ import {
   mcpConnectorUrls,
 } from '@gitroom/frontend/components/public-api/public.component';
 import { McpClientIcon } from '@gitroom/frontend/components/public-api/mcp.client.icons';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
-import { useOrganizations } from '@gitroom/frontend/components/tadween/shell/sidebar';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
+import { useOrganizations } from '@gitroom/frontend/components/tidlly/shell/sidebar';
 import {
   Button,
   cx,
   IconButton,
   Input,
   Spinner,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 
 // A YouTube or Vimeo page link as its embeddable player; null if unknown
 export const embedUrl = (url: string) => {
@@ -156,7 +156,7 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
   const current = steps.findIndex((s) => s.key === step) + 1;
 
   return (
-    <TadweenScope
+    <TidllyScope
       className={cx('tdw-obm', i18n.resolvedLanguage === 'ar' && 'is-ar')}
     >
       <style>{`#support-discord {display: none}`}</style>
@@ -222,7 +222,7 @@ export const OnboardingModal: FC<OnboardingModalProps> = ({ onClose }) => {
           )}
         </div>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 
@@ -278,7 +278,7 @@ const BUSINESS_ROLES: string[] = ['agency', 'company_team'];
 
 // Tadween: "About you", three tap-to-pick questions on one screen. Continue
 // saves them once; Skip saves nothing. Exported for any other screen that
-// asks them (it only needs a TadweenScope around it). Sign-up no longer asks
+// asks them (it only needs a TidllyScope around it). Sign-up no longer asks
 // for a workspace name, so an owner or admin can rename the workspace here
 // (prefilled with the name it got at sign-up); Skip keeps that name.
 export const OnboardingQuestions: FC<{

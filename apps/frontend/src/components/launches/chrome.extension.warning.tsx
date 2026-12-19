@@ -4,19 +4,19 @@ import { FC, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { NetworkIcon } from '@gitroom/frontend/components/new-launch/providers/continue-provider/with-continue-provider';
 import {
   Button,
   Checkbox,
   Icon,
   IconButton,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 
 // Tadween: the risks of connecting through the browser extension, in the
 // app modal (a bottom sheet on phones). The modal's own title row is hidden,
-// the notice draws its header (app/tadween/extension.scss)
+// the notice draws its header (app/tidlly/extension.scss)
 export const ChromeExtensionWarning: FC<{
   identifier: string;
   name: string;
@@ -75,7 +75,7 @@ export const ChromeExtensionWarning: FC<{
   ];
 
   return (
-    <TadweenScope>
+    <TidllyScope>
       <div
         ref={rootRef}
         tabIndex={-1}
@@ -170,6 +170,6 @@ export const ChromeExtensionWarning: FC<{
           </Button>
         </footer>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

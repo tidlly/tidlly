@@ -22,7 +22,7 @@ import { Integration } from '@prisma/client';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 export const MediaPortal: FC<{
   media: { path: string; id: string }[];
@@ -263,7 +263,7 @@ const Threads: FC = () => {
           </Link>
         </div>
         {data?.threads && !data.threads.length ? (
-          <TadweenEmptyState
+          <TidllyEmptyState
             size="sm"
             icon="comment"
             className="mobile:hidden"

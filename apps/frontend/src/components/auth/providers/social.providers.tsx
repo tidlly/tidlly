@@ -9,8 +9,8 @@ import { FarcasterProvider } from '@gitroom/frontend/components/auth/providers/f
 import {
   AuthDivider,
   AuthProviders,
-} from '@gitroom/frontend/components/tadween/auth/auth.parts';
-import { useLoginProviders } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+} from '@gitroom/frontend/components/tidlly/auth/auth.parts';
+import { useLoginProviders } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 
 // The social sign-in buttons above the email form, shared by sign-in and
 // sign-up. The generic OIDC button shows when POSTIZ_GENERIC_OAUTH is on and,

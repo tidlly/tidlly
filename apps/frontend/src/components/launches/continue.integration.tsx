@@ -13,8 +13,8 @@ import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import {
   EmptyState,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import { capturePostHog } from '@gitroom/react/helpers/posthog';
 
 // Providers connected through the browser extension hand their cookies over in
@@ -48,14 +48,14 @@ interface SuccessState {
 }
 
 // Tadween: connecting, connected or failed, on the continue step's page card
-// (app/tadween/continue.scss) with the kit's empty-state layout
+// (app/tidlly/continue.scss) with the kit's empty-state layout
 const ConnectState: FC<{
   icon: string;
   tone: 'success' | 'error' | 'busy';
   title: ReactNode;
   body: ReactNode;
 }> = ({ icon, tone, title, body }) => (
-  <TadweenScope className="tdw-continue-page">
+  <TidllyScope className="tdw-continue-page">
     <div
       className={`tdw-continue-card tdw-continue-state is-${tone}`}
       role={tone === 'error' ? 'alert' : 'status'}
@@ -63,7 +63,7 @@ const ConnectState: FC<{
     >
       <EmptyState icon={icon} title={title} body={body} />
     </div>
-  </TadweenScope>
+  </TidllyScope>
 );
 
 export const ContinueIntegration: FC<{
@@ -363,7 +363,7 @@ export const ContinueIntegration: FC<{
   }
 
   // Show the two-step selection UI (Tadween: the same step as the app's
-  // continue dialog, on a page card; styles in app/tadween/continue.scss)
+  // continue dialog, on a page card; styles in app/tidlly/continue.scss)
   if (twoStepState && Provider) {
     return (
       <div className="tdw-continue-page">

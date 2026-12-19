@@ -59,15 +59,15 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import copy from 'copy-to-clipboard';
 import { stripHtmlValidation } from '@gitroom/helpers/utils/strip.html.validation';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
-import { ChipMoreMenu } from '@gitroom/frontend/components/tadween/workspace/chip.more.menu';
+import { ChipMoreMenu } from '@gitroom/frontend/components/tidlly/workspace/chip.more.menu';
 import {
   Button as TdwButton,
   Icon,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
-import { ChipPreview } from '@gitroom/frontend/components/tadween/workspace/chip.preview';
-import { TadweenAvatarImage } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
-import { dustAway } from '@gitroom/frontend/components/tadween/ui/dust';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
+import { ChipPreview } from '@gitroom/frontend/components/tidlly/workspace/chip.preview';
+import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
+import { dustAway } from '@gitroom/frontend/components/tidlly/ui/dust';
 
 // Extend dayjs with necessary plugins
 extend(isSameOrAfter);
@@ -778,7 +778,7 @@ export const CalendarColumn: FC<{
             modal.openModal({
               title: t('what_do_you_want_to_do', 'What do you want to do?'),
               children: (
-                <TadweenScope className="tdw-modal-form">
+                <TidllyScope className="tdw-modal-form">
                   <p className="tdw-modal-lead">
                     {t(
                       'post_already_published_republish_warning',
@@ -815,7 +815,7 @@ export const CalendarColumn: FC<{
                       {t('reschedule_post', 'Reschedule the post')}
                     </TdwButton>
                   </div>
-                </TadweenScope>
+                </TidllyScope>
               ),
               onClose: () => resolve('cancel'),
             });
@@ -1052,7 +1052,7 @@ export const CalendarColumn: FC<{
                           'relative w-[34px] h-[34px] rounded-[8px] flex justify-center items-center filter transition-all duration-500'
                         )}
                       >
-                        <TadweenAvatarImage
+                        <TidllyAvatarImage
                           src={selectedIntegrations.picture}
                           name={selectedIntegrations.name}
                           className="rounded-[8px] w-[32px] h-[32px]"
@@ -1241,7 +1241,7 @@ const CalendarItem: FC<{
       )}
       <div onClick={editPost} className="tdw-chip-body">
         <div className="tdw-chip-avatar">
-          <TadweenAvatarImage
+          <TidllyAvatarImage
             src={post.integration.picture}
             name={post.integration.name}
           />
@@ -1326,7 +1326,7 @@ const DebugJsonModal: FC<{ post: any }> = ({ post }) => {
   }, [fetch, post, toaster, t, closeCurrent]);
 
   return (
-    <TadweenScope className="tdw-modal-form">
+    <TidllyScope className="tdw-modal-form">
       <p className="tdw-modal-lead">
         {t('debug_choose_copy', 'Choose what you want to copy')}
       </p>
@@ -1359,7 +1359,7 @@ const DebugJsonModal: FC<{ post: any }> = ({ post }) => {
           </button>
         </li>
       </ul>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 const CopyDebug = () => {
@@ -1489,7 +1489,7 @@ export const SetSelectionModal: FC<{
 
   // Tadween: each set is an option row; "without a set" is the quiet way out
   return (
-    <TadweenScope className="tdw-modal-form">
+    <TidllyScope className="tdw-modal-form">
       <p className="tdw-modal-lead">
         {t('choose_set_or_continue', 'Choose a set or continue without one')}
       </p>
@@ -1528,6 +1528,6 @@ export const SetSelectionModal: FC<{
           {t('continue_without_set', 'Continue without set')}
         </TdwButton>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

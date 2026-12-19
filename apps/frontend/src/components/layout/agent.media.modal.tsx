@@ -5,7 +5,7 @@ import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { Button } from '@gitroom/react/form/button';
-import { useBrandLinks } from '@gitroom/frontend/components/tadween/instance/instance.settings';
+import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 
 export const AgentMediaModal: FC = () => {
   const fetch = useFetch();

@@ -27,8 +27,8 @@ import { getSsrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/s
 import {
   PROVIDER_NOT_AVAILABLE,
   ProviderSettingsService,
-} from '@gitroom/nestjs-libraries/database/prisma/tadween/provider-settings.service';
-import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tadween/access.service';
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/provider-settings.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 
 @ApiTags('Integrations')
 @Controller('/integrations')

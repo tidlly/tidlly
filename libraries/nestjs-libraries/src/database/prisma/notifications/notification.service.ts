@@ -603,7 +603,7 @@ export class NotificationService {
     return this._emailService.sendTemplate(to, template, data, options);
   }
 
-  // Tadween: internal messages for the team, to TADWEEN_SUPPORT_EMAIL (else
+  // Tadween: internal messages for the team, to TIDLLY_SUPPORT_EMAIL (else
   // the support email from Admin → Branding), in the instance's language
   async sendSupportTemplate<T extends EmailTemplate>(
     template: T,

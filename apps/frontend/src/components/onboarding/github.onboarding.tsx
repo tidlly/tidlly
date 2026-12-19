@@ -4,8 +4,8 @@ import useSWR from 'swr';
 import { GithubComponent } from '@gitroom/frontend/components/settings/github.component';
 import {
   Skeleton,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 export const GithubOnboarding: FC = () => {
   const fetch = useFetch();
   const load = useCallback(async (path: string) => {
@@ -31,10 +31,10 @@ export const GithubOnboarding: FC = () => {
   if (!loadAll) {
     // Tadween: a skeleton instead of an empty gap while settings load
     return isLoadingSettings ? (
-      <TadweenScope className="grid gap-[8px]">
+      <TidllyScope className="grid gap-[8px]">
         <Skeleton height={44} radius={10} />
         <Skeleton height={44} radius={10} />
-      </TadweenScope>
+      </TidllyScope>
     ) : null;
   }
   return (

@@ -10,7 +10,7 @@ import {
 import { Toaster } from '@gitroom/react/toaster/toaster';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
-import { AiProvider } from '@gitroom/frontend/components/tadween/instance/ai.guard';
+import { AiProvider } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import { ToolTip } from '@gitroom/frontend/components/layout/top.tip';
 // `signedIn` false (a visitor of a shared post, no auth cookie): no account to
 // load and no assistant, so the page asks nothing that answers 401

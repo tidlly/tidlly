@@ -21,7 +21,7 @@ import useSWR from 'swr';
 import { InternalChannels } from '@gitroom/frontend/components/launches/internal.channels';
 import { createPortal } from 'react-dom';
 import clsx from 'clsx';
-import { TadweenChannelAvatar } from '@gitroom/frontend/components/tadween/editor/channel.avatar';
+import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 
 class Empty {
   @IsOptional()
@@ -340,7 +340,7 @@ export const withProvider = function <T extends object>(params: {
                   )}
                   {isGlobal && (
                     <div className="tdw-pem-settings-who">
-                      <TadweenChannelAvatar
+                      <TidllyChannelAvatar
                         integration={selectedIntegration.integration}
                         size={28}
                       />

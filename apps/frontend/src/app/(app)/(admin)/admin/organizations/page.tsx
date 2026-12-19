@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { AdminOrganizationsPage } from '@gitroom/frontend/components/tadween/admin/admin.organizations';
+import { AdminOrganizationsPage } from '@gitroom/frontend/components/tidlly/admin/admin.organizations';
 
 export const dynamic = 'force-dynamic';
 

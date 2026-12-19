@@ -147,7 +147,7 @@ export interface ChannelCopy {
   features: { title: string; body: string }[];
   faq: Faq[];
   /** The sample post typed into the composer for this network's screenshot (see
-      docs/tadween/demo-data.md); only networks with a screenshot have one. */
+      docs/tidlly/demo-data.md); only networks with a screenshot have one. */
   sample?: string;
 }
 
@@ -539,9 +539,9 @@ export interface CompareDict {
     pricingHead: [string, string, string];
     /** A tidlly price cell with a founder price: "{price}" on "{plan}" ("{regular}" and "{cap}"
         are also filled in, though the regular price isn't shown for now). */
-    tadweenCell: string;
+    tidllyCell: string;
     /** A tidlly price cell when no founder price applies. */
-    tadweenCellRegular: string;
+    tidllyCellRegular: string;
     /** tidlly's free plan, filled in for "{ourFree}" and "{ourFreeAnswer}" in a comparison:
         with the free plan on ("{n}" is its channels, "{posts}" its posts a month), or without one. */
     freeYes: string;

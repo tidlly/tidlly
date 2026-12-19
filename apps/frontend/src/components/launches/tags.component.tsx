@@ -7,13 +7,13 @@ import useSWR from 'swr';
 import {
   Button as TdwButton,
   Input as TdwInput,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import { ColorPicker } from '@gitroom/react/form/color.picker';
 import { uniqBy } from 'lodash';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useClickOutside } from '@mantine/hooks';
-import { usePopupEscape } from '@gitroom/frontend/components/tadween/ui/overlays';
+import { usePopupEscape } from '@gitroom/frontend/components/tidlly/ui/overlays';
 import clsx from 'clsx';
 import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import {
@@ -602,7 +602,7 @@ const ConfirmDeleteModal: FC<{
 
   // Tadween: the confirm's look (layout/new-modal.tsx DecisionModal)
   return (
-    <TadweenScope className="tdw-confirm">
+    <TidllyScope className="tdw-confirm">
       <p className="tdw-confirm-desc">
         {t(
           'confirm_delete_tag',
@@ -631,7 +631,7 @@ const ConfirmDeleteModal: FC<{
           {t('delete', 'Delete')}
         </TdwButton>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 
@@ -660,7 +660,7 @@ const ShowModal: FC<{
     close();
   }, [tagName, color, id]);
   return (
-    <TadweenScope>
+    <TidllyScope>
       <form
         className="tdw-modal-form"
         onSubmit={(e) => {
@@ -692,6 +692,6 @@ const ShowModal: FC<{
           </TdwButton>
         </div>
       </form>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

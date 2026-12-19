@@ -1,4 +1,4 @@
-import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import {
   AnalyticsData,
   ClientInformation,

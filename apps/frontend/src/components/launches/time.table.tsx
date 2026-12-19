@@ -19,9 +19,9 @@ import {
   Icon,
   IconButton,
   Select,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -140,7 +140,7 @@ export const TimeTable: FC<{
 
   // Tadween: the kit's selects, rows and actions
   return (
-    <TadweenScope className="tdw-modal-form tdw-slots">
+    <TidllyScope className="tdw-modal-form tdw-slots">
       <p className="tdw-modal-lead">
         {t(
           'tdw_time_slots_lead',
@@ -170,7 +170,7 @@ export const TimeTable: FC<{
           {t('scheduled_times', 'Scheduled Times')} · {times.length}
         </div>
         {times.length === 0 ? (
-          <TadweenEmptyState
+          <TidllyEmptyState
             size="sm"
             icon="clock"
             className="border border-dashed border-newTableBorder rounded-[12px]"
@@ -207,6 +207,6 @@ export const TimeTable: FC<{
           {t('save_changes', 'Save Changes')}
         </TdwButton>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };

@@ -29,10 +29,10 @@ import { useModals } from '@gitroom/frontend/components/layout/new-modal';
 import {
   Button as TdwButton,
   Input as TdwInput,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
-import { TadweenEmptyState } from '@gitroom/frontend/components/tadween/empty.state';
-import { CalendarWorkspace } from '@gitroom/frontend/components/tadween/workspace/workspace';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
+import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
+import { CalendarWorkspace } from '@gitroom/frontend/components/tidlly/workspace/workspace';
 import { useSWRConfig } from 'swr';
 
 export const SVGLine = () => {
@@ -144,7 +144,7 @@ const EditGroupNameModal: FC<{
     close();
   }, [groupName, id]);
   return (
-    <TadweenScope>
+    <TidllyScope>
       <form
         className="tdw-modal-form"
         onSubmit={(e) => {
@@ -168,7 +168,7 @@ const EditGroupNameModal: FC<{
           </TdwButton>
         </div>
       </form>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 
@@ -667,7 +667,7 @@ export const LaunchesComponent = () => {
               <div className="gap-[32px] flex flex-col select-none flex-1">
                 {sortedIntegrations.length === 0 && (
                   <div className="flex-1 max-h-[500px] justify-center items-center flex">
-                    <TadweenEmptyState
+                    <TidllyEmptyState
                       size="sm"
                       icon="channels"
                       title={t('no_channels', 'No channels yet')}

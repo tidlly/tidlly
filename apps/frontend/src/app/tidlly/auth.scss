@@ -1,0 +1,635 @@
+// Tadween sign-in / sign-up. Loaded from global.scss.
+//
+//   · Shell: app/(app)/auth/layout.tsx — form pane (lockup, language/theme
+//     controls, card) beside the brand pane; one column on phones, where the form
+//     comes first and the brand pane is a tagline band below it.
+//   · Parts: components/tidlly/auth/auth.parts.tsx (heading, provider button,
+//     divider, field, submit, notice, legal line, controls).
+//   · Brand: components/tidlly/auth/auth.brand.tsx (example posts per network,
+//     drifting in two columns, bilingual tagline).
+// Everything sits inside `.tdw-auth.tdw-ui`, so the kit's Field / pz-btn rules
+// apply underneath. Tokens come from ../tidlly.scss. Motion uses the spring
+// tokens; tidlly.scss already flattens it under prefers-reduced-motion.
+
+$wide: '(min-width: 1024px)';
+$narrow: '(max-width: 1023.98px)';
+
+@keyframes tdw-auth-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes tdw-auth-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+@keyframes tdw-auth-sweep-rtl {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-250%); }
+}
+@keyframes tdw-auth-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes tdw-pw-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+body {
+  .tdw-auth {
+    --tdw-auth-field-border: color-mix(in oklab, var(--tdw-foreground) 14%, transparent);
+    // Password field springs (stiffness/damping, mass 1), sampled with Animate UI's
+    // toCssTiming (.claude/skills/animate-ui/scripts/css-timing.mjs): the strength
+    // bars fill on 260/24 over 550ms; the eye and the strength word move on 300/24
+    // over 500ms.
+    --tdw-ease-pw-bar: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1, 1);
+    --tdw-ease-pw-eye: linear(0, 0.0144, 0.0529, 0.1092, 0.1779, 0.2544, 0.3348, 0.4162, 0.4961, 0.5725, 0.6441, 0.71, 0.7696, 0.8226, 0.8691, 0.909, 0.9428, 0.9708, 0.9936, 1.0115, 1.0253, 1.0354, 1.0423, 1.0465, 1.0485, 1.0488, 1.0476, 1.0454, 1.0424, 1.0389, 1.0351, 1.0311, 1.0272, 1.0233, 1.0196, 1.0162, 1.0131, 1.0103, 1.0078, 1.0057, 1.0038, 1.0023, 1.001, 1, 0.9992, 0.9986, 0.9981, 0.9978, 1, 1);
+    position: relative;
+    display: grid;
+    min-height: 100dvh;
+    width: 100%;
+    background: var(--tdw-background);
+    color: var(--tdw-foreground);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  @media #{$wide} {
+    .tdw-auth {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas: 'top brand' 'main brand';
+      column-gap: 12px;
+      padding: 12px;
+    }
+  }
+  @media #{$narrow} {
+    .tdw-auth {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr auto;
+      grid-template-areas: 'top' 'main' 'brand';
+    }
+  }
+
+  // ── Top row: lockup + controls ──────────────────────────────────────────
+  .tdw-auth-top {
+    grid-area: top;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 28px 0;
+  }
+  .tdw-auth-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--tdw-foreground);
+  }
+  .tdw-auth-lockup > svg:not(.tdw-auth-lockup-svg) {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+  }
+  .tdw-auth-controls { display: inline-flex; align-items: center; gap: 6px; }
+  .tdw-auth-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--tdw-border);
+    background: transparent;
+    color: var(--tdw-muted-foreground);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .tdw-auth-control:hover { color: var(--tdw-foreground); background: var(--tdw-accent); }
+  .tdw-auth-control.is-icon { width: 32px; padding: 0; justify-content: center; }
+  .tdw-auth-control span[lang='ar'], .tdw-auth-control:lang(ar) span { font-family: var(--font-arabic), system-ui, sans-serif; }
+
+  // ── Form pane ───────────────────────────────────────────────────────────
+  .tdw-auth-main {
+    grid-area: main;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    padding: 32px 28px 56px;
+  }
+  .tdw-auth-card {
+    width: 100%;
+    max-width: 424px;
+    display: flex;
+    flex-direction: column;
+    padding: 40px;
+    border-radius: 24px;
+    background: var(--tdw-card);
+    box-shadow: var(--tdw-shadow-md);
+    animation: tdw-auth-in 560ms var(--tdw-ease-spring) both;
+  }
+  @media #{$narrow} {
+    .tdw-auth-top { padding: 14px 16px 0; }
+    .tdw-auth-main { align-items: flex-start; padding: 8px 16px 40px; }
+    .tdw-auth-card {
+      max-width: 440px;
+      padding: 20px 0 0;
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+    }
+  }
+
+  // Card contents
+  .tdw-auth-heading { margin-bottom: 28px; }
+  .tdw-auth-heading h1 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--tdw-foreground);
+  }
+  .tdw-auth-heading p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 22px;
+    color: var(--tdw-muted-foreground);
+  }
+
+  .tdw-auth-providers { display: grid; gap: 10px; }
+  .tdw-auth-provider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 46px;
+    padding: 0 44px;
+    border-radius: 12px;
+    border: 1px solid var(--tdw-auth-field-border);
+    background: var(--tdw-card);
+    color: var(--tdw-foreground);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: transform 100ms ease-out, background-color 180ms ease, border-color 180ms ease;
+  }
+  .tdw-auth-provider:hover { background: var(--tdw-accent); border-color: color-mix(in oklab, var(--tdw-foreground) 24%, transparent); }
+  .tdw-auth-provider:active { transform: scale(0.98); }
+  .tdw-auth-provider-mark {
+    position: absolute;
+    inset-inline-start: 15px;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-top: -10px;
+  }
+  .tdw-auth-provider-mark svg, .tdw-auth-provider-mark img { width: 20px; height: 20px; object-fit: contain; }
+  .tdw-auth-provider-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  .tdw-auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 24px 0;
+    font-size: 13px;
+    line-height: 16px;
+    color: var(--tdw-muted-foreground);
+  }
+  .tdw-auth-divider::before, .tdw-auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--tdw-border);
+  }
+
+  .tdw-auth-form { display: grid; gap: 18px; }
+  .tdw-auth-field .pz-label { font-size: 14px; font-weight: 500; color: var(--tdw-foreground); }
+  .tdw-auth-field .pz-input {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    border-color: var(--tdw-auth-field-border);
+    background: var(--tdw-card);
+    color: var(--tdw-foreground);
+    transition: border-color 180ms ease, box-shadow 220ms var(--tdw-ease-spring);
+  }
+  .tdw-auth-field .pz-input:hover { border-color: color-mix(in oklab, var(--tdw-foreground) 28%, transparent); }
+  .tdw-auth-field .pz-input:focus-visible { outline: none !important; border-color: var(--tdw-primary); box-shadow: 0 0 0 4px color-mix(in oklab, var(--tdw-primary) 18%, transparent); }
+  .tdw-auth-field.pz-field-error .pz-input { border-color: var(--tdw-destructive); }
+  .tdw-auth-field.pz-field-error .pz-input:focus-visible { box-shadow: 0 0 0 4px color-mix(in oklab, var(--tdw-destructive) 16%, transparent); }
+  .tdw-auth-field .pz-note { font-size: 13px; line-height: 18px; animation: tdw-auth-fade 200ms ease both; }
+  .tdw-auth-field.has-aside { grid-template-columns: minmax(0, 1fr) auto; }
+  .tdw-auth-field.has-aside > * { grid-column: 1 / -1; }
+  .tdw-auth-field.has-aside > .pz-label { grid-column: 1; grid-row: 1; }
+  .tdw-auth-field.has-aside > .tdw-auth-field-aside { grid-column: 2; grid-row: 1; align-self: center; font-size: 13px; }
+
+  // Password fields (AuthField type="password"): the eye sits inside the input's
+  // end. Hidden, its slash is drawn and the pupil is small; shown, the slash draws
+  // back out and the pupil opens.
+  .tdw-auth-field .pz-input-wrap.has-eye .pz-input { padding-inline-end: 48px; }
+  .tdw-auth-eye {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 5px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--tdw-muted-foreground);
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tdw-auth-eye:hover { color: var(--tdw-foreground); background: var(--tdw-accent); }
+  }
+  .tdw-auth-eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tdw-auth-eye-pupil { transform-origin: 12px 12px; transform: scale(0.5); transition: transform 500ms var(--tdw-ease-pw-eye); }
+  // 22 is the slash's length (21.2); the long gap and the 23 offset keep no round cap behind
+  .tdw-auth-eye-slash { stroke-dasharray: 22 40; stroke-dashoffset: 0; transition: stroke-dashoffset 500ms var(--tdw-ease-pw-eye); }
+  .tdw-auth-eye.is-shown .tdw-auth-eye-pupil { transform: none; }
+  .tdw-auth-eye.is-shown .tdw-auth-eye-slash { stroke-dashoffset: 23; }
+
+  // Strength meter (AuthField `meter`): the bars fill one after another, 60ms apart,
+  // sliding in from the start of their track, and their colour walks from Weak
+  // (destructive) through Fair (warning) and Good (primary) to Strong (success). The
+  // word rises in whenever it changes. The fill reaches 12% past the track's start so
+  // the spring's overshoot never opens a gap there.
+  .tdw-pw-meter { --tdw-pw: var(--tdw-destructive); display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+  .tdw-pw-meter[data-score='2'] { --tdw-pw: var(--tdw-warning); }
+  .tdw-pw-meter[data-score='3'] { --tdw-pw: var(--tdw-primary); }
+  .tdw-pw-meter[data-score='4'] { --tdw-pw: var(--tdw-success); }
+  .tdw-pw-bars { flex: 1; display: flex; gap: 6px; }
+  .tdw-pw-bar { position: relative; flex: 1; height: 5px; border-radius: 3px; overflow: hidden; background: var(--tdw-muted); }
+  .tdw-pw-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -12% 0;
+    border-radius: 3px;
+    background: var(--tdw-pw);
+    transform: translateX(-100%);
+    transition: transform 550ms var(--tdw-ease-pw-bar) calc(var(--i) * 60ms), background-color 250ms ease;
+  }
+  .tdw-auth[dir='rtl'] .tdw-pw-bar:not(.is-on) .tdw-pw-fill { transform: translateX(100%); }
+  .tdw-pw-bar.is-on .tdw-pw-fill { transform: none; }
+  .tdw-pw-word { flex: none; min-width: 46px; text-align: end; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--tdw-pw); transition: color 250ms ease; }
+  .tdw-pw-word-text { display: inline-block; animation: tdw-pw-rise 500ms var(--tdw-ease-pw-eye) both; }
+  // reduced motion: the bars still fill, all at once (tidlly.scss flattens durations, not delays)
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-pw-fill { transition-delay: 0s !important; }
+  }
+
+  .tdw-auth .tdw-auth-submit {
+    width: 100%;
+    height: 46px;
+    margin-top: 6px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--tdw-primary-strong);
+    color: #fff;
+  }
+  .tdw-auth .tdw-auth-submit:hover:not(:disabled) { background: color-mix(in oklab, var(--tdw-primary-strong) 88%, #000); }
+  .tdw-auth .tdw-auth-submit:disabled:not(.is-loading) { opacity: 0.5; }
+
+  .tdw-auth-link, .tdw-auth-switch a, .tdw-auth-legal a {
+    color: var(--tdw-primary);
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 4px;
+  }
+  .tdw-auth-link:hover, .tdw-auth-switch a:hover, .tdw-auth-legal a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+  .tdw-auth-switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin: 24px 0 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--tdw-muted-foreground);
+  }
+  .tdw-auth-legal {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 18px;
+    color: var(--tdw-muted-foreground);
+  }
+  .tdw-auth-legal a { font-weight: 500; }
+  .tdw-auth-text { margin: 0; font-size: 15px; line-height: 22px; color: var(--tdw-muted-foreground); }
+  .tdw-auth-section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--tdw-border); display: grid; gap: 16px; }
+  .tdw-auth-section h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  .tdw-auth-section-hint { margin: -8px 0 0; font-size: 14px; line-height: 20px; color: var(--tdw-muted-foreground); }
+  .tdw-auth-heading p strong { font-weight: 600; color: var(--tdw-foreground); overflow-wrap: anywhere; }
+  .tdw-auth-hint { margin: 0; font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); text-align: center; font-variant-numeric: tabular-nums; }
+
+  .tdw-auth-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--tdw-foreground);
+    background: var(--tdw-primary-soft);
+    animation: tdw-auth-in 360ms var(--tdw-ease-spring) both;
+  }
+  .tdw-auth-notice > .pz-icon { flex: none; margin-top: 1px; color: var(--tdw-primary); }
+  .tdw-auth-notice strong { display: block; font-weight: 600; }
+  .tdw-auth-notice strong + div { margin-top: 2px; color: var(--tdw-muted-foreground); }
+  .tdw-auth-notice a { display: inline-block; margin-top: 4px; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .tdw-auth-notice.is-warning { background: color-mix(in oklab, var(--tdw-warning) 12%, var(--tdw-card)); }
+  .tdw-auth-notice.is-warning > .pz-icon { color: var(--tdw-warning); }
+  .tdw-auth-notice.is-success { background: color-mix(in oklab, var(--tdw-success) 12%, var(--tdw-card)); }
+  .tdw-auth-notice.is-success > .pz-icon { color: var(--tdw-success); }
+
+  // Loading inside the card (AuthLoading): title, a calm progress line, then
+  // skeletons where the fields and button will be. Reduced motion: no sweep.
+  .tdw-auth-loading { display: grid; gap: 20px; }
+  .tdw-auth-loading .tdw-auth-heading { margin-bottom: 0; }
+  .tdw-auth-loading-line { position: relative; display: block; height: 3px; border-radius: 2px; overflow: hidden; background: color-mix(in oklab, var(--tdw-primary) 14%, transparent); }
+  .tdw-auth-loading-line::after { content: ''; position: absolute; inset-block: 0; inset-inline-start: 0; width: 40%; border-radius: inherit; background: var(--tdw-primary); animation: tdw-auth-sweep 1.6s var(--tdw-ease-spring) infinite; }
+  .tdw-auth[dir='rtl'] .tdw-auth-loading-line::after { animation-name: tdw-auth-sweep-rtl; }
+  .tdw-auth-loading-skel { display: grid; gap: 18px; }
+  .tdw-auth-loading-field { display: grid; gap: 8px; }
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-auth-loading-line::after { animation: none !important; width: 100%; opacity: 0.5; }
+  }
+
+
+  // Postiz's Farcaster QR modal and the wallet modal keep their own look.
+
+  // Google button, per Google's sign-in branding guidelines (light / dark theme)
+  .tdw-auth-provider.is-google { background: #ffffff; border-color: #747775; color: #1f1f1f; }
+  .tdw-auth-provider.is-google:hover { background: #f2f2f2; border-color: #747775; }
+  .tdw-auth.dark .tdw-auth-provider.is-google { background: #131314; border-color: #8e918f; color: #e3e3e3; }
+  .tdw-auth.dark .tdw-auth-provider.is-google:hover { background: #1f1f20; }
+
+  // ── Brand pane ──────────────────────────────────────────────────────────
+  // components/tidlly/auth/auth.brand.tsx: two columns of example posts (each
+  // network's own feed look, with the Tadween status above) drifting slowly,
+  // then the channel row and the bilingual tagline.
+  .tdw-auth-brand {
+    --tdw-auth-brand-bg: var(--tdw-primary-soft);
+    grid-area: brand;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: 28px;
+    background:
+      radial-gradient(90% 70% at 85% 8%, color-mix(in oklab, var(--tdw-primary) 22%, transparent), transparent 62%),
+      radial-gradient(80% 60% at 0% 100%, color-mix(in oklab, var(--tdw-primary-strong) 16%, transparent), transparent 64%),
+      var(--tdw-auth-brand-bg);
+  }
+  .tdw-auth.dark .tdw-auth-brand {
+    --tdw-auth-brand-bg: #0c1c19;
+  }
+
+  @media #{$wide} {
+    .tdw-auth-brand {
+      position: sticky;
+      top: 12px;
+      height: calc(100dvh - 24px);
+      min-height: 620px;
+    }
+  }
+
+  .tdw-auth-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    padding: 0 40px;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 78%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 78%, transparent);
+  }
+  .tdw-sc-column { min-width: 0; }
+  .tdw-sc-column.is-down { margin-top: -180px; }
+  // Each item carries its own bottom spacing (no gap), so -50% is exactly one copy
+  .tdw-sc-track {
+    display: flex;
+    flex-direction: column;
+    animation: tdw-auth-fade 900ms ease both, tdw-sc-up 90s linear infinite;
+  }
+  .tdw-sc-column.is-down .tdw-sc-track { animation-direction: normal, reverse; }
+  .tdw-auth-stage:hover .tdw-sc-track { animation-play-state: running, paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-sc-track { animation: none; }
+  }
+
+  .tdw-sc-item { width: 100%; max-width: 330px; margin: 0 auto; padding-bottom: 28px; }
+  .tdw-sc-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    padding: 4px 10px 4px 8px;
+    border-radius: 999px;
+    background: var(--tdw-popover);
+    box-shadow: var(--tdw-shadow-sm, 0 1px 2px rgba(0, 0, 0, 0.08));
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    color: var(--tdw-foreground);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tdw-sc-status.is-scheduled .pz-icon { color: var(--tdw-primary); }
+  .tdw-sc-status.is-published .pz-icon { color: var(--tdw-success); }
+
+  // A post as its network's feed renders it, light or dark like the network
+  .tdw-sc-card {
+    --sc-bg: #ffffff;
+    --sc-ink: #0f1419;
+    --sc-sub: #536471;
+    --sc-line: rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--sc-bg);
+    color: var(--sc-ink);
+    font-family: 'DM Sans', var(--font-arabic), var(--font-ui), system-ui, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 24px 50px -24px rgba(6, 48, 41, 0.4), 0 8px 18px -10px rgba(6, 48, 41, 0.18);
+  }
+  .tdw-sc-card.is-facebook { --sc-sub: #65676b; }
+  .tdw-sc-card.is-linkedin { --sc-ink: rgba(0, 0, 0, 0.9); --sc-sub: rgba(0, 0, 0, 0.6); }
+  .tdw-auth.dark {
+    .tdw-sc-card { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 24px 50px -20px rgba(0, 0, 0, 0.8); }
+    .tdw-sc-card.is-x { --sc-bg: #000; --sc-ink: #e7e9ea; --sc-sub: #71767b; --sc-line: #2f3336; }
+    .tdw-sc-card.is-linkedin { --sc-bg: #1b1f23; --sc-ink: rgba(255, 255, 255, 0.9); --sc-sub: rgba(255, 255, 255, 0.6); --sc-line: rgba(255, 255, 255, 0.1); }
+    .tdw-sc-card.is-facebook { --sc-bg: #242526; --sc-ink: #e4e6eb; --sc-sub: #b0b3b8; --sc-line: #3e4042; }
+    .tdw-sc-card.is-instagram { --sc-bg: #000; --sc-ink: #f5f5f5; --sc-sub: #a8a8a8; --sc-line: #262626; }
+    .tdw-sc-card.is-threads { --sc-bg: #101010; --sc-ink: #f3f5f7; --sc-sub: #777; --sc-line: #2a2a2a; }
+  }
+  .tdw-sc-card.is-tiktok { --sc-bg: #000; color: #fff; }
+
+  .tdw-sc-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px 0; }
+  .tdw-sc-head.is-compact { padding: 10px 12px; }
+  .tdw-sc-head > .pz-icon { margin-inline-start: auto; color: var(--sc-ink); }
+  .tdw-sc-who { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; line-height: 18px; }
+  .tdw-sc-who b { font-size: 14px; font-weight: 700; color: var(--sc-ink); }
+  .tdw-sc-who small { font-size: 13px; color: var(--sc-sub); display: inline-flex; align-items: center; gap: 4px; }
+  .tdw-sc-who.is-stacked { flex-direction: column; align-items: flex-start; gap: 0; line-height: 16px; }
+  .tdw-sc-who.is-stacked b { font-size: 13.5px; font-weight: 600; }
+  .tdw-sc-who.is-stacked small { font-size: 12px; }
+  .tdw-sc-verified { display: inline-flex; color: #1d9bf0; }
+  .tdw-sc-verified .pz-icon { fill: currentColor; stroke: var(--sc-bg); }
+
+  .tdw-sc-text { margin: 4px 0 10px; font-size: 14px; line-height: 20px; color: var(--sc-ink); }
+  .tdw-sc-text:lang(ar) { line-height: 22px; }
+  .tdw-sc-text.is-padded { padding: 0 14px; margin: 10px 0; }
+  .tdw-sc-text.is-caption { margin: 6px 0 12px; font-size: 13px; line-height: 18px; }
+  .tdw-sc-text b { font-weight: 600; }
+
+  .tdw-sc-photo { display: block; width: 100%; height: auto; background: var(--sc-line); }
+  .tdw-sc-photo.is-rounded { border-radius: 14px; border: 1px solid var(--sc-line); }
+
+  .tdw-sc-x { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px 10px; }
+  .tdw-sc-main { flex: 1; min-width: 0; }
+
+  .tdw-sc-stat { display: inline-flex; align-items: center; gap: 5px; }
+  .tdw-sc-stats { display: flex; align-items: center; gap: 16px; margin-top: 10px; color: var(--sc-sub); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .tdw-sc-stats.is-spread { justify-content: space-between; gap: 6px; }
+  .tdw-sc-stats.is-ig { margin: 0; padding: 10px 12px 0; gap: 14px; color: var(--sc-ink); }
+  .tdw-sc-push { flex: 1; }
+
+  .tdw-sc-counts { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px; font-size: 12px; color: var(--sc-sub); }
+  .tdw-sc-reactions { display: inline-flex; align-items: center; gap: 4px; }
+  .tdw-sc-reactions > span { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: #fff; }
+  .tdw-sc-reactions > span + span { margin-inline-start: -6px; box-shadow: 0 0 0 2px var(--sc-bg); }
+  .tdw-sc-reactions .is-like { background: #1877f2; }
+  .tdw-sc-reactions .is-love { background: #f33e58; }
+  .tdw-sc-reactions .pz-icon { fill: currentColor; }
+
+  .tdw-sc-bar { display: flex; justify-content: space-around; margin: 0 10px; padding: 2px 0; border-top: 1px solid var(--sc-line); }
+  .tdw-sc-bar .tdw-sc-stat { padding: 8px 4px; font-size: 12.5px; font-weight: 600; color: var(--sc-sub); }
+
+  // Monogram avatar with the network mark on its corner (like a channel avatar)
+  .tdw-sc-avatar { position: relative; display: grid; place-items: center; flex: none; border-radius: 50%; color: #fff; font-weight: 600; line-height: 1; }
+  .tdw-sc-avatar.is-square { border-radius: 8px; }
+  .tdw-sc-network { position: absolute; inset-inline-end: -4px; bottom: -4px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--sc-bg); }
+  .tdw-sc-ring { display: grid; padding: 2px; border-radius: 50%; background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); }
+  .tdw-sc-ring .tdw-sc-avatar { box-shadow: 0 0 0 2px var(--sc-bg); }
+  .tdw-sc-ring .tdw-sc-network { display: none; }
+
+  .tdw-sc-tt { position: relative; }
+  .tdw-sc-tt .tdw-sc-photo { aspect-ratio: 4 / 5.4; object-fit: cover; }
+  .tdw-sc-tt-rail { position: absolute; inset-inline-end: 10px; bottom: 76px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .tdw-sc-tt-rail .tdw-sc-stat { flex-direction: column; gap: 2px; font-size: 11px; font-weight: 600; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+  .tdw-sc-tt-rail .pz-icon { width: 24px; height: 24px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+  .tdw-sc-tt-rail .tdw-sc-network { box-shadow: 0 0 0 2px #000; }
+  .tdw-sc-tt-caption { position: absolute; inset: auto 0 0 0; display: grid; gap: 3px; padding: 48px 64px 12px 12px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.65)); font-size: 12.5px; line-height: 17px; }
+  .tdw-sc-tt-caption small { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; opacity: 0.9; }
+
+  .tdw-auth-tagline { position: relative; display: grid; gap: 6px; padding: 8px 56px 44px; }
+  .tdw-auth-tagline p { margin: 0; text-align: left; }
+  .tdw-auth[dir='rtl'] .tdw-auth-tagline p { text-align: right; }
+  .tdw-auth-networks { display: flex; align-items: center; gap: 6px; margin-bottom: 8px !important; font-size: 13px; color: var(--tdw-muted-foreground); }
+  .tdw-auth-networks img { width: 20px; height: 20px; border-radius: 6px; }
+  .tdw-auth-networks span { margin-inline-start: 6px; }
+  .tdw-auth-tagline .is-en {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-family: var(--font-ui), system-ui, sans-serif;
+    font-size: 30px;
+    line-height: 36px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--tdw-foreground);
+  }
+  .tdw-auth-tagline .is-ar {
+    direction: rtl;
+    unicode-bidi: isolate;
+    font-family: var(--font-arabic), system-ui, sans-serif;
+    font-size: 20px;
+    line-height: 32px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+  }
+
+  // Narrow desktop: one column of posts
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    .tdw-auth-stage { grid-template-columns: minmax(0, 1fr); padding: 0 32px; }
+    .tdw-sc-column.is-down { display: none; }
+    .tdw-auth-tagline { padding: 8px 32px 36px; }
+    .tdw-auth-tagline .is-en { font-size: 24px; line-height: 30px; }
+  }
+
+  // Phones and tablets: the form comes first, the brand pane is a short band below it
+  @media #{$narrow} {
+    .tdw-auth-brand { margin: 0 16px 24px; border-radius: 18px; }
+    .tdw-auth-stage { display: none; }
+    .tdw-auth-tagline { gap: 2px; padding: 16px 18px; }
+    .tdw-auth-tagline .is-en { font-size: 16px; line-height: 22px; letter-spacing: -0.015em; }
+    .tdw-auth-tagline .is-ar { font-size: 14px; line-height: 22px; }
+  }
+}
+
+@keyframes tdw-sc-up {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -50%, 0); }
+}
+
+// Language menu in the auth top bar (every supported language, native names)
+.tdw-auth .tdw-auth-lang { position: relative; }
+.tdw-auth .tdw-auth-lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  max-height: min(60vh, 360px);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--tdw-radius-lg);
+  background: var(--tdw-popover);
+  color: var(--tdw-foreground);
+  box-shadow: var(--tdw-shadow-md);
+  animation: tdw-pop-in 160ms var(--tdw-ease-spring);
+}
+.tdw-auth .tdw-auth-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 10px;
+  border-radius: var(--tdw-radius-md);
+  font-size: 14px;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+  &:hover, &:focus-visible { outline: none; background: var(--tdw-accent); }
+  &[aria-selected='true'] { font-weight: 600; color: var(--tdw-primary); }
+  span[lang='ar'] { font-family: var(--font-arabic), system-ui, sans-serif; }
+}

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { getT } from '@gitroom/react/translation/get.translation.service.backend';
 import { LoginWithOidc } from '@gitroom/frontend/components/auth/login.with.oidc';
 import { cookies } from 'next/headers';
-import { AuthHeading } from '@gitroom/frontend/components/tadween/auth/auth.parts';
+import { AuthHeading } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 export const metadata: Metadata = {
   title: `${isGeneralServerSide() ? 'tidlly' : 'Gitroom'} Register`,
   description: '',

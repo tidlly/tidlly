@@ -43,34 +43,34 @@ import { embedUrl } from '@gitroom/frontend/components/onboarding/onboarding.mod
 import {
   PublicPlan,
   useBrandLinks,
-  useTadweenPricing,
-} from '@gitroom/frontend/components/tadween/instance/instance.settings';
+  useTidllyPricing,
+} from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import {
   Button,
   cx,
   Icon,
   Skeleton,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui';
 import {
   BillingPeriod,
   formatUsd,
   PeriodToggle,
   PriceAmount,
-} from '@gitroom/frontend/components/tadween/billing/pricing';
+} from '@gitroom/frontend/components/tidlly/billing/pricing';
 import {
   FounderNote,
   PlanFeatureList,
   planPrice,
-} from '@gitroom/frontend/components/tadween/billing/plans.view';
+} from '@gitroom/frontend/components/tidlly/billing/plans.view';
 import {
   isOnFreeTrial,
   useTrialInfo,
-} from '@gitroom/frontend/components/tadween/billing/trial.banner';
+} from '@gitroom/frontend/components/tidlly/billing/trial.banner';
 import {
   CheckoutPanel,
   waitForSubscription,
-} from '@gitroom/frontend/components/tadween/billing/checkout.panel';
+} from '@gitroom/frontend/components/tidlly/billing/checkout.panel';
 
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
@@ -280,7 +280,7 @@ export const PlanCheckout: FC<{
   onDone?: () => void;
 }> = ({ intro, after, aside, initialTier, initialPeriod, standalone, onDone }) => {
   const t = useT();
-  const { plans } = useTadweenPricing();
+  const { plans } = useTidllyPricing();
   const featured = plans.find((p) => p.mostPopular) || plans[0];
   // Yearly first: the lowest price a month is the one people see first
   const [period, setPeriod] = useState<BillingPeriod>(
@@ -423,7 +423,7 @@ export const FirstBillingComponent: FC<{
   const fetch = useFetch();
   const toaster = useToaster();
   const modals = useModals();
-  const { plans } = useTadweenPricing();
+  const { plans } = useTidllyPricing();
   const { tutorialVideoUrl } = useBrandLinks();
   const featured = plans.find((p) => p.mostPopular) || plans[0];
   // /billing?plan=TIER (the upgrade paywall) picks that plan
@@ -566,7 +566,7 @@ export const FirstBillingComponent: FC<{
   );
 
   return (
-    <TadweenScope className={cx('tdw-fb', ar && 'is-ar')}>
+    <TidllyScope className={cx('tdw-fb', ar && 'is-ar')}>
       <header className="tdw-fb-head">
         <span className="pz-ob-logo">
           <Logo />
@@ -608,6 +608,6 @@ export const FirstBillingComponent: FC<{
           ) : null
         }
       />
-    </TadweenScope>
+    </TidllyScope>
   );
 };

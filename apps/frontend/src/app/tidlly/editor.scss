@@ -1,0 +1,1120 @@
+// Tadween editor styles (phase 4). Loaded from global.scss after ui-kit.scss.
+//
+// The create / edit post modal (components/new-launch/*):
+//   · channel avatar with network badge      (tidlly/editor/channel.avatar.tsx)
+//   · scope strip: All channels + one avatar tab per channel (new-launch/select.current.tsx)
+//   · "All channels" identity in the shared preview (launches/general.preview.component.tsx)
+//   · "preview as" avatar row in the inspector  (new-launch/select.current.tsx)
+//   · lock card and "own version" note       (tidlly/editor/scope.tsx)
+//   · character counter + per-channel list   (launches/information.component.tsx,
+//                                              tidlly/editor/counter.tsx)
+//   · @mention picker and chip               (tidlly/editor/mention.list.tsx)
+//   · drop overlay over a post               (tidlly/editor/drop.hint.tsx)
+//   · checks chip                            (tidlly/editor/checks.tsx)
+//   · settings panel, footer buttons, split "Add to calendar ▾ Post now"
+//   · desktop layout: header, editor column, inspector (preview / settings),
+//     sticky footer; its width inside the side drawer (drawer.scss)
+// Tokens come from ../tidlly.scss. `body` raises specificity above Tailwind
+// utilities on the same elements. Per-network social previews are not touched here.
+
+@keyframes tdw-ed-pop {
+  from { opacity: 0; transform: scale(0.96) translateY(4px); }
+}
+@keyframes tdw-ed-fade {
+  from { opacity: 0; transform: translateY(4px); }
+}
+@keyframes tdw-ed-dot {
+  from { transform: scale(0); }
+}
+// the counter's ring, once, as the post goes past the limit
+@keyframes tdw-ed-ring-kick {
+  from { scale: 1; }
+  to { scale: 1.195; }
+}
+// the number left coming in under the ring's count
+@keyframes tdw-ed-left-in {
+  from { opacity: 0; transform: translateY(4px); }
+}
+body {
+  // Springs for the composer's motion (counter, mention picker, drop overlay),
+  // as CSS linear() curves sampled from the springs (stiffness/damping, mass 1)
+  // with Animate UI's toCssTiming (.claude/skills/animate-ui/scripts/css-timing.mjs).
+  // settle 280/22 (500ms): the counter's ring filling, the mention list opening
+  --tdw-ed-spring-settle: linear(0, 0.0135, 0.05, 0.1039, 0.1703, 0.245, 0.3243, 0.4053, 0.4855, 0.5629, 0.6362, 0.7042, 0.7663, 0.8219, 0.871, 0.9136, 0.9499, 0.9802, 1.0049, 1.0245, 1.0396, 1.0505, 1.058, 1.0624, 1.0644, 1.0642, 1.0624, 1.0594, 1.0554, 1.0508, 1.0458, 1.0406, 1.0353, 1.0303, 1.0254, 1.0209, 1.0167, 1.0129, 1.0096, 1.0067, 1.0042, 1.002, 1.0003, 0.9989, 0.9978, 0.997, 0.9964, 0.9961, 1, 1);
+  // fade 420/32 (450ms): the number left coming in
+  --tdw-ed-spring-fade: linear(0, 0.0197, 0.0705, 0.1418, 0.2252, 0.3143, 0.4041, 0.4911, 0.5728, 0.6476, 0.7148, 0.7738, 0.8248, 0.8681, 0.9042, 0.9339, 0.9577, 0.9764, 0.9908, 1.0016, 1.0092, 1.0144, 1.0176, 1.0193, 1.0197, 1.0193, 1.0183, 1.0169, 1.0153, 1.0135, 1.0117, 1.01, 1.0084, 1.0069, 1.0056, 1.0045, 1.0034, 1.0026, 1.0019, 1.0013, 1.0008, 1.0005, 1.0002, 1, 1);
+  // glide 380/28 (450ms): the mention highlight following the arrows and the pointer
+  --tdw-ed-spring-glide: linear(0, 0.018, 0.0654, 0.1332, 0.214, 0.3017, 0.3916, 0.4801, 0.5645, 0.6429, 0.714, 0.7773, 0.8325, 0.8797, 0.9193, 0.9519, 0.9779, 0.9983, 1.0136, 1.0247, 1.0321, 1.0366, 1.0387, 1.039, 1.0378, 1.0356, 1.0328, 1.0295, 1.026, 1.0225, 1.0191, 1.0159, 1.0129, 1.0103, 1.0079, 1.0059, 1.0041, 1.0027, 1.0015, 1.0006, 0.9998, 0.9993, 0.9989, 1, 1);
+  // soft 260/24 (550ms): the mention list's height following its rows
+  --tdw-ed-spring-soft: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1, 1);
+  // pop 520/16 (750ms): a mention chip popping in (read by mention.list.tsx)
+  --tdw-ed-spring-pop: linear(0, 0.0252, 0.0945, 0.1979, 0.3251, 0.4665, 0.6129, 0.7563, 0.8903, 1.0096, 1.1105, 1.191, 1.25, 1.2879, 1.306, 1.3063, 1.2916, 1.2648, 1.229, 1.1873, 1.1426, 1.0977, 1.0546, 1.0154, 0.9812, 0.9531, 0.9315, 0.9165, 0.9078, 0.905, 0.9073, 0.9137, 0.9235, 0.9355, 0.9489, 0.9628, 0.9764, 0.9892, 1.0006, 1.0102, 1.0179, 1.0236, 1.0273, 1.029, 1.0291, 1.0278, 1.0252, 1.0219, 1.0179, 1.0137, 1.0094, 1.0053, 1.0016, 0.9983, 0.9956, 0.9935, 0.9921, 0.9913, 0.991, 0.9912, 0.9918, 0.9927, 0.9938, 0.9951, 0.9964, 0.9977, 0.9989, 1, 1.0009, 1.0017, 1.0022, 1.0026, 1, 1, 1);
+  // kick (730ms): the pop spring at rest, released with a velocity, swinging out
+  // and back. The same sampling, normalised to its peak, so an animation from
+  // rest to rest + peak on this curve replays it (the ring's pulse: velocity 7,
+  // a peak of scale 1.195). toCssTiming only samples 0 to 1, so this one was
+  // sampled from the spring's own formula, every 10ms like it.
+  --tdw-ed-spring-kick: linear(0, 0.329, 0.5936, 0.7907, 0.9208, 0.9877, 0.9974, 0.9579, 0.8784, 0.7687, 0.6384, 0.4968, 0.3524, 0.2125, 0.0831, -0.0311, -0.127, -0.2026, -0.2574, -0.2917, -0.307, -0.3053, -0.2893, -0.2618, -0.2259, -0.1844, -0.1403, -0.096, -0.0536, -0.0149, 0.0187, 0.0465, 0.068, 0.083, 0.0918, 0.095, 0.0931, 0.0871, 0.0777, 0.0661, 0.053, 0.0393, 0.0257, 0.0129, 0.0014, -0.0084, -0.0164, -0.0225, -0.0266, -0.0288, -0.0293, -0.0283, -0.0261, -0.023, -0.0192, -0.0151, -0.0109, -0.0068, -0.0029, 0.0005, 0.0034, 0.0057, 0.0074, 0.0084, 0.009, 0.009, 0.0086, 0.0078, 0.0068, 0.0056, 0.0043, 0.003, 0.0017, 0);
+
+  // People in the mention list without a picture: initials on their own colour
+  &.light {
+    --tdw-avatar-1: #ceece7; --tdw-avatar-1-text: #117264;
+    --tdw-avatar-2: #f7e8d2; --tdw-avatar-2-text: #8e5e1f;
+    --tdw-avatar-3: #d9e3f7; --tdw-avatar-3-text: #355ca3;
+    --tdw-avatar-4: #f3dce8; --tdw-avatar-4-text: #94436d;
+  }
+  &.dark {
+    --tdw-avatar-1: #14312e; --tdw-avatar-1-text: #4db6a7;
+    --tdw-avatar-2: #3d2d19; --tdw-avatar-2-text: #e1a85b;
+    --tdw-avatar-3: #1e293e; --tdw-avatar-3-text: #7298df;
+    --tdw-avatar-4: #38222f; --tdw-avatar-4-text: #d080a9;
+  }
+
+  // ── Channel avatar ───────────────────────────────────────────────────────
+  .tdw-ch-avatar {
+    position: relative;
+    display: inline-block;
+    flex: none;
+  }
+  .tdw-ch-avatar-img {
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  // a picture that failed to load (TidllyAvatarImage). Size and shape are
+  // :where() (no specificity) so the call site's classes (w-[48px], a page's
+  // rounded square) win; without them it fills its box (.tdw-ch-avatar).
+  :where(.tdw-avatar-initials) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+  }
+  .tdw-avatar-initials {
+    display: grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-size: 0.8em;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .tdw-ch-avatar .tdw-avatar-initials { font-size: 10px; }
+
+  // ── "All channels" identity in the shared preview ────────────────────────
+  .tdw-global-avatar {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+  }
+  .tdw-net-marks {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    img {
+      width: 14px !important;
+      height: 14px !important;
+      border-radius: 3px;
+    }
+  }
+  .tdw-ch-avatar-net {
+    position: absolute;
+    z-index: 1; // above the selected ring
+    inset-inline-end: -3px;
+    bottom: -2px;
+    width: 12px !important;
+    height: 12px !important;
+    min-width: 12px;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1.5px var(--tdw-card);
+  }
+  // the network badge on the channel picker (new-launch/picks.socials.component.tsx):
+  // above the selected ring, with its own outline so the ring never runs over it
+  .tdw-pick-net {
+    z-index: 11;
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--tdw-card);
+  }
+  .tdw-ch-dot {
+    position: absolute;
+    top: -4px;
+    inset-inline-end: -4px;
+    display: grid;
+    place-items: center;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    color: var(--tdw-on-primary);
+    box-shadow: 0 0 0 2px var(--tdw-card);
+    animation: tdw-ed-dot 320ms var(--tdw-ease-bounce);
+    &.is-custom { background: var(--tdw-primary); }
+    &.is-error { background: var(--tdw-destructive); }
+  }
+
+  // ── Scope strip ──────────────────────────────────────────────────────────
+  .tdw-scope-strip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--tdw-muted);
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .tdw-scope {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: 9px;
+    background: none;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tdw-muted-foreground);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+    &:first-child { padding-inline-start: 12px; }
+    > svg { width: 15px; height: 15px; }
+    &:hover { color: var(--tdw-foreground); }
+    &.is-on {
+      background: var(--tdw-card);
+      color: var(--tdw-foreground);
+      box-shadow: var(--tdw-shadow-sm);
+    }
+  }
+  // one channel: its avatar only (name in the tooltip and aria-label)
+  .tdw-scope.tdw-scope-ch {
+    justify-content: center;
+    width: 42px;
+    padding: 0;
+    .tdw-ch-avatar-img,
+    .tdw-avatar-initials {
+      transition: box-shadow 150ms ease;
+    }
+    &.is-on .tdw-ch-avatar-img,
+    &.is-on .tdw-avatar-initials {
+      box-shadow: 0 0 0 2px var(--tdw-card), 0 0 0 3.5px var(--tdw-primary);
+    }
+  }
+  // the inspector's "preview as" row: as wide as its avatars, centred
+  .tdw-scope-strip.is-compact {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 12px;
+  }
+  .tdw-scope-sep {
+    flex: none;
+    width: 1px;
+    height: 18px;
+    margin: 0 4px;
+    background: var(--tdw-border);
+  }
+  .tdw-scope-item {
+    position: relative;
+    flex: none;
+  }
+  // remove: a small red × on the tab's top-start corner (the avatar's
+  // top-end corner keeps the "own version" / "needs a fix" dot). Shown on the
+  // open tab, and on hover or keyboard focus, so the strip stays calm.
+  .tdw-scope-x {
+    position: absolute;
+    top: -1px;
+    inset-inline-start: -1px;
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tdw-card);
+    color: var(--tdw-destructive);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--tdw-destructive) 35%, transparent),
+      var(--tdw-shadow-sm);
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+    cursor: pointer;
+    transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease,
+      transform 200ms var(--tdw-ease-spring);
+    // a bigger hit area than the dot it draws
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+    }
+    &:hover {
+      background: var(--tdw-destructive);
+      color: #fff;
+    }
+  }
+  .tdw-scope.is-on + .tdw-scope-x,
+  .tdw-scope-item:hover .tdw-scope-x,
+  .tdw-scope-x:focus-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  // ── "Own version" note and the lock card ─────────────────────────────────
+  .tdw-scope-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 0 2px 6px;
+    font-size: 13px;
+    color: var(--tdw-muted-foreground);
+    animation: tdw-ed-fade 200ms ease both;
+    > svg { flex: none; color: var(--tdw-primary); }
+  }
+  .tdw-link-btn {
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--tdw-primary);
+    cursor: pointer;
+    &:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+  .tdw-locked {
+    opacity: 0.55;
+    filter: saturate(0.6);
+    pointer-events: none;
+    user-select: none;
+  }
+  .tdw-lock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    margin: 0 12px 12px;
+    padding: 14px 16px;
+    border-radius: var(--tdw-radius-lg);
+    background: var(--tdw-card);
+    color: var(--tdw-foreground);
+    box-shadow: var(--tdw-shadow-md);
+    animation: tdw-ed-fade 220ms ease both;
+  }
+  .tdw-lock-ico {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--tdw-muted);
+    color: var(--tdw-muted-foreground);
+  }
+  .tdw-lock-copy {
+    b { display: block; font-size: 14px; font-weight: 600; line-height: 20px; }
+    p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--tdw-muted-foreground); }
+  }
+  .tdw-lock-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--tdw-radius-md);
+    background: var(--tdw-primary-strong);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover { filter: brightness(1.08); }
+  }
+  @media (max-width: 720px) {
+    .tdw-lock { grid-template-columns: auto minmax(0, 1fr); }
+    .tdw-lock-btn { grid-column: 1 / -1; justify-content: center; }
+  }
+
+  // ── Character counter ────────────────────────────────────────────────────
+  .tdw-counter {
+    position: relative;
+    --tdw-counter-ink: var(--tdw-primary);
+    &.is-near { --tdw-counter-ink: var(--tdw-warning); }
+    &.is-over { --tdw-counter-ink: var(--tdw-destructive); }
+  }
+  .tdw-counter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--tdw-muted-foreground);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    > svg { transform: rotate(-90deg); }
+    &:hover { background: var(--tdw-accent); }
+  }
+  .is-near > .tdw-counter-btn,
+  .is-over > .tdw-counter-btn { color: var(--tdw-counter-ink); font-weight: 600; }
+  // the last 20 characters (data-left, counter.tsx): the ring warns and the
+  // number left takes the count's place; past the limit both turn red
+  .tdw-counter-btn[data-left] { color: var(--tdw-counter-ink); font-weight: 600; }
+  .tdw-counter-btn[data-left='last'] { --tdw-counter-ink: var(--tdw-warning); }
+  .tdw-counter-btn[data-left='over'] { --tdw-counter-ink: var(--tdw-destructive); }
+  .tdw-counter-btn[data-left='over'] .tdw-counter-ring {
+    animation: tdw-ed-ring-kick 730ms var(--tdw-ed-spring-kick);
+  }
+  .tdw-counter-track { fill: none; stroke: var(--tdw-border); stroke-width: 2.5; }
+  // the fill follows the count on a spring (a stroke offset: an SVG arc can't
+  // fill with a transform)
+  .tdw-counter-fill {
+    fill: none;
+    stroke: var(--tdw-counter-ink);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 500ms var(--tdw-ed-spring-settle), stroke 150ms ease;
+  }
+  // the count and the number left share one place
+  .tdw-counter-nums {
+    display: inline-grid;
+    justify-items: start;
+    > * { grid-area: 1 / 1; }
+  }
+  .tdw-counter-num { transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), filter 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+  .tdw-counter-btn[data-left] .tdw-counter-num { opacity: 0; filter: blur(2px); }
+  .tdw-counter-left {
+    // "−12" reads left to right in Arabic too
+    direction: ltr;
+    unicode-bidi: isolate;
+    animation: tdw-ed-left-in 450ms var(--tdw-ed-spring-fade) both;
+  }
+  .tdw-limits {
+    position: absolute;
+    z-index: 300;
+    bottom: calc(100% + 6px);
+    inset-inline-end: 0;
+    display: none;
+    width: 300px;
+    max-width: calc(100vw - 32px);
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--tdw-popover);
+    color: var(--tdw-foreground);
+    box-shadow: var(--tdw-shadow-md);
+    animation: tdw-ed-pop 160ms ease both;
+    // keeps hover alive across the gap above the button
+    &::after { content: ''; position: absolute; inset-inline: 0; top: 100%; height: 8px; }
+  }
+  .tdw-counter.is-open .tdw-limits { display: block; }
+  @media (hover: hover) {
+    .tdw-counter:hover .tdw-limits { display: block; }
+  }
+  .tdw-limits-h { padding: 4px 6px 6px; font-size: 12px; font-weight: 500; color: var(--tdw-muted-foreground); }
+  .tdw-limits-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  .tdw-limits-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tdw-limits-net { color: var(--tdw-muted-foreground); }
+  .tdw-limits-num {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tdw-muted-foreground);
+    white-space: nowrap;
+  }
+  .tdw-limits-row.is-over .tdw-limits-num { color: var(--tdw-destructive); font-weight: 600; }
+  .tdw-limits-empty,
+  .tdw-limits-note { margin: 4px 6px; font-size: 12px; line-height: 17px; color: var(--tdw-muted-foreground); }
+  .tdw-limits-empty { color: var(--tdw-warning); }
+
+  // ── @mention picker ──────────────────────────────────────────────────────
+  // The list (tidlly/editor/mention.list.tsx) sits in TipTap's floating
+  // element, outside .tdw-ui, so it takes the --tdw-* tokens. It grows from
+  // the caret (--tdw-mention-origin, set where it is placed), its height
+  // follows its rows (it clips, the rows scroll inside) and one highlight
+  // glides between them.
+  .tdw-mention {
+    width: 260px;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    border-radius: var(--tdw-radius-lg);
+    background: var(--tdw-popover);
+    color: var(--tdw-foreground);
+    box-shadow: var(--tdw-shadow-md);
+    opacity: 0;
+    transform: scale(0.9);
+    transform-origin: var(--tdw-mention-origin, 0 top);
+    transition:
+      transform 500ms var(--tdw-ed-spring-settle),
+      opacity 200ms cubic-bezier(0.23, 1, 0.32, 1),
+      height 550ms var(--tdw-ed-spring-soft);
+    &.is-open { opacity: 1; transform: none; }
+  }
+  .tdw-mention-in {
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .tdw-mention-note {
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--tdw-muted-foreground);
+  }
+  .tdw-mention-list { position: relative; padding: 6px; }
+  .tdw-mention-hl {
+    position: absolute;
+    top: 6px;
+    inset-inline: 6px;
+    height: 44px;
+    border-radius: var(--tdw-radius-md);
+    background: var(--tdw-muted);
+    pointer-events: none;
+    transform: translateY(calc(var(--i, 0) * 44px));
+    transition: transform 450ms var(--tdw-ed-spring-glide);
+  }
+  .tdw-mention-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--tdw-radius-md);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .tdw-mention-av {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    background: var(--tdw-muted);
+    color: var(--tdw-muted-foreground);
+    @for $i from 1 through 4 {
+      &.is-tone-#{$i} {
+        background: var(--tdw-avatar-#{$i});
+        color: var(--tdw-avatar-#{$i}-text);
+      }
+    }
+  }
+  .tdw-mention-name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // the mention in the post: a chip that pops in when it is picked
+  // (mention.list.tsx). Its "@" sits on the side its name reads from, in an
+  // Arabic post too.
+  .ProseMirror .mention {
+    unicode-bidi: plaintext;
+    padding: 0 6px;
+    border-radius: var(--tdw-radius-sm);
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-weight: 500;
+  }
+
+  // ── Drop overlay ─────────────────────────────────────────────────────────
+  // Files dragged over a post (tidlly/editor/drop.hint.tsx): the post dims
+  // and a card lifts, glowing in primary, with "Drop to upload".
+  .tdw-ed-drop {
+    position: absolute;
+    inset: 0;
+    z-index: 300;
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--tdw-card) 72%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s linear 200ms;
+    // showing, it takes the drop, like the overlay it replaced: the editor
+    // underneath would otherwise paste a dragged link or picture as well
+    &.is-active { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  }
+  .tdw-ed-drop-card {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 18px 28px;
+    border: 1.5px dashed var(--tdw-primary);
+    border-radius: var(--tdw-radius-lg);
+    background: var(--tdw-primary-soft);
+    color: var(--tdw-primary);
+    font-size: 14px;
+    font-weight: 600;
+    transform: translateY(6px) scale(0.985);
+    transition: transform 500ms var(--tdw-ed-spring-settle);
+    // the glow: a ring and a soft shadow in primary, faded in
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -1.5px;
+      border-radius: inherit;
+      box-shadow:
+        0 0 0 4px color-mix(in srgb, var(--tdw-primary) 18%, transparent),
+        0 10px 26px color-mix(in srgb, var(--tdw-primary) 14%, transparent);
+      opacity: 0;
+      transition: opacity 300ms cubic-bezier(0.23, 1, 0.32, 1);
+      pointer-events: none;
+    }
+    svg {
+      transform: translateY(3px);
+      transition: transform 500ms var(--tdw-ed-spring-settle);
+    }
+  }
+  .tdw-ed-drop.is-active .tdw-ed-drop-card {
+    transform: none;
+    &::after { opacity: 1; }
+    svg { transform: none; }
+  }
+
+  // ── Checks chip ──────────────────────────────────────────────────────────
+  .tdw-checks-anchor { position: relative; display: flex; min-width: 0; }
+  .tdw-checks-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  // a laptop-wide composer: "Ready for 5" would be cut to "Rea…"; the icon
+  // stays, the words move to the tooltip
+  @media (max-width: 1240px) {
+    .tdw-checks-label { display: none; }
+  }
+  .tdw-checks {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--tdw-muted-foreground);
+    cursor: default;
+    &.is-ok svg { color: var(--tdw-success); }
+    &.is-issues {
+      color: var(--tdw-foreground);
+      box-shadow: inset 0 0 0 1px var(--tdw-border);
+      cursor: pointer;
+      svg { color: var(--tdw-destructive); }
+      &:hover { background: var(--tdw-accent); }
+    }
+  }
+  .tdw-checks-pop {
+    position: absolute;
+    z-index: 300;
+    bottom: calc(100% + 6px);
+    inset-inline-start: 0;
+    width: 340px;
+    max-width: calc(100vw - 24px);
+    max-height: min(420px, 60vh);
+    overflow: auto;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--tdw-popover);
+    color: var(--tdw-foreground);
+    box-shadow: var(--tdw-shadow-md);
+    animation: tdw-ed-pop 160ms ease both;
+  }
+  .tdw-checks-h {
+    display: grid;
+    gap: 2px;
+    padding: 8px 10px 6px;
+    font-size: 14px;
+    span { font-size: 12px; color: var(--tdw-muted-foreground); }
+  }
+  .tdw-checks-group { padding: 4px 0; }
+  .tdw-checks-group + .tdw-checks-group { border-top: 1px solid var(--tdw-border); }
+  .tdw-checks-who {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 2px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tdw-checks-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 13px;
+    line-height: 18px;
+    text-align: start;
+    color: var(--tdw-foreground);
+    cursor: pointer;
+    > svg:first-child { flex: none; margin-top: 2px; color: var(--tdw-muted-foreground); }
+    > span { flex: 1; }
+    &:hover { background: var(--tdw-accent); }
+  }
+  .tdw-checks-go {
+    flex: none;
+    margin-top: 2px;
+    color: var(--tdw-muted-foreground);
+    opacity: 0;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+  .tdw-checks-item:hover .tdw-checks-go { opacity: 1; transform: translateX(2px); }
+  html[dir='rtl'] & .tdw-checks-go { transform: scaleX(-1); }
+  html[dir='rtl'] & .tdw-checks-item:hover .tdw-checks-go { transform: scaleX(-1) translateX(2px); }
+
+  // ── Settings panel (#wrapper-settings) ───────────────────────────────────
+  .tdw-pem-settings {
+    border-radius: var(--tdw-radius-lg);
+    background: var(--tdw-card);
+    box-shadow: var(--tdw-shadow-sm);
+  }
+  .tdw-pem-settings-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tdw-foreground);
+    text-align: start;
+    border-bottom: 1px solid var(--tdw-border);
+  }
+  .tdw-pem-settings-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  }
+  .tdw-pem-settings-ico {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--tdw-muted);
+    color: var(--tdw-muted-foreground);
+    svg path { stroke: currentColor; }
+  }
+  .tdw-pem-settings #social-settings {
+    gap: 8px;
+    padding: 8px;
+    background: var(--tdw-background);
+  }
+  .tdw-pem-settings-card {
+    border-radius: 12px;
+    background: var(--tdw-card) !important;
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    padding: 4px 14px 14px !important;
+  }
+  .tdw-pem-settings-who {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  // The writing surface itself shows no ring; the caret is enough.
+  #social-content .ProseMirror:focus-visible { outline: none !important; }
+
+  // ── Tag chips ────────────────────────────────────────────────────────────
+  // The chip fields of the post settings (react-tag-autocomplete, wrapped in
+  // .tdw-tags): Dev.to, Medium and Hashnode tags, Instagram collaborators. A
+  // chip just added pops in: it grows to its width (stiffness 340, damping 26,
+  // over 500ms), so the field makes room for it, while it scales up from 0.5
+  // (420/16, 850ms) and fades in (300/26, 550ms). Only a chip added while the
+  // field has the focus moves; those already there when the settings open just
+  // appear. A removed chip goes at once: the library unmounts it.
+  .tdw-tags {
+    --tdw-ease-chip-grow: linear(0, 0.0162, 0.0591, 0.1212, 0.1961, 0.2784, 0.3639, 0.4492, 0.5318, 0.6096, 0.6813, 0.7463, 0.8039, 0.8542, 0.8973, 0.9336, 0.9634, 0.9875, 1.0063, 1.0205, 1.0308, 1.0377, 1.0419, 1.0438, 1.0439, 1.0426, 1.0403, 1.0372, 1.0338, 1.0301, 1.0263, 1.0226, 1.019, 1.0157, 1.0127, 1.01, 1.0076, 1.0055, 1.0038, 1.0023, 1.0011, 1.0001, 0.9994, 0.9989, 0.9985, 1, 1, 1, 1, 1);
+    --tdw-ease-chip-pop: linear(0, 0.0203, 0.0764, 0.1606, 0.2654, 0.3836, 0.5085, 0.6343, 0.7556, 0.8685, 0.9698, 1.0571, 1.1291, 1.1852, 1.2256, 1.251, 1.2627, 1.2623, 1.2516, 1.2325, 1.207, 1.1772, 1.1448, 1.1116, 1.0788, 1.0479, 1.0197, 0.9949, 0.9741, 0.9573, 0.9448, 0.9363, 0.9316, 0.9303, 0.932, 0.9361, 0.9421, 0.9495, 0.9578, 0.9666, 0.9753, 0.9837, 0.9915, 0.9985, 1.0045, 1.0094, 1.0132, 1.0159, 1.0176, 1.0183, 1.0182, 1.0174, 1.016, 1.0142, 1.0121, 1.0099, 1.0076, 1.0053, 1.0031, 1.0012, 0.9995, 0.9981, 0.9969, 0.9961, 0.9955, 0.9953, 0.9956, 0.996, 0.9965, 0.9971, 0.9977, 0.9983, 0.9989, 0.9995, 0.9999, 1.0003, 1.0007, 1.0009, 1, 1, 1, 1, 1);
+    --tdw-ease-chip-fade: linear(0, 0.0142, 0.052, 0.1069, 0.1734, 0.2469, 0.3239, 0.4014, 0.4772, 0.5496, 0.6174, 0.6799, 0.7366, 0.7873, 0.832, 0.8709, 0.9042, 0.9324, 0.9559, 0.9751, 0.9906, 1.0027, 1.0119, 1.0186, 1.0233, 1.0262, 1.0278, 1.0282, 1.0278, 1.0267, 1.0251, 1.0232, 1.0211, 1.019, 1.0168, 1.0146, 1.0126, 1.0107, 1.0089, 1.0074, 1.0059, 1.0047, 1.0036, 1.0027, 1.0019, 1.0012, 1.0007, 1.0002, 0.9999, 0.9997, 1, 1, 1, 1, 1);
+
+    // one column the chip fills: it opens from 0fr to 1fr, the chip clips to it
+    .react-tags__list-item {
+      display: inline-grid;
+      grid-template-columns: 1fr;
+      transition: grid-template-columns 500ms var(--tdw-ease-chip-grow);
+    }
+    .react-tags__tag {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      transition: transform 850ms var(--tdw-ease-chip-pop),
+        opacity 550ms var(--tdw-ease-chip-fade),
+        background-color 180ms ease, color 180ms ease;
+    }
+    .react-tags.is-active .react-tags__list-item {
+      @starting-style { grid-template-columns: 0fr; }
+    }
+    .react-tags.is-active .react-tags__tag {
+      @starting-style { opacity: 0; transform: scale(0.5); }
+    }
+  }
+
+  // ── Footer ───────────────────────────────────────────────────────────────
+  .tdw-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--tdw-radius-md);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+  .tdw-btn-primary {
+    background: var(--tdw-primary-strong);
+    color: #fff;
+    &:hover:not(:disabled) { filter: brightness(1.08); }
+  }
+  .tdw-btn-secondary {
+    background: var(--tdw-card);
+    color: var(--tdw-foreground);
+    box-shadow: inset 0 0 0 1px var(--tdw-border);
+    &:hover:not(:disabled) { background: var(--tdw-accent); }
+  }
+  .tdw-btn-ghost {
+    background: none;
+    color: var(--tdw-foreground);
+    &:hover:not(:disabled) { background: var(--tdw-accent); }
+    &.is-danger { color: var(--tdw-destructive); }
+    &.is-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--tdw-destructive) 10%, transparent); }
+  }
+  .tdw-split {
+    position: relative;
+    display: inline-flex;
+  }
+  .tdw-split-main {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .tdw-split-more {
+    width: 40px;
+    padding: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-inline-start: 1px solid rgba(255, 255, 255, 0.25);
+    svg { width: 8px; height: auto; }
+  }
+  .tdw-split-menu {
+    position: absolute;
+    z-index: 300;
+    bottom: calc(100% + 6px);
+    inset-inline-end: 0;
+    min-width: 200px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--tdw-popover);
+    box-shadow: var(--tdw-shadow-md);
+    animation: tdw-ed-pop 160ms ease both;
+  }
+  .tdw-split-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tdw-foreground);
+    text-align: start;
+    cursor: pointer;
+    > svg { color: var(--tdw-muted-foreground); }
+    &:hover:not(:disabled) { background: var(--tdw-accent); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
+  .tdw-pem-foot .tdw-dp-trigger { margin-inline-start: 0; }
+  .tdw-btn-icon { width: 44px; padding: 0; }
+  // the main action's shortcut, inside the primary button
+  .tdw-kbd {
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.92);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.02em;
+  }
+
+  // ── Desktop layout ───────────────────────────────────────────────────────
+  // header · [editor column | inspector] · footer. The inspector is the live
+  // preview or the channel settings; hiding it (`is-solo`) only hides it, the
+  // providers inside hold the post's forms.
+  @media (min-width: 1026px) {
+    .tdw-cm-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 60px;
+      flex: none;
+      padding-block: 0;
+      padding-inline: 20px 12px;
+      border-bottom: 1px solid var(--tdw-border);
+    }
+    .tdw-cm-heading {
+      margin: 0;
+      margin-inline-end: 4px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .tdw-cm-icon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      flex: none;
+      padding: 0;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      color: var(--tdw-muted-foreground);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+      &:hover { background: var(--tdw-accent); color: var(--tdw-foreground); }
+    }
+    // the customer picker sits with the header's quiet controls
+    .tdw-cm-head > :not(button):not(h2):not(.flex-1) { flex: none; }
+
+    .tdw-cm-inspector {
+      flex: none;
+      width: 460px;
+      min-height: 0;
+      border-inline-start: 1px solid var(--tdw-border);
+      background: var(--tdw-background);
+    }
+    .tdw-cm.is-solo .tdw-cm-inspector { display: none; }
+    .tdw-cm-inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex: none;
+      padding: 14px 20px 2px;
+    }
+    .tdw-cm-inspector #wrapper-settings { padding-top: 14px; }
+
+    .tdw-pem-foot {
+      flex: none;
+      gap: 12px;
+      min-height: 72px;
+      padding: 14px 20px;
+      container-type: inline-size;
+    }
+    .tdw-pem-foot-start {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      > * { flex: none; white-space: nowrap; }
+      > .tdw-checks-anchor { flex: 0 1 auto; }
+      .tdw-checks { max-width: 100%; }
+    }
+    .tdw-cm-inspector-title {
+      padding: 5px 2px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    // a narrow composer (preview hidden): repeat and tags show their icons,
+    // the shortcut hint goes
+    .tdw-foot-label {
+      display: inline-block;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    @container (max-width: 900px) {
+      .tdw-foot-label,
+      .tdw-kbd,
+      .tdw-checks.is-ok .tdw-checks-label { display: none; }
+    }
+    .tdw-checks > svg { flex: none; }
+    .tdw-pem-foot-end {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+  @media (min-width: 1026px) and (max-width: 1300px) {
+    .tdw-cm-inspector { width: 400px; }
+  }
+
+  // a two-option segmented control (Preview / Settings, Desktop / Mobile)
+  .tdw-cm-seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--tdw-muted);
+    button {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 7px;
+      background: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--tdw-muted-foreground);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      &:hover { color: var(--tdw-foreground); }
+      &[aria-selected='true'],
+      &[aria-pressed='true'] {
+        background: var(--tdw-card);
+        color: var(--tdw-foreground);
+        box-shadow: var(--tdw-shadow-sm);
+      }
+    }
+    &.is-icons button { width: 32px; padding: 0; }
+  }
+  .tdw-cm-seg-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tdw-destructive);
+  }
+
+  // the preview at a desktop feed's width, or in a phone-sized frame
+  .tdw-cm-stage {
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
+    transition: max-width 320ms var(--tdw-ease-spring);
+    &[data-device='mobile'] {
+      max-width: 360px;
+      min-height: 520px;
+      padding: 10px;
+      border-radius: 30px;
+      background: var(--tdw-card);
+      box-shadow: inset 0 0 0 1px var(--tdw-border), var(--tdw-shadow-md);
+    }
+  }
+  @media (max-width: 1025px) {
+    // phones are the mobile preview already
+    .tdw-cm-stage[data-device='mobile'] {
+      max-width: none;
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+  }
+
+  // ── Inside the side drawer ───────────────────────────────────────────────
+  // A floating panel with the preview, narrower with it hidden, the whole
+  // screen when expanded (a two-pane page). The editor keeps a readable
+  // measure when the composer is that wide.
+  @media (min-width: 1026px) {
+    .tdw-drawer .tdw-cm {
+      width: min(1180px, calc(100vw - 56px));
+      padding: 8px;
+      transition: width 360ms var(--tdw-ease-spring), padding 200ms ease;
+      &.is-solo { width: min(800px, calc(100vw - 56px)); }
+      &.is-wide { width: 100vw; padding: 0; }
+    }
+    .tdw-drawer .tdw-cm-card {
+      overflow: hidden;
+      border-radius: 18px;
+      box-shadow: var(--tdw-shadow-lg);
+    }
+    .tdw-drawer .tdw-cm.is-wide .tdw-cm-card { border-radius: 0; box-shadow: none; }
+    .tdw-cm.is-wide .tdw-cm-inspector { width: min(620px, 40vw); }
+    .tdw-cm.is-wide.is-solo #social-content > * {
+      width: 100%;
+      max-width: 860px;
+      margin-inline: auto;
+    }
+    // the assistant opens from the header, not a floating button over the footer
+    .tdw-cm .copilotKitButton { display: none; }
+  }
+  @media (min-width: 1026px) and (prefers-reduced-motion: reduce) {
+    .tdw-drawer .tdw-cm,
+    .tdw-cm-stage { transition: none; }
+  }
+  // the counter, the mention list and the drop overlay still show (at once,
+  // tidlly.scss shortens every transition); nothing grows, slides or pulses
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-counter-btn[data-left='over'] .tdw-counter-ring,
+    .tdw-counter-left { animation: none; }
+    .tdw-mention { transform: none; }
+    .tdw-mention-hl { transition: none; }
+    .tdw-ed-drop-card,
+    .tdw-ed-drop-card svg { transform: none; }
+  }
+
+  // Phones: the composer has its own top bar, accessory bar and sheets
+  // (composer-mobile.scss); the settings panel lives in a TidllySheet.
+  @media (max-width: 1025px) {
+    // the sheet has its own header, the collapsible desktop row goes away
+    .tdw-pem-settings-head, .tdw-pem-settings-ico { display: none; }
+    // a locked channel tab keeps the lock card right under the shared text
+    #social-content .tdw-locked { flex: none; }
+  }
+}

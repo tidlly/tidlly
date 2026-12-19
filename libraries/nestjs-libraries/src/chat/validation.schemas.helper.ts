@@ -6,7 +6,7 @@ import { ValidationTypes } from 'class-validator';
 // @ts-ignore
 import { defaultMetadataStorage } from 'class-transformer/cjs/storage';
 import { socialIntegrationList } from '@gitroom/nestjs-libraries/integrations/integration.manager';
-import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tadween/tadween.defaults';
+import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
 export function getValidationSchemas() {
   return validationMetadatasToSchemas({

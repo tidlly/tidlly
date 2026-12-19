@@ -1,7 +1,7 @@
 # Sign-in showcase photos
 
 Photos used by the example posts on the sign-in / sign-up pages
-(`apps/frontend/src/components/tadween/auth/auth.brand.tsx`). All of them are free photos under the
+(`apps/frontend/src/components/tidlly/auth/auth.brand.tsx`). All of them are free photos under the
 [Unsplash License](https://unsplash.com/license), which allows commercial use without permission or
 attribution. The credits below are kept anyway. The brands in the example posts are made up.
 

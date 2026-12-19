@@ -20,29 +20,29 @@ import {
   ApiSettings,
   ApprovedAppsSettings,
   OAuthAppsSettings,
-} from '@gitroom/frontend/components/tadween/settings/api.settings';
-import { useFeatures } from '@gitroom/frontend/components/tadween/instance/instance.settings';
-import { TeamSettings } from '@gitroom/frontend/components/tadween/settings/team.settings';
+} from '@gitroom/frontend/components/tidlly/settings/api.settings';
+import { useFeatures } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
+import { TeamSettings } from '@gitroom/frontend/components/tidlly/settings/team.settings';
 import {
   SettingsNav,
   SettingsNavItem,
   SettingsPageHeader,
-} from '@gitroom/frontend/components/tadween/settings/settings.nav';
-import { InviteEarn } from '@gitroom/frontend/components/tadween/referral/invite.earn';
+} from '@gitroom/frontend/components/tidlly/settings/settings.nav';
+import { InviteEarn } from '@gitroom/frontend/components/tidlly/referral/invite.earn';
 import {
   DangerSettings,
   NotificationSettings,
   PreferencesSettings,
   ProfileSettings,
-} from '@gitroom/frontend/components/tadween/settings/account.settings';
+} from '@gitroom/frontend/components/tidlly/settings/account.settings';
 import {
   AutopostSettings,
   GeneralSettings,
   SetsSettings,
   SignaturesSettings,
   WebhooksSettings,
-} from '@gitroom/frontend/components/tadween/settings/workspace.settings';
-import { usePhoneLayout } from '@gitroom/frontend/components/tadween/sheet/tadween.sheet';
+} from '@gitroom/frontend/components/tidlly/settings/workspace.settings';
+import { usePhoneLayout } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 
 // Pages that moved: the old "General" tab is now Preferences
 const legacyTabs: Record<string, string> = {

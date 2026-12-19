@@ -17,12 +17,12 @@ import React, {
 import { useHotkeys } from 'react-hotkeys-hook';
 import clsx from 'clsx';
 import { EventEmitter } from 'events';
-import { useOverlayOpen } from '@gitroom/frontend/components/tadween/ui/overlays';
+import { useOverlayOpen } from '@gitroom/frontend/components/tidlly/ui/overlays';
 import {
   Button as TdwButton,
   Icon,
-  TadweenScope,
-} from '@gitroom/frontend/components/tadween/ui/primitives';
+  TidllyScope,
+} from '@gitroom/frontend/components/tidlly/ui/primitives';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import i18next from '@gitroom/react/translation/i18next';
 
@@ -83,7 +83,7 @@ const useModalStore = create<State>((set) => ({
 }));
 
 // Tadween: whether any modal (dialog, drawer, the composer) is open; the
-// phone dock (tadween/shell/dock.tsx) steps aside for it
+// phone dock (tidlly/shell/dock.tsx) steps aside for it
 export const useHasOpenModal = () =>
   useModalStore((state) => state.modalManager.length > 0);
 
@@ -211,7 +211,7 @@ const useLayerFocus = (
 };
 
 // A side sheet: role="dialog" + aria-modal, keyboard through useLayerFocus,
-// and the scrim closes it (through askClose). Styles: app/tadween/drawer.scss.
+// and the scrim closes it (through askClose). Styles: app/tidlly/drawer.scss.
 const ModalDrawer: FC<{
   zIndex: string;
   isLast: boolean;
@@ -273,7 +273,7 @@ export const useModals = () => {
 
 // The dialog itself: titled by its header (role="dialog" + aria-modal), with
 // the keyboard of every modal layer (useLayerFocus). Styles:
-// app/tadween/consistency.scss (Modal shell).
+// app/tidlly/consistency.scss (Modal shell).
 const ModalPanel: FC<{
   modal: { id: string } & OpenModalInterface;
   isLast: boolean;
@@ -593,7 +593,7 @@ export const DecisionModal: FC<{
 }) => {
   const { closeCurrent } = useModals();
   return (
-    <TadweenScope className="tdw-confirm">
+    <TidllyScope className="tdw-confirm">
       {description ? <p className="tdw-confirm-desc">{description}</p> : null}
       <div className="tdw-confirm-actions">
         {!onlyApprove && (
@@ -619,7 +619,7 @@ export const DecisionModal: FC<{
           {plainLabel(approveLabel)}
         </TdwButton>
       </div>
-    </TadweenScope>
+    </TidllyScope>
   );
 };
 

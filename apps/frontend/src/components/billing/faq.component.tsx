@@ -6,7 +6,7 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import DeleteAccountComponent from '@gitroom/frontend/components/settings/delete-account.component';
-import { Accordion } from '@gitroom/frontend/components/tadween/billing/accordion';
+import { Accordion } from '@gitroom/frontend/components/tidlly/billing/accordion';
 const useFaqList = () => {
   const { isGeneral } = useVariables();
   const user = useUser();

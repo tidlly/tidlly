@@ -2045,7 +2045,7 @@ model MediaFolder {
 }
 
 // ── Tadween partners program (one program: referrals, commission, payouts) ──
-// docs/tadween/partners.md. No relations to upstream models (ids only), so the
+// docs/tidlly/partners.md. No relations to upstream models (ids only), so the
 // Postiz models stay untouched. Rewards are a ledger with deterministic ids
 // (one row per event), so a webhook delivered twice changes nothing.
 enum PartnerKind {
