@@ -120,7 +120,7 @@ export const startMcp = async (app: INestApplication) => {
   > = {
     deletePostTool: {
       description:
-        'Deletes a post by id, together with its comments. Works on scheduled, draft, published and errored posts. Deleting applies to the whole post group: when posts for several channels were created together in one group, all of them are deleted, and a repeating post is deleted with all its repetitions. A deleted scheduled post is not published. A deleted published post is removed from the workspace only and stays live on the social network. Cannot be undone. Returns the post id, or output.errors when the post is not found or the id belongs to a comment.',
+        'Deletes a post on one channel by id, together with its comments (or the rest of its thread on platforms that publish threads). A post created for several channels has a separate id on each channel, and deleting one leaves the others in place. A repeating post is deleted with all its repetitions. Works on scheduled, draft, published and errored posts. A deleted scheduled post is not published. A deleted published post is removed from the workspace only and stays live on the social network. Cannot be undone. Returns the post id, or output.errors when the post is not found or the id belongs to a comment.',
     },
     groupList: {
       description:
