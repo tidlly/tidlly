@@ -15,7 +15,7 @@
 #   4. on success removes older images of that service, keeping `production`
 #      and `rollback`; on failure puts `rollback` back and reports to Sentry.
 # A build is tried once: one that failed is not deployed again until a newer
-# build replaces it. Only ghcr.io/xerk/tadween-* tags and untagged images are
+# build replaces it. Only ghcr.io/tidlly/tadween-* tags and untagged images are
 # ever removed; volumes never are, and other images (the backup job's
 # amazon/aws-cli) stay. Pulls failing for 30 minutes are reported too.
 #
@@ -28,7 +28,7 @@
 set -uo pipefail
 
 DIR=/opt/tadween
-REGISTRY=ghcr.io/xerk
+REGISTRY=ghcr.io/tidlly
 STATE="$DIR/.auto-deploy"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-300}"
 APP_URL="${APP_URL:-http://127.0.0.1:5100}"

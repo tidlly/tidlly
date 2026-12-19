@@ -103,7 +103,7 @@ app's pre-registered client.
 | Cursor, VS Code, Windsurf | JSON config with a Bearer header, or the OAuth URL (Cursor, VS Code) | VS Code uses an `inputs` prompt so the key is not written in the file |
 | n8n | MCP Client Tool (HTTP Streamable, Bearer Auth), or the `n8n-nodes-tadween` community node (Host = backend) | |
 | Make & Zapier | HTTP request to `POST /public/v1/posts`; Settings → Webhooks for events | |
-| Terminal (CLI) | `npm install -g tadween` + env vars (macOS/Linux and PowerShell tabs), skill with `npx skills add xerk/tadween-agent` | Packages: docs/tadween/npm-packages.md |
+| Terminal (CLI) | `npm install -g tadween` + env vars (macOS/Linux and PowerShell tabs), skill with `npx skills add tidlly/tidlly-agent` | Packages: docs/tadween/npm-packages.md |
 | Grok | Chat instructions (CLI pointed at this instance) | |
 | Other MCP clients | Streamable HTTP + header, or the OAuth URL | |
 

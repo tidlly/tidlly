@@ -35,7 +35,7 @@ jobs:
 
       - name: Open or update the sync PR (or an issue with a compare link)
         env:
-          # A fine-grained PAT (Contents, Pull requests, Workflows: read/write on xerk/tadween) saved as
+          # A fine-grained PAT (Contents, Pull requests, Workflows: read/write on tidlly/tidlly) saved as
           # SYNC_TOKEN lets the job open the PR itself. The built-in token can't open PRs that touch
           # .github/workflows, so without it the job opens an issue with a one-click compare link.
           GH_TOKEN: ${{ secrets.SYNC_TOKEN || secrets.GITHUB_TOKEN }}

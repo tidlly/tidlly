@@ -34,7 +34,7 @@ export const legalEn: LegalCopy = {
     linkedinTerms: 'LinkedIn User Agreement and API Terms',
     metaTerms: 'Meta Platform Terms',
     stripePrivacy: 'Stripe Privacy Policy',
-    source: 'github.com/xerk/tadween',
+    source: 'github.com/tidlly/tidlly',
   },
   pricingAgree: 'By starting a trial or subscribing, you agree to the {terms} and the {refund}.',
 

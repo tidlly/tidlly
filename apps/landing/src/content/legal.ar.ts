@@ -34,7 +34,7 @@ export const legalAr: LegalCopy = {
     linkedinTerms: 'اتفاقية مستخدم LinkedIn وشروط واجهتها البرمجية',
     metaTerms: 'شروط منصة Meta',
     stripePrivacy: 'سياسة خصوصية Stripe',
-    source: 'github.com/xerk/tadween',
+    source: 'github.com/tidlly/tidlly',
   },
   pricingAgree: 'ببدء فترة تجريبية أو الاشتراك، فإنك توافق على {terms} و{refund}.',
 
