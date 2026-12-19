@@ -1,4 +1,4 @@
-export const POSTS_WIDGET_URI = 'ui://postiz/posts';
+export const POSTS_WIDGET_URI = 'ui://tidlly/posts';
 
 // MCP Apps (SEP-1865) widget, same shape as the upload widget: a single
 // self-contained HTML document in the host's sandboxed iframe. It shows the
@@ -14,8 +14,8 @@ export const postsWidgetHtml = (frontendUrl: string) => `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="color-scheme" content="light dark" />
 <style>
-  /* the host's theme variables (MCP Apps hostContext.styles) first, Postiz
-     colors when the host sends none. data-theme comes from hostContext.theme */
+  /* the host's theme variables (MCP Apps hostContext.styles) first, the
+     widget's own colors when the host sends none. data-theme comes from hostContext.theme */
   :root { color-scheme: light; --fg: var(--color-text-primary, #0e0e0e); --muted: var(--color-text-secondary, #5d5d5d); --tile: var(--color-background-secondary, #f5f7f9); --line: var(--color-border-tertiary, #e7e9eb); --bad: var(--color-text-danger, #dc2626); --brand: #612bd3; --radius: var(--border-radius-xl, 12px); --font: var(--font-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif); --hover: color-mix(in srgb, var(--fg) 6%, transparent); --ring: color-mix(in srgb, var(--fg) 60%, transparent); }
   :root[data-theme="dark"] { color-scheme: dark; --fg: var(--color-text-primary, #ffffff); --muted: var(--color-text-secondary, #999999); --tile: var(--color-background-secondary, #1e1d1d); --line: var(--color-border-tertiary, #2b2b2b); --bad: var(--color-text-danger, #f87171); }
   * { box-sizing: border-box; }
@@ -738,7 +738,7 @@ export const postsWidgetHtml = (frontendUrl: string) => `<!DOCTYPE html>
 
   applyContext({});
   request('ui/initialize', {
-    appInfo: { name: 'postiz-posts', version: '1.1.0' },
+    appInfo: { name: 'tidlly-posts', version: '1.1.0' },
     // the spec asks the view to say which display modes it can show
     appCapabilities: { availableDisplayModes: ['inline', 'fullscreen'] },
     protocolVersion: '2026-01-26',

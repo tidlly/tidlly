@@ -63,7 +63,7 @@ const absoluteUrl = (path?: string) => {
 };
 
 @Rules(
-  'Website publishes the content as an article on the owner site: pictures go inside the content as <img src="..."> where they should appear, the src must be a picture from the media library (upload it with uploadFromUrlTool first), the title setting is required, the cover picture is the cover setting (otherwise the first picture of the post)'
+  'Website publishes the content as an article on the owner site: pictures go inside the content as <img src="..."> where they should appear, the src must be a picture from the media library (upload it there first), the title setting is required, the cover picture is the cover setting (otherwise the first picture of the post)'
 )
 export class WebsiteProvider extends SocialAbstract implements SocialProvider {
   override maxConcurrentJob = 3; // the owner's own server, keep it gentle

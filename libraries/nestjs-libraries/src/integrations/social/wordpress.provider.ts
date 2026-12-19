@@ -23,7 +23,7 @@ import { string } from 'yup';
 
 
 @Rules(
-  'WordPress publishes the content as an article: pictures go inside the content as <img src="..."> where they should appear, the src must be a picture from the media library (upload it with uploadFromUrlTool first), attachments are not published, the cover picture is the main_image setting'
+  'WordPress publishes the content as an article: pictures go inside the content as <img src="..."> where they should appear, the src must be a picture from the media library (upload it there first), attachments are not published, the cover picture is the main_image setting'
 )
 export class WordpressProvider
   extends SocialAbstract

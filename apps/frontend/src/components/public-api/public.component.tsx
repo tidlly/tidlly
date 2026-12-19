@@ -22,15 +22,14 @@ export const remoteMcpClients = {
     'In ChatGPT go to Settings > Connectors > Create and paste this URL.',
 } as const;
 
-// Official one-click connectors listed in the assistants' directories, they
-// point at the public MCP server: the hosted Postiz (billingEnabled), or a
-// self-hosted install through "Use self-hosted" on its sign-in page.
+// The page on tidlly.com that sets each assistant up with tidlly (none of
+// them has a directory listing under tidlly's name yet), shown with
+// MCP_OFFICIAL_CONNECTORS=true.
 export const mcpConnectorUrls = {
-  Claude: 'https://claude.ai/directory/postiz',
-  ChatGPT:
-    'https://chatgpt.com/plugins/plugin_asdk_app_6aaaf1a529808191a2a15fde824bb013',
-  Cursor: 'https://cursor.com/marketplace/postiz',
-  'Grok Bot': 'https://x.ai/bot/plugin/58737848',
+  Claude: 'https://tidlly.com/claude',
+  ChatGPT: 'https://tidlly.com/chatgpt',
+  Cursor: 'https://tidlly.com/cursor',
+  'Grok Bot': 'https://tidlly.com/grok-bot',
 } as const;
 
 // Clients with no MCP or CLI settings: you paste instructions into the chat,
@@ -96,7 +95,7 @@ export const getMcpConfig = (
   // the public API base the CLI talks to (backend URL); defaults to mcpBase
   apiUrl = mcpBase,
   // the name the client lists the server under
-  server = 'postiz'
+  server = 'tidlly'
 ): { config: string; hint: string } => {
   if (isChatOnlyMcpClient(client)) {
     return {
@@ -327,8 +326,8 @@ const McpSection = ({
   const { mcpOfficialConnectors, backendUrl } = useVariables();
   const brand = useBrandLinks();
   const [activeClient, setActiveClient] = useState<AnyMcpClient>('Claude');
-  // Tadween: the directory connectors sign people in to Postiz's cloud, so they
-  // only show when MCP_OFFICIAL_CONNECTORS=true
+  // Tadween: the assistants' tidlly pages only show when
+  // MCP_OFFICIAL_CONNECTORS=true
   const officialConnectors = !!mcpOfficialConnectors;
   // the directory connectors come first wherever they work
   const tabs: Array<'official' | McpAuth> = officialConnectors
@@ -369,7 +368,7 @@ const McpSection = ({
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster',
-              'Connect Postiz MCP server to your client (Http streaming) to schedule your posts faster.'
+              'Connect tidlly MCP server to your client (Http streaming) to schedule your posts faster.'
             )}
           </div>
         </div>
@@ -443,12 +442,12 @@ const McpSection = ({
               {isSelfHosted
                 ? t(
                     'connector_self_hosted_description',
-                    'The official connector works with self-hosted Postiz too. When asked to sign in, choose "Use self-hosted" and enter {{url}} with your API key.',
+                    'The official connector works with your own server too. When asked to sign in, choose "Use self-hosted" and enter {{url}} with your API key.',
                     { url: mcpBase, interpolation: { escapeValue: false } }
                   )
                 : t(
                     'connector_onboarding_description',
-                    'The fastest way: add Postiz with one click, you will be asked to sign in'
+                    'The fastest way: add tidlly with one click, you will be asked to sign in'
                   )}
             </div>
             <div className="flex flex-wrap gap-[8px]">
@@ -511,7 +510,7 @@ const McpSection = ({
               !chatOnly &&
               ` ${t(
                 'oauth_sign_in_hint',
-                'Your agent will open a browser window to sign in to Postiz.'
+                'Your agent will open a browser window to sign in to tidlly.'
               )}`}
           </div>
           <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[16px] text-[13px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.6]">
@@ -645,7 +644,7 @@ const CliSection = ({ apiKey, apiUrl }: { apiKey: string; apiUrl: string }) => {
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'cli_description',
-              'Use the Postiz CLI to automate posting from your terminal, or install the skill to let your AI agent schedule posts for you.'
+              'Use the tidlly API from your terminal to automate posting.'
             )}
           </div>
         </div>
@@ -761,7 +760,7 @@ const PublicApiContent = () => {
         <br />
         {t(
           'api_auth_note_line2',
-          'If you are building a product that schedules posts on behalf of other Postiz users,'
+          'If you are building a product that schedules posts on behalf of other tidlly users,'
         )}
         <br />
         {t(
@@ -783,7 +782,7 @@ const PublicApiContent = () => {
             <div className="text-[13px] text-customColor18 mt-[2px]">
               {t(
                 'use_postiz_api_to_integrate_with_your_tools',
-                'Use Postiz API to integrate with your tools.'
+                'Use tidlly API to integrate with your tools.'
               )}
             </div>
           </div>
@@ -800,7 +799,7 @@ const PublicApiContent = () => {
             )}
             <a
               className="cursor-pointer px-[16px] h-[36px] bg-[#612BD3] hover:bg-[#5520CB] text-white transition-colors rounded-[8px] text-[13px] font-[600] flex items-center gap-[6px]"
-              href="https://www.npmjs.com/package/n8n-nodes-postiz"
+              href="https://github.com/tidlly/tidlly-n8n"
               target="_blank"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" y1="14" x2="21" y2="3" /></svg>

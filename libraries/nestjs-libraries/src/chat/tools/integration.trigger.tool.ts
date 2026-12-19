@@ -157,13 +157,13 @@ export class IntegrationTriggerTool implements AgentToolInterface {
 
     if (!getIntegration) {
       throw new Error(
-        'Integration not found, use integrationList to get a valid integration id'
+        'Unknown channel id. List the connected channels to get a valid id.'
       );
     }
 
     if (identifier && getIntegration.providerIdentifier !== identifier) {
       throw new Error(
-        `This tool only works with "${identifier}" channels, and this channel is "${getIntegration.providerIdentifier}". Use integrationList to find a "${identifier}" channel`
+        `This tool only works with "${identifier}" channels, and this channel is "${getIntegration.providerIdentifier}". List the connected channels to find a "${identifier}" channel.`
       );
     }
 
@@ -173,7 +173,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
 
     if (!integrationProvider) {
       throw new Error(
-        'Integration provider not found, use integrationList to get a valid integration id'
+        'The platform of this channel is not supported. List the connected channels to get a valid id.'
       );
     }
 
@@ -187,7 +187,7 @@ export class IntegrationTriggerTool implements AgentToolInterface {
       !integrationProvider[methodName]
     ) {
       throw new Error(
-        `Method "${methodName}" not found for this integration, use integrationSchema to get the callable tools`
+        `Method "${methodName}" not found for this channel. Use one of the helper functions listed for its platform.`
       );
     }
 

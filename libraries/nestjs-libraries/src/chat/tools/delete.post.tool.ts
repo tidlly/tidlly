@@ -32,7 +32,7 @@ export class DeletePostTool implements AgentToolInterface {
       description: `
 Use this when the user wants to delete an existing post (scheduled, draft, published or errored).
 Find the post first (list your posts) and pass its "id" here.
-It deletes the post on that one channel together with its comments - a post created for several channels has a separate id on each channel.
+It deletes the post on that one channel together with its comments (or the rest of its thread on platforms that publish threads). A post created for several channels has a separate id on each channel, and deleting one leaves the others in place.
 A repeating post is listed once per repetition with the same id - deleting it deletes every repetition.
 A deleted scheduled post is not published. Deleting a published post only removes it from ${brandNameFromEnv()} - it stays live on the social network.
 The deletion cannot be undone.
