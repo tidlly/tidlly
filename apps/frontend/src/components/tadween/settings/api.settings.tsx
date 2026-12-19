@@ -163,7 +163,7 @@ const useClientGuides = (c: ConnectContext): ClientGuide[] => {
   const t = useT();
   return useMemo(() => {
     const bearer = `Bearer ${c.key}`;
-    // environment variable prefix for the terminal guide: TADWEEN_API_KEY
+    // environment variable prefix for the terminal guide: TIDLLY_API_KEY
     const apiEnv = c.slug.toUpperCase().replace(/[^A-Z0-9]+/g, '_');
     const vars = { name: c.name, interpolation: { escapeValue: false } };
     const testPrompt = t(

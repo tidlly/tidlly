@@ -245,6 +245,7 @@ jobs:
             --build-arg NEXT_PUBLIC_SITE_URL=https://tidlly.com \
             --build-arg NEXT_PUBLIC_APP_URL=https://app.tidlly.com \
             --build-arg NEXT_PUBLIC_API_URL=https://app.tidlly.com/api \
+            --build-arg NEXT_PUBLIC_MCP_URL=https://app.tidlly.com \
             --build-arg NEXT_PUBLIC_LEGAL_COMPANY="Xerk LLC" \
             --build-arg NEXT_PUBLIC_LEGAL_STATE="Wyoming" \
             --build-arg NEXT_PUBLIC_LEGAL_ADDRESS="30 N Gould St Ste R, Sheridan, WY 82801, United States" \
