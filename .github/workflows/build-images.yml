@@ -1,22 +1,22 @@
 ---
-# Tadween images for the production server (x86, the xerk server): the app (backend, frontend
+# Tidlly images for the production server (x86, Google Cloud): the app (backend, frontend
 # and orchestrator, Dockerfile.dev) and the landing site (apps/landing).
 # The upstream "Build Containers" workflow pushes to Postiz's own registry and is left as it is
 # for upstream syncs.
 #
-# Every merge into `tadween` builds the images that changed and tags them `production`; the
-# server pulls that tag and deploys it (var/tadween/auto-deploy.sh, docs/tadween/deploy.md).
+# Every merge into `main` builds the images that changed and tags them `production`; the
+# server pulls that tag and deploys it (var/tidlly/auto-deploy.sh, docs/tadween/deploy.md).
 # A run from the Actions tab builds both images and only deploys with "deploy" ticked.
-name: "Build Tadween images"
+name: "Build Tidlly images"
 
-# Versions are <Postiz release>-tadween.<number>, e.g. v2.26.1-tadween.1. A run
-# from the `tadween` branch that builds an image also publishes a GitHub
+# Versions are <Postiz release>-tidlly.<number>, e.g. v2.26.4-tidlly.1 (before 19 Dec 2026:
+# -tadween.<number>). A run from the `main` branch that builds an image also publishes a GitHub
 # release (and its git tag) with that name. Tags made with the workflow's token
 # start no other workflow, so the upstream tag-triggered builds stay idle.
 on:
   push:
     branches:
-      - tadween
+      - main
     paths-ignore:
       - '**.md'
       - 'docs/**'
@@ -26,7 +26,7 @@ on:
         description: "Image tag (leave empty to use the version)"
         required: false
       deploy:
-        description: "Deploy: tag the images `production` (only from the latest tadween commit)"
+        description: "Deploy: tag the images `production` (only from the latest main commit)"
         type: boolean
         default: false
 
@@ -34,7 +34,7 @@ on:
 # newer one cancels the one still running, which builds the same images with
 # one change less. Other manual runs never cancel each other.
 concurrency:
-  group: tadween-images-${{ (github.event_name == 'push' || inputs.deploy) && 'production' || github.run_id }}
+  group: tidlly-images-${{ (github.event_name == 'push' || inputs.deploy) && 'production' || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'push' || inputs.deploy == true }}
 
 permissions:
@@ -65,13 +65,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           git fetch -q https://github.com/gitroomhq/postiz-app.git 'refs/tags/v*:refs/tags/v*'
-          BASE=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-tadween.*')
+          BASE=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude '*-tadween.*' --exclude '*-tidlly.*')
           # a commit that was already released keeps its version
-          VERSION=$(git tag --points-at HEAD --list "$BASE-tadween.*" | sort -V | tail -1)
+          VERSION=$(git tag --points-at HEAD --list "$BASE-tidlly.*" | sort -V | tail -1)
           if [ -z "$VERSION" ]; then
-            LAST=$(git tag --list "$BASE-tadween.*" | sed "s/.*-tadween\.//" | sort -n | tail -1)
-            VERSION="$BASE-tadween.$(( ${LAST:-0} + 1 ))"
-            if [ "$GITHUB_REF_NAME" != "tadween" ]; then
+            LAST=$(git tag --list "$BASE-tidlly.*" | sed "s/.*-tidlly\.//" | sort -n | tail -1)
+            VERSION="$BASE-tidlly.$(( ${LAST:-0} + 1 ))"
+            if [ "$GITHUB_REF_NAME" != "main" ]; then
               VERSION="$VERSION-dev.${GITHUB_SHA::7}"
             else
               # Taken now, not when the release is published: a build that is
@@ -85,13 +85,13 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=${IMAGE_TAG:-$VERSION}" >> "$GITHUB_OUTPUT"
       # Whether this build deploys and which images it builds. Only the latest
-      # tadween commit deploys, so re-running an older build can't take
+      # main commit deploys, so re-running an older build can't take
       # production back. A merge builds an image only when something it is
       # made of changed since the commit its current `production` image was
-      # built from (the `tadween.sha` label), so a cancelled or failed build
+      # built from (the `tidlly.sha` label), so a cancelled or failed build
       # never loses a change. No label, an unknown commit or a manual run:
       # build both. PRODUCTION_BRANCH (repository variable) names a branch
-      # whose own commits production needs on top of tadween (the TikTok
+      # whose own commits production needs on top of main (the TikTok
       # sandbox scopes); the app build merges it in. Changing that branch, or
       # the variable, needs a manual run with "deploy".
       - id: changes
@@ -103,22 +103,22 @@ jobs:
         run: |
           if [ "$EVENT" = "push" ] || [ "$DEPLOY_INPUT" = "true" ]; then DEPLOY=true; else DEPLOY=false; fi
           if [ "$DEPLOY" = "true" ]; then
-            git fetch -q origin tadween
-            if [ "$GITHUB_REF_NAME" != "tadween" ] || [ "$(git rev-parse origin/tadween)" != "$GITHUB_SHA" ]; then
-              echo "::warning::Not the latest tadween commit: these images are built but not deployed."
+            git fetch -q origin main
+            if [ "$GITHUB_REF_NAME" != "main" ] || [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+              echo "::warning::Not the latest main commit: these images are built but not deployed."
               DEPLOY=false
             fi
           fi
           BASE_BRANCH=""
-          if [ "$DEPLOY" = "true" ] && [ "$GITHUB_REF_NAME" = "tadween" ] \
-            && [ -n "$PRODUCTION_BRANCH" ] && [ "$PRODUCTION_BRANCH" != "tadween" ]; then
+          if [ "$DEPLOY" = "true" ] && [ "$GITHUB_REF_NAME" = "main" ] \
+            && [ -n "$PRODUCTION_BRANCH" ] && [ "$PRODUCTION_BRANCH" != "main" ]; then
             BASE_BRANCH="$PRODUCTION_BRANCH"
           fi
           # Files changed since the commit behind <image>:production ("all" when unknown)
           changed_since_production() {
             local sha
             sha=$(docker buildx imagetools inspect "ghcr.io/$OWNER/$1:production" \
-              --format '{{ index .Image.Config.Labels "tadween.sha" }}' 2>/dev/null || true)
+              --format '{{ index .Image.Config.Labels "tidlly.sha" }}' 2>/dev/null || true)
             if [[ "$sha" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$sha^{commit}" 2>/dev/null; then
               echo "$1:production was built from $sha" >&2
               git -c core.quotePath=false diff --no-renames --name-only "$sha" "$GITHUB_SHA"
@@ -127,12 +127,12 @@ jobs:
             fi
           }
           if [ "$EVENT" = "push" ]; then
-            APP_FILES=$(changed_since_production tadween-app)
-            LANDING_FILES=$(changed_since_production tadween-landing)
-            WORKFLOW='^\.github/workflows/build-tadween-images\.yml$'
+            APP_FILES=$(changed_since_production tidlly-app)
+            LANDING_FILES=$(changed_since_production tidlly-landing)
+            WORKFLOW='^\.github/workflows/build-images\.yml$'
             # The app image is the whole repository except the landing site,
             # docs and the server's deploy files
-            APP_REST=$(grep -vE '^$|^(apps/landing/|docs/|var/tadween/|\.github/)|\.md$' <<<"$APP_FILES" || true)
+            APP_REST=$(grep -vE '^$|^(apps/landing/|docs/|var/tidlly/|\.github/)|\.md$' <<<"$APP_FILES" || true)
             if [ -n "$APP_REST" ] || grep -qE "^all$|$WORKFLOW" <<<"$APP_FILES"; then
               APP=true
             else
@@ -165,8 +165,8 @@ jobs:
         with:
           # full history only when the production branch is merged in
           fetch-depth: ${{ needs.version.outputs.base == '' && 1 || 0 }}
-      # Production's own commits on top of this tadween commit, merged here
-      # and never pushed. A conflict stops the build: merge tadween into that
+      # Production's own commits on top of this main commit, merged here
+      # and never pushed. A conflict stops the build: merge main into that
       # branch by hand, then re-run.
       - name: Merge the production branch
         if: needs.version.outputs.base != ''
@@ -180,7 +180,7 @@ jobs:
             exit 1
           fi
           if ! git merge --no-ff --no-edit "origin/$BASE_BRANCH"; then
-            echo "::error::$BASE_BRANCH does not merge cleanly with tadween. Merge tadween into it by hand, then re-run this build."
+            echo "::error::$BASE_BRANCH does not merge cleanly with main. Merge main into it by hand, then re-run this build."
             exit 1
           fi
           git log --oneline -3
@@ -200,7 +200,7 @@ jobs:
           DEPLOY: ${{ needs.version.outputs.deploy }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
         run: |
-          IMAGE=ghcr.io/${{ github.repository_owner }}/tadween-app
+          IMAGE=ghcr.io/${{ github.repository_owner }}/tidlly-app
           TAGS=(-t "$IMAGE:$IMAGE_TAG" -t "$IMAGE:latest")
           if [ "$DEPLOY" = "true" ]; then TAGS+=(-t "$IMAGE:production"); fi
           docker buildx build --platform linux/amd64 \
@@ -212,8 +212,8 @@ jobs:
             --build-arg SENTRY_PROJECT=tadween-frontend \
             --build-arg SENTRY_RELEASE="$VERSION" \
             --secret id=sentry_auth_token,env=SENTRY_AUTH_TOKEN \
-            --label tadween.sha="$GITHUB_SHA" \
-            --label tadween.version="$VERSION" \
+            --label tidlly.sha="$GITHUB_SHA" \
+            --label tidlly.version="$VERSION" \
             --provenance=false --sbom=false \
             "${TAGS[@]}" \
             --push .
@@ -237,7 +237,7 @@ jobs:
           IMAGE_TAG: ${{ needs.version.outputs.tag }}
           DEPLOY: ${{ needs.version.outputs.deploy }}
         run: |
-          IMAGE=ghcr.io/${{ github.repository_owner }}/tadween-landing
+          IMAGE=ghcr.io/${{ github.repository_owner }}/tidlly-landing
           TAGS=(-t "$IMAGE:$IMAGE_TAG" -t "$IMAGE:latest")
           if [ "$DEPLOY" = "true" ]; then TAGS+=(-t "$IMAGE:production"); fi
           docker buildx build --platform linux/amd64 \
@@ -262,8 +262,8 @@ jobs:
             --build-arg NEXT_PUBLIC_CONSENT_COOKIE_DOMAIN=.tidlly.com \
             --build-arg NEXT_PUBLIC_REFERRAL_PROGRAM=1 \
             --build-arg NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN=.tidlly.com \
-            --label tadween.sha="$GITHUB_SHA" \
-            --label tadween.version="$VERSION" \
+            --label tidlly.sha="$GITHUB_SHA" \
+            --label tidlly.version="$VERSION" \
             --provenance=false --sbom=false \
             "${TAGS[@]}" \
             --push .
@@ -272,7 +272,7 @@ jobs:
   release:
     needs: [version, app, landing]
     if: >-
-      !cancelled() && github.ref_name == 'tadween'
+      !cancelled() && github.ref_name == 'main'
       && !contains(needs.*.result, 'failure')
       && (needs.app.result == 'success' || needs.landing.result == 'success')
     runs-on: ubuntu-24.04
@@ -296,13 +296,13 @@ jobs:
             exit 0
           fi
           if [ "$APP" = success ] && [ "$LANDING" = success ]; then
-            IMAGES="tadween-app and tadween-landing"
+            IMAGES="tidlly-app and tidlly-landing"
           elif [ "$APP" = success ]; then
-            IMAGES="tadween-app"
+            IMAGES="tidlly-app"
           else
-            IMAGES="tadween-landing"
+            IMAGES="tidlly-landing"
           fi
-          PREVIOUS=$(git tag --list '*-tadween.*' --sort=-creatordate | grep -vxF "$VERSION" | head -1 || true)
+          PREVIOUS=$(git tag --list '*-tidlly.*' '*-tadween.*' --sort=-creatordate | grep -vxF "$VERSION" | head -1 || true)
           NOTES="Images: $IMAGES, tag $IMAGE_TAG."
           if [ -n "$PREVIOUS" ]; then
             NOTES="$NOTES

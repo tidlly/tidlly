@@ -29,9 +29,9 @@ Everything domain-specific is derived from a few settings:
 - `FRONTEND_URL` sets the login cookie domain (`getCookieUrlFromDomain` in `auth.controller.ts`), every
   OAuth return address (`${FRONTEND_URL}/integrations/social/<provider>`) and Stripe return URLs.
 - `NEXT_PUBLIC_BACKEND_URL`, `MAIN_URL` (CORS), `MCP_URL`, `CLOUDFLARE_BUCKET_URL`,
-  `EMAIL_FROM_ADDRESS`, `EMAIL_REPLY_TO` in `/opt/tadween/app.env`.
+  `EMAIL_FROM_ADDRESS`, `EMAIL_REPLY_TO` in `/opt/tidlly/app.env`.
 - The landing is built with `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_API_URL` as
-  build args in `.github/workflows/build-tadween-images.yml`, so its links change only with a new build.
+  build args in `.github/workflows/build-images.yml`, so its links change only with a new build.
 
 One app instance sets cookies for one domain, so the switch is a single cutover, not a gradual one.
 Every user signs in again once after it.
@@ -100,19 +100,19 @@ in production today:
 28. [ ] Remove hardcoded domains: `consent.banner.tsx` privacy fallback, `email.preview.ts`
     (`studio.tadween.app`, `support@tadween.app`), legal text "Sign in at studio.tadween.app"
     (`legal.en.ts`, `legal.ar.ts`), SDK default API URL (`apps/sdk`), READMEs.
-29. [ ] Landing build args in `build-tadween-images.yml`: `NEXT_PUBLIC_SITE_URL=https://tidlly.com`,
+29. [ ] Landing build args in `build-images.yml`: `NEXT_PUBLIC_SITE_URL=https://tidlly.com`,
     `NEXT_PUBLIC_APP_URL=https://app.tidlly.com`, `NEXT_PUBLIC_API_URL=https://app.tidlly.com/api`, referral and
     consent cookie domains `.tidlly.com`.
 
 ## Phase 2: cutover (about 30 minutes, at a quiet hour)
 
-1. [ ] Pause auto-deploy (`touch /opt/tadween/auto-deploy.paused`) and take a database dump (see `TADWEEN_UPSTREAM.md`).
+1. [ ] Pause auto-deploy (`touch /opt/tidlly/auto-deploy.paused`) and take a database dump (see `TADWEEN_UPSTREAM.md`).
 2. [ ] Back up `app.env` as `app.env.bak-tidlly-<date>`, then set `FRONTEND_URL=https://app.tidlly.com`,
    `NEXT_PUBLIC_BACKEND_URL=https://app.tidlly.com/api`, `MAIN_URL=https://tidlly.com`,
    `CLOUDFLARE_BUCKET_URL=https://m.tidlly.com`, `EMAIL_FROM_ADDRESS` / `EMAIL_REPLY_TO` on tidlly.com.
    Leave `MCP_URL` and `ENCRYPTION_KEY` unchanged.
 3. [ ] Merge the code PR, build images, recreate the app with
-   `TADWEEN_TAG=production TADWEEN_LANDING_TAG=production docker compose --env-file .db.env up -d`.
+   `TIDLLY_TAG=production TIDLLY_LANDING_TAG=production docker compose --env-file .db.env up -d`.
 4. [ ] nginx on `studio.tadween.app`: 301 browser paths to `https://app.tidlly.com$request_uri`; keep proxying
    `/api`, `/mcp`, `/mcp-oauth*` and `/.well-known/*` to the backend (POST requests and webhooks cannot follow
    redirects).

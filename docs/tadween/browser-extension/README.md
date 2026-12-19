@@ -112,7 +112,7 @@ base64); `SkoolProvider.getCookies` still reads that old format, so rows saved t
 
 The store assigns a new ID; it is **not** the local unpacked or dev ID.
 
-| Variable (app env, `/opt/tadween/app.env`) | Value |
+| Variable (app env, `/opt/tidlly/app.env`) | Value |
 |---|---|
 | `EXTENSION_ID` | the item ID from the developer console (32 letters a–p) |
 | `CHROME_EXTENSION_URL` | the store link, `https://chromewebstore.google.com/detail/<slug>/<EXTENSION_ID>` |
