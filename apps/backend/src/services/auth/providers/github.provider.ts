@@ -5,6 +5,8 @@ import {
 
 @AuthProvider({ provider: 'GITHUB' })
 export class GithubProvider extends AuthProviderAbstract {
+  displayName = 'GitHub';
+
   override isConfigured() {
     return !!process.env.GITHUB_CLIENT_ID && !!process.env.GITHUB_CLIENT_SECRET;
   }
@@ -44,6 +46,7 @@ export class GithubProvider extends AuthProviderAbstract {
     id: string;
     name?: string;
     picture?: string;
+    emailVerified?: boolean;
   }> {
     const data = await (
       await fetch('https://api.github.com/user', {
@@ -53,19 +56,28 @@ export class GithubProvider extends AuthProviderAbstract {
       })
     ).json();
 
-    const [{ email }] = await (
-      await fetch('https://api.github.com/user/emails', {
-        headers: {
-          Authorization: `token ${access_token}`,
-        },
-      })
-    ).json();
+    const emails: { email: string; primary: boolean; verified: boolean }[] =
+      await (
+        await fetch('https://api.github.com/user/emails', {
+          headers: {
+            Authorization: `token ${access_token}`,
+          },
+        })
+      ).json();
+    // the primary address GitHub verified, else a verified one, else the
+    // primary (unverified: it never makes or opens an account)
+    const { email, verified } =
+      emails.find((e) => e.primary && e.verified) ||
+      emails.find((e) => e.verified) ||
+      emails.find((e) => e.primary) ||
+      emails[0];
 
     return {
       email: email,
       id: String(data.id),
       name: data.name || data.login || undefined,
       picture: data.avatar_url || undefined,
+      emailVerified: verified === true,
     };
   }
 }

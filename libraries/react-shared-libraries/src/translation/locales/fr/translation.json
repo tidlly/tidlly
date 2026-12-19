@@ -908,5 +908,14 @@
   "telegram_open_in_telegram": "Ouvrir dans Telegram",
   "telegram_bot_added": "J’ai ajouté le bot, continuer",
   "telegram_still_waiting": "Toujours en attente ? Vérifiez que le bot est administrateur de la discussion dans laquelle vous avez envoyé la commande.",
-  "billing_cancel_unpaid_confirmation": "Votre dernier paiement a échoué. La résiliation prendra donc effet immédiatement : vous perdrez l’accès à tidlly dès que vous la confirmerez. Souhaitez-vous vraiment résilier votre abonnement ?"
+  "billing_cancel_unpaid_confirmation": "Votre dernier paiement a échoué. La résiliation prendra donc effet immédiatement : vous perdrez l’accès à tidlly dès que vous la confirmerez. Souhaitez-vous vraiment résilier votre abonnement ?",
+  "tdw_auth_forgot": "Mot de passe oublié ?",
+  "tdw_auth_exists_title": "Bonjour, vous avez déjà un compte",
+  "tdw_auth_exists_both": "Connectez-vous avec {{provider}} ou avec votre mot de passe.",
+  "tdw_auth_exists_provider": "Vous vous êtes inscrit avec {{provider}}. Connectez-vous avec {{provider}}, ou définissez un mot de passe via « Mot de passe oublié ? ».",
+  "tdw_auth_exists_password": "Connectez-vous avec votre e-mail et votre mot de passe. Si vous l’avez oublié, vous pouvez le réinitialiser.",
+  "tdw_auth_exists_none": "Définissez un mot de passe via « Mot de passe oublié ? », puis connectez-vous.",
+  "tdw_auth_no_password_provider": "Ce compte se connecte avec {{provider}}. Utilisez ce bouton, ou définissez un mot de passe via « Mot de passe oublié ? ».",
+  "tdw_auth_no_password": "Ce compte n’a pas encore de mot de passe. Définissez-en un via « Mot de passe oublié ? ».",
+  "tdw_auth_unverified_email": "L’adresse e-mail de ce compte n’est pas encore vérifiée. Vérifiez-la là-bas, puis reconnectez-vous."
 }

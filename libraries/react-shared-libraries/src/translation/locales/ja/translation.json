@@ -908,5 +908,14 @@
   "telegram_open_in_telegram": "Telegramで開く",
   "telegram_bot_added": "ボットを追加したので続行する",
   "telegram_still_waiting": "まだ応答がありませんか？ コマンドを投稿したチャットで、ボットが管理者に設定されていることを確認してください。",
-  "billing_cancel_unpaid_confirmation": "前回のお支払いが完了しなかったため、解約は即時に適用されます。解約を確定すると、すぐにtidllyをご利用いただけなくなります。本当に解約しますか？"
+  "billing_cancel_unpaid_confirmation": "前回のお支払いが完了しなかったため、解約は即時に適用されます。解約を確定すると、すぐにtidllyをご利用いただけなくなります。本当に解約しますか？",
+  "tdw_auth_forgot": "パスワードをお忘れですか？",
+  "tdw_auth_exists_title": "こんにちは。すでにアカウントをお持ちです",
+  "tdw_auth_exists_both": "{{provider}} またはパスワードでサインインしてください。",
+  "tdw_auth_exists_provider": "{{provider}} で登録されています。{{provider}} でサインインするか、「パスワードをお忘れですか？」からパスワードを設定してください。",
+  "tdw_auth_exists_password": "メールアドレスとパスワードでサインインしてください。パスワードを忘れた場合はリセットできます。",
+  "tdw_auth_exists_none": "「パスワードをお忘れですか？」からパスワードを設定してから、サインインしてください。",
+  "tdw_auth_no_password_provider": "このアカウントは {{provider}} でサインインします。そのボタンを使うか、「パスワードをお忘れですか？」からパスワードを設定してください。",
+  "tdw_auth_no_password": "このアカウントにはまだパスワードがありません。「パスワードをお忘れですか？」から設定してください。",
+  "tdw_auth_unverified_email": "そのアカウントのメールアドレスはまだ確認されていません。そちらで確認してから、もう一度サインインしてください。"
 }

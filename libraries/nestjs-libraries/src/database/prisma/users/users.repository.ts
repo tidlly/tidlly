@@ -19,7 +19,8 @@ export class UsersRepository {
     private _user: PrismaRepository<'user'>,
     private _transaction: PrismaTransaction,
     private _userDevice: PrismaRepository<'userDevice'>,
-    private _userOnboarding: PrismaRepository<'userOnboarding'>
+    private _userOnboarding: PrismaRepository<'userOnboarding'>,
+    private _userOrganization: PrismaRepository<'userOrganization'>
   ) {}
 
   async switchUserCredentials(currentUserId: string, targetUserId: string) {
@@ -146,6 +147,68 @@ export class UsersRepository {
     );
   }
 
+  // Every account with this exact address (any letter case), whatever it
+  // signs in with, the first one made first (so look-alike addresses made
+  // later can't push it out of the 50). One email is one account; the few
+  // made before that rule (the same email once with a password and once
+  // through Google) stay as they are. Only the address itself counts, as in
+  // getUserByEmail.
+  async getUsersByEmail(email: string) {
+    const users = await this._user.model.user.findMany({
+      where: {
+        email: {
+          equals: email,
+          mode: 'insensitive',
+        },
+        deletedAt: null,
+      },
+      include: {
+        picture: {
+          select: {
+            id: true,
+            path: true,
+          },
+        },
+      },
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      take: 50,
+    });
+
+    return users.filter(
+      (user) => user.email.toLowerCase() === email.toLowerCase()
+    );
+  }
+
+  // A password account whose email was never confirmed, opened through a
+  // provider that confirmed the email. Whoever chose that password may not
+  // own the address: the password goes, and so does what they could add
+  // before activation (a teammate seat in another workspace, through an
+  // invite link). The activation link and any session stop working and the
+  // account counts as activated. One transaction: a failure changes nothing.
+  // No OAuth grants to revoke (deleteTeamMember): an account that was never
+  // activated never had a session to authorize an app with.
+  async claimUnactivatedUser(id: string) {
+    const unactivated = { providerName: Provider.LOCAL, activated: false };
+    await this._transaction.model.$transaction([
+      this._userOrganization.model.userOrganization.deleteMany({
+        where: {
+          userId: id,
+          role: { not: Role.SUPERADMIN },
+          user: unactivated,
+        },
+      }),
+      this._user.model.user.updateMany({
+        where: { id, ...unactivated },
+        data: {
+          password: '',
+          inviteId: null,
+          activated: true,
+          sessionsValidAfter: new Date(),
+        },
+      }),
+    ]);
+  }
+
   // The same person signed up another way (Google, ...) with this email, after
   // the password account. An account that is newer than the provider one must
   // never reach into it, even with an activated email. Only the address
@@ -259,11 +322,12 @@ export class UsersRepository {
     });
   }
 
+  // Any account can have a password, also one made through Google or Apple:
+  // a reset link sent to its email sets the first one
   updatePassword(id: string, password: string) {
     return this._user.model.user.update({
       where: {
         id,
-        providerName: Provider.LOCAL,
       },
       data: {
         password: AuthService.hashPassword(password),

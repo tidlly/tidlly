@@ -504,5 +504,13 @@
   "label_who_can_reply_to_this_post": "ვის შეუძლია პასუხის გაცემა ამ პოსტზე?",
   "delete_integration": "ინტეგრაციის წაშლა",
   "start_writing_your_post": "დაიწყეთ თქვენი პოსტის წერა წინასწარი ხედვისთვის",
-  "faq_can_i_trust_postiz_gitroom": "Შემიძლია ვენდო tidlly-ს?"
+  "faq_can_i_trust_postiz_gitroom": "Შემიძლია ვენდო tidlly-ს?",
+  "tdw_auth_exists_title": "Hi, you already have an account",
+  "tdw_auth_exists_both": "Sign in with {{provider}} or with your password.",
+  "tdw_auth_exists_provider": "You signed up with {{provider}}. Sign in with {{provider}}, or choose “Forgot password?” to set a password.",
+  "tdw_auth_exists_password": "Sign in with your email and password. If you forgot your password, you can reset it.",
+  "tdw_auth_exists_none": "Choose “Forgot password?” to set a password, then sign in.",
+  "tdw_auth_no_password_provider": "This account signs in with {{provider}}. Use that button, or choose “Forgot password?” to set a password.",
+  "tdw_auth_no_password": "This account doesn’t have a password yet. Choose “Forgot password?” to set one.",
+  "tdw_auth_unverified_email": "The email on that account isn’t verified yet. Verify it there, then sign in again."
 }

@@ -20,6 +20,7 @@ import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
+import { SignInMethodsException } from '@gitroom/backend/services/auth/sign.in.methods.exception';
 
 @Injectable()
 export class AuthService {
@@ -75,10 +76,12 @@ export class AuthService {
       if (body instanceof CreateOrgUserDto) {
         body.email = body.email.toLowerCase();
       }
-      const user = await this._userService.getUserByEmail(body.email);
+      // one email is one account: every account with this email, whatever
+      // it signs in with
+      const users = await this._userService.getUsersByEmail(body.email);
       if (body instanceof CreateOrgUserDto) {
-        if (user) {
-          throw new Error('Email already exists');
+        if (users.length) {
+          throw this.signInMethods('exists', users);
         }
 
         if (
@@ -147,19 +150,26 @@ export class AuthService {
         return obj;
       }
 
+      const user = this.passwordAccount(users);
+      if (!user && users.length) {
+        throw this.signInMethods('no_password', users);
+      }
+
       if (!user || !AuthChecker.comparePassword(body.password, user.password)) {
         throw new Error('Invalid user name or password');
       }
 
       // Existing user logging in with a valid team invite: join the inviting
-      // org. Done BEFORE the activation gate on purpose, so a not-yet-activated
-      // user still gets the membership recorded -- the same model as a brand-new
-      // signup via invite, which is also added to the org while still
-      // unactivated. Activation remains required to actually use it: the throw
-      // below (and the auth middleware) keep an unactivated user out until they
-      // verify their email.
+      // org. Tadween: only an activated account joins here. A password alone
+      // doesn't prove the email, and a provider sign-in by the email's owner
+      // can claim a never-activated account at any moment
+      // (claimUnactivatedUser), so a seat its password added (even in a
+      // login racing that claim) could outlive it. Once activated, opening
+      // the invite link again joins the team (/user/join-org). A sign-up
+      // with an invite still adds its seat right away: that account is new,
+      // and the claim removes the seat too.
       const addedOrg =
-        addToOrg && typeof addToOrg !== 'boolean'
+        user.activated && addToOrg && typeof addToOrg !== 'boolean'
           ? await this._organizationService.addUserToOrg(
               user.id,
               addToOrg.id,
@@ -213,6 +223,112 @@ export class AuthService {
         user.createdAt
       )) || user
     );
+  }
+
+  // Tadween: how the accounts with an email sign in, as a refusal that sends
+  // the person to the right button (SignInMethodsException). The same words
+  // as the web app's copy (AuthSignInMethods).
+  private signInMethods(
+    reason: 'exists' | 'no_password',
+    users: Pick<User, 'password' | 'providerName'>[]
+  ) {
+    const password = users.some((user) => !!user.password);
+    const providers = [
+      ...new Set(
+        users
+          .filter((user) => user.providerName !== Provider.LOCAL)
+          .map(
+            (user) =>
+              this._providerManager.getProvider(user.providerName).displayName
+          )
+      ),
+    ];
+    const via = providers.join(' / ');
+
+    if (reason === 'no_password') {
+      return new SignInMethodsException(
+        via
+          ? `This account signs in with ${via}. Use that button, or choose “Forgot password?” to set a password.`
+          : 'This account doesn’t have a password yet. Choose “Forgot password?” to set one.',
+        { password, providers }
+      );
+    }
+
+    const how =
+      via && password
+        ? `Sign in with ${via} or with your password.`
+        : via
+        ? `You signed up with ${via}. Sign in with ${via}, or choose “Forgot password?” to set a password.`
+        : password
+        ? 'Sign in with your email and password. If you forgot your password, you can reset it.'
+        : 'Choose “Forgot password?” to set a password, then sign in.';
+    return new SignInMethodsException(
+      `Hi, you already have an account. ${how}`,
+      { password, providers }
+    );
+  }
+
+  // Tadween: among the accounts with one email (the few made before one
+  // email was one account), the one a password sign-in takes: an activated
+  // one with a password, else any with a password
+  private passwordAccount<T extends Pick<User, 'password' | 'activated'>>(
+    users: T[]
+  ) {
+    return (
+      users.find((u) => !!u.password && u.activated) ||
+      users.find((u) => !!u.password)
+    );
+  }
+
+  // Tadween: the account a provider sign-in opens. The one made with this
+  // provider identity first (of two with the same email, that one). Else,
+  // since one email is one account, the account that already has the email,
+  // only when the provider confirmed the person owns it. Nothing is stored
+  // for the link: the next sign-in finds the account the same way.
+  private async providerAccount(
+    provider: Provider,
+    providerUser: { id: string; email: string; emailVerified?: boolean }
+  ) {
+    const user = await this._userService.getUserByProvider(
+      providerUser.id,
+      provider
+    );
+    if (user || !providerUser.email || providerUser.emailVerified !== true) {
+      return user;
+    }
+
+    // Without an email provider a password account is activated at sign-up,
+    // so it never proved the email: not one to open this way
+    const users = (
+      await this._userService.getUsersByEmail(providerUser.email)
+    ).filter(
+      (u) =>
+        u.providerName !== Provider.LOCAL || this._emailService.hasProvider()
+    );
+    const activated = users.find((u) => u.activated);
+    if (activated) {
+      return activated;
+    }
+
+    // A password account whose email was never confirmed may have been made
+    // by someone else with this address: it is claimed first
+    // (claimUnactivatedUser). Any other account that isn't activated was
+    // switched off by an admin and isn't opened here.
+    const unconfirmed = users.find((u) => u.providerName === Provider.LOCAL);
+    if (!unconfirmed) {
+      return null;
+    }
+    await this._userService.claimUnactivatedUser(unconfirmed.id);
+    // read again: a token made from the old row says "not activated"
+    const claimed = await this._userService.getUserById(unconfirmed.id);
+    if (!claimed?.activated) {
+      return null;
+    }
+
+    // activated now, as through its activation link
+    await NewsletterService.register(claimed.email).catch((err) => {});
+    await this.sendWelcome(claimed);
+    return claimed;
   }
 
   // Tadween: how a new workspace gets in. A team invite (the teammate's own
@@ -419,17 +535,33 @@ export class AuthService {
       throw new Error('Invalid provider token');
     }
 
-    const user = await this._userService.getUserByProvider(
-      providerUser.id,
-      provider
-    );
+    // before the registration mode: opening an existing account isn't a
+    // sign-up, also when sign-ups are invite-only or closed
+    const user = await this.providerAccount(provider, providerUser);
     if (user) {
       this.fillProfile(user, providerUser);
       return user;
     }
 
+    // an email the provider didn't confirm never opens the account that has
+    // it, and never makes a second account with it either
+    const sameEmail = providerUser.email
+      ? await this._userService.getUsersByEmail(providerUser.email)
+      : [];
+    if (sameEmail.length) {
+      throw this.signInMethods('exists', sameEmail);
+    }
+
     if (!(await this.canRegister(provider, hasInvite))) {
       throw new Error('Registration is disabled');
+    }
+
+    // nor a new account with an email the provider says isn't verified: a
+    // later sign-in that does prove the email would open it
+    if (providerUser.emailVerified === false) {
+      throw new Error(
+        'The email on that account isn’t verified yet. Verify it there, then sign in again.'
+      );
     }
 
     const create = await this._organizationService.createOrgAndUser(
@@ -529,8 +661,18 @@ export class AuthService {
   }
 
   async forgot(email: string) {
-    const user = await this._userService.getUserByEmail(email);
-    if (!user || user.providerName !== Provider.LOCAL) {
+    // Any account can set a password through its email, also one made with
+    // Google or Apple (the reset sets its first one). When two accounts
+    // share the email (made before one email was one account), an
+    // activated one first, the one with a password among them, so the
+    // password sign-in (passwordAccount) takes the account reset here.
+    const users = await this._userService.getUsersByEmail(email);
+    const user =
+      users.find((u) => !!u.password && u.activated) ||
+      users.find((u) => u.activated) ||
+      this.passwordAccount(users) ||
+      users[0];
+    if (!user) {
       return false;
     }
 
@@ -670,10 +812,8 @@ export class AuthService {
     if (!user) {
       throw new Error('Invalid user');
     }
-    const checkExists = await this._userService.getUserByProvider(
-      user.id,
-      provider as Provider
-    );
+    // the account this identity made, or the one with its confirmed email
+    const checkExists = await this.providerAccount(provider as Provider, user);
     if (checkExists) {
       this.fillProfile(checkExists, user);
       // Existing user signing in via OAuth while holding a valid team invite.

@@ -1,14 +1,25 @@
 import { Injectable } from '@nestjs/common';
 
 export abstract class AuthProviderAbstract {
+  // The name people know the sign-in by, for a message that sends them to
+  // its button ("Sign in with Google")
+  abstract displayName: string;
   abstract generateLink(query?: any): Promise<string> | string;
   abstract getToken(code: string, redirectUri?: string): Promise<string>;
   // name and picture (a public image URL) are optional: a provider that
-  // shares them fills in the profile of the account it signs in
-  abstract getUser(
-    providerToken: string
-  ):
-    | Promise<{ email: string; id: string; name?: string; picture?: string }>
+  // shares them fills in the profile of the account it signs in.
+  // emailVerified is true when the provider says the person owns the email
+  // (only then can the sign-in open an account that already has it), false
+  // when it says they don't (no account is made with it), and left out when
+  // the provider doesn't say.
+  abstract getUser(providerToken: string):
+    | Promise<{
+        email: string;
+        id: string;
+        name?: string;
+        picture?: string;
+        emailVerified?: boolean;
+      }>
     | false;
   async postRegistration(
     providerToken: string,

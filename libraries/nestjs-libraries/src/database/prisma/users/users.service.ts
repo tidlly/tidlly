@@ -43,6 +43,14 @@ export class UsersService {
     return this._usersRepository.getUserByEmail(email);
   }
 
+  getUsersByEmail(email: string) {
+    return this._usersRepository.getUsersByEmail(email);
+  }
+
+  claimUnactivatedUser(id: string) {
+    return this._usersRepository.claimUnactivatedUser(id);
+  }
+
   getUserById(id: string) {
     return this._usersRepository.getUserById(id);
   }

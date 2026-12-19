@@ -13,8 +13,10 @@ import {
   AuthHeading,
   AuthLink,
   AuthNotice,
+  AuthSignInMethods,
   AuthSubmit,
   AuthSwitch,
+  SignInMethods,
 } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 import { useInstanceSettings } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 type Inputs = {
@@ -23,11 +25,33 @@ type Inputs = {
   providerToken: '';
   provider: 'LOCAL';
 };
+// Tadween: how the account with the email signs in, when the API refuses a
+// sign-up or a password sign-in because of it (the sign-in-methods header,
+// sent with its English message). Also read by register.tsx.
+export const readSignInMethods = (response: Response): SignInMethods | null => {
+  const header = response.headers.get('sign-in-methods');
+  if (!header) {
+    return null;
+  }
+  try {
+    const methods = JSON.parse(decodeURIComponent(header));
+    return {
+      password: methods?.password === true,
+      providers: Array.isArray(methods?.providers)
+        ? methods.providers.filter((p: unknown) => typeof p === 'string')
+        : [],
+    };
+  } catch (e) {
+    return null;
+  }
+};
 export function Login() {
   const t = useT();
   const [loading, setLoading] = useState(false);
   const [notActivated, setNotActivated] = useState(false);
   const [loginError, setLoginError] = useState('');
+  // the account signs in with Google or Apple and has no password yet
+  const [noPassword, setNoPassword] = useState<SignInMethods | null>(null);
   // Tadween: registration mode set in /admin (env DISABLE_REGISTRATION until
   // saved). Closed hides the sign-up link; invite-only explains how to join.
   const registrationMode = useInstanceSettings().data?.registration?.mode;
@@ -46,6 +70,7 @@ export function Login() {
     setLoading(true);
     setNotActivated(false);
     setLoginError('');
+    setNoPassword(null);
     const login = await fetchData('/auth/login', {
       method: 'POST',
       body: JSON.stringify({
@@ -54,8 +79,11 @@ export function Login() {
       }),
     });
     if (login.status === 400) {
+      const methods = readSignInMethods(login);
       const errorMessage = await login.text();
-      if (errorMessage === 'User is not activated') {
+      if (methods) {
+        setNoPassword(methods);
+      } else if (errorMessage === 'User is not activated') {
         setNotActivated(true);
       } else {
         // Tadween: about the email and password together, under the form,
@@ -102,6 +130,9 @@ export function Login() {
           />
           {!!loginError && (
             <AuthNotice tone="warning">{loginError}</AuthNotice>
+          )}
+          {!!noPassword && (
+            <AuthSignInMethods reason="no_password" methods={noPassword} />
           )}
           {notActivated && (
             <AuthNotice tone="warning">

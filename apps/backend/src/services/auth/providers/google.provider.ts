@@ -66,6 +66,8 @@ const largePicture = (picture?: string | null) =>
 
 @AuthProvider({ provider: 'GOOGLE' })
 export class GoogleProvider extends AuthProviderAbstract {
+  displayName = 'Google';
+
   override isConfigured() {
     const { clientId, clientSecret } = credentials();
     return !!clientId && !!clientSecret;
@@ -124,6 +126,8 @@ export class GoogleProvider extends AuthProviderAbstract {
         email: payload.email!,
         name: payload.name || undefined,
         picture: largePicture(payload.picture),
+        // verifyIdToken only accepts a verified email
+        emailVerified: true,
       };
     }
 
@@ -138,6 +142,7 @@ export class GoogleProvider extends AuthProviderAbstract {
       email: data.email!,
       name: data.name || undefined,
       picture: largePicture(data.picture),
+      emailVerified: data.verified_email ?? undefined,
     };
   }
 }

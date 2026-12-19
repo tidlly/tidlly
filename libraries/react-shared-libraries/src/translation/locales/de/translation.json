@@ -908,5 +908,14 @@
   "telegram_open_in_telegram": "In Telegram öffnen",
   "telegram_bot_added": "Ich habe den Bot hinzugefügt, weiter",
   "telegram_still_waiting": "Wartest du noch? Prüfe, ob der Bot Administrator des Chats ist, in dem du den Befehl gesendet hast.",
-  "billing_cancel_unpaid_confirmation": "Deine letzte Zahlung ist fehlgeschlagen. Deshalb wird die Kündigung sofort wirksam: Sobald du sie bestätigst, verlierst du den Zugriff auf tidlly. Bist du sicher?"
+  "billing_cancel_unpaid_confirmation": "Deine letzte Zahlung ist fehlgeschlagen. Deshalb wird die Kündigung sofort wirksam: Sobald du sie bestätigst, verlierst du den Zugriff auf tidlly. Bist du sicher?",
+  "tdw_auth_forgot": "Passwort vergessen?",
+  "tdw_auth_exists_title": "Hallo, du hast schon ein Konto",
+  "tdw_auth_exists_both": "Melde dich mit {{provider}} oder mit deinem Passwort an.",
+  "tdw_auth_exists_provider": "Du hast dich mit {{provider}} registriert. Melde dich mit {{provider}} an oder lege über „Passwort vergessen?“ ein Passwort fest.",
+  "tdw_auth_exists_password": "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an. Wenn du es vergessen hast, kannst du es zurücksetzen.",
+  "tdw_auth_exists_none": "Lege über „Passwort vergessen?“ ein Passwort fest und melde dich dann an.",
+  "tdw_auth_no_password_provider": "Dieses Konto meldet sich mit {{provider}} an. Nutze diesen Button oder lege über „Passwort vergessen?“ ein Passwort fest.",
+  "tdw_auth_no_password": "Dieses Konto hat noch kein Passwort. Lege über „Passwort vergessen?“ eines fest.",
+  "tdw_auth_unverified_email": "Die E-Mail-Adresse dieses Kontos ist noch nicht bestätigt. Bestätige sie dort und melde dich dann erneut an."
 }
