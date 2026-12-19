@@ -1,4 +1,9 @@
-# Tadween plugin for ChatGPT and Codex
+# Tidlly plugin for ChatGPT and Codex
+
+## Tidlly rename (1.2.0, 19 Dec 2026)
+Tadween is now Tidlly. The package folder is `tidlly/` and `tidlly-chatgpt-plugin.zip` (copy of `tidlly-chatgpt-plugin-1.2.0.zip`) is the one to upload. Name `tidlly`, display name Tidlly, MCP server `tidlly` at `https://app.tidlly.com/mcp-oauth-openai`, website, support, privacy and terms on tidlly.com, author email usetidlly@gmail.com, brand colours `#0E3B3F` / `#F2E3C6`, icons from the Tidlly app icon. `developerName` stays Xerk LLC (the verified identity). Tools are unchanged from 1.1.0.
+On the server, `https://app.tidlly.com/.well-known/oauth-protected-resource/mcp-oauth-openai` answers with `"resource": "https://app.tidlly.com/mcp-oauth-openai"` and `/.well-known/openai-apps-challenge` serves the same challenge token as studio.tadween.app (checked 19 Dec 2026).
+Still needed before Submit: a new demo recording that shows Tidlly (REVIEW-NOTES.md section 3; the current `demo_recording_url` still shows Tadween and the removed `integrationSchema`), the reviewer account in Review details, and the Connect step in the portal signed in as that account.
 
 `tadween/` is the package OpenAI's plugin directory takes (Agent Plugins format: `plugin.json`, `mcp.json`, `skills/`, `assets/`). `tadween-chatgpt-plugin.zip` is the same folder zipped, ready to upload. Checked against https://developers.openai.com/plugins/deploy/submission on 2026-10-13.
 
