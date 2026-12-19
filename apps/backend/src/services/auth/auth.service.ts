@@ -160,14 +160,14 @@ export class AuthService {
       }
 
       // Existing user logging in with a valid team invite: join the inviting
-      // org. Done BEFORE the activation gate on purpose, so a not-yet-activated
-      // user still gets the membership recorded -- the same model as a brand-new
-      // signup via invite, which is also added to the org while still
-      // unactivated. Activation remains required to actually use it: the throw
-      // below (and the auth middleware) keep an unactivated user out until they
-      // verify their email.
+      // org. Tadween: only an activated account joins here. A password alone
+      // doesn't prove the email, and a provider sign-in by the email's owner
+      // can claim a never-activated account at any moment
+      // (claimUnactivatedUser), so a seat its password added (even in a
+      // login racing that claim) could outlive it. Once activated, opening
+      // the invite link again joins the team (/user/join-org).
       const addedOrg =
-        addToOrg && typeof addToOrg !== 'boolean'
+        user.activated && addToOrg && typeof addToOrg !== 'boolean'
           ? await this._organizationService.addUserToOrg(
               user.id,
               addToOrg.id,
@@ -550,16 +550,16 @@ export class AuthService {
       throw this.signInMethods('exists', sameEmail);
     }
 
+    if (!(await this.canRegister(provider, hasInvite))) {
+      throw new Error('Registration is disabled');
+    }
+
     // nor a new account with an email the provider says isn't verified: a
     // later sign-in that does prove the email would open it
     if (providerUser.emailVerified === false) {
       throw new Error(
         'The email on that account isn’t verified yet. Verify it there, then sign in again.'
       );
-    }
-
-    if (!(await this.canRegister(provider, hasInvite))) {
-      throw new Error('Registration is disabled');
     }
 
     const create = await this._organizationService.createOrgAndUser(
