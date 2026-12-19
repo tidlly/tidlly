@@ -63,3 +63,10 @@ ssh ubuntu@<server> 'chmod 750 /opt/tadween/auto-deploy.sh \
 ```
 
 `auto-deploy.sh` isn't part of the image, so after changing it, copy it to the server again.
+
+## Registry (since 19 Dec 2026)
+The repository moved from xerk/tadween to tidlly/tidlly, so "Build Tadween images" pushes to
+`ghcr.io/tidlly/tadween-app` and `ghcr.io/tidlly/tadween-landing` (`github.repository_owner`).
+The server pulls them without a login, so both packages must stay public. `/opt/tadween/auto-deploy.sh`
+has `REGISTRY=ghcr.io/tidlly` and `/opt/tadween/docker-compose.yml` uses the same names. The old
+`ghcr.io/xerk/tadween-*` images are no longer built.

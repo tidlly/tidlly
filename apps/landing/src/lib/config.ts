@@ -79,7 +79,7 @@ export const COOKIE_SETTINGS_HREF = '#cookie-settings';
 /** tidlly's own source (AGPL-3.0 asks that users of the hosted app can get the source). The
     Terms (section 8) link it with the {source} token; since the footer link was dropped, that
     is the only place the site or the app offers it, so keep it. */
-export const SOURCE_URL = 'https://github.com/xerk/tadween';
+export const SOURCE_URL = 'https://github.com/tidlly/tidlly';
 
 /** The brand's own profiles on other networks (a network slug from lib/channels.ts, whose
     name and icon the footer shows, and the public URL), in the order the footer lists them.

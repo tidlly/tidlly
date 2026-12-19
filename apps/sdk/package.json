@@ -27,11 +27,11 @@
   "homepage": "https://tadween.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/xerk/tadween.git",
+    "url": "git+https://github.com/tidlly/tidlly.git",
     "directory": "apps/sdk"
   },
   "bugs": {
-    "url": "https://github.com/xerk/tadween/issues"
+    "url": "https://github.com/tidlly/tidlly/issues"
   },
   "engines": {
     "node": ">=20.19.0"

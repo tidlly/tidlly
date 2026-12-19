@@ -53,7 +53,7 @@ The app opens on http://localhost:4200.
 
 ## Versions
 
-Releases are named `<base version>-tadween.<number>`, for example `v2.26.1-tadween.1`. See [Releases](https://github.com/xerk/tadween/releases).
+Releases are named `<base version>-tadween.<number>`, for example `v2.26.1-tadween.1`. See [Releases](https://github.com/tidlly/tidlly/releases).
 
 ## Security
 
