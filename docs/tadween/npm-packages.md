@@ -18,11 +18,11 @@ upstream's branch for syncing.
 
 | | Default | Override |
 |---|---|---|
-| Public API (CLI, SDK, n8n Host) | `https://studio.tadween.app/api` (+ `/public/v1/...`) | `TIDLLY_API_URL` (CLI; the SDK still reads `TADWEEN_API_URL`), the SDK's second argument, the n8n credential's Host |
+| Public API (CLI, SDK, n8n Host) | `https://studio.tadween.app/api` (+ `/public/v1/...`) | `TIDLLY_API_URL` (CLI, once its rename lands; the SDK still reads `TADWEEN_API_URL`), the SDK's second argument, the n8n credential's Host |
 | MCP (plugins, `dsh-tidlly`) | `https://studio.tadween.app/mcp-oauth-dynamic` (OAuth), `/mcp` (key) | `baseUrl` on the `tidlly` dsh row |
 | CLI `auth:login` device flow | `https://cli-auth.tadween.app` | `--auth-server`, `TADWEEN_AUTH_SERVER` |
 
-The API key goes in `TIDLLY_API_KEY`. Settings → API & MCP shows these
+The API key goes in `TIDLLY_API_KEY` (the name the renamed CLI reads). Settings → API & MCP shows these
 commands with the workspace's own addresses.
 
 `cli-auth.tadween.app` is not deployed: `tidlly auth:login` only works once
