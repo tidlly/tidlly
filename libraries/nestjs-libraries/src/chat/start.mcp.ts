@@ -17,6 +17,7 @@ import { ANALYTICS_WIDGET_URI, analyticsWidgetHtml } from '@gitroom/nestjs-libra
 import { POSTS_WIDGET_URI, postsWidgetHtml } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { McpRelayService } from '@gitroom/nestjs-libraries/chat/mcp.relay.service';
+import { cloneDeep, get } from 'lodash';
 const fixAcceptHeader = (req: Request) => {
   const value = 'application/json, text/event-stream';
   req.headers.accept = value;
@@ -106,7 +107,183 @@ export const startMcp = async (app: INestApplication) => {
     Object.fromEntries(
       Object.entries(source).filter(([name]) => !claudeHiddenTools.includes(name))
     ) as T;
-  const claudeTools = withoutClaudeHidden(tools);
+
+  // The Claude connector directory does not accept descriptions that instruct
+  // the model (call a tool first, ask the user, wait and call again) or point
+  // at other tools and products, which the descriptions every other endpoint
+  // and the in-app agent get do on purpose. The directory-facing endpoint
+  // describes each tool plainly instead. `input` / `output` are paths into the
+  // listed JSON Schema of the tool whose description is replaced
+  const claudeDescriptions: Record<
+    string,
+    { description: string; input?: Record<string, string>; output?: Record<string, string> }
+  > = {
+    deletePostTool: {
+      description:
+        'Deletes a post by id, together with its comments. Works on scheduled, draft, published and errored posts. Deleting applies to the whole post group: when posts for several channels were created together in one group, all of them are deleted, and a repeating post is deleted with all its repetitions. A deleted scheduled post is not published. A deleted published post is removed from the workspace only and stays live on the social network. Cannot be undone. Returns the post id, or output.errors when the post is not found or the id belongs to a comment.',
+    },
+    groupList: {
+      description:
+        "Lists the groups (customers) the workspace's channels are organized in, with the id and name of each.",
+    },
+    integrationList: {
+      description:
+        'Lists the social media channels connected to the workspace that posts can be created on, with the id, name, platform identifier and picture of each. Can be filtered by group (customer) id.',
+      input: {
+        'properties.group': 'Optional group (customer) id to filter the channels by',
+      },
+    },
+    integrationSchedulePostTool: {
+      description:
+        "Creates posts on connected channels: a draft (saved, not published), a post scheduled for a date (UTC), or a post published right away. Each socialPost item is one post on one channel. In postsAndComments the first item is the post and every other item is a comment, or the next post of the thread on platforms that publish threads. Scheduled and immediate posts are checked against each platform's settings, media rules and character limit, and against the plan's monthly post limit, before anything is created. Returns each created post with its id, channel, content, media and a public preview URL, or output.errors describing what failed. Does not edit or delete existing posts.",
+      input: {
+        'properties.socialPost.items.properties.isPremium':
+          'Whether the channel is an X account with Premium (false for any other channel)',
+        'properties.socialPost.items.properties.shortLink':
+          'Whether the links in the post are replaced with short links',
+        'properties.socialPost.items.properties.type':
+          'draft: saved, not published. schedule: published at the date. now: published right away, with the current date as the date',
+        'properties.socialPost.items.properties.postsAndComments.items.properties.content':
+          'The content of the post as HTML, each line wrapped in <p>. Allowed tags: h1, h2, h3, u, strong, li, ul and p (u and strong not together), img (<img src="...">) only when the platform rules say pictures go inside the content, and span only for a mention, in the format the platform\'s mention lookup returns',
+        'properties.socialPost.items.properties.postsAndComments.items.properties.attachments':
+          'The media of the post: either a media library URL, or { path, alt?, thumbnail?, thumbnailTimestamp? } where path is the media library URL, alt its alt text, thumbnail the media library URL of a jpeg/png used as the video cover, and thumbnailTimestamp the video frame used as the cover, in milliseconds',
+        'properties.socialPost.items.properties.settings':
+          'The platform settings of the post, as key / value pairs',
+        'properties.socialPost.items.properties.settings.items.properties.value':
+          'Value of the key: for a setting that takes an id, the id rather than its display label',
+      },
+      output: {
+        'properties.output.anyOf[0].items.properties.previewUrl':
+          'Public preview page of the created post',
+      },
+    },
+    integrationSchema: {
+      description:
+        "Returns the posting rules of a platform: its rules text, the maximum length of a post or comment, the settings a post on that platform accepts, and the platform's helper functions that look up values for those settings (such as ids, tags, locations or people to mention). Returns empty values for an unknown platform.",
+      input: {
+        'properties.isPremium':
+          'Whether the account is premium on that platform, which can raise its maximum post length',
+      },
+      output: {
+        'properties.output.properties.tools':
+          "The platform's helper functions that look up values for settings, like ids, tags or mentions",
+        'properties.output.properties.tools.items.properties.methodName':
+          'Name of the helper function',
+        'properties.output.properties.tools.items.properties.dataSchema':
+          'The inputs the helper function takes',
+      },
+    },
+    mediaListTool: {
+      description:
+        "Lists the images and videos in the workspace's media library, newest first, 18 per page, optionally filtered by original filename. Each item has its id, name, original filename, path (its hosted URL, usable as a post attachment) and upload date, and the result gives the number of pages.",
+    },
+    mediaStatusTool: {
+      description:
+        'Returns the status of an uploaded media by its id: "processing" while it is being adjusted to the platforms\' limits, "ready" once the adjusted file is in place at the same path, "ready" with a warning when the adjustment failed and the original file was kept, or "failed" with an error when the original file cannot be used either. Only media uploaded with adjust enabled go through processing. A post published while its media is processing uses the original, unadjusted file. Returns an error when the media is not found.',
+    },
+    postSettingsTool: {
+      description:
+        'Updates the platform settings of a scheduled post or draft that was not published yet, by post id. Only the settings change: the content and the publish date stay as they are. The given keys are merged into the existing settings, keys that are not given are kept. Returns the post id and publish date, or output.errors when the post is not found, was already published or is past its publish time, or the settings are invalid.',
+      input: {
+        'properties.settings': 'Settings keys to change, merged into the existing settings',
+        'properties.settings.items.properties.value':
+          'New value of the key: for a setting that takes an id, the id rather than its display label',
+      },
+    },
+    postsListTool: {
+      description:
+        "Lists the workspace's posts with a publish date between a start and an end date (UTC), in every state (scheduled, draft, published or errored), optionally filtered by group (customer). Each item has the post id, publish date, state, error message (for errored posts), content, current platform settings, group, and the channel's id, platform, name and picture. A repeating post appears once per repetition, with the same id.",
+    },
+    triggerTool: {
+      description:
+        "Runs one of a platform's helper functions on a connected channel and returns its result, for example a search for the ids, tags, locations or people to mention that a post setting needs. Some helper functions take inputs, like a word to search for. When the channel's access token has expired it is refreshed. When the refresh fails, the channel is disconnected, the workspace is notified and the channel has to be reconnected in the app.",
+      input: {
+        'properties.methodName': 'The name of the platform helper function to run',
+      },
+    },
+    uploadFromUrlTool: {
+      description:
+        'Uploads an image or video from a public http(s) URL to the workspace\'s media library. Returns the media { id, path, status }, where path is the hosted URL usable as a post attachment, or { error } on failure. Local files and private hosts cannot be fetched. With adjust set to true the media is then adjusted to the platforms\' limits: videos get their short side scaled to 1080 px (up or down, long side at most 1920 px) and are re-encoded to H.264 MP4 with AAC audio at up to 60 fps; images are only scaled down (short side at most 1080 px, long side at most 1920 px) and keep their format; GIF, AVIF, BMP and TIFF files are stored as uploaded. Without adjust the status is "ready" right away. With adjust it is "processing" until the adjusted file replaces the original at the same path, usually within seconds, and a post published before that uses the original, unadjusted file.',
+      input: {
+        'properties.url':
+          'The public http(s) URL of the image or video to upload. Local files and private hosts are not supported',
+      },
+    },
+    uploadWidgetStatusTool: {
+      description:
+        'Lists the media uploaded in one upload widget session, by session id, with the id, path and status of each file: "processing" while it is being prepared, "ready" once it can be used as a post attachment, "ready" with a warning when the adjustment failed and the original file was kept, or "failed" with an error. Covers only the files of that session, not the whole media library, and is empty until a file is uploaded.',
+      input: {
+        'properties.sessionId': 'The session id of the upload widget',
+      },
+    },
+    uploadWidgetTicketTool: {
+      description:
+        'Returns a short-lived upload ticket for an upload widget session. Used by the upload widget itself to upload files.',
+      input: {
+        'properties.sessionId': 'The session id of the upload widget',
+      },
+    },
+    uploadWidgetTool: {
+      description:
+        'Opens a widget to upload an image or video from the device to the media library. Returns the session id of the widget, and the files uploaded in it are reported in the conversation. The widget is only shown by clients that display interactive widgets.',
+    },
+  };
+
+  // Only the listing changes: the schema keeps its own validation
+  // (~standard.validate) and a copy of the JSON Schema it lists gets the new
+  // descriptions, the way Mastra's toStandardSchema wraps a zod schema
+  const describeSchema = (schema: any, descriptions?: Record<string, string>) => {
+    if (!schema || !descriptions) {
+      return schema;
+    }
+
+    const standard = schema['~standard'];
+    const describe = (jsonSchema: Record<string, any>) => {
+      const copy = cloneDeep(jsonSchema);
+      for (const [path, description] of Object.entries(descriptions)) {
+        const node = get(copy, path);
+        if (node) {
+          node.description = description;
+        }
+      }
+      return copy;
+    };
+
+    return Object.create(schema, {
+      '~standard': {
+        value: {
+          ...standard,
+          jsonSchema: {
+            input: (options: unknown) => describe(standard.jsonSchema.input(options)),
+            output: (options: unknown) => describe(standard.jsonSchema.output(options)),
+          },
+        },
+      },
+    });
+  };
+
+  // a copy of each tool, the ones the other endpoints and the agent share keep
+  // their descriptions
+  const withClaudeDescriptions = <T extends Record<string, any>>(source: T) =>
+    Object.fromEntries(
+      Object.entries(source).map(([name, tool]) => {
+        const claude = claudeDescriptions[name];
+        if (!claude) {
+          return [name, tool];
+        }
+
+        return [
+          name,
+          {
+            ...tool,
+            description: claude.description,
+            inputSchema: describeSchema(tool.inputSchema, claude.input),
+            outputSchema: describeSchema(tool.outputSchema, claude.output),
+          },
+        ];
+      })
+    ) as T;
+  const claudeTools = withClaudeDescriptions(withoutClaudeHidden(tools));
 
   const backendUrl = process.env.NEXT_PUBLIC_OVERRIDE_BACKEND_URL || process.env.NEXT_PUBLIC_BACKEND_URL;
   // this runs before the backend listens: a bucket url that doesn't parse only
@@ -286,7 +463,7 @@ export const startMcp = async (app: INestApplication) => {
       name: `${brandNameFromEnv()} MCP`,
       version: '1.0.0',
       protocolVersion: '2026-07-28',
-      tools: withoutClaudeHidden(selfHostedTools),
+      tools: withClaudeDescriptions(withoutClaudeHidden(selfHostedTools)),
     });
   }
 
