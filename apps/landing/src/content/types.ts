@@ -912,8 +912,6 @@ export interface Dict {
     /** The brand's tagline, set small under the footer logo ("Your ideas. Tidied."). */
     motto: string;
     tagline: string;
-    /** One line under the tagline that ties the old name to the new one. */
-    renamed: string;
     channelsTitle: string;
     /** `role: 'button'` for a link that acts in the page instead of going somewhere ("Cookie
         settings", which ConsentBanner opens). */

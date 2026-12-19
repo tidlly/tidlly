@@ -1261,7 +1261,6 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-foot-brand p { margin: 0; max-width: 300px; color: var(--muted-foreground); font-size: 14px; line-height: 21px; }
 /* The tagline under the logo: small, in the brand colour, close to the logo. */
 .pz-foot-brand .pz-foot-motto { margin-top: -8px; color: var(--brand-logo); font-size: 13px; line-height: 18px; font-weight: 500; }
-.pz-foot-brand .pz-foot-renamed { font-size: 13px; line-height: 19px; }
 .pz-foot-contact { display: grid; gap: 10px; margin-top: 6px; max-width: 300px; font-style: normal; font-size: 13px; line-height: 20px; color: var(--muted-foreground); }
 .pz-foot-contact > * { display: flex; gap: 10px; align-items: flex-start; color: inherit; text-decoration: none; }
 .pz-foot-contact .pz-icon { flex: none; margin-top: 2px; }
