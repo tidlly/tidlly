@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tadween production auto-deploy. tadween-auto-deploy.timer runs it every
-# 3 minutes on the server (installed at /opt/tadween/auto-deploy.sh; see
+# Tidlly production auto-deploy. tidlly-auto-deploy.timer runs it every
+# 3 minutes on the server (installed at /opt/tidlly/auto-deploy.sh; see
 # docs/tadween/deploy.md).
 #
-# "Build Tadween images" tags the app and landing images `production` on
-# every merge into tadween. For each of the two services this pulls that tag
+# "Build Tidlly images" tags the app and landing images `production` on
+# every merge into main. For each of the two services this pulls that tag
 # and, when it points at an image not deployed yet:
 #   1. tags the running image `rollback`,
 #   2. recreates only that service (--no-deps: postgres, temporal, redis and
@@ -15,19 +15,19 @@
 #   4. on success removes older images of that service, keeping `production`
 #      and `rollback`; on failure puts `rollback` back and reports to Sentry.
 # A build is tried once: one that failed is not deployed again until a newer
-# build replaces it. Only ghcr.io/tidlly/tadween-* tags and untagged images are
+# build replaces it. Only ghcr.io/tidlly/tidlly-* tags and untagged images are
 # ever removed; volumes never are, and other images (the backup job's
 # amazon/aws-cli) stay. Pulls failing for 30 minutes are reported too.
 #
-# Pause:     touch /opt/tadween/auto-deploy.paused   (rm it to resume)
-# Logs:      journalctl -u tadween-auto-deploy
+# Pause:     touch /opt/tidlly/auto-deploy.paused   (rm it to resume)
+# Logs:      journalctl -u tidlly-auto-deploy
 # Rehearse:  ONLY=landing REHEARSE_FAILURE=1 ./auto-deploy.sh (the new image
 #            counts as unhealthy, so it rolls back and alerts)
 # Run it as ubuntu (sudo -u ubuntu), never as root: root-owned state files
 # would stop the timer's runs.
 set -uo pipefail
 
-DIR=/opt/tadween
+DIR=/opt/tidlly
 REGISTRY=ghcr.io/tidlly
 STATE="$DIR/.auto-deploy"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-300}"
@@ -46,10 +46,10 @@ alert() {
   log "ALERT: $1"
   [[ "$dsn" =~ ^https://([^@]+)@([^/]+)/([0-9]+)$ ]] || return 0
   key=${BASH_REMATCH[1]} host=${BASH_REMATCH[2]} project=${BASH_REMATCH[3]}
-  body=$(python3 -c 'import json,sys; print(json.dumps({"message": sys.argv[1], "level": "error", "logger": "auto-deploy", "platform": "other", "environment": "production", "server_name": "tadween-prod", "tags": {"service": "auto-deploy"}}))' "$1")
+  body=$(python3 -c 'import json,sys; print(json.dumps({"message": sys.argv[1], "level": "error", "logger": "auto-deploy", "platform": "other", "environment": "production", "server_name": "tidlly-prod", "tags": {"service": "auto-deploy"}}))' "$1")
   curl -fsS --max-time 10 -o /dev/null "https://$host/api/$project/store/" \
     -H 'Content-Type: application/json' \
-    -H "X-Sentry-Auth: Sentry sentry_version=7, sentry_key=$key, sentry_client=tadween-auto-deploy/1.0" \
+    -H "X-Sentry-Auth: Sentry sentry_version=7, sentry_key=$key, sentry_client=tidlly-auto-deploy/1.0" \
     --data "$body" || log "could not reach Sentry"
 }
 
@@ -70,12 +70,12 @@ fi
 
 # Recreates one service from a tag (production or rollback)
 up() { # service tag
-  TADWEEN_TAG="$2" TADWEEN_LANDING_TAG="$2" docker compose up -d --no-deps "$1"
+  TIDLLY_TAG="$2" TIDLLY_LANDING_TAG="$2" docker compose up -d --no-deps "$1"
 }
 
 # "<restarts>" when every pm2 process is online, else nothing
 pm2_restarts() {
-  docker exec tadween-app-1 pm2 jlist 2>/dev/null | python3 -c '
+  docker exec tidlly-app-1 pm2 jlist 2>/dev/null | python3 -c '
 import json, sys
 procs = json.load(sys.stdin)
 if procs and all(p["pm2_env"]["status"] == "online" for p in procs):
@@ -152,7 +152,7 @@ deploy() { # service container image
     return 0
   fi
   local version
-  version=$(docker image inspect -f '{{index .Config.Labels "tadween.version"}}' "$new" 2>/dev/null || true)
+  version=$(docker image inspect -f '{{index .Config.Labels "tidlly.version"}}' "$new" 2>/dev/null || true)
   log "$service: deploying ${version:-$new}"
   echo "$new" >"$STATE/$service" # tried once, whatever happens next
   if [ -n "$running" ] && ! docker tag "$running" "$image:rollback"; then
@@ -183,9 +183,9 @@ deploy() { # service container image
 
 status=0
 if [ -z "$ONLY" ] || [ "$ONLY" = app ]; then
-  deploy app tadween-app-1 tadween-app || status=1
+  deploy app tidlly-app-1 tidlly-app || status=1
 fi
 if [ -z "$ONLY" ] || [ "$ONLY" = landing ]; then
-  deploy landing tadween-landing-1 tadween-landing || status=1
+  deploy landing tidlly-landing-1 tidlly-landing || status=1
 fi
 exit "$status"

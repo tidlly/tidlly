@@ -1,18 +1,18 @@
 # Deploying Tadween
 
-Production is one EC2 server running the Docker Compose stack in `/opt/tadween`. Merging into `tadween` deploys it.
+Production is one Google Cloud VM (tidlly-prod-1) running the Docker Compose stack in `/opt/tidlly` (project `tidlly`; `/opt/tadween` is a link to it). Merging into `main` deploys it.
 
 ## What happens after a merge
 
-1. GitHub Actions runs **Build Tadween images** (`.github/workflows/build-tadween-images.yml`).
+1. GitHub Actions runs **Build Tadween images** (`.github/workflows/build-images.yml`).
    - It builds only the images whose files changed since the commit the current `production` image was built from. Each image records that commit in its `tadween.sha` label.
-   - The app image is the whole repository except `apps/landing`, `docs` and `var/tadween`.
+   - The app image is the whole repository except `apps/landing`, `docs` and `var/tidlly`.
    - The landing image is `apps/landing` plus the root install files.
    - A merge that changes only docs builds nothing.
    - A newer merge cancels a build that is still running. The new build includes both changes.
    - Only a build of the latest `tadween` commit is tagged `production`. Re-running an older build therefore can't take production back.
 2. The images are pushed to GHCR tagged with their version, `latest` and `production`. A GitHub release `<Postiz release>-tadween.<n>` is published. Its number is reserved when the build starts, so a cancelled build never hands its number to another commit.
-3. On the server, `tadween-auto-deploy.timer` runs `/opt/tadween/auto-deploy.sh` every 3 minutes. When `production` points at an image that hasn't been deployed yet, the script does this:
+3. On the server, `tidlly-auto-deploy.timer` runs `/opt/tidlly/auto-deploy.sh` every 3 minutes. When `production` points at an image that hasn't been deployed yet, the script does this:
    1. Tags the running image `rollback`.
    2. Recreates only that service. The database, Temporal, Redis and Elasticsearch are not touched.
    3. Waits up to 5 minutes for the service to run the new image and answer.
@@ -37,13 +37,13 @@ An app deploy restarts the single app container, which runs the backend, fronten
 
 | Task | How |
 | --- | --- |
-| See what happened | `journalctl -u tadween-auto-deploy -n 100`, and the Actions tab |
-| Pause auto-deploy | `touch /opt/tadween/auto-deploy.paused` (remove the file to resume) |
+| See what happened | `journalctl -u tidlly-auto-deploy -n 100`, and the Actions tab |
+| Pause auto-deploy | `touch /opt/tidlly/auto-deploy.paused` (remove the file to resume) |
 | Deploy a build now | Actions → Build Tadween images → Run workflow on `tadween`, tick **deploy**. It builds both images, and only a run on the latest `tadween` commit deploys. |
-| Roll back the app | Pause auto-deploy first, then `cd /opt/tadween && TADWEEN_TAG=rollback docker compose up -d --no-deps app` |
-| Roll back the landing | `TADWEEN_TAG=production TADWEEN_LANDING_TAG=rollback docker compose up -d --no-deps landing` |
-| Recreate a service by hand (e.g. after editing `app.env`) | Use the tag the container runs now, not `production`: after a rolled-back deploy, `production` is the broken build. For the app: `TADWEEN_TAG=$(docker inspect -f '{{.Config.Image}}' tadween-app-1 \| cut -d: -f2) docker compose up -d --no-deps app`. Never run a bare `docker compose up`: it falls back to `latest`, which any manual build also pushes. |
-| Rehearse a failed deploy | `ONLY=landing REHEARSE_FAILURE=1 /opt/tadween/auto-deploy.sh`, run as `ubuntu`, never with `sudo` (root-owned state files stop the timer). It deploys the newest landing image only if it hasn't been deployed yet, treats it as unhealthy, rolls back and alerts. |
+| Roll back the app | Pause auto-deploy first, then `cd /opt/tidlly && TIDLLY_TAG=rollback docker compose up -d --no-deps app` |
+| Roll back the landing | `TIDLLY_TAG=production TIDLLY_LANDING_TAG=rollback docker compose up -d --no-deps landing` |
+| Recreate a service by hand (e.g. after editing `app.env`) | Use the tag the container runs now, not `production`: after a rolled-back deploy, `production` is the broken build. For the app: `TIDLLY_TAG=$(docker inspect -f '{{.Config.Image}}' tidlly-app-1 \| cut -d: -f2) docker compose up -d --no-deps app`. Never run a bare `docker compose up`: it falls back to `latest`, which any manual build also pushes. |
+| Rehearse a failed deploy | `ONLY=landing REHEARSE_FAILURE=1 /opt/tidlly/auto-deploy.sh`, run as `ubuntu`, never with `sudo` (root-owned state files stop the timer). It deploys the newest landing image only if it hasn't been deployed yet, treats it as unhealthy, rolls back and alerts. |
 
 Pause auto-deploy before merging anything risky, then watch that deploy yourself. That includes schema changes and upstream syncs.
 
@@ -54,19 +54,28 @@ Pause auto-deploy before merging anything risky, then watch that deploy yourself
 From the repository root:
 
 ```bash
-scp var/tadween/auto-deploy.sh ubuntu@<server>:/opt/tadween/auto-deploy.sh
-scp var/tadween/tadween-auto-deploy.service var/tadween/tadween-auto-deploy.timer ubuntu@<server>:/tmp/
-ssh ubuntu@<server> 'chmod 750 /opt/tadween/auto-deploy.sh \
-  && sudo mv /tmp/tadween-auto-deploy.* /etc/systemd/system/ \
+scp var/tidlly/auto-deploy.sh ubuntu@<server>:/opt/tidlly/auto-deploy.sh
+scp var/tidlly/tidlly-auto-deploy.service var/tidlly/tidlly-auto-deploy.timer ubuntu@<server>:/tmp/
+ssh ubuntu@<server> 'chmod 750 /opt/tidlly/auto-deploy.sh \
+  && sudo mv /tmp/tidlly-auto-deploy.* /etc/systemd/system/ \
   && sudo systemctl daemon-reload \
-  && sudo systemctl enable --now tadween-auto-deploy.timer'
+  && sudo systemctl enable --now tidlly-auto-deploy.timer'
 ```
 
 `auto-deploy.sh` isn't part of the image, so after changing it, copy it to the server again.
 
 ## Registry (since 19 Dec 2026)
-The repository moved from xerk/tadween to tidlly/tidlly, so "Build Tadween images" pushes to
-`ghcr.io/tidlly/tadween-app` and `ghcr.io/tidlly/tadween-landing` (`github.repository_owner`).
-The server pulls them without a login, so both packages must stay public. `/opt/tadween/auto-deploy.sh`
-has `REGISTRY=ghcr.io/tidlly` and `/opt/tadween/docker-compose.yml` uses the same names. The old
+The repository moved from xerk/tadween to tidlly/tidlly, so "Build Tidlly images" pushes to
+`ghcr.io/tidlly/tidlly-app` and `ghcr.io/tidlly/tidlly-landing` (`github.repository_owner`).
+The server pulls them without a login, so both packages must stay public. `/opt/tidlly/auto-deploy.sh`
+has `REGISTRY=ghcr.io/tidlly` and `/opt/tidlly/docker-compose.yml` uses the same names. The old
 `ghcr.io/xerk/tadween-*` images are no longer built.
+
+## Names (since 19 Dec 2026)
+Branch `main` (was `tadween`), workflow `.github/workflows/build-images.yml` ("Build Tidlly images"),
+images `ghcr.io/tidlly/tidlly-app` and `ghcr.io/tidlly/tidlly-landing` with labels `tidlly.sha` /
+`tidlly.version`, versions `<Postiz release>-tidlly.<n>` (older releases keep `-tadween.<n>`).
+On the server: `/opt/tidlly` (Compose project `tidlly`, containers `tidlly-*`, volumes `tidlly_*`),
+`tidlly-auto-deploy.timer`, `TIDLLY_TAG` / `TIDLLY_LANDING_TAG`, and the daily backup
+`/etc/cron.d/tidlly-backup`. The old `tadween_*` volumes were left in place after the copy as a
+rollback; remove them once the new stack has run cleanly for a while.

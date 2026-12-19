@@ -1,6 +1,6 @@
 # Keeping Tadween in sync with Postiz
 
-Tadween is built on [Postiz](https://github.com/gitroomhq/postiz-app) (AGPL-3.0). The `tadween` branch shares Postiz's full git history, so upstream changes come in with a normal `git merge`, never a copy and paste of files.
+Tadween is built on [Postiz](https://github.com/gitroomhq/postiz-app) (AGPL-3.0). The `main` branch shares Postiz's full git history, so upstream changes come in with a normal `git merge`, never a copy and paste of files.
 
 This file is the rulebook for every sync, by a person or an agent. When a rule here and an upstream change disagree, Tadween wins.
 
@@ -49,14 +49,14 @@ Product and business logic
 
 Branding and text
 
-- Every customer facing "Postiz" is "Tadween" (PR #126). After a sync, look only at the lines the merge adds: `git diff origin/tadween...HEAD -U0 -- libraries/react-shared-libraries/src/translation apps/frontend/src apps/landing libraries/nestjs-libraries/src/chat | grep -i '^+.*postiz'`, and fix customer facing hits (a plain `git grep Postiz` finds hundreds of old comments). Internal ids (`ui://postiz/...`, package names, `@gitroom/*` imports) stay as they are
+- Every customer facing "Postiz" is "Tadween" (PR #126). After a sync, look only at the lines the merge adds: `git diff origin/main...HEAD -U0 -- libraries/react-shared-libraries/src/translation apps/frontend/src apps/landing libraries/nestjs-libraries/src/chat | grep -i '^+.*postiz'`, and fix customer facing hits (a plain `git grep Postiz` finds hundreds of old comments). Internal ids (`ui://postiz/...`, package names, `@gitroom/*` imports) stay as they are
 - Translations: `libraries/react-shared-libraries/src/translation/locales/*/translation.json` keep Tadween's keys (`tdw_*`, `today_*` …). Take only the new upstream keys (3 way JSON merge), never the whole upstream file. Hebrew (`he`) was removed on purpose
 - `i18n.lock`: keep ours, plus upstream's lines for the keys this sync added. Nothing in Tadween reads the file (no lingo.dev run); keeping it close to upstream only keeps future merges small
 
 Infrastructure
 
 - `apps/landing/**` (marketing site, English and Arabic)
-- `var/tadween/**` (auto-deploy), `.github/workflows/build-tadween-images.yml`, `upstream-sync.yml`, `Dockerfile.dev` build args, `docs/tadween/**`, `patches/**`
+- `var/tidlly/**` (auto-deploy), `.github/workflows/build-images.yml`, `upstream-sync.yml`, `Dockerfile.dev` build args, `docs/tadween/**`, `patches/**`
 - `.env.example` sections Tadween wrote (registration modes, X OAuth 2.0, Sentry, pixels, mail)
 
 ### 2. Removed on purpose: keep them deleted
@@ -75,7 +75,7 @@ When a merge shows `deleted in HEAD and modified in upstream`, keep the delete (
 Take these as they come, then check they still compile against Tadween's code:
 
 - Social providers in `libraries/nestjs-libraries/src/integrations/social/*` (except `x.provider.ts` and `website.provider.ts`), provider DTOs
-- New orchestrator workflows and activities. First check that the merge edits no workflow file already on `tadween` and changes no activity's parameters (during the `--no-commit` merge: `git diff --cached --name-status origin/tadween -- apps/orchestrator`; `A` is a new file, `M` an edited one). A workflow already in production is never edited (`CLAUDE.md`); if upstream edited one, stop and ask
+- New orchestrator workflows and activities. First check that the merge edits no workflow file already on `main` and changes no activity's parameters (during the `--no-commit` merge: `git diff --cached --name-status origin/main -- apps/orchestrator`; `A` is a new file, `M` an edited one). A workflow already in production is never edited (`CLAUDE.md`); if upstream edited one, stop and ask
 - Public API, MCP tools and widgets (`libraries/nestjs-libraries/src/chat/**`) except the schedule tool above
 - Security fixes (OAuth, organization isolation, admin only billing data). Always take these, merging them into Tadween's version of the file where needed
 - Prisma schema additions (new columns or models). Keep both sides when both added fields
@@ -107,10 +107,10 @@ Upstream UI never lands as is. To adopt an upstream feature that has UI:
 git remote add upstream https://github.com/gitroomhq/postiz-app.git   # once
 git fetch origin tadween
 git fetch upstream main --tags
-git rev-list --count origin/tadween..upstream/main                   # how far behind
+git rev-list --count origin/main..upstream/main                   # how far behind
 git describe --tags upstream/main                                     # newest release
-git log --no-merges --oneline origin/tadween..upstream/main           # what's new
-git worktree add .worktrees/sync -b sync/postiz-<version> origin/tadween   # the main checkout is shared
+git log --no-merges --oneline origin/main..upstream/main           # what's new
+git worktree add .worktrees/sync -b sync/postiz-<version> origin/main   # the main checkout is shared
 cd .worktrees/sync
 git merge --no-ff --no-commit upstream/main
 git diff --name-only --diff-filter=U                                  # conflicts

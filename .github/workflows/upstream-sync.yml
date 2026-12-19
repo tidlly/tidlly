@@ -1,5 +1,5 @@
 # Weekly: mirror gitroomhq/postiz-app main into `upstream-main`, then open (or refresh) a PR
-# from `upstream-main` into `tadween`. Review and merge it like any other PR; conflicts only
+# from `upstream-main` into `main`. Review and merge it like any other PR; conflicts only
 # appear in files Tadween changed.
 name: Upstream sync
 
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: tadween
+          ref: main
           fetch-depth: 0
 
       - name: Mirror upstream main into upstream-main
@@ -42,20 +42,20 @@ jobs:
           ISSUE_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          behind=$(git rev-list --count origin/tadween..upstream/main)
-          if [ "$behind" = "0" ]; then echo "tadween already has everything from upstream"; exit 0; fi
+          behind=$(git rev-list --count origin/main..upstream/main)
+          if [ "$behind" = "0" ]; then echo "main already has everything from upstream"; exit 0; fi
           latest=$(git describe --tags --abbrev=0 upstream/main 2>/dev/null || echo "main")
           title="Sync with Postiz upstream (${latest})"
-          compare="https://github.com/${REPO}/compare/tadween...upstream-main?expand=1"
+          compare="https://github.com/${REPO}/compare/main...upstream-main?expand=1"
           body="Brings ${behind} new upstream commits from gitroomhq/postiz-app (latest tag: ${latest}).
 
           Before merging:
           - Resolve conflicts in files Tadween changed (theme, components, patches).
           - Check patches/README.md and drop patches that upstream now includes.
           - Run the app and smoke-test calendar, editor, preview and billing."
-          existing=$(gh pr list -R "$REPO" --head upstream-main --base tadween --state open --json number --jq '.[0].number')
+          existing=$(gh pr list -R "$REPO" --head upstream-main --base main --state open --json number --jq '.[0].number')
           if [ -n "$existing" ]; then gh pr edit "$existing" -R "$REPO" --title "$title" --body "$body"; exit 0; fi
-          if gh pr create -R "$REPO" --head upstream-main --base tadween --title "$title" --body "$body"; then exit 0; fi
+          if gh pr create -R "$REPO" --head upstream-main --base main --title "$title" --body "$body"; then exit 0; fi
           echo "Could not open the PR with this token; opening an issue instead."
           export GH_TOKEN="$ISSUE_TOKEN"
           issue=$(gh issue list -R "$REPO" --state open --search "Sync with Postiz upstream in:title" --json number --jq '.[0].number')

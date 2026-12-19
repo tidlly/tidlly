@@ -2,7 +2,7 @@
 name: Build
 
 # Pull requests only: a push to a PR branch already runs it through
-# `pull_request`, and merges into tadween are built by "Build Tadween images".
+# `pull_request`, and merges into main are built by "Build Tidlly images".
 # A newer push to the same PR cancels the run still going.
 on:
   merge_group:

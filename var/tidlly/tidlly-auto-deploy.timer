@@ -1,0 +1,11 @@
+# Installed at /etc/systemd/system/tidlly-auto-deploy.timer (docs/tadween/deploy.md)
+[Unit]
+Description=Check for a new Tidlly production build every 3 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=3min
+RandomizedDelaySec=15s
+
+[Install]
+WantedBy=timers.target

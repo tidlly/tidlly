@@ -11,8 +11,8 @@ merged in.
 | `@tadween/node` (Node.js SDK) | `@postiz/node` | this repo, `apps/sdk` | AGPL-3.0 | tag `sdk-v<version>` |
 | `n8n-nodes-tidlly` (n8n community node `tidlly`, credential `tidllyApi`) | `n8n-nodes-postiz` | [tidlly/tidlly-n8n](https://github.com/tidlly/tidlly-n8n) (fork of gitroomhq/postiz-n8n) | MIT | tag `v<version>` |
 
-The fork repos work on the `tadween` branch (their default); `main` stays as
-upstream's branch for syncing.
+The fork repos work on their default branch `main`; `postiz-main` keeps the upstream
+history they were forked from.
 
 ## Addresses
 
