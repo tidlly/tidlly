@@ -621,7 +621,6 @@ export const en: Dict = {
   footer: {
     motto: 'Your ideas. Tidied.',
     tagline: 'Social media scheduling with an AI agent, for creators, brands and agencies.',
-    renamed: 'tidlly is the new name of Tadween.',
     channelsTitle: 'Channels',
     columns: [
       {

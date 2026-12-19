@@ -757,7 +757,6 @@ export function Footer({ t }: { t: Dict }) {
             <Logo size={28} href={t.base || '/'} label={t.nav.home} arabic={t.lang === 'ar'} />
             <p className="pz-foot-motto">{t.footer.motto}</p>
             <p>{t.footer.tagline}</p>
-            <p className="pz-foot-renamed">{t.footer.renamed}</p>
             <address className="pz-foot-contact">
               {LEGAL.email ? (
                 <a href={`mailto:${LEGAL.email}`}>
