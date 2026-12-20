@@ -2,7 +2,7 @@ blank_issues_enabled: true
 
 contact_links:
   - name: Help with your account
-    url: mailto:usetidlly@gmail.com
+    url: mailto:support@tidlly.com
     about: Questions about using tidlly.
   - name: Security issue
     url: https://github.com/tidlly/tidlly/security/policy

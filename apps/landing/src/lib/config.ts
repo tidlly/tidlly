@@ -90,7 +90,7 @@ export const BRAND_PROFILES: { network: string; url: string }[] = [
   { network: 'instagram', url: 'https://www.instagram.com/tidlly.app/' },
   { network: 'threads', url: 'https://www.threads.com/@tadween.studio' },
   { network: 'facebook', url: 'https://www.facebook.com/profile.php?id=1402168492978122' },
-  { network: 'youtube', url: 'https://www.youtube.com/@tadween-app' },
+  { network: 'youtube', url: 'https://www.youtube.com/@tidlly-app' },
   { network: 'tiktok', url: 'https://www.tiktok.com/@tidlly.app' },
   { network: 'x', url: 'https://x.com/stadween' },
 ];
