@@ -20,17 +20,17 @@ import { ARABIC_SCHEDULER_PATH, LEGAL_PAGES, PATHS, channelPath, clientPath, com
 export const dynamic = 'force-static';
 
 const url = (t: Dict, path: string) => siteUrl(localePath(t.lang, path));
-/** A page title without its brand: the " | tidlly" or " — tidlly" suffix, or the home page's "tidlly: " prefix (the word after it gets a capital). The former name (Tadween, تدوين) is still stripped. */
+/** A page title without its brand: the " | tidlly" or " — tidlly" suffix, or the home page's "tidlly: " prefix (the word after it gets a capital). */
 const name = (title: string) => {
-  const bare = title.replace(/\s*[|—]\s*(tidlly|Tadween|تدوين)\s*$/, '');
-  const rest = bare.replace(/^(tidlly|Tadween|تدوين):\s*/, '');
+  const bare = title.replace(/\s*[|—]\s*tidlly\s*$/, '');
+  const rest = bare.replace(/^tidlly:\s*/, '');
   return rest === bare ? bare : rest.charAt(0).toUpperCase() + rest.slice(1);
 };
 const link = (label: string, href: string, note?: string) => `- [${label}](${href})${note ? `: ${note}` : ''}`;
 
 export function GET() {
   const body = [
-    '# tidlly (formerly Tadween)',
+    '# tidlly',
     '',
     `> ${en.hero.sub}`,
     '',
