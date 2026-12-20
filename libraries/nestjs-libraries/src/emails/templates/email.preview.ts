@@ -196,7 +196,7 @@ const brand = (logoUrl: string): EmailBrand => ({
   appUrl: app,
   logoUrl,
   wordmarkUrl: arg('wordmark-url') || `${app}/tidlly/brand/email-wordmark.png`,
-  supportEmail: 'usetidlly@gmail.com',
+  supportEmail: 'support@tidlly.com',
   company: 'Xerk LLC, 30 N Gould St Ste R, Sheridan, WY 82801, United States',
 });
 
@@ -363,7 +363,7 @@ const sendAll = async (to: string, dryRun: boolean) => {
       to,
       subject,
       html,
-      reply_to: process.env.EMAIL_REPLY_TO || 'usetidlly@gmail.com',
+      reply_to: process.env.EMAIL_REPLY_TO || 'support@tidlly.com',
     });
     console.log(error ? `FAILED ${s.name}: ${error.message}` : `sent ${s.name}`);
     await new Promise((r) => setTimeout(r, 700));
