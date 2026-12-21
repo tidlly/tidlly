@@ -43,6 +43,7 @@ const NETWORK_NAMES: Record<string, string> = {
   vk: 'VK',
   wrapcast: 'Warpcast',
   tumblr: 'Tumblr',
+  snapchat: 'Snapchat',
 };
 
 export const networkName = (identifier: string) =>
