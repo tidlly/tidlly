@@ -335,13 +335,14 @@ export class PostsService {
 
   // A platform's publishing webhook (POST /public/integrations/:identifier/webhook):
   // the provider checks the signature, then it (or each provider of its
-  // webhookGroup) reads the delivery as generic events, applied in the
-  // background so the platform is answered at once. Never throws, a failure
-  // is only logged.
+  // webhookGroup) reads the delivery as generic events. They are applied
+  // before the answer: 'retry' (an error status) makes the platform send the
+  // delivery again when an event could not be applied yet. Never throws, a
+  // failure is only logged.
   async providerWebhook(
     identifier: string,
     request: AutomationWebhookRequest
-  ): Promise<'unknown' | 'rejected' | 'accepted'> {
+  ): Promise<'unknown' | 'rejected' | 'accepted' | 'retry'> {
     const provider = this._integrationManager.getSocialIntegration(identifier);
     if (!provider?.webhookVerification || !provider?.webhookEvents) {
       return 'unknown';
@@ -356,54 +357,69 @@ export class PostsService {
       return 'rejected';
     }
 
-    for (const reader of this._integrationManager.getWebhookProviders(
-      identifier
-    )) {
-      this.applyProviderWebhook(reader, request).catch((err) => {
-        console.log(`Could not apply a ${reader.identifier} webhook:`, err);
-      });
-    }
+    const applied = await Promise.all(
+      this._integrationManager
+        .getWebhookProviders(identifier)
+        .map((reader) => this.applyProviderWebhook(reader, request))
+    );
 
-    return 'accepted';
+    return applied.every(Boolean) ? 'accepted' : 'retry';
   }
 
+  // Whether the delivery is done for this provider: false when an event must
+  // be applied again on the platform's next try
   private async applyProviderWebhook(
     provider: SocialProvider,
     request: AutomationWebhookRequest
   ) {
-    const { deliveryId, events } = provider.webhookEvents!(request);
+    try {
+      const { deliveryId, events } = provider.webhookEvents!(request);
+      const key = deliveryId
+        ? `provider-webhook:${provider.identifier}:${deliveryId}`
+        : '';
 
-    // the platform retries a delivery it isn't sure arrived: applied once
-    if (
-      deliveryId &&
-      !(await ioRedis.set(
-        `provider-webhook:${provider.identifier}:${deliveryId}`,
-        '1',
-        'EX',
-        7 * 24 * 3600,
-        'NX'
-      ))
-    ) {
-      return;
-    }
-
-    for (const event of events) {
-      try {
-        await this.applyProviderWebhookEvent(provider.identifier, event);
-      } catch (err) {
-        console.log(
-          `Could not apply a ${provider.identifier} webhook event:`,
-          JSON.stringify(event),
-          err
-        );
+      // the platform may send a delivery it isn't sure arrived again
+      if (key && (await ioRedis.get(key))) {
+        return true;
       }
+
+      let done = true;
+      for (const event of events) {
+        try {
+          if (
+            !(await this.applyProviderWebhookEvent(provider.identifier, event))
+          ) {
+            done = false;
+          }
+        } catch (err) {
+          console.log(
+            `Could not apply a ${provider.identifier} webhook event:`,
+            JSON.stringify(event),
+            err
+          );
+          done = false;
+        }
+      }
+
+      // marked only once every event is applied, so the platform's next try
+      // applies what was left
+      if (done && key) {
+        await ioRedis.set(key, '1', 'EX', 7 * 24 * 3600);
+      }
+
+      return done;
+    } catch (err) {
+      console.log(`Could not apply a ${provider.identifier} webhook:`, err);
+      return false;
     }
   }
 
+  // Whether the event is applied (or never will be: not a post of this
+  // provider, or about another publish), false to apply it again later
   private async applyProviderWebhookEvent(
     identifier: string,
     event: ProviderWebhookEvent
-  ) {
+  ): Promise<boolean> {
     if (event.type === 'disconnected') {
       const channels = await this._integrationService.getChannelsByInternalId(
         identifier,
@@ -424,7 +440,7 @@ export class PostsService {
           );
         }
       }
-      return;
+      return true;
     }
 
     const post = await this._postRepository.getPostById(event.postId);
@@ -436,13 +452,17 @@ export class PostsService {
       post.integration?.providerIdentifier !== identifier ||
       (event.accountId && post.integration.internalId !== event.accountId)
     ) {
-      return;
+      return true;
     }
 
-    // still publishing: the post workflow polls the platform and records the
-    // outcome (and tells the user) itself
+    // still publishing: the post workflow records the outcome itself, and the
+    // platform's next try finds the post done
+    if (post.state === 'QUEUE') {
+      return false;
+    }
+
     if (post.state !== 'PUBLISHED' && post.state !== 'ERROR') {
-      return;
+      return true;
     }
 
     // about another publish of this post (an earlier attempt), or the post
@@ -451,7 +471,7 @@ export class PostsService {
       console.log(
         `${identifier} webhook skipped for post ${post.id}: stored release ${post.releaseId}, event about ${event.publishId}`
       );
-      return;
+      return true;
     }
 
     const provider = capitalize(identifier);
@@ -464,7 +484,7 @@ export class PostsService {
           event.releaseId,
           event.releaseURL
         );
-        return;
+        return true;
       }
 
       // the platform published it after the workflow stopped waiting, or
@@ -477,7 +497,7 @@ export class PostsService {
         true,
         true
       );
-      return;
+      return true;
     }
 
     // the same failed state the post workflow records
@@ -494,6 +514,8 @@ export class PostsService {
         'fail'
       );
     }
+
+    return true;
   }
 
   async checkPostAnalytics(

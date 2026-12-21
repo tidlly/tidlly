@@ -21,6 +21,7 @@ import {
 import { timer } from '@gitroom/helpers/utils/timer';
 import { setHeartbeatDetails } from '@gitroom/nestjs-libraries/temporal/temporal.heartbeat';
 import { Integration } from '@prisma/client';
+import { Context } from '@temporalio/activity';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 
 const BUNDLE_ID =
@@ -142,7 +143,7 @@ export abstract class BundleSocialProvider extends SocialAbstract {
     // only an admin can raise it, the user is told to ask and the raw answer
     // is logged for us
     if (status === 403 && /sets? limit/i.test(String(json?.message || ''))) {
-      console.error(
+      console.log(
         `bundle.social limit reached for ${this.identifier}, raise the bundle.social plan: ${body}`
       );
       return {
@@ -439,9 +440,23 @@ export abstract class BundleSocialProvider extends SocialAbstract {
     return upload as { id: string; url?: string };
   }
 
-  // Plain fetch: the key a create carries (unique for each publish) makes a
-  // retry after an unknown outcome find the post it already created, from
-  // the 409 this.fetch would turn into an error
+  // The referenceKey of one publish attempt: our post id (the webhook finds
+  // the post by it) and the post workflow's run, which stays the same across
+  // the activity's retries and changes when the post is published again
+  private referenceKey(postId: string) {
+    let run = '';
+    try {
+      run = Context.current().info.workflowExecution.runId;
+    } catch (err) {
+      /**empty - not inside an activity**/
+    }
+
+    return `${postId}:${run || makeId(10)}`;
+  }
+
+  // Plain fetch: a retried create of the same attempt carries the same key,
+  // so the 409 (which this.fetch would turn into an error) leads to the post
+  // that attempt already created instead of a second one
   private async createPost(
     body: { referenceKey: string } & Record<string, unknown>,
     totalRetries = 0
@@ -576,7 +591,7 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       teamId: accessToken,
       title: `tidlly:${firstPost.id}`,
       // our post id first, so the webhook finds the post
-      referenceKey: `${firstPost.id}:${makeId(10)}`,
+      referenceKey: this.referenceKey(firstPost.id),
       postDate: new Date().toISOString(),
       status: 'SCHEDULED',
       socialAccountTypes: [this.bundleType],
@@ -754,7 +769,7 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       : undefined;
 
     if (type === 'post-quota.low' || type === 'post-quota.exhausted') {
-      console.warn(
+      console.log(
         `bundle.social ${type}: ${data?.used}/${data?.limit} posts used this month, ${data?.remaining} left until ${data?.resetsAt}. ${this.identifier} posts fail once it is exhausted.`
       );
       return { deliveryId, events: [] };

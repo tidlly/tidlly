@@ -96,8 +96,11 @@ export class PublicController {
   }
 
   // A platform's publishing webhook about one provider's posts and channels:
-  // 2xx for a signed delivery (applied in the background), 401 for a bad
-  // signature, 404 for a provider without one
+  // 200 once a signed delivery is applied, 503 when part of it must come
+  // again later, 401 for a bad signature, 404 for a provider without one.
+  // Platforms send in bursts from a few addresses, hence the high limit.
+  @UseGuards(ThrottlerRealIpGuard)
+  @Throttle({ default: { limit: 1000, ttl: 60000 } })
   @HttpCode(200)
   @Post('/integrations/:identifier/webhook')
   async providerWebhook(
@@ -114,7 +117,9 @@ export class PublicController {
     });
 
     if (result !== 'accepted') {
-      res.status(result === 'unknown' ? 404 : 401);
+      res.status(
+        result === 'unknown' ? 404 : result === 'rejected' ? 401 : 503
+      );
     }
 
     return { received: result === 'accepted' };

@@ -308,7 +308,7 @@ export class IntegrationsController {
     } catch (err) {
       // a provider's BadBody carries a message for the user (the platform is
       // full or down), the raw error stays in the logs
-      console.error(
+      console.log(
         `Could not start connecting ${integration} for organization ${org.id}:`,
         err
       );
