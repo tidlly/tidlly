@@ -2,7 +2,7 @@
 
 ## 1. Reply to OpenAI (resubmission, 1.2.0)
 > Thank you for the review. We rebuilt the MCP server for the directory instead of appealing.
-> The product has also been renamed from Tidlly to Tidlly since the last review, so 1.2.0 carries
+> The product has also been renamed to Tidlly since the last review, so 1.2.1 carries
 > the new name, logo, website (tidlly.com) and server address. It connects to a dedicated
 > endpoint, https://app.tidlly.com/mcp-oauth-openai, that only exposes explicit tools:
 >
@@ -25,7 +25,7 @@
 - Sign-in method: Username and password
 - Login URL: https://app.tidlly.com/auth/login
 - Steps: 1) sign in with the demo account; 2) when ChatGPT asks to connect Tidlly, approve the
-  access screen (Authorize); 3) the workspace already has a connected LinkedIn page and sample
+  access screen (Authorize); 3) the workspace already has a connected channel and sample
   posts; 4) run the five test cases; nothing is published unless the prompt says to schedule.
 - Workspace: one connected **YouTube channel** (Tidlly). LinkedIn is not connected yet (LinkedIn
   API approval pending), so the test cases are channel-neutral and the draft case is expected to
