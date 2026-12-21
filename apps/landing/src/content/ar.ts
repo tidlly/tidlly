@@ -610,14 +610,6 @@ export const ar: Dict = {
         ],
       },
       {
-        id: 'name',
-        title: 'كان اسمه تدوين',
-        body: [
-          'حتى 19 ديسمبر 2026 كان اسم tidlly هو تدوين (Tadween)، وكان موقعه tadween.app. المنتج والشركة وحسابك كما هي، وتغيّر الاسم وعنوان الموقع فقط، ويحوّلك tadween.app الآن إلى tidlly.com.',
-          'وانتقل خادم MCP معه، فهو يعمل الآن على app.tidlly.com/mcp-oauth-dynamic، ومعرّفه في سجل MCP الرسمي com.tidlly/tidlly بدلًا من app.tadween/tadween.',
-        ],
-      },
-      {
         id: 'contact',
         title: 'التواصل',
         body: [

@@ -17,8 +17,6 @@ export function organization(t: Dict) {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: 'tidlly',
-    // the brand's former name, in English and Arabic, so search engines tie it to tidlly
-    alternateName: ['Tadween', 'تدوين'],
     url: SITE_URL,
     logo: `${SITE_URL}/apple-icon.png`,
     description: t.meta.organization,
@@ -42,14 +40,14 @@ export function organization(t: Dict) {
   };
 }
 
-/** The site itself, so search engines tie the site's host and the former names (Tadween, تدوين) to tidlly. */
+/** The site itself, so search engines tie the site's host to tidlly. */
 export function website() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
     name: 'tidlly',
-    alternateName: ['Tadween', 'تدوين', new URL(SITE_URL).host],
+    alternateName: new URL(SITE_URL).host,
     url: siteUrl('/'),
     inLanguage: ['en', 'ar'],
     publisher: { '@id': ORG_ID },
@@ -66,8 +64,6 @@ export function softwareApplication(t: Dict) {
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
     name: 'tidlly',
-    // the brand's former name, in English and Arabic, so search engines tie it to tidlly
-    alternateName: ['Tadween', 'تدوين'],
     url: siteUrl('/'),
     description: t.meta.description,
     applicationCategory: 'BusinessApplication',

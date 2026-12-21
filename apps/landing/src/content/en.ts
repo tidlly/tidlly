@@ -607,14 +607,6 @@ export const en: Dict = {
         ],
       },
       {
-        id: 'name',
-        title: 'Formerly Tadween',
-        body: [
-          'Until 19 December 2026, tidlly was called Tadween and lived at tadween.app. The product, the company and your account are the same. Only the name and the web address changed, and tadween.app now redirects to tidlly.com.',
-          'The MCP server moved with it. It now runs at app.tidlly.com/mcp-oauth-dynamic, and its id in the official MCP Registry is com.tidlly/tidlly, which replaces app.tadween/tadween.',
-        ],
-      },
-      {
         id: 'contact',
         title: 'Contact',
         body: [
