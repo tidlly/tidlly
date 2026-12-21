@@ -8,6 +8,8 @@ export type ConnectCallback = {
   identifier: string;
   state: string;
   codeParam: string;
+  // any of them marks a callback as the platform's (a failure may carry no code)
+  markerParams?: string[];
 };
 
 const KEY = 'connect-callback';
@@ -29,16 +31,19 @@ export const rememberConnectCallback = (callback?: ConnectCallback) => {
   }
 };
 
-// The connect a callback answers: only when the callback carries the param
-// that connect expects the result in
+// The connect a callback answers: only when the callback carries one of the
+// params that connect's platform marks its callbacks with
 export const readConnectCallback = (
   searchParams: Record<string, any>
 ): ConnectCallback | undefined => {
   try {
     const stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const markers: string[] = stored?.markerParams?.length
+      ? stored.markerParams
+      : [stored?.codeParam];
     return stored?.state &&
       Date.now() - stored.startedAt < MAX_AGE &&
-      stored.codeParam in (searchParams || {})
+      markers.some((param) => !!param && param in (searchParams || {}))
       ? stored
       : undefined;
   } catch {

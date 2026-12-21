@@ -288,8 +288,10 @@ export interface SocialProvider
   // The platform sends every connect back to one fixed URL without our state
   // (an app whose redirect URL is set on the platform's side): the browser
   // that starts the connect keeps its state, and the callback page reads the
-  // code from `codeParam`. Such a connect can only finish in that browser.
-  statelessCallback?: { codeParam: string };
+  // code from `codeParam`. A callback is recognised as the platform's by any
+  // of `markerParams` (failures may carry no code). Such a connect can only
+  // finish in that browser.
+  statelessCallback?: { codeParam: string; markerParams: string[] };
   scopes: string[];
   // Asked for at connect only when automations are on (see requestedScopes),
   // never required: a connect without them still works

@@ -71,8 +71,12 @@ export abstract class PostForMeProvider extends SocialAbstract {
   dto = TikTokDto;
   // TikTok photo posts take JPG or WebP only
   convertToJPEG = true;
-  // one fixed redirect URL for the project, carrying the connected ids
-  statelessCallback = { codeParam: 'accountIds' };
+  // one fixed redirect URL for the project, carrying the connected ids, or
+  // only isSuccess=false and the error
+  statelessCallback = {
+    codeParam: 'accountIds',
+    markerParams: ['accountIds', 'isSuccess', 'error'],
+  };
   // the project's one webhook reports both TikTok channels
   webhookGroup = 'postforme';
   maxLength() {
@@ -769,9 +773,10 @@ export abstract class PostForMeProvider extends SocialAbstract {
       ? createHash('sha256').update(request.rawBody).digest('hex')
       : undefined;
 
+    // not deduped: a later disconnect (after a reconnect) can repeat the same
+    // body, and flagging the channel again is harmless
     if (event_type === 'social.account.updated') {
       return {
-        deliveryId,
         events:
           data?.id &&
           data?.platform === this.platform &&

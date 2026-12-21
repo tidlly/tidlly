@@ -314,6 +314,8 @@ export class IntegrationsController {
                 identifier: integrationProvider.identifier,
                 state,
                 codeParam: integrationProvider.statelessCallback.codeParam,
+                markerParams:
+                  integrationProvider.statelessCallback.markerParams,
               },
             }
           : {}),
