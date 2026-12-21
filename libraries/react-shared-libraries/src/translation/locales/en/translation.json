@@ -3135,5 +3135,8 @@
   "tdw_ref_fact_hold_sub": "After each payment",
   "tdw_ref_fact_min_sub": "Cash, once a month",
   "tdw_ref_fact_rate": "You earn",
-  "tdw_ref_fact_rate_sub": "Up to {{top}}% as more friends pay"
+  "tdw_ref_fact_rate_sub": "Up to {{top}}% as more friends pay",
+  "label_post_type_story": "Story",
+  "label_post_type_spotlight": "Spotlight (MP4 video)",
+  "snapchat_post_text_hint": "A Story doesn't show the post text. A Spotlight uses it as the description, up to 160 characters."
 }

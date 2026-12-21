@@ -223,6 +223,7 @@ export const PROVIDER_CREDENTIALS: Record<string, ProviderCredentials> = {
   whop: { required: ['WHOP_CLIENT_ID'] },
   mewe: { required: ['MEWE_APP_ID', 'MEWE_API_KEY'] },
   tumblr: { required: ['TUMBLR_CLIENT_ID', 'TUMBLR_CLIENT_SECRET'] },
+  snapchat: { required: ['SNAPCHAT_CLIENT_ID', 'SNAPCHAT_CLIENT_SECRET'] },
 };
 
 // The networks Tadween focuses on, as equals in alphabetical order (Facebook,

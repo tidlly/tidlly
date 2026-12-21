@@ -3150,5 +3150,8 @@
   "tdw_ref_fact_hold_sub": "بعد كل دفعة",
   "tdw_ref_fact_min_sub": "نقدًا، مرة في الشهر",
   "tdw_ref_fact_rate": "تكسب",
-  "tdw_ref_fact_rate_sub": "حتى {{top}}% كلما زاد أصدقاؤك الذين يدفعون"
+  "tdw_ref_fact_rate_sub": "حتى {{top}}% كلما زاد أصدقاؤك الذين يدفعون",
+  "label_post_type_story": "قصة",
+  "label_post_type_spotlight": "سبوتلايت (فيديو MP4)",
+  "snapchat_post_text_hint": "لا تعرض القصة نص المنشور. أما سبوتلايت فيستخدمه وصفًا له، بحد أقصى 160 حرفًا."
 }

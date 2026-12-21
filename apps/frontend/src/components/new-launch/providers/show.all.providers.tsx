@@ -41,6 +41,7 @@ import WhopProvider from '@gitroom/frontend/components/new-launch/providers/whop
 import MeweProvider from '@gitroom/frontend/components/new-launch/providers/mewe/mewe.provider';
 import TumblrProvider from '@gitroom/frontend/components/new-launch/providers/tumblr/tumblr.provider';
 import WebsiteProvider from '@gitroom/frontend/components/new-launch/providers/website/website.provider';
+import SnapchatProvider from '@gitroom/frontend/components/new-launch/providers/snapchat/snapchat.provider';
 
 export const Providers = [
   {
@@ -186,6 +187,10 @@ export const Providers = [
   {
     identifier: 'website',
     component: WebsiteProvider,
+  },
+  {
+    identifier: 'snapchat',
+    component: SnapchatProvider,
   },
 ];
 // a channel the composer has a preview for
