@@ -266,7 +266,7 @@ export class IntegrationService {
       );
     }
 
-    return this._integrationRepository.migrateIntegration(
+    const moved = await this._integrationRepository.migrateIntegration(
       org,
       existing.id,
       auth.id,
@@ -275,6 +275,18 @@ export class IntegrationService {
         ? auth.id
         : existing.rootInternalId
     );
+
+    // The channel left its old connection: what the platform keeps for it is
+    // released in the background, like a deleted channel's (a failure is
+    // only logged)
+    oldProvider.channelDeleted?.(existing).catch((err) => {
+      console.log(
+        `Could not release the old ${existing.providerIdentifier} connection of channel ${existing.id}:`,
+        err
+      );
+    });
+
+    return moved;
   }
 
   // A fresh connect of a migration target (MIGRATE_PROVIDERS) for an account

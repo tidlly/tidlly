@@ -21,9 +21,16 @@ import {
 import { timer } from '@gitroom/helpers/utils/timer';
 import { setHeartbeatDetails } from '@gitroom/nestjs-libraries/temporal/temporal.heartbeat';
 import { Integration } from '@prisma/client';
+import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 
 const BUNDLE_ID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// The platforms of the channels here: a team holds one account of each
+const BUNDLE_TYPES = ['TIKTOK', 'SNAPCHAT'] as const;
+
+// A connect holds its team's slot for its platform as long as its state lives
+const RESERVATION_SECONDS = 60 * 60;
 
 // A failed refresh or connection check that only a new login can fix
 const DEAD_ACCOUNT_CODES = [
@@ -35,19 +42,20 @@ const DEAD_ACCOUNT_CODES = [
 // Shared by the channels that post through bundle.social (bundle.social), a
 // posting API with approved TikTok and Snapchat apps: customers connect through
 // bundle.social's OAuth and the posts go out with one server key
-// (BUNDLE_SOCIAL_API_KEY). A bundle.social team holds one account per
-// platform, so every channel gets a team of its own, named
-// tidlly:<organizationId>:<type>:<id>. The channel id is the bundle.social
-// account id, and its token is the team id.
+// (BUNDLE_SOCIAL_API_KEY). A bundle.social team holds one account of each
+// platform, so a workspace's teams (named tidlly:<organizationId>:<id>) are
+// shared by its channels: a connect takes a team with no account of its
+// platform yet. The channel id is the bundle.social account id, and its token
+// is the team id.
 export abstract class BundleSocialProvider extends SocialAbstract {
   abstract name: string;
-  protected abstract bundleType: 'TIKTOK' | 'SNAPCHAT';
+  protected abstract bundleType: (typeof BUNDLE_TYPES)[number];
   isBetweenSteps = false;
   // bundle.social's OAuth asks the platform for the permissions
   scopes = [] as string[];
   editor = 'normal' as const;
-  // a team takes one account per platform, so a reconnect goes through a new
-  // team and gets a new account id
+  // a team takes one account per platform, so a reconnect goes through a team
+  // without this channel's account and gets a new account id
   newIdOnReconnect = true;
   // the organization's one bundle.social webhook reports every channel here
   webhookGroup = 'bundle-social';
@@ -130,6 +138,19 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       };
     }
 
+    // the bundle.social plan is out of teams ("Social sets limit reached"):
+    // only an admin can raise it, the user is told to ask and the raw answer
+    // is logged for us
+    if (status === 403 && /sets? limit/i.test(String(json?.message || ''))) {
+      console.error(
+        `bundle.social limit reached for ${this.identifier}, raise the bundle.social plan: ${body}`
+      );
+      return {
+        type: 'bad-body',
+        value: `${this.name} connections are full right now. Please contact support.`,
+      };
+    }
+
     // about our server key, never the customer's login: a token refresh
     // can't fix it and would only flag every channel for a reconnect
     if (status === 401 || status === 403) {
@@ -149,8 +170,10 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       : undefined;
   }
 
+  // older teams carry the platform too (tidlly:<organizationId>:<type>:<id>)
+  // and match the same prefix
   private teamPrefix(organizationId: string) {
-    return `tidlly:${organizationId}:${this.bundleType}:`;
+    return `tidlly:${organizationId}:`;
   }
 
   private liveAccounts(team: any): any[] {
@@ -163,13 +186,31 @@ export abstract class BundleSocialProvider extends SocialAbstract {
     return this.bundle(`/team/${encodeURIComponent(teamId)}`);
   }
 
-  // A team for a new connect: an empty team of this workspace and platform
-  // left by a connect that was never finished, or a new one. A team touched
-  // in the last hour may belong to a connect still in progress (the state
-  // lives an hour), and a reused team is renamed to mark it taken.
+  private reservationKey(teamId: string, type: string = this.bundleType) {
+    return `bundle-social:connect:${teamId}:${type}`;
+  }
+
+  // Holds the team's slot for this platform for one connect: a parallel
+  // connect of the same platform takes another team. `takeOver` replaces
+  // the hold of an unfinished connect.
+  private async reserve(teamId: string, takeOver = false) {
+    const key = this.reservationKey(teamId);
+    return !!(await (takeOver
+      ? ioRedis.set(key, '1', 'EX', RESERVATION_SECONDS)
+      : ioRedis.set(key, '1', 'EX', RESERVATION_SECONDS, 'NX')));
+  }
+
+  private async release(teamId: string) {
+    await ioRedis.del(this.reservationKey(teamId));
+  }
+
+  // A team for a new connect: a team of this workspace with no account of
+  // this platform (it may hold the other platform's) that no other connect
+  // holds, or a new team when none is left
   private async teamFor(organizationId: string): Promise<string> {
     const prefix = this.teamPrefix(organizationId);
-    const hourAgo = Date.now() - 60 * 60 * 1000;
+    // free slots another connect of this workspace holds
+    const held: string[] = [];
 
     for (let offset = 0, total = 1; offset < total; offset += 100) {
       const page = await this.bundle(
@@ -177,26 +218,18 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       );
       total = page?.total || 0;
 
-      const free = (page?.items || []).find(
-        (p: any) =>
-          p?.name?.startsWith(prefix) &&
-          !p.deletedAt &&
-          !(p.socialAccounts || []).some((a: any) => !a?.deletedAt) &&
-          new Date(p.updatedAt || p.createdAt || 0).getTime() < hourAgo
-      );
-
-      if (free) {
-        const taken = await this.bundle(
-          `/team/${encodeURIComponent(free.id)}`,
-          {
-            method: 'PATCH',
-            body: JSON.stringify({ name: `${prefix}${makeId(10)}` }),
-          }
-        ).catch((): undefined => undefined);
-        if (taken?.id) {
-          return taken.id;
+      for (const team of page?.items || []) {
+        if (
+          !team?.name?.startsWith(prefix) ||
+          team.deletedAt ||
+          this.liveAccounts(team).length
+        ) {
+          continue;
         }
-        break;
+        if (await this.reserve(team.id)) {
+          return team.id;
+        }
+        held.push(team.id);
       }
 
       if (!page?.items?.length) {
@@ -204,10 +237,25 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       }
     }
 
+    // No team can be created (the plan is full): take over a slot an
+    // unfinished connect of this workspace holds, like a consent tab closed
+    // before the end. A connect still in progress there gets bundle.social's
+    // error back, which releases it.
     const created = await this.bundle('/team/', {
       method: 'POST',
       body: JSON.stringify({ name: `${prefix}${makeId(10)}` }),
+    }).catch(async (err) => {
+      if (!held.length) {
+        throw err;
+      }
+      return { takeOver: held[0] };
     });
+
+    if (created?.takeOver) {
+      await this.reserve(created.takeOver, true);
+      return created.takeOver;
+    }
+
     if (!created?.id) {
       throw new BadBody(
         this.identifier,
@@ -217,6 +265,7 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       );
     }
 
+    await this.reserve(created.id);
     return created.id;
   }
 
@@ -239,9 +288,13 @@ export abstract class BundleSocialProvider extends SocialAbstract {
     const { url } = await this.bundle('/social-account/connect', {
       method: 'POST',
       body: JSON.stringify({ type: this.bundleType, teamId, redirectUrl }),
+    }).catch(async (err) => {
+      await this.release(teamId);
+      throw err;
     });
 
     if (!url) {
+      await this.release(teamId);
       throw new Error(
         `bundle.social did not return a ${this.name} connect URL`
       );
@@ -271,28 +324,36 @@ export abstract class BundleSocialProvider extends SocialAbstract {
     refresh?: string;
     error?: string;
   }) {
-    if (params.error) {
-      return (
-        this.connectErrors[params.error] ||
-        `${this.name} was not connected, please try again`
-      );
-    }
+    try {
+      if (params.error) {
+        return (
+          this.connectErrors[params.error] ||
+          `${this.name} was not connected, please try again`
+        );
+      }
 
-    if (!params.code) {
-      return `${this.name} did not finish connecting, please try again`;
-    }
+      if (!params.code) {
+        return `${this.name} did not finish connecting, please try again`;
+      }
 
-    if (!params.codeVerifier) {
-      return `This connection link expired, please connect ${this.name} again`;
-    }
+      if (!params.codeVerifier) {
+        return `This connection link expired, please connect ${this.name} again`;
+      }
 
-    const team = await this.getTeam(params.codeVerifier);
-    const accounts = this.liveAccounts(team);
-    if (accounts.length !== 1) {
-      return `${this.name} was not connected, please try again`;
-    }
+      const team = await this.getTeam(params.codeVerifier);
+      const accounts = this.liveAccounts(team);
+      if (accounts.length !== 1) {
+        return `${this.name} was not connected, please try again`;
+      }
 
-    return this.tokenDetails(accounts[0], team.id);
+      return this.tokenDetails(accounts[0], team.id);
+    } finally {
+      // the connect is over: a rejected one left the slot empty for an
+      // immediate retry, a connected one filled it
+      if (params.codeVerifier) {
+        await this.release(params.codeVerifier).catch((): void => undefined);
+      }
+    }
   }
 
   async refreshToken(refreshToken: string): Promise<AuthTokenDetails> {
@@ -310,22 +371,34 @@ export abstract class BundleSocialProvider extends SocialAbstract {
     return this.tokenDetails(account, team.id);
   }
 
-  // Disconnects the account (revoking the grant) and removes the team. A team
-  // that holds another channel's account now (it was reused after this one
-  // was disconnected) is left alone.
+  // Disconnects this channel's account (revoking the grant), then removes the
+  // team once nothing is left in it: no other channel's account and no
+  // connect in progress. A team that holds another account of this platform
+  // now (it was reused after this one was disconnected) keeps it.
   async channelDeleted(integration: Integration) {
     const team = await this.getTeam(integration.token);
     if (!team?.name?.startsWith(this.teamPrefix(integration.organizationId))) {
       return;
     }
 
-    const accounts = this.liveAccounts(team);
-    if (accounts.some((p) => p.id === integration.internalId)) {
+    if (this.liveAccounts(team).some((p) => p.id === integration.internalId)) {
       await this.bundle('/social-account/disconnect', {
         method: 'DELETE',
         body: JSON.stringify({ type: this.bundleType, teamId: team.id }),
       });
-    } else if (accounts.length) {
+    }
+
+    // read again: a connect of the other platform may have finished meanwhile
+    const current = await this.getTeam(team.id);
+    const others = (current?.socialAccounts || []).filter(
+      (p: any) => !p?.deletedAt && p?.id !== integration.internalId
+    );
+    const connecting = await Promise.all(
+      BUNDLE_TYPES.map((type) =>
+        ioRedis.get(this.reservationKey(team.id, type))
+      )
+    );
+    if (others.length || connecting.some(Boolean)) {
       return;
     }
 
@@ -715,17 +788,28 @@ export abstract class BundleSocialProvider extends SocialAbstract {
       };
     }
 
-    // a post this provider created: our post id leads its referenceKey
+    // a post of this platform that this provider created: our post id leads
+    // its referenceKey (the account list may be empty once it was removed)
     const account = (data?.socialAccounts || []).find(
       (p: any) => p?.socialAccount?.type === this.bundleType
     )?.socialAccount;
     const postId = String(data?.referenceKey || '').split(':')[0];
-    if (type !== 'post.published' || !data?.id || !account || !postId) {
+    if (
+      type !== 'post.published' ||
+      !data?.id ||
+      !postId ||
+      (!account && !data.data?.[this.bundleType])
+    ) {
       return { deliveryId, events: [] };
     }
 
     if (data.status === 'POSTED') {
       const external = data.externalData?.[this.bundleType];
+      // no link and no account to fall back to: nothing to record
+      if (!external?.permalink && !account?.username) {
+        return { deliveryId, events: [] };
+      }
+
       return {
         deliveryId,
         events: [
@@ -737,7 +821,7 @@ export abstract class BundleSocialProvider extends SocialAbstract {
               (external?.permalink && this.platformPostId(external)) ||
               String(data.id),
             releaseURL:
-              external?.permalink || this.profileUrl(account.username || ''),
+              external?.permalink || this.profileUrl(account.username),
           },
         ],
       };

@@ -29,6 +29,7 @@ import { IntegrationNameDto } from '@gitroom/nestjs-libraries/dtos/integrations/
 import { CustomerNameDto } from '@gitroom/nestjs-libraries/dtos/integrations/customer.name.dto';
 import { PlugDto } from '@gitroom/nestjs-libraries/dtos/plugs/plug.dto';
 import {
+  BadBody,
   Disconnect,
   RefreshToken,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
@@ -305,7 +306,20 @@ export class IntegrationsController {
 
       return { url };
     } catch (err) {
-      return { err: true };
+      // a provider's BadBody carries a message for the user (the platform is
+      // full or down), the raw error stays in the logs
+      console.error(
+        `Could not start connecting ${integration} for organization ${org.id}:`,
+        err
+      );
+      return {
+        err: true,
+        ...(err instanceof BadBody &&
+        err.message &&
+        err.message !== 'Unknown Error'
+          ? { msg: err.message }
+          : {}),
+      };
     }
   }
 
