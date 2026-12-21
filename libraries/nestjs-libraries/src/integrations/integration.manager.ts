@@ -13,6 +13,7 @@ import { InstagramProvider } from '@gitroom/nestjs-libraries/integrations/social
 import { YoutubeProvider } from '@gitroom/nestjs-libraries/integrations/social/youtube.provider';
 import { TiktokProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.provider';
 import { TiktokBusinessProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.business.provider';
+import { TiktokBundleProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.bundle.provider';
 import { PinterestProvider } from '@gitroom/nestjs-libraries/integrations/social/pinterest.provider';
 import { DribbbleProvider } from '@gitroom/nestjs-libraries/integrations/social/dribbble.provider';
 import { LinkedinPageProvider } from '@gitroom/nestjs-libraries/integrations/social/linkedin.page.provider';
@@ -41,6 +42,7 @@ import { MeweProvider } from '@gitroom/nestjs-libraries/integrations/social/mewe
 import { TumblrProvider } from '@gitroom/nestjs-libraries/integrations/social/tumblr.provider';
 import { WebsiteProvider } from '@gitroom/nestjs-libraries/integrations/social/website.provider';
 import { SnapchatProvider } from '@gitroom/nestjs-libraries/integrations/social/snapchat.provider';
+import { SnapchatBundleProvider } from '@gitroom/nestjs-libraries/integrations/social/snapchat.bundle.provider';
 
 export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new XProvider(),
@@ -55,6 +57,7 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new GmbProvider(),
   new TiktokProvider(),
   new TiktokBusinessProvider(),
+  new TiktokBundleProvider(),
   new PinterestProvider(),
   new DribbbleProvider(),
   new DiscordProvider(),
@@ -80,6 +83,7 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new TumblrProvider(),
   new WebsiteProvider(),
   new SnapchatProvider(),
+  new SnapchatBundleProvider(),
   // new MastodonCustomProvider(),
 ];
 
@@ -290,6 +294,19 @@ export class IntegrationManager {
           ) || []
         ).filter((f: any) => !f.disabled) || [],
     };
+  }
+
+  // The providers that read a publishing webhook sent to `identifier`: every
+  // provider of its webhookGroup, or the provider alone
+  getWebhookProviders(identifier: string): SocialProvider[] {
+    const provider = this.getSocialIntegration(identifier);
+    if (!provider?.webhookGroup) {
+      return provider ? [provider] : [];
+    }
+
+    return socialIntegrationList.filter(
+      (p) => p.webhookGroup === provider.webhookGroup && !!p.webhookEvents
+    );
   }
 
   getAllowedSocialsIntegrations() {

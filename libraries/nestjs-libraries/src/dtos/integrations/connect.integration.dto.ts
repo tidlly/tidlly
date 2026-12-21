@@ -16,4 +16,9 @@ export class ConnectIntegrationDto {
   @IsString()
   @IsOptional()
   refresh?: string;
+
+  // The error the platform sent back to the callback instead of a code
+  @IsString()
+  @IsOptional()
+  error?: string;
 }

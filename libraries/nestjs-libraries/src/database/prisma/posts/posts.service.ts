@@ -19,7 +19,7 @@ import {
 import { GetPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.dto';
 import { GetPostsListDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.list.dto';
 import { GetPublishedPostsDto } from '@gitroom/nestjs-libraries/dtos/analytics/get.published.posts.dto';
-import { groupBy, shuffle, uniqBy } from 'lodash';
+import { capitalize, groupBy, shuffle, uniqBy } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateGeneratedPostsDto } from '@gitroom/nestjs-libraries/dtos/generator/create.generated.posts.dto';
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
@@ -46,7 +46,13 @@ import {
   organizationId,
   postId as postIdSearchParam,
 } from '@gitroom/nestjs-libraries/temporal/temporal.search.attribute';
-import { AnalyticsData } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
+import {
+  AnalyticsData,
+  AutomationWebhookRequest,
+  ProviderWebhookEvent,
+  SocialProvider,
+} from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
+import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
 import { timer } from '@gitroom/helpers/utils/timer';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { RefreshToken } from '@gitroom/nestjs-libraries/integrations/social.abstract';
@@ -89,7 +95,8 @@ export class PostsService {
     private _openaiService: OpenaiService,
     private _temporalService: TemporalService,
     private _refreshIntegrationService: RefreshIntegrationService,
-    private _subscriptionService: SubscriptionService
+    private _subscriptionService: SubscriptionService,
+    private _notificationService: NotificationService
   ) {}
 
   searchForMissingThreeHoursPosts() {
@@ -324,6 +331,169 @@ export class PostsService {
     }
 
     return { releaseURL: post.releaseURL, pending: true };
+  }
+
+  // A platform's publishing webhook (POST /public/integrations/:identifier/webhook):
+  // the provider checks the signature, then it (or each provider of its
+  // webhookGroup) reads the delivery as generic events, applied in the
+  // background so the platform is answered at once. Never throws, a failure
+  // is only logged.
+  async providerWebhook(
+    identifier: string,
+    request: AutomationWebhookRequest
+  ): Promise<'unknown' | 'rejected' | 'accepted'> {
+    const provider = this._integrationManager.getSocialIntegration(identifier);
+    if (!provider?.webhookVerification || !provider?.webhookEvents) {
+      return 'unknown';
+    }
+
+    try {
+      if (!(await provider.webhookVerification(request))) {
+        return 'rejected';
+      }
+    } catch (err) {
+      console.log(`Could not verify a ${identifier} webhook:`, err);
+      return 'rejected';
+    }
+
+    for (const reader of this._integrationManager.getWebhookProviders(
+      identifier
+    )) {
+      this.applyProviderWebhook(reader, request).catch((err) => {
+        console.log(`Could not apply a ${reader.identifier} webhook:`, err);
+      });
+    }
+
+    return 'accepted';
+  }
+
+  private async applyProviderWebhook(
+    provider: SocialProvider,
+    request: AutomationWebhookRequest
+  ) {
+    const { deliveryId, events } = provider.webhookEvents!(request);
+
+    // the platform retries a delivery it isn't sure arrived: applied once
+    if (
+      deliveryId &&
+      !(await ioRedis.set(
+        `provider-webhook:${provider.identifier}:${deliveryId}`,
+        '1',
+        'EX',
+        7 * 24 * 3600,
+        'NX'
+      ))
+    ) {
+      return;
+    }
+
+    for (const event of events) {
+      try {
+        await this.applyProviderWebhookEvent(provider.identifier, event);
+      } catch (err) {
+        console.log(
+          `Could not apply a ${provider.identifier} webhook event:`,
+          JSON.stringify(event),
+          err
+        );
+      }
+    }
+  }
+
+  private async applyProviderWebhookEvent(
+    identifier: string,
+    event: ProviderWebhookEvent
+  ) {
+    if (event.type === 'disconnected') {
+      const channels = await this._integrationService.getChannelsByInternalId(
+        identifier,
+        event.accountId
+      );
+      for (const channel of channels) {
+        // only the event that flags the channel tells the workspace
+        if (
+          await this._integrationService.refreshNeeded(
+            channel.organizationId,
+            channel.id
+          )
+        ) {
+          await this._integrationService.informAboutRefreshError(
+            channel.organizationId,
+            channel,
+            event.error
+          );
+        }
+      }
+      return;
+    }
+
+    const post = await this._postRepository.getPostById(event.postId);
+
+    // only a post of this provider, published through the account it names
+    if (
+      !post ||
+      post.deletedAt ||
+      post.integration?.providerIdentifier !== identifier ||
+      (event.accountId && post.integration.internalId !== event.accountId)
+    ) {
+      return;
+    }
+
+    // still publishing: the post workflow polls the platform and records the
+    // outcome (and tells the user) itself
+    if (post.state !== 'PUBLISHED' && post.state !== 'ERROR') {
+      return;
+    }
+
+    // about another publish of this post (an earlier attempt), or the post
+    // already has its final id
+    if (post.releaseId && post.releaseId !== event.publishId) {
+      console.log(
+        `${identifier} webhook skipped for post ${post.id}: stored release ${post.releaseId}, event about ${event.publishId}`
+      );
+      return;
+    }
+
+    const provider = capitalize(identifier);
+
+    if (event.type === 'published') {
+      if (post.state === 'PUBLISHED') {
+        await this.updateResolvedRelease(
+          post.id,
+          post.organizationId,
+          event.releaseId,
+          event.releaseURL
+        );
+        return;
+      }
+
+      // the platform published it after the workflow stopped waiting, or
+      // after it reported a failure: the post is live
+      await this.updatePost(post.id, event.releaseId, event.releaseURL);
+      await this._notificationService.inAppNotification(
+        post.organizationId,
+        `Your post has been published on ${provider}`,
+        `Your post has been published on ${provider} at ${event.releaseURL}`,
+        true,
+        true
+      );
+      return;
+    }
+
+    // the same failed state the post workflow records
+    await this.changeState(post.id, 'ERROR', event.error, event);
+
+    // an ERROR post was already reported to the user by the workflow
+    if (post.state === 'PUBLISHED') {
+      await this._notificationService.inAppNotification(
+        post.organizationId,
+        `Error posting on ${identifier} for ${post.integration.name}`,
+        `An error occurred while posting on ${identifier}: ${event.error}`,
+        true,
+        false,
+        'fail'
+      );
+    }
   }
 
   async checkPostAnalytics(

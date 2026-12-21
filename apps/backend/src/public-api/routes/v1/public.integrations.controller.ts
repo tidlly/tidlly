@@ -396,7 +396,9 @@ export class PublicIntegrationsController {
 
     try {
       const { codeVerifier, state, url } =
-        await integrationProvider.generateAuthUrl();
+        await integrationProvider.generateAuthUrl(undefined, {
+          organizationId: org.id,
+        });
 
       if (refresh) {
         // The callback matches the channel by its provider account id, while
