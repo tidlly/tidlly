@@ -7,7 +7,12 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { resetPostHog } from '@gitroom/react/helpers/posthog';
-export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
+import { Button } from '@gitroom/frontend/components/tidlly/ui';
+export const LogoutComponent: FC<{
+  isIcon?: boolean;
+  // the kit's small button with its label (the onboarding top bar)
+  button?: boolean;
+}> = ({ isIcon, button }) => {
   const fetch = useFetch();
   const { isSecured } = useVariables();
   const t = useT();
@@ -33,6 +38,13 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
       window.location.href = '/';
     }
   }, []);
+  if (button) {
+    return (
+      <Button variant="secondary" size="sm" icon="log-out" onClick={logout}>
+        {t('tdw_log_out', 'Log out')}
+      </Button>
+    );
+  }
   return (
     <>
       <div className="cursor-pointer" onClick={logout}>

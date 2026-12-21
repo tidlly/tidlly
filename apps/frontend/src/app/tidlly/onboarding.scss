@@ -3,8 +3,8 @@
 //   · First billing: components/billing/first.billing.component.tsx, the
 //     one-page plan picker and payment that replaces the app (Postiz's).
 //   · Onboarding modal: components/onboarding/onboarding.modal.tsx (Postiz's
-//     three steps). The channel tiles, agent chips and panels are the design
-//     system's Onboarding pieces in billing.scss.
+//     steps, one question per screen). The channel tiles, agent chips and
+//     panels are the design system's Onboarding pieces in billing.scss.
 //   · Boot screen: components/tidlly/shell/boot.screen.tsx, the Loading
 //     pattern shown while the app's first request is on its way.
 // Everything sits inside `.tdw-ui`, so the kit's tokens (--card, --primary…)
@@ -35,8 +35,6 @@ $phone: '(max-width: 1025px)';
   // rows so it stays in view while it fits the window (`is-tall`: it doesn't).
   // The payment column takes about a third of the width, 340 to 440px.
   .tdw-fb-body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 36%, 440px); grid-template-rows: auto 1fr; gap: var(--space-12); align-items: start; width: 100%; box-sizing: border-box; }
-  // the full screen; on Billing the page has its own padding
-  &.tdw-fb .tdw-fb-body { max-width: 1280px; margin: 0 auto; padding: var(--space-10, 40px) var(--space-10, 40px) 64px; }
   // the tiers lay themselves out on the column's width (container queries below)
   .tdw-fb-plans { grid-column: 1; grid-row: 1; container: tdw-fb-plans / inline-size; display: grid; gap: var(--space-6); align-content: start; min-width: 0; }
   .tdw-fb-pay { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: var(--space-6); display: grid; gap: var(--space-3); min-width: 0; scroll-margin-top: var(--space-4); }
@@ -88,6 +86,36 @@ $phone: '(max-width: 1025px)';
   .tdw-fb-features .tdw-plan-features { margin: 0; padding: 0; border: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-8); }
   .tdw-fb-pay .tdw-plan-later { padding-top: var(--space-1); }
 
+  // The first billing screen in the onboarding frame (.tdw-obm): under the
+  // title, one box with the plans beside the payment, which sits flat in it.
+  // On Billing (no .tdw-fb) the page keeps its own layout.
+  &.tdw-fb .tdw-fb-body { max-width: 960px; margin: 0 auto; padding: 0; gap: 0; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto; align-items: stretch; border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-md); overflow: hidden; }
+  &.tdw-fb .tdw-fb-plans { padding: var(--space-6); gap: var(--space-4); }
+  &.tdw-fb .tdw-fb-pay, &.tdw-fb .tdw-fb-pay.is-tall { position: static; grid-row: 1; padding: var(--space-6); border-inline-start: 1px solid var(--border); }
+  &.tdw-fb .tdw-checkout { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  // the period toggle at the start; the heading is for screen readers (.pz-sr)
+  &.tdw-fb .tdw-fb-choose .tdw-fb-h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  &.tdw-fb .tdw-fb-features .tdw-fb-h2 { font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: 0; color: var(--muted-foreground); }
+  &.tdw-fb .tdw-fb-features .tdw-plan-features { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  // tier cards on the box's card: the page's colour, a hairline (the picked one keeps its look)
+  &.tdw-fb .tdw-tier:not(.is-on) { background: var(--background); }
+  &.tdw-fb .tdw-tier:not(.is-on):not(:hover) { box-shadow: 0 0 0 1px var(--border); }
+  // "later" under Stripe's form: a full-width button that names the plan
+  &.tdw-fb .tdw-plan-later { margin-top: var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+  &.tdw-fb .tdw-plan-later .pz-btn { width: 100%; height: auto; min-height: 40px; padding-block: 8px; white-space: normal; color: var(--foreground); }
+  // With the free plan on: the Free card's limits (under its name), a paid
+  // card's trial tag, the line over the payment, and the Free panel in its place
+  &.tdw-fb .tdw-tier-limits { grid-column: 1; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  &.tdw-fb .tdw-tier-trial { display: inline-flex; align-items: center; flex: none; height: 20px; padding-inline: 8px; box-sizing: border-box; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--foreground); font-size: 12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+  &.tdw-fb .tdw-fb-paid { display: grid; gap: var(--space-3); min-width: 0; }
+  &.tdw-fb .tdw-fb-paid[hidden] { display: none; }
+  &.tdw-fb .tdw-fb-paynote { margin: 0 0 var(--space-1); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--foreground); text-wrap: pretty; }
+  &.tdw-fb .tdw-fb-free { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  &.tdw-fb .tdw-fb-free h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
+  &.tdw-fb .tdw-fb-free .tdw-plan-features { margin: 0; padding: 0; border: 0; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  &.tdw-fb .tdw-fb-free p { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  &.tdw-fb .tdw-fb-free .pz-btn { width: 100%; }
+
   // A narrow plans column (the payment beside it, a sidebar open): one row
   // per plan, as on phones, and one column of features
   @container tdw-fb-plans (max-width: 599px) {
@@ -113,7 +141,10 @@ $phone: '(max-width: 1025px)';
     // stacked in source order: plans, payment, questions
     .tdw-fb-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: var(--space-8); }
     .tdw-fb-plans, .tdw-fb-pay, .tdw-fb-after { grid-column: auto; grid-row: auto; }
-    &.tdw-fb .tdw-fb-body { padding: var(--space-6) var(--space-4) 112px; }
+    // one column, the payment under the plans; room for the bar to the payment
+    &.tdw-fb .tdw-fb-body { grid-template-columns: minmax(0, 1fr); border-radius: var(--radius-lg); }
+    &.tdw-fb .tdw-fb-pay, &.tdw-fb .tdw-fb-pay.is-tall { grid-row: auto; border-inline-start: 0; border-top: 1px solid var(--border); }
+    &.tdw-fb .tdw-obm-stage { padding-inline: var(--space-4); padding-bottom: 112px; }
     .tdw-fb-pay { position: static; }
     .tdw-fb-title { font-size: 28px; line-height: 34px; }
     &.is-ar .tdw-fb-title { font-size: 26px; line-height: 40px; }
@@ -141,9 +172,10 @@ $phone: '(max-width: 1025px)';
   }
   @media (prefers-reduced-motion: reduce) {
     .tdw-tier, .tdw-fb-bar { animation: none !important; transition: none; transform: none !important; }
+    &.tdw-fb .tdw-fb-free { animation: pz-fade 150ms ease both !important; }
   }
   @media (prefers-contrast: more) {
-    .tdw-tier { box-shadow: 0 0 0 1px var(--input); }
+    .tdw-tier, &.tdw-fb .tdw-tier:not(.is-on):not(:hover) { box-shadow: 0 0 0 1px var(--input); }
   }
 }
 
@@ -173,67 +205,233 @@ $phone: '(max-width: 1025px)';
 }
 
 // ── Onboarding modal (components/onboarding/onboarding.modal.tsx) ─────────────
-// Postiz's full-screen onboarding modal (Connect Channels → Connect Agents →
-// Watch Tutorial) in the kit: a rounded card over the page; on phones a
-// full-screen sheet whose actions stay at the bottom.
+// Postiz's full-screen onboarding modal, one question per screen, in a plain
+// frame on the page background (onboarding.frame.tsx, shared with the first
+// billing screen): a top bar (logo, Back; signed in as, Skip, Log out), a
+// centred stage and a footer. The stage shows a faded miniature of the app
+// that fills in with the answers (the part being edited gets a ring), then
+// the question and ONE control: cards or tiles that move on when clicked, a
+// field with its arrow inside and a glow behind it, or a box (channels,
+// agents) with one button in its foot row. Phones and short windows drop the
+// miniature. Reduced motion: the question fades.
 .tdw-ui {
-  &.tdw-obm { display: flex; width: 100%; min-height: 100%; padding: var(--space-6); box-sizing: border-box; color: var(--foreground); }
-  .tdw-obm-card { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; border-radius: 20px; background: var(--background); box-shadow: 0 0 0 1px var(--border), var(--shadow-lg, var(--shadow-md)); }
-  .tdw-obm-close { position: absolute; top: var(--space-4); inset-inline-end: var(--space-4); z-index: 3; width: 40px; height: 40px; }
-  .tdw-obm-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-8); min-width: 0; }
+  &.tdw-obm { display: flex; flex-direction: column; width: 100%; min-height: 100%; box-sizing: border-box; background: var(--background); color: var(--foreground); }
 
-  .tdw-obm-steps { display: flex; align-items: center; justify-content: center; gap: var(--space-4); margin: 0; padding: 0 48px; list-style: none; }
-  .tdw-obm-step { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); font-size: 14px; line-height: 20px; }
-  .tdw-obm-num { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--muted); color: var(--muted-foreground); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color var(--duration-base) ease, color var(--duration-base) ease; }
-  .tdw-obm-step.is-current { color: var(--foreground); font-weight: 500; }
-  .tdw-obm-step.is-current .tdw-obm-num { background: var(--primary); color: var(--primary-foreground); }
-  .tdw-obm-step.is-done .tdw-obm-num { background: var(--primary-soft); color: var(--primary); }
-  .tdw-obm-line { width: 40px; height: 2px; flex: none; border-radius: 1px; background: var(--border); }
+  // Top bar: logo and Back at the start; tools, signed in as, Skip and Log out at the end
+  .tdw-obm-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex: none; height: 64px; padding-inline: var(--space-6); box-sizing: border-box; }
+  .tdw-obm-bar-start, .tdw-obm-bar-end { display: flex; align-items: center; min-width: 0; }
+  .tdw-obm-bar-start { gap: var(--space-3); }
+  .tdw-obm-bar-end { gap: var(--space-2); }
+  .tdw-obm-logo { display: inline-flex; flex: none; }
+  .tdw-obm-logo svg { margin: 0 !important; width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important; }
+  .tdw-obm-who { display: block; min-width: 0; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  // The email and the website read left to right in Arabic too: global.scss
+  // turns a dir="ltr" attribute back to rtl (!important), so this beats it
+  .tdw-obm-who bdi[dir='ltr'], .tdw-obm-input[dir='ltr'] { direction: ltr !important; }
 
-  .tdw-obm-content { flex: 1; display: flex; flex-direction: column; gap: var(--space-6); width: 100%; max-width: 1100px; margin: 0 auto; min-width: 0; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
-  .tdw-obm-title { display: grid; gap: 4px; text-align: center; }
-  .tdw-obm-title h2 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
-  .tdw-obm-title p { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); text-wrap: pretty; }
-  .tdw-obm-connected { display: grid; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-lg); background: var(--card); box-shadow: 0 0 0 1px var(--border); }
-  .tdw-obm-section { display: grid; gap: var(--space-3); }
-  .tdw-obm-label-row { font-size: 14px; line-height: 20px; font-weight: 500; }
-  .tdw-obm-note { width: 100%; max-width: 860px; margin: 0 auto; padding: var(--space-4); border-radius: var(--radius-lg); background: var(--muted); color: var(--muted-foreground); font-size: 14px; line-height: 20px; text-align: center; }
-  .tdw-obm-agents { width: 100%; }
-  // "About you": three chip questions, a calm column
-  .tdw-obm-about { display: grid; gap: var(--space-6); width: 100%; max-width: 720px; margin: 0 auto; }
-  .tdw-obm-about .pz-ob-agent { height: 40px; padding: 0 14px; font-size: 14px; }
-  .tdw-obm-about-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  // Footer: the copyright at the start; terms, privacy, language and theme at the end
+  .tdw-obm-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex: none; padding: var(--space-4) var(--space-6); box-sizing: border-box; font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+  .tdw-obm-foot-end { display: flex; align-items: center; gap: var(--space-4); }
+  .tdw-obm-foot a { color: inherit; text-decoration: none; border-radius: var(--radius-sm); }
+  .tdw-obm-foot a:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+  .tdw-obm-foot a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  .tdw-obm-loading { flex: 1; display: grid; place-items: center; }
+  .tdw-obm-stage { flex: 1; display: flex; flex-direction: column; gap: var(--space-8); width: 100%; max-width: 1120px; margin-inline: auto; padding: 0 var(--space-6) var(--space-8); box-sizing: border-box; min-width: 0; }
+
+  // The miniature: the sidebar beside a week of the calendar, fading out at
+  // the bottom. The mask clips anything outside the box, so its line is inset.
+  .tdw-obm-preview { display: grid; grid-template-columns: 208px minmax(0, 1fr); flex: none; height: clamp(160px, 26vh, 260px); border-radius: 16px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); overflow: hidden; -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); opacity: 0.75; transition: opacity var(--duration-base) ease; }
+  .tdw-obm-preview.has-focus { opacity: 1; }
+  .tdw-obm-preview.is-hidden { display: none; }
+  .tdw-obm-pv-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; border-inline-end: 1px solid var(--border); }
+  .tdw-obm-pv-ws { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .tdw-obm-pv-tile { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 13px; line-height: 1; font-weight: 600; }
+  .tdw-obm-pv-ws-text { display: grid; min-width: 0; }
+  .tdw-obm-pv-ws-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; font-weight: 600; }
+  .tdw-obm-pv-caption { font-size: 11px; line-height: 14px; color: var(--muted-foreground); }
+  .tdw-obm-pv-create { display: block; flex: none; height: 28px; border-radius: 8px; background: var(--primary-soft); }
+  .tdw-obm-pv-row { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 12px; line-height: 16px; }
+  .tdw-obm-pv-row bdi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .tdw-obm-pv-channels { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  // a channel's picture with its network's badge (as .pz-ob-chip-av, smaller)
+  .tdw-obm-pv-av { position: relative; flex: none; width: 18px; height: 18px; }
+  .tdw-obm-pv-av > img:first-child { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; }
+  .tdw-obm-pv-av > img:last-child { position: absolute; inset-inline-end: -2px; bottom: -2px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 1px var(--card); }
+  .tdw-obm-pv-empty { flex: none; width: 18px; height: 18px; box-sizing: border-box; border-radius: 50%; border: 1px dashed var(--input); }
+  // the part the current screen edits (the workspace or the channels)
+  .tdw-obm-pv-ws, .tdw-obm-pv-channels { padding: 6px; margin: -6px; border-radius: 10px; transition: box-shadow var(--duration-base) ease, background-color var(--duration-base) ease; }
+  .tdw-obm-pv-ws.is-focus, .tdw-obm-pv-channels.is-focus { box-shadow: 0 0 0 2px var(--ring); background: color-mix(in oklab, var(--primary-soft) 60%, transparent); }
+
+  .tdw-obm-pv-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px; }
+  .tdw-obm-pv-toolbar { display: flex; align-items: center; gap: var(--space-2); }
+  .tdw-obm-pv-toolbar > :nth-child(2) { margin-inline-start: auto; }
+  .tdw-obm-pv-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+  // the lines between the days and rows are the grid's 1px gaps
+  .tdw-obm-pv-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(4, 44px); gap: 1px; background: var(--border); }
+  .tdw-obm-pv-week > span { display: flex; align-items: center; min-width: 0; padding-inline: 4px; background: var(--card); }
+  .tdw-obm-pv-post { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 30px; padding-inline: 6px; box-sizing: border-box; overflow: hidden; border-radius: 8px; border-inline-start: 2px solid var(--primary); background: var(--primary-soft); animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-obm-pv-post img { flex: none; width: 14px; height: 14px; border-radius: 50%; object-fit: cover; }
+
+  // The question and its one control: only this block animates in when the
+  // screen changes. Its width follows the control.
+  .tdw-obm-block { display: flex; flex-direction: column; gap: var(--space-6); width: 100%; max-width: 560px; margin-inline: auto; min-width: 0; }
+  .tdw-obm-block.is-role, .tdw-obm-block.is-goal { max-width: 720px; }
+  .tdw-obm-block.is-source { max-width: 640px; }
+  .tdw-obm-block.is-channels, .tdw-obm-block.is-agents { max-width: 760px; }
+  .tdw-obm-block.is-agents.is-open, .tdw-obm-block.is-plan { max-width: 960px; }
+  // no miniature above it (agents, the plan; phones and short windows below)
+  .tdw-obm-preview.is-hidden + .tdw-obm-block, .tdw-obm-block.is-plan { margin-top: clamp(24px, 10vh, 96px); }
+  .tdw-obm-q { display: flex; flex-direction: column; gap: var(--space-6); min-width: 0; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-obm-title { display: grid; justify-items: center; gap: var(--space-2); text-align: center; }
+  .tdw-obm-title h1:focus-visible, .tdw-obm-title h2:focus-visible { outline: none !important; }
+  .tdw-obm-title h1, .tdw-obm-title h2 { margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+  .tdw-obm-title p { margin: 0; max-width: 520px; font-size: 15px; line-height: 22px; color: var(--muted-foreground); text-wrap: pretty; }
+
+  // The field: the picks so far as chips, then one input with its arrow
+  // inside, over a soft glow (the brand's two hues, along the reading direction)
+  .tdw-obm-field { display: grid; width: 100%; }
+  .tdw-obm-field-box { position: relative; isolation: isolate; width: 100%; }
+  .tdw-obm-field-box::before { content: ''; position: absolute; z-index: -1; inset: -12px; border-radius: 28px; background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 26%, transparent), color-mix(in oklab, var(--smart) 30%, transparent)); filter: blur(26px); opacity: 0.5; pointer-events: none; transition: opacity var(--duration-base) ease; }
+  .tdw-obm-field-box:focus-within::before { opacity: 0.85; }
+  [dir='rtl'] & .tdw-obm-field-box::before { background: linear-gradient(270deg, color-mix(in oklab, var(--primary) 26%, transparent), color-mix(in oklab, var(--smart) 30%, transparent)); }
+  .dark & .tdw-obm-field-box::before { opacity: 0.32; }
+  .dark & .tdw-obm-field-box:focus-within::before { opacity: 0.55; }
+  .tdw-obm-chiprow { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 28px; margin-bottom: var(--space-2); padding-inline: var(--space-2); }
+  .tdw-obm-chip { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 220px; height: 28px; padding-inline: 10px; box-sizing: border-box; border-radius: 8px; background: var(--card); box-shadow: var(--shadow-sm); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--foreground); white-space: nowrap; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-obm-chip bdi { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .tdw-obm-chip-tile { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 5px; background: var(--primary-soft); color: var(--primary); font-size: 11px; line-height: 1; font-weight: 600; }
+  .tdw-obm-field-input { position: relative; }
+  // the kit's .pz-input, larger, with room for the arrow
+  .tdw-obm-input { display: block; height: 52px; padding-inline: 16px 52px; border-radius: 14px; font-size: 16px; line-height: 24px; }
+  // a left-to-right field (the website) in Arabic: the arrow is on its start (left) side
+  [dir='rtl'] & .tdw-obm-input[dir='ltr'] { padding-inline: 52px 16px; }
+  // tidlly.scss gives every :focus-visible element an !important outline; the field shows its own
+  .tdw-obm-input:focus-visible { outline: none !important; }
+  // centred in the 52px field: 8px above and below, as at its end
+  .tdw-obm-go { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: 36px; height: 36px; border-radius: var(--radius-full); }
+  // loading: the kit's spinner at full strength, as .pz-btn.is-loading
+  .tdw-obm-go.is-loading { opacity: 1; cursor: progress; }
+  .tdw-obm-error { margin: 6px 0 0; font-size: 13px; line-height: 18px; color: var(--destructive); text-align: center; }
+
+  // A question's options, and "Other"'s field under them once picked: twice
+  // the gap between the rows of cards (or tiles) above it
+  .tdw-obm-pick { display: flex; flex-direction: column; gap: calc(var(--space-3) * 2); min-width: 0; }
+  .tdw-obm-pick.is-tiles { gap: calc(var(--space-2) * 2); }
+  .tdw-obm-other { align-self: center; width: 100%; max-width: 560px; }
+
+  // Choice cards (role, goal): three a row, a click picks and moves on
+  .tdw-obm-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+  .tdw-obm-choice { position: relative; display: flex; flex-direction: column; align-items: flex-start; width: calc((100% - 2 * var(--space-3)) / 3); min-height: 124px; padding: var(--space-4); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-sm); color: var(--foreground); font: inherit; text-align: start; cursor: pointer; transition: box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-instant) ease-out; }
+  .tdw-obm-choice-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: var(--muted); color: var(--foreground); transition: background-color var(--duration-fast) ease; }
+  // at the bottom, at least --space-4 under the icon
+  .tdw-obm-choice-label { margin-top: auto; padding-top: var(--space-4); font-size: 15px; line-height: 20px; font-weight: 600; }
+  .tdw-obm-choice-hint { padding-inline-end: 24px; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .tdw-obm-choice-arrow { position: absolute; inset-inline-end: var(--space-4); bottom: var(--space-4); color: var(--muted-foreground); transition: color var(--duration-fast) ease, transform var(--duration-instant) ease-out; }
+
+  // Tiles (source, agents): icon over a short label
+  .tdw-obm-tiles { display: grid; gap: var(--space-2); }
+  .tdw-obm-tiles.is-source { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tdw-obm-tiles.is-agents { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tdw-obm-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; height: 88px; padding: var(--space-3); box-sizing: border-box; border: 0; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-sm); color: var(--foreground); font: inherit; cursor: pointer; transition: box-shadow var(--duration-fast) ease, background-color var(--duration-fast) ease, transform var(--duration-instant) ease-out; }
+  .tdw-obm-tile-icon { display: grid; place-items: center; flex: none; width: 28px; height: 28px; }
+  .tdw-obm-tile-icon > img, .tdw-obm-tile-icon > svg { display: block; width: 28px; height: 28px; }
+  .tdw-obm-tile-round { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--muted); color: var(--foreground); }
+  .tdw-obm-tile-label { display: -webkit-box; max-width: 100%; overflow: hidden; overflow: clip; overflow-clip-margin: 2px; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--foreground); text-align: center; }
+
+  // Cards and tiles: hover, press, focus, picked, and off while another saves
+  .tdw-obm-choice:hover:not(:disabled):not([aria-pressed='true']), .tdw-obm-tile:hover:not(:disabled):not([aria-pressed='true']) { box-shadow: var(--shadow-md); }
+  .tdw-obm-choice:hover:not(:disabled):not([aria-pressed='true']) .tdw-obm-choice-arrow { color: var(--foreground); transform: translateX(2px); }
+  [dir='rtl'] & .tdw-obm-choice:hover:not(:disabled):not([aria-pressed='true']) .tdw-obm-choice-arrow { transform: translateX(-2px); }
+  .tdw-obm-choice:active:not(:disabled), .tdw-obm-tile:active:not(:disabled) { transform: scale(0.98); }
+  .tdw-obm-choice:focus-visible, .tdw-obm-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .tdw-obm-choice[aria-pressed='true'], .tdw-obm-tile[aria-pressed='true'] { background: color-mix(in oklab, var(--primary-soft) 65%, var(--card)); box-shadow: 0 0 0 2px var(--primary); }
+  .tdw-obm-choice[aria-pressed='true'] .tdw-obm-choice-icon { background: var(--card); }
+  .tdw-obm-choice[aria-pressed='true'] .tdw-obm-choice-arrow { color: var(--primary); }
+  .tdw-obm-choice:disabled, .tdw-obm-tile:disabled { opacity: 0.6; cursor: default; }
+  .tdw-obm-tile[aria-busy='true'] { cursor: progress; }
+
+  // A box (channels, agents): one control, and a foot row with its one button
+  .tdw-obm-box { min-width: 0; padding: var(--space-4); border-radius: var(--radius-xl); background: var(--card); box-shadow: var(--shadow-sm); }
+  .tdw-obm-box-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 40px; margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+  .tdw-obm-box-foot > .pz-btn { flex: none; }
+  .tdw-obm-box-note { font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .tdw-obm-box-empty { margin: 0; padding: var(--space-6) var(--space-4); font-size: 14px; line-height: 20px; color: var(--muted-foreground); text-align: center; }
+  // the network tiles (billing.scss) on the box's card: the page's colour, a hairline
+  .tdw-obm-box .pz-ob-providers > div > div > div > div { background: var(--background) !important; box-shadow: 0 0 0 1px var(--border); }
+  .tdw-obm-box .pz-ob-providers > div > div > div > div:hover { background: var(--accent) !important; box-shadow: 0 0 0 1px var(--input); }
+  // while the networks load, their grid in skeletons
+  .tdw-obm-skeletons { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: var(--space-2); }
+  .tdw-obm-box .pz-ob-chip { background: var(--background); }
+
+  // Agents: the tiles (view A), or one agent's setup (view B)
+  .tdw-obm-view { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-obm-box .tdw-obm-tile { background: var(--background); box-shadow: 0 0 0 1px var(--border); }
+  .tdw-obm-box .tdw-obm-tile:hover:not(:disabled):not([aria-pressed='true']) { background: var(--accent); box-shadow: 0 0 0 1px var(--input); }
+  .tdw-obm-picked { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; height: 32px; padding-inline: 10px; box-sizing: border-box; border: 0; border-radius: 8px; background: var(--background); box-shadow: 0 0 0 1px var(--border); color: var(--foreground); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; transition: background-color var(--duration-fast) ease; }
+  .tdw-obm-picked:hover { background: var(--accent); }
+  .tdw-obm-picked:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .tdw-obm-picked-x { color: var(--muted-foreground); }
   .pz-ob-chips.is-start { justify-content: flex-start; }
+  // the one-click action: the agent's mark, a line, the link to its listing
+  .tdw-obm-quick { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: var(--space-6) var(--space-4); text-align: center; }
+  .tdw-obm-quick p { margin: 0; max-width: 420px; font-size: 15px; line-height: 22px; color: var(--muted-foreground); }
+  .tdw-obm-quick .pz-btn { min-width: 220px; }
+  .tdw-obm-more { align-self: center; }
+  .tdw-obm-more .pz-icon { transition: transform var(--duration-fast) ease; }
+  .tdw-obm-more[aria-expanded='true'] .pz-icon { transform: rotate(180deg); }
+  .tdw-obm-reveal { min-width: 0; animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-obm-box .pz-ob-panel { background: var(--background); box-shadow: 0 0 0 1px var(--border); }
 
-  .tdw-obm-actions { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); margin-top: auto; padding-top: var(--space-4); }
-  .tdw-obm-actions.is-end { justify-content: flex-end; }
-  .tdw-obm-actions-note { flex: 1; font-size: 13px; line-height: 18px; color: var(--muted-foreground); text-align: center; }
+  &.is-ar .tdw-obm-title h1, &.is-ar .tdw-obm-title h2 { font-size: 26px; line-height: 40px; letter-spacing: 0; }
+  &.is-ar .tdw-obm-title p { line-height: 26px; }
 
-  &.is-ar .tdw-obm-title h2 { letter-spacing: 0; line-height: 38px; }
-
+  @media #{$phone}, (max-height: 759px) {
+    .tdw-obm-preview { display: none; }
+    .tdw-obm-block { margin-top: clamp(24px, 10vh, 96px); }
+  }
   @media #{$phone} {
-    &.tdw-obm { padding: 0; min-height: 100dvh; }
-    .tdw-obm-card { border-radius: 0; box-shadow: none; }
-    .tdw-obm-close { top: var(--space-2); inset-inline-end: var(--space-2); width: 44px; height: 44px; }
-    .tdw-obm-body { gap: var(--space-5); padding: var(--space-4) var(--space-4) 0; }
-    .tdw-obm-steps { justify-content: flex-start; gap: var(--space-2); padding: 6px 0 0; padding-inline-end: 48px; }
-    .tdw-obm-line { width: 16px; }
-    .tdw-obm-about { gap: var(--space-5); }
-    .tdw-obm-about-pair { grid-template-columns: minmax(0, 1fr); }
-    // the step names don't fit: the numbers carry the progress, the current one keeps its name
-    .tdw-obm-step:not(.is-current) .tdw-obm-label { display: none; }
-    .tdw-obm-title { text-align: start; }
-    .tdw-obm-title h2 { font-size: 22px; line-height: 28px; }
-    .tdw-obm-agents .pz-ob-chips:first-child { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); scrollbar-width: none; }
-    .tdw-obm-agents .pz-ob-chips:first-child .pz-ob-agent { flex: none; height: 40px; }
+    &.tdw-obm { min-height: 100dvh; }
+    .tdw-obm-bar { height: 56px; padding-inline: var(--space-4); }
+    .tdw-obm-who { display: none; }
+    // Back, Skip and Log out keep their labels, with a 44px tall tap
+    .tdw-obm-bar .pz-btn { position: relative; }
+    .tdw-obm-bar .pz-btn::after { content: ''; position: absolute; inset: -7px 0; }
+    .tdw-obm-stage { padding: 0 var(--space-4) var(--space-6); }
+    .tdw-obm-title h1, .tdw-obm-title h2 { font-size: 24px; line-height: 32px; }
+    &.is-ar .tdw-obm-title h1, &.is-ar .tdw-obm-title h2 { font-size: 22px; line-height: 36px; }
+    // cards as rows: icon, label over its line, the arrow
+    .tdw-obm-choice { display: grid; grid-template-columns: 36px minmax(0, 1fr) 16px; grid-template-rows: auto auto; align-content: center; align-items: center; column-gap: var(--space-3); width: 100%; min-height: 64px; padding: var(--space-3) var(--space-4); }
+    .tdw-obm-choice-icon { grid-column: 1; grid-row: 1 / span 2; }
+    .tdw-obm-choice-label { grid-column: 2; grid-row: 1; margin-top: 0; padding-top: 0; }
+    .tdw-obm-choice-hint { grid-column: 2; grid-row: 2; padding-inline-end: 0; }
+    .tdw-obm-choice-arrow { position: static; grid-column: 3; grid-row: 1 / span 2; }
+    // tiles two a row, each a row: icon, then its label on one line
+    .tdw-obm-tiles.is-source, .tdw-obm-tiles.is-agents { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tdw-obm-tile { flex-direction: row; justify-content: flex-start; height: 56px; padding: 0 var(--space-3); }
+    .tdw-obm-tile-icon, .tdw-obm-tile-icon > img, .tdw-obm-tile-icon > svg, .tdw-obm-tile-round { width: 24px; height: 24px; }
+    .tdw-obm-tile-label { display: block; min-width: 0; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
+    .tdw-obm-go::after { content: ''; position: absolute; inset: -4px; }
+    .tdw-obm-other { max-width: none; }
+    .tdw-obm-box { padding: var(--space-3); border-radius: var(--radius-lg); }
+    // the foot row wraps: chips or text, then the button on its own line at the end
+    .tdw-obm-box-foot { flex-wrap: wrap; }
+    .tdw-obm-box-foot > :not(.pz-btn) { flex: 1 0 100%; }
+    .tdw-obm-box-foot > .pz-btn { height: 44px; margin-inline-start: auto; }
+    .tdw-obm-box-note.is-later { display: none; }
     .pz-ob-panel.is-row { flex-direction: column; align-items: stretch; }
-    .tdw-obm-actions { position: sticky; bottom: 0; z-index: 2; margin-inline: calc(var(--space-4) * -1); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); background: var(--background); border-top: 1px solid var(--border); }
-    .tdw-obm-actions-note { display: none; }
-    .tdw-obm-actions .pz-btn { height: 48px; }
-    .tdw-obm-actions.is-end .pz-btn, .tdw-obm-actions .pz-btn-primary { flex: 1; }
+    .tdw-obm-foot { flex-direction: column; justify-content: center; gap: var(--space-2); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
+    .tdw-obm-foot-end { flex-wrap: wrap; justify-content: center; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tdw-obm-content { animation: pz-fade 150ms ease both !important; }
+    .tdw-obm-q, .tdw-obm-view, .tdw-obm-reveal, .tdw-obm-chip, .tdw-obm-pv-post, .tdw-obm-box .pz-ob-chip, .tdw-obm-box .pz-ob-panel { animation: pz-fade 150ms ease both !important; }
+    .tdw-obm-choice, .tdw-obm-tile, .tdw-obm-choice-arrow { transform: none !important; }
+    .tdw-obm-more .pz-icon, .tdw-obm-pv-ws, .tdw-obm-pv-channels { transition: none; }
+    .tdw-obm-preview, .tdw-obm-field-box::before { transition-duration: 150ms; }
+  }
+  @media (prefers-contrast: more) {
+    .tdw-obm-preview { box-shadow: inset 0 0 0 1px var(--input); }
+    .tdw-obm-box, .tdw-obm-choice:not([aria-pressed='true']), .tdw-obm-tile:not([aria-pressed='true']), .tdw-obm-box .tdw-obm-tile:not([aria-pressed='true']), .tdw-obm-box .pz-ob-panel { box-shadow: 0 0 0 1px var(--input); }
   }
 }
 
