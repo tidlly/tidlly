@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tidlly",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Plan, draft, schedule and publish social media posts from ChatGPT, in English or Arabic.",
   "author": {
     "name": "Xerk LLC",
@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "Tidlly",
         "shortDescription": "Schedule social media posts",
-        "longDescription": "Tidlly is a social media post scheduler for people and brands, in English and Arabic. Use it from ChatGPT to plan, draft, schedule and publish posts to the channels you connected: Facebook pages, Instagram, LinkedIn profiles and pages, Threads, TikTok, X and YouTube. List your connected channels and media, create drafts or scheduled posts that follow each network's rules, attach images and videos from your media library or a link, generate images, and review or update upcoming posts. Posts are published by Tidlly at the time you choose, and ChatGPT asks for confirmation before publishing. Tidlly only reaches the channels you connected to your own account. It does not send email, manage calendars or delete posts.",
+        "longDescription": "Tidlly is an AI social media scheduler for people and brands, in English and Arabic. Use it from ChatGPT to plan, draft, schedule and publish posts to the channels you connected: Facebook pages, Instagram, LinkedIn profiles and pages, Threads, TikTok, X and YouTube. List your connected channels and media, create drafts or scheduled posts that follow each network's rules, attach images and videos from your media library or a link, generate images, and review or update upcoming posts. Posts are published by Tidlly at the time you choose, and ChatGPT asks for confirmation before publishing. Tidlly only reaches the channels you connected to your own account. It does not send email, manage calendars or delete posts.",
         "developerName": "Xerk LLC",
         "category": "Communication",
         "capabilities": [
@@ -105,7 +105,7 @@
         "demo_recording_url": "https://youtu.be/GTc4qOZUnS4"
       },
       "publication": {
-        "release_notes": "Tadween is now Tidlly: new name, logo, website (tidlly.com) and server address (app.tidlly.com/mcp-oauth-openai). The tools are the same as 1.1.0: every operation is its own tool with a typed input schema, a typed output and annotations.",
+        "release_notes": "First release of Tidlly for ChatGPT. List your connected channels and media, create drafts and scheduled posts that follow each network's rules, attach or generate images, and review or update upcoming posts. Every operation is its own tool with a typed input schema, a typed output and annotations.",
         "translations": {
           "ar-EG": {
             "subtitle": "جدولة منشورات السوشيال ميديا",

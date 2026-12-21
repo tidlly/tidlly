@@ -18,7 +18,8 @@ Local or private files cannot be fetched by this tool: upload them with the publ
 Use this before scheduling a post when the user provides an external media URL (not already hosted on our domain),
 so the attachment passes the upload-domain validation. Returns the hosted media { id, path, status } to use as an attachment (or as the src of an <img> in the content, when the channel rules say pictures go inside the content), or { error } on failure.
 Set adjust to true (off by default) to adjust the media to the platforms' limits after the upload, for media a platform may reject as too large, too small or in an unsupported encoding: videos get their short side scaled to 1080 px (up or down, long side at most 1920 px) and are re-encoded to H.264 MP4 with AAC audio at up to 60 fps; images are only scaled down (short side at most 1080 px, long side at most 1920 px) and keep their format. GIF, AVIF, BMP and TIFF files are stored as uploaded.
-Without adjust the status is "ready" and the path can be used immediately. With adjust the status is "processing" until the adjusted file replaces the original at the same path, usually within seconds. Wait until it is "ready" before publishing a post with this path: a post published while it is processing uses the original, unadjusted file. To know when the adjusted file is in place, call mediaStatusTool with the returned id (not uploadWidgetStatusTool, which only covers the upload widget).`,
+This tool only adds a new file to the media library: it never changes or deletes media that is already there, and the source URL is only read.
+Without adjust the status is "ready" and the path can be used immediately. With adjust the status is "processing" while the new upload is adjusted in place (same path), usually within seconds. Wait until it is "ready" before publishing a post with this path: a post published while it is processing uses the new upload before its adjustment. To know when the adjusted file is in place, call mediaStatusTool with the returned id (not uploadWidgetStatusTool, which only covers the upload widget).`,
       mcp: {
         annotations: {
           title: 'Upload Media From URL',
@@ -39,7 +40,7 @@ Without adjust the status is "ready" and the path can be used immediately. With 
           .boolean()
           .optional()
           .describe(
-            'Adjust the media to the platforms\' limits (resize and re-encode) after the upload. Defaults to false'
+            'Resize and re-encode the new upload to the platforms\' limits. Only the file this call uploads is adjusted. Defaults to false'
           ),
       }),
       // Mastra validates a tool's return against this schema, so it must also

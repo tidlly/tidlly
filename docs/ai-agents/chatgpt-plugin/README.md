@@ -1,5 +1,11 @@
 # Tidlly plugin for ChatGPT and Codex
 
+## New plugin entry (1.2.1, 21 Dec 2026)
+Submitted as a new plugin "Tidlly" in the Xerk LLC organization (verified), not as a version of the old draft. 1.2.1 adds `authorizationUrl`, `tokenUrl` and `registrationUrl` to the `mcp.json` auth block (the portal now rejects an OAuth block without them, even with DCR), leads the description with AI, and has release notes without the previous name. Upload `tidlly-chatgpt-plugin.zip` (copy of `tidlly-chatgpt-plugin-1.2.1.zip`).
+The domain challenge for app.tidlly.com is served by host nginx on the production VM (`location = /.well-known/openai-apps-challenge` in `/etc/nginx/sites-available/tidlly.com`), not by `OPENAI_APP_CHALLANGE`; each new plugin entry has its own token.
+The tool scan found 15 tools (the list below plus `mediaStatusTool`). It flagged `uploadFromUrlTool` as "marked destructiveHint: false, but appears to cause material loss" because its description said the adjusted file replaces the original; the description now says the tool only adds a new file and never changes or deletes existing media. Rescan after that is deployed.
+Still needed before Submit: the new demo recording (REVIEW-NOTES.md section 3) as `demo_recording_url`, then a new ZIP version, and the reviewer credentials in Review details.
+
 ## Tidlly rename (1.2.0, 19 Dec 2026)
 Tadween is now Tidlly. The package folder is `tidlly/` and `tidlly-chatgpt-plugin.zip` (copy of `tidlly-chatgpt-plugin-1.2.0.zip`) is the one to upload. Name `tidlly`, display name Tidlly, MCP server `tidlly` at `https://app.tidlly.com/mcp-oauth-openai`, website, support, privacy and terms on tidlly.com, author email usetidlly@gmail.com, brand colours `#0E3B3F` / `#F2E3C6`, icons from the Tidlly app icon. `developerName` stays Xerk LLC (the verified identity). Tools are unchanged from 1.1.0.
 On the server, `https://app.tidlly.com/.well-known/oauth-protected-resource/mcp-oauth-openai` answers with `"resource": "https://app.tidlly.com/mcp-oauth-openai"` and `/.well-known/openai-apps-challenge` serves the same challenge token as studio.tadween.app (checked 19 Dec 2026).
