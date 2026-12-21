@@ -21,7 +21,10 @@ import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/for
 import { ForgotPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot.password.dto';
 import { ResendActivationDto } from '@gitroom/nestjs-libraries/dtos/auth/resend-activation.dto';
 import { ApiTags } from '@nestjs/swagger';
-import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import {
+  getCookieUrlFromDomain,
+  sessionCookieName,
+} from '@gitroom/helpers/subdomain/subdomain.management';
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
 import { RealIP } from 'nestjs-real-ip';
 import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
@@ -57,7 +60,7 @@ export class AuthController {
   ) {
     try {
       const getOrgFromCookie = this._authService.getOrgFromCookie(
-        req?.cookies?.org
+        req?.cookies?.[sessionCookieName('org')]
       );
 
       const { jwt, addedOrg } = await this._authService.routeAuth(
@@ -83,7 +86,7 @@ export class AuthController {
         return;
       }
 
-      response.cookie('auth', jwt, {
+      response.cookie(sessionCookieName('auth'), jwt, {
         domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
         ...(!process.env.NOT_SECURED
           ? {
@@ -100,7 +103,7 @@ export class AuthController {
       }
 
       if (typeof addedOrg !== 'boolean' && addedOrg?.organizationId) {
-        response.cookie('showorg', addedOrg.organizationId, {
+        response.cookie(sessionCookieName('showorg'), addedOrg.organizationId, {
           domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
           ...(!process.env.NOT_SECURED
             ? {
@@ -145,7 +148,7 @@ export class AuthController {
   ) {
     try {
       const getOrgFromCookie = this._authService.getOrgFromCookie(
-        req?.cookies?.org
+        req?.cookies?.[sessionCookieName('org')]
       );
 
       // a sign-in with a provider can create the account (and its trial)
@@ -159,7 +162,7 @@ export class AuthController {
         adTrackingIds(req)
       );
 
-      response.cookie('auth', jwt, {
+      response.cookie(sessionCookieName('auth'), jwt, {
         domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
         ...(!process.env.NOT_SECURED
           ? {
@@ -176,7 +179,7 @@ export class AuthController {
       }
 
       if (typeof addedOrg !== 'boolean' && addedOrg?.organizationId) {
-        response.cookie('showorg', addedOrg.organizationId, {
+        response.cookie(sessionCookieName('showorg'), addedOrg.organizationId, {
           domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
           ...(!process.env.NOT_SECURED
             ? {
@@ -252,7 +255,7 @@ export class AuthController {
     @Res({ passthrough: true }) response: Response
   ) {
     const state = `login-${makeSecureId(16)}`;
-    response.cookie('oauth_state', state, {
+    response.cookie(sessionCookieName('oauth_state'), state, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -281,7 +284,7 @@ export class AuthController {
       return response.status(200).json({ can: false });
     }
 
-    response.cookie('auth', activate, {
+    response.cookie(sessionCookieName('auth'), activate, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -380,7 +383,7 @@ export class AuthController {
     // org invite cookie and join the org here too (when the invite is valid).
     // See register/login for the same logic.
     const getOrgFromCookie = this._authService.getOrgFromCookie(
-      req?.cookies?.org
+      req?.cookies?.[sessionCookieName('org')]
     );
 
     const { jwt, token, addedOrg } = await this._authService.checkExists(
@@ -388,7 +391,7 @@ export class AuthController {
       code,
       redirect_uri,
       state,
-      req?.cookies?.oauth_state,
+      req?.cookies?.[sessionCookieName('oauth_state')],
       getOrgFromCookie
     );
 
@@ -396,7 +399,7 @@ export class AuthController {
       return response.json({ token });
     }
 
-    response.cookie('auth', jwt, {
+    response.cookie(sessionCookieName('auth'), jwt, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -416,7 +419,7 @@ export class AuthController {
     // org to it (mirrors register/login). showorg is also a header so the
     // NOT_SECURED setup, which can't set cross-site cookies, still works.
     if (typeof addedOrg !== 'boolean' && addedOrg?.organizationId) {
-      response.cookie('showorg', addedOrg.organizationId, {
+      response.cookie(sessionCookieName('showorg'), addedOrg.organizationId, {
         domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
         ...(!process.env.NOT_SECURED
           ? {

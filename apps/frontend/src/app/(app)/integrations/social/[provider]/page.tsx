@@ -1,5 +1,6 @@
 import { ContinueIntegration } from '@gitroom/frontend/components/launches/continue.integration';
 import { cookies } from 'next/headers';
+import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,6 @@ export default async function Page(
     provider
   } = params;
 
-  const get = (await cookies()).get('auth');
+  const get = (await cookies()).get(sessionCookieName('auth'));
   return <ContinueIntegration searchParams={searchParams} provider={provider} logged={!!get?.name} />;
 }

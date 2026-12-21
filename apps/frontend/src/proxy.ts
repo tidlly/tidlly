@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import {
+  getCookieUrlFromDomain,
+  sessionCookieName,
+} from '@gitroom/helpers/subdomain/subdomain.management';
 import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
 import { isGenericOauth } from '@gitroom/helpers/utils/is.generic.oauth';
 import acceptLanguage from 'accept-language';
@@ -40,7 +43,9 @@ export async function proxy(request: NextRequest) {
   const nextUrl = request.nextUrl;
   // the mobile app's ?loggedAuth= only signs in its /provider/ pages, which
   // are let through below
-  const authCookie = request.cookies.get('auth') || request.headers.get('auth');
+  const authCookie =
+    request.cookies.get(sessionCookieName('auth')) ||
+    request.headers.get('auth');
   const lng = request.cookies.has(cookieName)
     ? acceptLanguage.get(request.cookies.get(cookieName).value)
     : countryLanguage(request) ||
@@ -100,7 +105,7 @@ export async function proxy(request: NextRequest) {
     const response = NextResponse.redirect(
       new URL('/auth/login', nextUrl.href)
     );
-    response.cookies.set('auth', '', {
+    response.cookies.set(sessionCookieName('auth'), '', {
       path: '/',
       ...(!process.env.NOT_SECURED
         ? {
@@ -148,7 +153,7 @@ export async function proxy(request: NextRequest) {
   if (nextUrl.pathname.startsWith('/auth') && !authCookie) {
     if (org) {
       const redirect = NextResponse.redirect(new URL(`/`, nextUrl.href));
-      redirect.cookies.set('org', org, {
+      redirect.cookies.set(sessionCookieName('org'), org, {
         ...(!process.env.NOT_SECURED
           ? {
               path: '/',
@@ -178,7 +183,7 @@ export async function proxy(request: NextRequest) {
         new URL(`/?added=true`, nextUrl.href)
       );
       if (id) {
-        redirect.cookies.set('showorg', id, {
+        redirect.cookies.set(sessionCookieName('showorg'), id, {
           ...(!process.env.NOT_SECURED
             ? {
                 path: '/',

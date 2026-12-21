@@ -1,4 +1,5 @@
 import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
+import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 export const dynamic = 'force-dynamic';
 import { Register } from '@gitroom/frontend/components/auth/register';
 import { Metadata } from 'next';
@@ -21,7 +22,7 @@ export default async function Auth(params: {searchParams: Promise<{provider: str
     await internalFetch('/auth/can-register')
       .then((res) => res.json())
       .catch(() => ({ register: process.env.DISABLE_REGISTRATION !== 'true' }));
-  const hasInvite = !!(await cookies()).get('org')?.value;
+  const hasInvite = !!(await cookies()).get(sessionCookieName('org'))?.value;
   const canRegister =
     registration.register || (registration.mode === 'invite' && hasInvite);
   if (!canRegister && !(await params?.searchParams)?.provider) {

@@ -56,6 +56,7 @@ import {
 import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.list.dto';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { paging } from '@gitroom/nestjs-libraries/database/prisma/tidlly/admin-console.service';
+import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 
 
 // Tadween super-admin console. Every route is behind AuthMiddleware (listed in
@@ -78,7 +79,9 @@ export class AdminConsoleController {
   // login in the JWT.
   private adminId(req: Request, user: User) {
     try {
-      const auth = (req.headers.auth as string) || req.cookies?.auth;
+      const auth =
+        (req.headers.auth as string) ||
+        req.cookies?.[sessionCookieName('auth')];
       const payload = AuthChecker.verifyJWT(auth) as { id?: string } | null;
       return payload?.id || user.id;
     } catch {
