@@ -346,6 +346,16 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
     };
   }
 
+  // TikTok only returns to a redirect URI listed on the TikTok app, so
+  // TIKTOK_URL can point it at another domain than FRONTEND_URL (one that
+  // forwards to the app). The token exchange must send the same URI.
+  private redirectUri() {
+    const base = process.env.TIKTOK_URL || process.env.FRONTEND_URL;
+    return `${
+      base?.indexOf('https') === -1 ? 'https://redirectmeto.com/' : ''
+    }${base}/integrations/social/tiktok`;
+  }
+
   async generateAuthUrl() {
     const state = makeSecureId(16);
 
@@ -353,13 +363,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       url:
         'https://www.tiktok.com/v2/auth/authorize/' +
         `?client_key=${process.env.TIKTOK_CLIENT_ID}` +
-        `&redirect_uri=${encodeURIComponent(
-          `${
-            process?.env?.FRONTEND_URL?.indexOf('https') === -1
-              ? 'https://redirectmeto.com/'
-              : ''
-          }${process?.env?.FRONTEND_URL}/integrations/social/tiktok`
-        )}` +
+        `&redirect_uri=${encodeURIComponent(this.redirectUri())}` +
         `&state=${state}` +
         `&response_type=code` +
         `&scope=${encodeURIComponent(this.scopes.join(','))}`,
@@ -379,11 +383,7 @@ export class TiktokProvider extends SocialAbstract implements SocialProvider {
       code: params.code,
       grant_type: 'authorization_code',
       code_verifier: params.codeVerifier,
-      redirect_uri: `${
-        process?.env?.FRONTEND_URL?.indexOf('https') === -1
-          ? 'https://redirectmeto.com/'
-          : ''
-      }${process?.env?.FRONTEND_URL}/integrations/social/tiktok`,
+      redirect_uri: this.redirectUri(),
     };
 
     const { access_token, refresh_token, scope, expires_in } = await (
