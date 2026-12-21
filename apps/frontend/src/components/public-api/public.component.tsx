@@ -32,6 +32,11 @@ export const mcpConnectorUrls = {
   'Grok Bot': 'https://tidlly.com/grok-bot',
 } as const;
 
+// tidlly's published listings. Empty until the user confirms the public URL:
+// an empty value hides the one-click action.
+export const CLAUDE_APP_URL = '';
+export const GROK_APP_URL = '';
+
 // Clients with no MCP or CLI settings: you paste instructions into the chat,
 // the agent calls the public API and asks you for the API key. Tadween: no
 // CLI package is published under its name yet, so nothing gets installed.

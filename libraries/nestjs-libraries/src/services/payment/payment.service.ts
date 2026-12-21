@@ -43,8 +43,10 @@ export class PaymentService {
   // Sign-up: the new workspace's free trial without a card starts at once
   // (the same trial as "Maybe later", one per workspace), so onboarding can
   // connect channels before the plan is chosen. Nothing to do with billing
-  // off or without a plan that has a trial. Never fails the sign-up. `ads`
-  // (adTrackingIds) is saved on the trial for the webhook's Meta events.
+  // off, with the free plan on (the workspace starts on Free; a paid plan's
+  // trial is taken at checkout, with a card) or without a plan that has a
+  // trial. Never fails the sign-up. `ads` (adTrackingIds) is saved on the
+  // trial for the webhook's Meta events.
   async startSignupTrial(
     organizationId: string,
     userId: string,
@@ -55,6 +57,9 @@ export class PaymentService {
     }
     try {
       if (!(await this._access.paymentsEnabled())) {
+        return;
+      }
+      if ((await this._access.getSettings()).freePlan.enabled) {
         return;
       }
       const billing = await this._plans.getSignupTrialTier();

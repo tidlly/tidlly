@@ -139,11 +139,10 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     billingEnabled &&
     !user.billingExempt;
   // ...and so does a new workspace right after sign-up while its free trial
-  // runs without a card (until it pays or picks "Maybe later")
+  // runs without a card (until it pays or picks "Maybe later"), or while it
+  // is on the free plan (until it pays or continues on Free)
   const firstBilling = useFirstBilling(
-    billingEnabled && !user?.billingExempt && !user?.freePlan
-      ? user
-      : undefined,
+    billingEnabled && !user?.billingExempt ? user : undefined,
     needsPlan
   );
 
