@@ -282,6 +282,21 @@ export class IntegrationRepository {
     });
   }
 
+  getChannelsByInternalId(provider: string, internalId: string) {
+    return this._integration.model.integration.findMany({
+      select: {
+        id: true,
+        organizationId: true,
+        providerIdentifier: true,
+      },
+      where: {
+        providerIdentifier: provider,
+        internalId,
+        deletedAt: null,
+      },
+    });
+  }
+
   async getIntegrationByInternalId(org: string, internalId: string) {
     return this.decryptTokens(
       await this._integration.model.integration.findFirst({

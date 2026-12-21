@@ -210,6 +210,7 @@ export const PROVIDER_CREDENTIALS: Record<string, ProviderCredentials> = {
   },
   tiktok: { required: ['TIKTOK_CLIENT_ID', 'TIKTOK_CLIENT_SECRET'] },
   'tiktok-business': { required: ['TIKTOK_BUSINESS_CLIENT_ID', 'TIKTOK_BUSINESS_CLIENT_SECRET'] },
+  'tiktok-bundle': { required: ['BUNDLE_SOCIAL_API_KEY'], note: 'Set BUNDLE_SOCIAL_WEBHOOK_SECRET too (optional): the signing secret of the bundle.social webhook pointed at <backend>/public/integrations/tiktok-bundle/webhook. Without it every delivery is refused, so late post links, late failures and disconnected accounts are not picked up.' },
   pinterest: { required: ['PINTEREST_CLIENT_ID', 'PINTEREST_CLIENT_SECRET'] },
   dribbble: { required: ['DRIBBBLE_CLIENT_ID', 'DRIBBBLE_CLIENT_SECRET'] },
   discord: { required: ['DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_BOT_TOKEN_ID'] },
@@ -224,6 +225,7 @@ export const PROVIDER_CREDENTIALS: Record<string, ProviderCredentials> = {
   mewe: { required: ['MEWE_APP_ID', 'MEWE_API_KEY'] },
   tumblr: { required: ['TUMBLR_CLIENT_ID', 'TUMBLR_CLIENT_SECRET'] },
   snapchat: { required: ['SNAPCHAT_CLIENT_ID', 'SNAPCHAT_CLIENT_SECRET'] },
+  'snapchat-bundle': { required: ['BUNDLE_SOCIAL_API_KEY'], note: 'Set BUNDLE_SOCIAL_WEBHOOK_SECRET too (optional): the signing secret of the bundle.social webhook pointed at <backend>/public/integrations/tiktok-bundle/webhook. Without it every delivery is refused, so late post links, late failures and disconnected accounts are not picked up.' },
 };
 
 // The networks Tadween focuses on, as equals in alphabetical order (Facebook,

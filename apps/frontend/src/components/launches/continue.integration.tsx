@@ -156,6 +156,16 @@ export const ContinueIntegration: FC<{
       }
     }
 
+    // A platform that sends the result back under another name: the provider
+    // names that param (code_param) in the redirect URL it built. Empty when
+    // the platform returned an error instead, the provider then says why.
+    if (!searchParams.code && searchParams.code_param) {
+      return {
+        ...searchParams,
+        code: searchParams[searchParams.code_param] || '',
+      };
+    }
+
     return searchParams;
   }, []);
 
@@ -339,6 +349,8 @@ export const ContinueIntegration: FC<{
       gmb: 'Google Business',
       tumblr: 'Tumblr',
       'tiktok-business': 'TikTok Business',
+      'tiktok-bundle': 'TikTok',
+      'snapchat-bundle': 'Snapchat',
     };
     return names[provider] || provider;
   }, [provider]);

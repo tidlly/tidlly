@@ -7,6 +7,7 @@ import {
   Param,
   Post,
   Query,
+  RawBodyRequest,
   Req,
   Res,
   StreamableFile,
@@ -40,6 +41,7 @@ import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
 import { PartnersService } from '@gitroom/nestjs-libraries/database/prisma/partners/partners.service';
 import { ReferralClickParamsDto } from '@gitroom/nestjs-libraries/dtos/partners/partners.dto';
+import { ProviderWebhookParamsDto } from '@gitroom/nestjs-libraries/dtos/integrations/provider.webhook.dto';
 
 const pump = promisify(pipeline);
 
@@ -91,6 +93,36 @@ export class PublicController {
   @Post('/r/:code/click')
   async referralClick(@Param() params: ReferralClickParamsDto) {
     await this._partnersService.recordClick(params.code);
+  }
+
+  // A platform's publishing webhook about one provider's posts and channels:
+  // 200 once a signed delivery is applied, 503 when part of it must come
+  // again later, 401 for a bad signature, 404 for a provider without one.
+  // Platforms send in bursts from a few addresses, hence the high limit.
+  @UseGuards(ThrottlerRealIpGuard)
+  @Throttle({ default: { limit: 1000, ttl: 60000 } })
+  @HttpCode(200)
+  @Post('/integrations/:identifier/webhook')
+  async providerWebhook(
+    @Param() params: ProviderWebhookParamsDto,
+    @Req() req: RawBodyRequest<Request>,
+    @Res({ passthrough: true }) res: Response
+  ) {
+    const result = await this._postsService.providerWebhook(params.identifier, {
+      method: req.method,
+      query: req.query,
+      headers: req.headers,
+      body: req.body,
+      rawBody: req.rawBody,
+    });
+
+    if (result !== 'accepted') {
+      res.status(
+        result === 'unknown' ? 404 : result === 'rejected' ? 401 : 503
+      );
+    }
+
+    return { received: result === 'accepted' };
   }
 
   @Get(`/posts/:id`)

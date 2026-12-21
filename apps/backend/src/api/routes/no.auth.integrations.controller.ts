@@ -140,6 +140,7 @@ export class NoAuthIntegrationsController {
             code: body.code,
             codeVerifier: getCodeVerifier,
             refresh: body.refresh,
+            error: body.error,
           },
           details ? JSON.parse(details) : undefined
         );

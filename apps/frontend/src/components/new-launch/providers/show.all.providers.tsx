@@ -97,6 +97,10 @@ export const Providers = [
     component: TiktokProvider,
   },
   {
+    identifier: 'tiktok-bundle',
+    component: TiktokProvider,
+  },
+  {
     identifier: 'pinterest',
     component: PinterestProvider,
   },
@@ -190,6 +194,10 @@ export const Providers = [
   },
   {
     identifier: 'snapchat',
+    component: SnapchatProvider,
+  },
+  {
+    identifier: 'snapchat-bundle',
     component: SnapchatProvider,
   },
 ];

@@ -38,6 +38,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'dribbble', DribbbleDto>
   | ProviderExtension<'tiktok', TikTokDto>
   | ProviderExtension<'tiktok-business', TikTokDto>
+  | ProviderExtension<'tiktok-bundle', TikTokDto>
   | ProviderExtension<'discord', DiscordDto>
   | ProviderExtension<'slack', SlackDto>
   | ProviderExtension<'kick', KickDto>
@@ -67,6 +68,7 @@ export type AllProvidersSettings =
   | ProviderExtension<'tumblr', TumblrDto>
   | ProviderExtension<'website', WebsiteDto>
   | ProviderExtension<'snapchat', SnapchatDto>
+  | ProviderExtension<'snapchat-bundle', SnapchatDto>
   | ProviderExtension<'whop', WhopDto>;
 
 type None = NonNullable<unknown>;
@@ -80,6 +82,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: DribbbleDto, name: 'dribbble' },
     { value: TikTokDto, name: 'tiktok' },
     { value: TikTokDto, name: 'tiktok-business' },
+    { value: TikTokDto, name: 'tiktok-bundle' },
     { value: DiscordDto, name: 'discord' },
     { value: SlackDto, name: 'slack' },
     { value: KickDto, name: 'kick' },
@@ -110,6 +113,7 @@ export const allProviders = (setEmpty?: any) => {
     { value: TumblrDto, name: 'tumblr' },
     { value: WebsiteDto, name: 'website' },
     { value: SnapchatDto, name: 'snapchat' },
+    { value: SnapchatDto, name: 'snapchat-bundle' },
   ].filter((f) => f.value);
 };
 

@@ -27,6 +27,7 @@ const NETWORK_NAMES: Record<string, string> = {
   youtube: 'YouTube',
   tiktok: 'TikTok',
   'tiktok-business': 'TikTok',
+  'tiktok-bundle': 'TikTok',
   pinterest: 'Pinterest',
   reddit: 'Reddit',
   telegram: 'Telegram',
@@ -44,6 +45,7 @@ const NETWORK_NAMES: Record<string, string> = {
   wrapcast: 'Warpcast',
   tumblr: 'Tumblr',
   snapchat: 'Snapchat',
+  'snapchat-bundle': 'Snapchat',
 };
 
 export const networkName = (identifier: string) =>

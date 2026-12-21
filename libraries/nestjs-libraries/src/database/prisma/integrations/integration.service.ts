@@ -229,11 +229,19 @@ export class IntegrationService {
       oldInternalId
     );
 
+    // a provider whose ids change on every connect moves the channel to the
+    // new id like a migration, under the same profile check
+    const sameProviderReconnect =
+      existing?.providerIdentifier === newProvider &&
+      !!this._integrationManager.getSocialIntegration(newProvider)
+        ?.newIdOnReconnect;
+
     if (
       !existing ||
-      this._integrationManager.getMigrationTarget(
-        existing.providerIdentifier
-      ) !== newProvider
+      (!sameProviderReconnect &&
+        this._integrationManager.getMigrationTarget(
+          existing.providerIdentifier
+        ) !== newProvider)
     ) {
       throw new NotEnoughScopes(
         'Please refresh the channel that needs to be refreshed'
@@ -258,7 +266,7 @@ export class IntegrationService {
       );
     }
 
-    return this._integrationRepository.migrateIntegration(
+    const moved = await this._integrationRepository.migrateIntegration(
       org,
       existing.id,
       auth.id,
@@ -267,6 +275,18 @@ export class IntegrationService {
         ? auth.id
         : existing.rootInternalId
     );
+
+    // The channel left its old connection: what the platform keeps for it is
+    // released in the background, like a deleted channel's (a failure is
+    // only logged)
+    oldProvider.channelDeleted?.(existing).catch((err) => {
+      console.log(
+        `Could not release the old ${existing.providerIdentifier} connection of channel ${existing.id}:`,
+        err
+      );
+    });
+
+    return moved;
   }
 
   // A fresh connect of a migration target (MIGRATE_PROVIDERS) for an account
@@ -322,7 +342,7 @@ export class IntegrationService {
 
   async informAboutRefreshError(
     orgId: string,
-    integration: Integration,
+    integration: Pick<Integration, 'providerIdentifier'>,
     err = ''
   ) {
     await this._notificationService.inAppNotification(
@@ -405,7 +425,37 @@ export class IntegrationService {
   }
 
   async deleteChannel(org: string, id: string) {
-    return this._integrationRepository.deleteChannel(org, id);
+    const integration = await this._integrationRepository
+      .getIntegrationById(org, id)
+      .catch((): null => null);
+
+    const deleted = await this._integrationRepository.deleteChannel(org, id);
+
+    // What the platform keeps for the channel (a grant, a billed account) is
+    // released in the background: a failure is logged and never stops the
+    // delete
+    if (integration) {
+      this._integrationManager
+        .getSocialIntegration(integration.providerIdentifier)
+        ?.channelDeleted?.(integration)
+        .catch((err) => {
+          console.log(
+            `Could not release ${integration.providerIdentifier} channel ${integration.id} on the platform:`,
+            err
+          );
+        });
+    }
+
+    return deleted;
+  }
+
+  // The live channels of a provider that use this platform account, in any
+  // workspace (a provider's webhook names the account, not the workspace)
+  getChannelsByInternalId(provider: string, internalId: string) {
+    return this._integrationRepository.getChannelsByInternalId(
+      provider,
+      internalId
+    );
   }
 
   async disableIntegrations(org: string, totalChannels: number) {

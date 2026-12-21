@@ -11,6 +11,7 @@ export interface IAuthenticator {
       code: string;
       codeVerifier: string;
       refresh?: string;
+      error?: string; // The error the platform sent back to the callback instead of a code
     },
     clientInformation?: ClientInformation
   ): Promise<AuthTokenDetails | string>;
@@ -21,7 +22,8 @@ export interface IAuthenticator {
     accessToken: string
   ): Promise<Omit<AuthTokenDetails, 'refreshToken' | 'expiresIn'>>;
   generateAuthUrl(
-    clientInformation?: ClientInformation
+    clientInformation?: ClientInformation,
+    context?: AuthUrlContext
   ): Promise<GenerateAuthUrlResponse>;
   analytics?(
     id: string,
@@ -96,6 +98,12 @@ export type GenerateAuthUrlResponse = {
   state: string;
 };
 
+// Who the connect is for, for providers whose auth URL depends on the
+// workspace (the connection is prepared for it on a third-party service)
+export type AuthUrlContext = {
+  organizationId: string;
+};
+
 export type AuthTokenDetails = {
   id: string;
   name: string;
@@ -145,6 +153,8 @@ export interface ISocialMediaIntegration {
     releaseId: string,
     externalId: string
   ): Promise<void>; // Removes a published post from the platform when the user deletes it (externalId is the internal post id sent on publish), throws RefreshToken / BadBody on failure
+
+  channelDeleted?(integration: Integration): Promise<void>; // Runs after the user deleted the channel: releases what the platform keeps for it (a grant, a billed account). Best effort, a failure is only logged and never stops the delete
 }
 
 export type PostResponse = {
@@ -271,6 +281,10 @@ export interface SocialProvider
   multiAdd?: boolean;
   pageRequiredToPost?: boolean;
   isPageId?: (internalId: string) => boolean;
+  // Every connect gets a new id from the platform, so a reconnect arrives with
+  // another id: the channel is moved to it in place when migrationMatch accepts
+  // it, the same way MIGRATE_PROVIDERS moves a channel to another provider
+  newIdOnReconnect?: boolean;
   scopes: string[];
   // Asked for at connect only when automations are on (see requestedScopes),
   // never required: a connect without them still works
@@ -304,7 +318,39 @@ export interface SocialProvider
     integration: Integration,
     comment: AutomationComment
   ): Promise<boolean>; // Asked before answering: the comment is still there, from that person, on that post and recent. A forged or replayed webhook is never answered
+  // Publishing webhooks: the platform reports what happened to the posts and
+  // channels of this provider (POST /public/integrations/:identifier/webhook)
+  webhookGroup?: string; // Providers with the same group share one webhook URL: the provider it is sent to checks the signature, then each of them reads the delivery for its own posts and channels
+  webhookVerification?(request: AutomationWebhookRequest): Promise<boolean>; // Whether the delivery is signed by the platform
+  webhookEvents?(request: AutomationWebhookRequest): {
+    deliveryId?: string; // Same on every retry of the delivery, used to apply it once
+    events: ProviderWebhookEvent[];
+  };
 }
+
+// What one delivery of a provider's publishing webhook says. The generic
+// service applies them only to the posts and channels of that provider.
+export type ProviderWebhookEvent =
+  | {
+      type: 'published'; // the post is live, or its final id / URL became known
+      postId: string; // The internal post id sent on publish
+      publishId: string; // The releaseId the post is stored with until the platform's final id is known
+      releaseId: string; // The platform's final id
+      releaseURL: string;
+      accountId?: string; // The channel's internalId
+    }
+  | {
+      type: 'failed'; // the platform gave up on the post
+      postId: string;
+      publishId: string;
+      error: string;
+      accountId?: string;
+    }
+  | {
+      type: 'disconnected'; // the channel must be connected again
+      accountId: string;
+      error: string;
+    };
 
 export interface AutomationWebhookRequest {
   method: string;
