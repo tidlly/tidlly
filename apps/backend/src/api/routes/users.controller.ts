@@ -21,7 +21,10 @@ import { AuthService } from '@gitroom/backend/services/auth/auth.service';
 import { AuthService as AuthChecker } from '@gitroom/helpers/auth/auth.service';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
-import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import {
+  getCookieUrlFromDomain,
+  sessionCookieName,
+} from '@gitroom/helpers/subdomain/subdomain.management';
 import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { ApiTags } from '@nestjs/swagger';
 import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
@@ -129,7 +132,8 @@ export class UsersController {
       throw new HttpForbiddenException();
     }
 
-    const impersonate = req.cookies.impersonate || req.headers.impersonate;
+    const impersonate =
+      req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate;
     const billingExempt = isBillingExempt(user, req);
     // Tadween: which limits apply (early access, free plan, a plan) and
     // whether payments are on (AccessService)
@@ -222,7 +226,7 @@ export class UsersController {
       throw new HttpException('Unauthorized', 400);
     }
 
-    response.cookie('impersonate', id, {
+    response.cookie(sessionCookieName('impersonate'), id, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -277,7 +281,9 @@ export class UsersController {
   private getRequestUserId(req: Request): string | null {
     try {
       // the same token the auth middleware signed the request in with
-      const auth = req.cookies?.auth || (req.headers.auth as string);
+      const auth =
+        req.cookies?.[sessionCookieName('auth')] ||
+        (req.headers.auth as string);
       const payload = AuthChecker.verifyJWT(auth) as { id?: string } | null;
       return payload?.id || null;
     } catch {
@@ -314,7 +320,11 @@ export class UsersController {
     @Req() req: Request
   ) {
     // a super admin browsing as someone keeps that person's language
-    if (!(req.cookies.impersonate || req.headers.impersonate)) {
+    if (
+      !(
+        req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate
+      )
+    ) {
       await this._userService.setLanguage(user.id, body.language);
     }
     return { ok: true };
@@ -333,7 +343,11 @@ export class UsersController {
     @Req() req: Request
   ) {
     // a super admin browsing as someone doesn't answer for them
-    if (!(req.cookies.impersonate || req.headers.impersonate)) {
+    if (
+      !(
+        req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate
+      )
+    ) {
       await this._userService.saveOnboardingAnswers(user.id, body);
     }
     return { ok: true };
@@ -348,7 +362,11 @@ export class UsersController {
     @Req() req: Request
   ) {
     // a super admin browsing as someone doesn't get their pushes
-    if (!(req.cookies.impersonate || req.headers.impersonate)) {
+    if (
+      !(
+        req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate
+      )
+    ) {
       await this._userService.saveDevice(user.id, body);
     }
     return { ok: true };
@@ -447,7 +465,7 @@ export class UsersController {
     @Body('id') id: string,
     @Res({ passthrough: true }) response: Response
   ) {
-    response.cookie('showorg', id, {
+    response.cookie(sessionCookieName('showorg'), id, {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -477,7 +495,8 @@ export class UsersController {
     @Req() req: Request,
     @Res({ passthrough: true }) response: Response
   ) {
-    const impersonate = req.cookies.impersonate || req.headers.impersonate;
+    const impersonate =
+      req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate;
     if (impersonate) {
       throw new HttpException(
         'Account cannot be deleted while impersonating',
@@ -511,7 +530,7 @@ export class UsersController {
   @Post('/logout')
   logout(@Res({ passthrough: true }) response: Response) {
     response.header('logout', 'true');
-    response.cookie('auth', '', {
+    response.cookie(sessionCookieName('auth'), '', {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -524,7 +543,7 @@ export class UsersController {
       expires: new Date(0),
     });
 
-    response.cookie('showorg', '', {
+    response.cookie(sessionCookieName('showorg'), '', {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {
@@ -537,7 +556,7 @@ export class UsersController {
       expires: new Date(0),
     });
 
-    response.cookie('impersonate', '', {
+    response.cookie(sessionCookieName('impersonate'), '', {
       domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
       ...(!process.env.NOT_SECURED
         ? {

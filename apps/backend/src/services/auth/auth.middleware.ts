@@ -4,13 +4,16 @@ import { AuthService } from '@gitroom/helpers/auth/auth.service';
 import { User } from '@prisma/client';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
-import { getCookieUrlFromDomain } from '@gitroom/helpers/subdomain/subdomain.management';
+import {
+  getCookieUrlFromDomain,
+  sessionCookieName,
+} from '@gitroom/helpers/subdomain/subdomain.management';
 import { HttpForbiddenException } from '@gitroom/nestjs-libraries/services/exception.filter';
 import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
 import { setSentryUserContext } from '@gitroom/nestjs-libraries/sentry/initialize.sentry';
 
 export const removeAuth = (res: Response) => {
-  res.cookie('auth', '', {
+  res.cookie(sessionCookieName('auth'), '', {
     domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
     ...(!process.env.NOT_SECURED
       ? {
@@ -27,8 +30,11 @@ export const removeAuth = (res: Response) => {
 
 // the selected org or impersonated user is gone: refuse the request instead
 // of running it elsewhere, and let the app reload without the stale cookie
-const refuseStaleSelection = (res: Response, cookie: string) => {
-  res.cookie(cookie, '', {
+const refuseStaleSelection = (
+  res: Response,
+  cookie: 'showorg' | 'impersonate'
+) => {
+  res.cookie(sessionCookieName(cookie), '', {
     domain: getCookieUrlFromDomain(process.env.FRONTEND_URL!),
     ...(!process.env.NOT_SECURED
       ? {
@@ -54,7 +60,7 @@ export class AuthMiddleware implements NestMiddleware {
     // The browser's own (httpOnly) session first: a page can set the header,
     // so it never replaces the visitor's account. Clients without cookies
     // (the mobile app) send the header
-    const auth = req.cookies.auth || req.headers.auth;
+    const auth = req.cookies[sessionCookieName('auth')] || req.headers.auth;
     if (!auth) {
       throw new HttpForbiddenException();
     }
@@ -65,7 +71,8 @@ export class AuthMiddleware implements NestMiddleware {
       const payload = AuthService.verifyJWT(auth) as
         | (User & { type?: string })
         | null;
-      const orgHeader = req.cookies.showorg || req.headers.showorg;
+      const orgHeader =
+        req.cookies[sessionCookieName('showorg')] || req.headers.showorg;
 
       if (!payload?.id || typeof payload.id !== 'string') {
         throw new HttpForbiddenException();
@@ -91,7 +98,9 @@ export class AuthMiddleware implements NestMiddleware {
         throw new HttpForbiddenException();
       }
 
-      const impersonate = req.cookies.impersonate || req.headers.impersonate;
+      const impersonate =
+        req.cookies[sessionCookieName('impersonate')] ||
+        req.headers.impersonate;
       if (user?.isSuperAdmin && impersonate) {
         const loadImpersonate = await this._organizationService.getUserOrg(
           impersonate

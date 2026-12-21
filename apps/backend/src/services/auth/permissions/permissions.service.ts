@@ -10,6 +10,7 @@ import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/po
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
 import { WebhooksService } from '@gitroom/nestjs-libraries/database/prisma/webhooks/webhooks.service';
 import { AuthorizationActions, Sections } from './permission.exception.class';
+import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 
 export type AppAbility = Ability<[AuthorizationActions, Sections]>;
 
@@ -19,7 +20,8 @@ export const isBillingExempt = (
   user: { isSuperAdmin?: boolean } | undefined,
   req: { cookies?: Record<string, string>; headers: Record<string, any> }
 ) =>
-  !!user?.isSuperAdmin && !(req.cookies?.impersonate || req.headers.impersonate);
+  !!user?.isSuperAdmin &&
+  !(req.cookies?.[sessionCookieName('impersonate')] || req.headers.impersonate);
 
 @Injectable()
 export class PermissionsService {
