@@ -211,6 +211,8 @@ export const PROVIDER_CREDENTIALS: Record<string, ProviderCredentials> = {
   tiktok: { required: ['TIKTOK_CLIENT_ID', 'TIKTOK_CLIENT_SECRET'] },
   'tiktok-business': { required: ['TIKTOK_BUSINESS_CLIENT_ID', 'TIKTOK_BUSINESS_CLIENT_SECRET'] },
   'tiktok-bundle': { required: ['BUNDLE_SOCIAL_API_KEY'], note: 'Set BUNDLE_SOCIAL_WEBHOOK_SECRET too (optional): the signing secret of the bundle.social webhook pointed at <backend>/public/integrations/tiktok-bundle/webhook. Without it every delivery is refused, so late post links, late failures and disconnected accounts are not picked up.' },
+  'tiktok-postforme': { required: ['POSTFORME_API_KEY'], note: 'Set POSTFORME_WEBHOOK_SECRET too (optional): the secret Post for Me returns when the webhook for <backend>/public/integrations/tiktok-postforme/webhook is created. Without it every delivery is refused, so late results and disconnected accounts wait for the status checks. The Post for Me project redirect URL must be <frontend>/integrations/social/tiktok-postforme.' },
+  'tiktok-business-postforme': { required: ['POSTFORME_API_KEY'], note: 'Set POSTFORME_WEBHOOK_SECRET too (optional): the secret Post for Me returns when the webhook for <backend>/public/integrations/tiktok-postforme/webhook is created. Without it every delivery is refused, so late results and disconnected accounts wait for the status checks. The Post for Me project redirect URL must be <frontend>/integrations/social/tiktok-postforme.' },
   pinterest: { required: ['PINTEREST_CLIENT_ID', 'PINTEREST_CLIENT_SECRET'] },
   dribbble: { required: ['DRIBBBLE_CLIENT_ID', 'DRIBBBLE_CLIENT_SECRET'] },
   discord: { required: ['DISCORD_CLIENT_ID', 'DISCORD_CLIENT_SECRET', 'DISCORD_BOT_TOKEN_ID'] },

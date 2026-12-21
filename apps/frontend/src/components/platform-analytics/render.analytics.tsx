@@ -7,6 +7,7 @@ import { LoadingComponent } from '@gitroom/frontend/components/layout/loading';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { Button } from '@gitroom/react/form/button';
+import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
 interface AnalyticsDataItem {
   label: string;
@@ -182,7 +183,7 @@ export const RenderAnalytics: FC<{
         }
       ) =>
       async () => {
-        const { url } = await (
+        const { url, callback } = await (
           await fetch(
             `/integrations/social/${integrationData.identifier}?refresh=${integrationData.internalId}`,
             {
@@ -190,6 +191,7 @@ export const RenderAnalytics: FC<{
             }
           )
         ).json();
+        rememberConnectCallback(callback);
         window.location.href = url;
       },
     []

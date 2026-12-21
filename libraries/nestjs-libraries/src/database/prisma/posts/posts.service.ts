@@ -373,7 +373,7 @@ export class PostsService {
     request: AutomationWebhookRequest
   ) {
     try {
-      const { deliveryId, events } = provider.webhookEvents!(request);
+      const { deliveryId, events } = await provider.webhookEvents!(request);
       const key = deliveryId
         ? `provider-webhook:${provider.identifier}:${deliveryId}`
         : '';

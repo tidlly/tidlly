@@ -13,6 +13,7 @@ import {
 import useSWR from 'swr';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useToaster } from '@gitroom/react/toaster/toaster';
+import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useCustomProviderFunction } from '@gitroom/frontend/components/launches/helpers/use.custom.provider.function';
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
@@ -263,12 +264,13 @@ export function withContinueProvider<TItem, TSelection>(
           onClose?.();
           return;
         }
-        const { url, err } = await response.json();
+        const { url, err, callback } = await response.json();
         if (err || !url) {
           failed();
           onClose?.();
           return;
         }
+        rememberConnectCallback(callback);
         window.location.href = url;
       } catch {
         failed();

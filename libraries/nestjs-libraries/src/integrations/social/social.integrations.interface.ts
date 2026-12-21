@@ -285,6 +285,13 @@ export interface SocialProvider
   // another id: the channel is moved to it in place when migrationMatch accepts
   // it, the same way MIGRATE_PROVIDERS moves a channel to another provider
   newIdOnReconnect?: boolean;
+  // The platform sends every connect back to one fixed URL without our state
+  // (an app whose redirect URL is set on the platform's side): the browser
+  // that starts the connect keeps its state, and the callback page reads the
+  // code from `codeParam`. A callback is recognised as the platform's by any
+  // of `markerParams` (failures may carry no code). Such a connect can only
+  // finish in that browser.
+  statelessCallback?: { codeParam: string; markerParams: string[] };
   scopes: string[];
   // Asked for at connect only when automations are on (see requestedScopes),
   // never required: a connect without them still works
@@ -322,11 +329,15 @@ export interface SocialProvider
   // channels of this provider (POST /public/integrations/:identifier/webhook)
   webhookGroup?: string; // Providers with the same group share one webhook URL: the provider it is sent to checks the signature, then each of them reads the delivery for its own posts and channels
   webhookVerification?(request: AutomationWebhookRequest): Promise<boolean>; // Whether the delivery is signed by the platform
-  webhookEvents?(request: AutomationWebhookRequest): {
-    deliveryId?: string; // Same on every retry of the delivery, used to apply it once
-    events: ProviderWebhookEvent[];
-  };
+  webhookEvents?(
+    request: AutomationWebhookRequest
+  ): WebhookDelivery | Promise<WebhookDelivery>; // May look up what the payload doesn't carry
 }
+
+export type WebhookDelivery = {
+  deliveryId?: string; // Same on every retry of the delivery, used to apply it once
+  events: ProviderWebhookEvent[];
+};
 
 // What one delivery of a provider's publishing webhook says. The generic
 // service applies them only to the posts and channels of that provider.

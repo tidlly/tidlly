@@ -15,6 +15,7 @@ import { useBrandLinks } from '@gitroom/frontend/components/tidlly/instance/inst
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { openPaywall } from '@gitroom/frontend/components/tidlly/billing/paywall.modal';
 import { useToaster } from '@gitroom/react/toaster/toaster';
+import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 import { object, string } from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { web3List } from '@gitroom/frontend/components/launches/web3/web3.list';
@@ -342,6 +343,7 @@ export const AddProviderComponent: FC<{
     isExternal: boolean;
     isWeb3: boolean;
     isChromeExtension?: boolean;
+    statelessCallback?: boolean;
     extensionCookies?: Array<{
       name: string;
       domain: string;
@@ -445,7 +447,7 @@ export const AddProviderComponent: FC<{
           if (response.status === 402) {
             return;
           }
-          const { url, err, msg } = await response.json();
+          const { url, err, msg, callback } = await response.json();
           if (err) {
             toaster.show(
               msg ||
@@ -485,6 +487,7 @@ export const AddProviderComponent: FC<{
             return;
           }
 
+          rememberConnectCallback(callback);
           window.location.href = url;
         };
         if (isWeb3) {
@@ -672,6 +675,12 @@ export const AddProviderComponent: FC<{
           return false;
         }
 
+        // a connect whose platform sends no state back can only finish in
+        // this browser: not through an invite link or the phone's browser
+        if (item.statelessCallback && (props.invite || isMobile)) {
+          return false;
+        }
+
         if (!props.invite) {
           return true;
         }
@@ -683,7 +692,7 @@ export const AddProviderComponent: FC<{
           !item.customFields
         );
       }),
-    [social, chromeExtensionUrl, props.invite]
+    [social, chromeExtensionUrl, props.invite, isMobile]
   );
 
   return (

@@ -101,6 +101,14 @@ export const Providers = [
     component: TiktokProvider,
   },
   {
+    identifier: 'tiktok-postforme',
+    component: TiktokProvider,
+  },
+  {
+    identifier: 'tiktok-business-postforme',
+    component: TiktokProvider,
+  },
+  {
     identifier: 'pinterest',
     component: PinterestProvider,
   },

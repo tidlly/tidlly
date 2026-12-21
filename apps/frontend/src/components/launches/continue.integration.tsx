@@ -16,6 +16,10 @@ import {
   TidllyScope,
 } from '@gitroom/frontend/components/tidlly/ui';
 import { capturePostHog } from '@gitroom/react/helpers/posthog';
+import {
+  forgetConnectCallback,
+  readConnectCallback,
+} from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
 // Providers connected through the browser extension hand their cookies over in
 // this tab's sessionStorage instead of the URL (see AddProviderComponent). Read
@@ -71,7 +75,27 @@ export const ContinueIntegration: FC<{
   searchParams: any;
   logged: boolean;
 }> = (props) => {
-  const { provider, searchParams, logged } = props;
+  const { logged } = props;
+  // A platform that sends the user back without our state, to one URL for
+  // all its channels: the connect this tab started names the channel, its
+  // state and the param the platform puts the result in (statelessCallback)
+  const [started] = useState(() =>
+    !props.searchParams?.state && typeof window !== 'undefined'
+      ? readConnectCallback(props.searchParams)
+      : undefined
+  );
+  const provider = started?.identifier || props.provider;
+  const searchParams = useMemo(
+    () =>
+      started
+        ? {
+            ...props.searchParams,
+            state: started.state,
+            code_param: started.codeParam,
+          }
+        : props.searchParams,
+    [started, props.searchParams]
+  );
   const { push } = useRouter();
   const t = useT();
   const fetch = useFetch();
@@ -157,7 +181,8 @@ export const ContinueIntegration: FC<{
     }
 
     // A platform that sends the result back under another name: the provider
-    // names that param (code_param) in the redirect URL it built. Empty when
+    // names that param (code_param) in the redirect URL it built, or in the
+    // connect this tab started. Empty when
     // the platform returned an error instead, the provider then says why.
     if (!searchParams.code && searchParams.code_param) {
       return {
@@ -196,6 +221,9 @@ export const ContinueIntegration: FC<{
 
       // The connect request has the extension cookies now; drop our copy
       extensionCodes.delete(modifiedParams.state);
+      if (started) {
+        forgetConnectCallback();
+      }
 
       if (data.status === HttpStatusCode.PreconditionFailed) {
         const { returnURL } = await data.json().catch(() => ({}));
@@ -350,6 +378,8 @@ export const ContinueIntegration: FC<{
       tumblr: 'Tumblr',
       'tiktok-business': 'TikTok Business',
       'tiktok-bundle': 'TikTok',
+      'tiktok-postforme': 'TikTok',
+      'tiktok-business-postforme': 'TikTok Business',
       'snapchat-bundle': 'Snapchat',
     };
     return names[provider] || provider;

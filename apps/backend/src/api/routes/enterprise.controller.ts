@@ -99,6 +99,11 @@ export class EnterpriseController {
         load.provider
       );
 
+      // the connect can only finish in the browser of the app that started it
+      if (integrationProvider.statelessCallback) {
+        return;
+      }
+
       const { codeVerifier, state, url } =
         await integrationProvider.generateAuthUrl(undefined, {
           organizationId: org.id,

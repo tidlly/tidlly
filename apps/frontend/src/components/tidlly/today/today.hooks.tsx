@@ -20,6 +20,7 @@ import { CustomVariables } from '@gitroom/frontend/components/launches/add.provi
 import { ExistingDataContextProvider } from '@gitroom/frontend/components/launches/helpers/use.existing.data';
 import { AddEditModal } from '@gitroom/frontend/components/new-launch/add.edit.modal';
 import { hasUnsavedPostChanges } from '@gitroom/frontend/components/new-launch/store';
+import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
 // Data and actions for the Today page. Every request is an endpoint the calendar
 // already uses (/posts, /posts/list, /posts/group, /integrations/list, /sets),
@@ -354,7 +355,7 @@ export const useTodayActions = (
         });
         return;
       }
-      const { url } = await (
+      const { url, callback } = await (
         await fetch(
           `/integrations/social/${integration.identifier}?refresh=${integration.internalId}`,
           {
@@ -362,6 +363,7 @@ export const useTodayActions = (
           }
         )
       ).json();
+      rememberConnectCallback(callback);
       window.location.href = url;
     },
     []

@@ -34,6 +34,7 @@ import {
 import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { CalendarWorkspace } from '@gitroom/frontend/components/tidlly/workspace/workspace';
 import { useSWRConfig } from 'swr';
+import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
 export const SVGLine = () => {
   return (
@@ -592,7 +593,7 @@ export const LaunchesComponent = () => {
           return;
         }
 
-        const { url } = await (
+        const { url, callback } = await (
           await fetch(
             `/integrations/social/${integration.identifier}?refresh=${integration.internalId}`,
             {
@@ -600,6 +601,7 @@ export const LaunchesComponent = () => {
             }
           )
         ).json();
+        rememberConnectCallback(callback);
         window.location.href = url;
       },
     []
