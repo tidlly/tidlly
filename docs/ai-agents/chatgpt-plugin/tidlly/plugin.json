@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "tidlly",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Plan, draft, schedule and publish social media posts from ChatGPT, in English or Arabic.",
   "author": {
     "name": "Xerk LLC",
@@ -102,7 +102,7 @@
         },
         "commerce": false,
         "commerce_description": "This plugin does not sell products or process payments.",
-        "demo_recording_url": "https://youtu.be/GTc4qOZUnS4"
+        "demo_recording_url": "https://youtu.be/feUzmxCceE4"
       },
       "publication": {
         "release_notes": "First release of Tidlly for ChatGPT. List your connected channels and media, create drafts and scheduled posts that follow each network's rules, attach or generate images, and review or update upcoming posts. Every operation is its own tool with a typed input schema, a typed output and annotations.",
