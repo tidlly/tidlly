@@ -304,7 +304,20 @@ export class IntegrationsController {
         3600
       );
 
-      return { url };
+      // a platform that won't send our state back: the browser keeps it
+      // (with the provider and where the code comes back) for the callback
+      return {
+        url,
+        ...(integrationProvider.statelessCallback
+          ? {
+              callback: {
+                identifier: integrationProvider.identifier,
+                state,
+                codeParam: integrationProvider.statelessCallback.codeParam,
+              },
+            }
+          : {}),
+      };
     } catch (err) {
       // a provider's BadBody carries a message for the user (the platform is
       // full or down), the raw error stays in the logs

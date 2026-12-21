@@ -14,6 +14,8 @@ import { YoutubeProvider } from '@gitroom/nestjs-libraries/integrations/social/y
 import { TiktokProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.provider';
 import { TiktokBusinessProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.business.provider';
 import { TiktokBundleProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.bundle.provider';
+import { TiktokPostForMeProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.postforme.provider';
+import { TiktokBusinessPostForMeProvider } from '@gitroom/nestjs-libraries/integrations/social/tiktok.business.postforme.provider';
 import { PinterestProvider } from '@gitroom/nestjs-libraries/integrations/social/pinterest.provider';
 import { DribbbleProvider } from '@gitroom/nestjs-libraries/integrations/social/dribbble.provider';
 import { LinkedinPageProvider } from '@gitroom/nestjs-libraries/integrations/social/linkedin.page.provider';
@@ -58,6 +60,8 @@ export const socialIntegrationList: Array<SocialAbstract & SocialProvider> = [
   new TiktokProvider(),
   new TiktokBusinessProvider(),
   new TiktokBundleProvider(),
+  new TiktokPostForMeProvider(),
+  new TiktokBusinessPostForMeProvider(),
   new PinterestProvider(),
   new DribbbleProvider(),
   new DiscordProvider(),
@@ -147,6 +151,7 @@ export class IntegrationManager {
             isExternal: !!p.externalUrl,
             isWeb3: !!p.isWeb3,
             isChromeExtension: !!p.isChromeExtension,
+            statelessCallback: !!p.statelessCallback,
             analyticsDays: p.analyticsDays?.() || [],
             ...(p.extensionCookies
               ? { extensionCookies: p.extensionCookies }

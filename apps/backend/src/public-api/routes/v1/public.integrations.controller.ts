@@ -394,6 +394,16 @@ export class PublicIntegrationsController {
       );
     }
 
+    // the connect can only finish in the browser of the app that started it
+    if (integrationProvider.statelessCallback) {
+      throw new HttpException(
+        {
+          msg: 'This integration can only be connected from the app, not via the public API',
+        },
+        400
+      );
+    }
+
     try {
       const { codeVerifier, state, url } =
         await integrationProvider.generateAuthUrl(undefined, {

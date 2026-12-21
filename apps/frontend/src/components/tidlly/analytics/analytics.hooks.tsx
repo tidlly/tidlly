@@ -10,6 +10,7 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
+import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
 // Data for the Tadween analytics page. Every request is one Postiz already
 // serves: /integrations/list (the calendar's channel list), /analytics/:id (the
@@ -369,12 +370,13 @@ export const useReconnectChannel = () => {
   const fetch = useFetch();
   return useCallback(
     async (channel: AnalyticsChannel) => {
-      const { url } = await (
+      const { url, callback } = await (
         await fetch(
           `/integrations/social/${channel.identifier}?refresh=${channel.internalId}`,
           { method: 'GET' }
         )
       ).json();
+      rememberConnectCallback(callback);
       window.location.href = url;
     },
     [fetch]

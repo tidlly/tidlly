@@ -28,6 +28,8 @@ const NETWORK_NAMES: Record<string, string> = {
   tiktok: 'TikTok',
   'tiktok-business': 'TikTok',
   'tiktok-bundle': 'TikTok',
+  'tiktok-postforme': 'TikTok',
+  'tiktok-business-postforme': 'TikTok',
   pinterest: 'Pinterest',
   reddit: 'Reddit',
   telegram: 'Telegram',
