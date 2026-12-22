@@ -1,0 +1,46 @@
+---
+title: Tools
+icon: Wrench
+description: What an assistant can do in your workspace.
+---
+
+## Channels
+
+| Tool | What it does |
+| --- | --- |
+| `integrationList` | Lists the connected channels, with the id and network of each |
+| `groupList` | Lists the groups (customers) channels are organized in |
+| `integrationSchema` | Returns a network's rules, character limit, settings and lookups |
+| `triggerTool` | Runs one of those lookups, for example to find a board or a person to mention |
+
+## Posts
+
+| Tool | What it does | Changes something |
+| --- | --- | --- |
+| `postsListTool` | Lists the posts between two dates | No |
+| `integrationSchedulePostTool` | Creates drafts, scheduled posts or posts published right away | Yes |
+| `postSettingsTool` | Changes the settings of a post that is not published yet | Yes |
+| `deletePostTool` | Deletes a post from Tidlly. A published post stays live on the network. | Yes, and it can't be undone |
+
+There is no tool that edits the text or date of an existing post. The assistant can delete a draft and create a new one, or you can edit it in the calendar.
+
+## Media
+
+| Tool | What it does |
+| --- | --- |
+| `mediaListTool` | Searches the media library |
+| `uploadFromUrlTool` | Copies a public image or video to the library |
+| `uploadWidgetTool` | Shows an upload box, in clients that support interactive widgets |
+| `generateImageTool` | Makes an image with AI. It uses your AI credits. |
+
+Your client may list a few more tools, depending on what is switched on for your workspace. Clients connected through a directory listing can have fewer: the Claude listing leaves out image generation.
+
+## The settings format is different
+
+The API takes `settings` as an object. The MCP tools take a list of keys and values:
+
+```json
+"settings": [{ "key": "who_can_reply_post", "value": "everyone" }]
+```
+
+This is the most common mistake when you move code from the API to MCP.

@@ -1,0 +1,84 @@
+---
+title: Create posts
+icon: PenLine
+description: Drafts, scheduled posts, threads, comments and repeating posts.
+---
+
+One request to [Create a post](/api-reference/posts/create-post) can hold posts for several channels. Each item in `posts` is one channel.
+
+## Choose what happens
+
+| `type` | What it does |
+| --- | --- |
+| `draft` | Saves the post in the calendar. It is never published. |
+| `schedule` | Publishes at `date`. |
+| `now` | Publishes right away. |
+
+`date` is required for every type, `now` included. Send it in UTC, such as `2027-01-15T09:00:00Z`.
+
+To let Tidlly pick the time, ask for the channel's [next free slot](/api-reference/posts/find-slot) and use it as the date.
+
+## Write the text
+
+`content` is HTML. Put each line in its own `<p>`:
+
+```json
+{ "content": "<p>First line</p><p>Second line</p>", "image": [] }
+```
+
+You can use `h1`, `h2`, `h3`, `strong`, `u`, `ul`, `li` and `p`. Networks without rich text get plain text.
+
+## Threads and comments
+
+The first item in `value` is the post. Every other item becomes a comment, or the next post of the thread on X and Threads.
+
+```json
+"value": [
+  { "content": "<p>The post</p>", "image": [] },
+  { "content": "<p>The first comment</p>", "image": [] }
+]
+```
+
+## Post to several channels
+
+Give each channel its own text and settings:
+
+```json
+"posts": [
+  {
+    "integration": { "id": "linkedin_channel_id" },
+    "value": [{ "content": "<p>The long version</p>", "image": [] }],
+    "settings": {}
+  },
+  {
+    "integration": { "id": "x_channel_id" },
+    "value": [{ "content": "<p>The short version</p>", "image": [] }],
+    "settings": { "who_can_reply_post": "everyone" }
+  }
+]
+```
+
+One wrong item refuses the whole request and nothing is created. The error usually names the network.
+
+Drafts need the network's required settings too. The text length and the media rules are only checked for `schedule` and `now`, so a draft can be saved with text that is too long.
+
+## Schedule a draft
+
+Send `{ "status": "schedule" }` to [Change a post's status](/api-reference/posts/change-post-status). If the saved date has passed, the post is published right away.
+
+<Callout type="warn">Only do this with drafts. A post that is already published would be published again.</Callout>
+
+## Repeat a post
+
+Add `inter` with a number of days. `"inter": 7` publishes the post every week, starting at `date`.
+
+## See what happened
+
+[List posts](/api-reference/posts/list-posts) returns each post with its `state`:
+
+| `state` | Meaning |
+| --- | --- |
+| `DRAFT` | Saved, not queued |
+| `QUEUE` | Waiting for its date |
+| `PUBLISHED` | Live. `releaseURL` has the link. |
+| `ERROR` | Not published. `error` says why. |

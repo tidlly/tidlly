@@ -1,0 +1,10 @@
+{
+  "title": "MCP server",
+  "icon": "Bot",
+  "defaultOpen": true,
+  "pages": [
+    "index",
+    "clients",
+    "tools"
+  ]
+}

@@ -1,0 +1,31 @@
+---
+title: Authentication
+icon: KeyRound
+description: How to send your API key, and how to keep it safe.
+---
+
+The base URL is:
+
+```text
+https://app.tidlly.com/api/public/v1
+```
+
+Send your key in the `Authorization` header of every request, with or without the word `Bearer`:
+
+```http
+Authorization: Bearer your_api_key
+```
+
+You find the key in the app under **Settings**, then **API & MCP**. Only workspace admins can see it.
+
+## One key for each workspace
+
+A key belongs to a workspace, not to a person. It can read and change everything the API covers in that workspace. If you run several workspaces, each one has its own key. If a request returns the wrong channels, you are probably using the key of another workspace.
+
+## Keep it safe
+
+- Call the API from your server. Browsers block calls from other websites, and a key in a web page is visible to everyone who opens it.
+- Store the key in an environment variable or a secret manager, not in your repository.
+- If a key leaks, rotate it in **Settings**, then **API & MCP**. The old key stops working right away.
+
+The playground on this site sends your key through our docs server to the Tidlly API. The server does not save it, and your browser forgets it when you close the tab.

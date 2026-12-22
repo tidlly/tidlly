@@ -3,15 +3,15 @@
 # 3 minutes on the server (installed at /opt/tidlly/auto-deploy.sh; see
 # docs/tidlly/deploy.md).
 #
-# "Build Tidlly images" tags the app and landing images `production` on
-# every merge into main. For each of the two services this pulls that tag
+# "Build Tidlly images" tags the app, landing and docs images `production`
+# on every merge into main. For each of the three services this pulls that tag
 # and, when it points at an image not deployed yet:
 #   1. tags the running image `rollback`,
 #   2. recreates only that service (--no-deps: postgres, temporal, redis and
 #      elasticsearch are never touched),
 #   3. waits until it runs the new image and answers (app:
 #      /api/instance/settings, the frontend, and every pm2 process online
-#      with no restarts over 20 seconds; landing: its home page),
+#      with no restarts over 20 seconds; landing and docs: the home page),
 #   4. on success removes older images of that service, keeping `production`
 #      and `rollback`; on failure puts `rollback` back and reports to Sentry.
 # A build is tried once: one that failed is not deployed again until a newer
@@ -33,6 +33,7 @@ STATE="$DIR/.auto-deploy"
 HEALTH_TIMEOUT="${HEALTH_TIMEOUT:-300}"
 APP_URL="${APP_URL:-http://127.0.0.1:5100}"
 LANDING_URL="${LANDING_URL:-http://127.0.0.1:4300/}"
+DOCS_URL="${DOCS_URL:-http://127.0.0.1:4400/}"
 ONLY="${ONLY:-}"
 REHEARSE_FAILURE="${REHEARSE_FAILURE:-}"
 
@@ -70,7 +71,7 @@ fi
 
 # Recreates one service from a tag (production or rollback)
 up() { # service tag
-  TIDLLY_TAG="$2" TIDLLY_LANDING_TAG="$2" docker compose up -d --no-deps "$1"
+  TIDLLY_TAG="$2" TIDLLY_LANDING_TAG="$2" TIDLLY_DOCS_TAG="$2" docker compose up -d --no-deps "$1"
 }
 
 # "<restarts>" when every pm2 process is online, else nothing
@@ -99,6 +100,8 @@ healthy() { # service container image-id
       sleep 20
       after=$(pm2_restarts)
       [ "$before" = "$after" ] || continue
+    elif [ "$1" = docs ]; then
+      curl -fsS -o /dev/null --max-time 5 "$DOCS_URL" || continue
     else
       curl -fsS -o /dev/null --max-time 5 "$LANDING_URL" || continue
     fi
@@ -187,5 +190,8 @@ if [ -z "$ONLY" ] || [ "$ONLY" = app ]; then
 fi
 if [ -z "$ONLY" ] || [ "$ONLY" = landing ]; then
   deploy landing tidlly-landing-1 tidlly-landing || status=1
+fi
+if [ -z "$ONLY" ] || [ "$ONLY" = docs ]; then
+  deploy docs tidlly-docs-1 tidlly-docs || status=1
 fi
 exit "$status"

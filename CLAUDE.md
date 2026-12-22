@@ -15,6 +15,7 @@ We have 3 important folders
 - apps/orchestrator - this is temporal, it's for background jobs (NESTJS) it contains all the workflows and activities
 - apps/frontend - this is the code of the frontend (Vite ReactJS)
 - apps/landing - the marketing site (Next.js, English and Arabic), a separate app with its own package.json (apps/landing/README.md)
+- apps/docs - the developer docs (Fumadocs on Next.js), with its own package.json, lockfile and install, outside the root workspace (apps/docs/README.md)
 - /libraries contains a lot of services shared between backend and orchestrator and frontend components.
 
 We are using only pnpm, don't use any other dependency manager.

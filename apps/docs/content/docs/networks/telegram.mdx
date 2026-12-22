@@ -1,0 +1,28 @@
+---
+title: Telegram
+icon: networks/telegram.png
+description: Send posts to a Telegram channel or group.
+---
+
+<NetworkFacts identifier="telegram" limit="4,096 characters" media="Text only, photos or videos" comments="Yes" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Today's special: cinnamon rolls.</p>",
+      "image": []
+    }
+  ],
+  "settings": {}
+}
+```
+
+## Settings
+
+Telegram needs no settings. Send an empty object.

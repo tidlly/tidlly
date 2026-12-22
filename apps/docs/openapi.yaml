@@ -1,0 +1,834 @@
+openapi: 3.1.0
+info:
+  title: Tidlly API
+  version: "1.0"
+  description: Schedule and manage social media posts from your own code.
+servers:
+  - url: https://app.tidlly.com/api/public/v1
+security:
+  - apiKey: []
+tags:
+  - name: account
+    x-displayName: Account
+  - name: channels
+    x-displayName: Channels
+  - name: posts
+    x-displayName: Posts
+  - name: media
+    x-displayName: Media
+  - name: analytics
+    x-displayName: Analytics
+  - name: notifications
+    x-displayName: Notifications
+paths:
+  /is-connected:
+    get:
+      operationId: check-connection
+      tags: [account]
+      summary: Check your API key
+      description: Returns `connected` when the key works. It changes nothing, so it is a good first request.
+      responses:
+        "200":
+          description: The key works
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [connected]
+                properties:
+                  connected: { type: boolean }
+              example: { connected: true }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /me:
+    get:
+      operationId: get-account
+      tags: [account]
+      summary: Get the workspace
+      description: The workspace the key belongs to. `user` is only filled for OAuth app tokens, because an API key belongs to the whole workspace.
+      responses:
+        "200":
+          description: The workspace
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  organization:
+                    type: object
+                    properties:
+                      id: { type: string }
+                      name: { type: string }
+                  user:
+                    type: [object, "null"]
+                    properties:
+                      id: { type: string }
+                      name: { type: [string, "null"] }
+                      picture: { type: [string, "null"] }
+              example:
+                organization: { id: "org_id", name: "Acme" }
+                user: null
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /integrations:
+    get:
+      operationId: list-channels
+      tags: [channels]
+      summary: List channels
+      description: The social accounts connected to the workspace. Use a channel's `id` as `integration.id` when you create a post.
+      parameters:
+        - name: group
+          in: query
+          description: Only the channels in this group. Get ids from List groups.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The connected channels
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Channel" }
+              example:
+                - id: "channel_id"
+                  name: "Acme"
+                  identifier: "linkedin-page"
+                  picture: "https://example.com/picture.png"
+                  disabled: false
+                  profile: "acme"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /groups:
+    get:
+      operationId: list-groups
+      tags: [channels]
+      summary: List groups
+      description: The groups (customers) your channels are organized in.
+      responses:
+        "200":
+          description: The groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    name: { type: string }
+              example: [{ id: "group_id", name: "Client A" }]
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /social/{integration}:
+    get:
+      operationId: connect-channel
+      tags: [channels]
+      summary: Get a connect link
+      description: >-
+        Returns a sign-in URL for a social network. Open it in a browser to connect the account to the workspace.
+        The link works for one hour. Networks that need an external server URL, or that can only be connected in the app, return a 400.
+      parameters:
+        - name: integration
+          in: path
+          required: true
+          description: The network's identifier, such as `linkedin`.
+          schema: { type: string }
+          example: linkedin
+        - name: refresh
+          in: query
+          description: To reconnect an existing channel, its id.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The sign-in URL
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url: { type: string, format: uri }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PlanLimit" }
+  /integrations/{id}:
+    delete:
+      operationId: delete-channel
+      tags: [channels]
+      summary: Delete a channel
+      description: Removes the channel from the workspace and deletes its posts in Tidlly. Posts that are already published stay on the social network.
+      parameters:
+        - $ref: "#/components/parameters/ChannelId"
+      responses:
+        "200":
+          description: The deleted channel
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Id" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /integration-settings/{id}:
+    get:
+      operationId: get-channel-settings
+      tags: [channels]
+      summary: Get a channel's rules and settings
+      description: >-
+        What a post on this channel must follow: the written rules, the character limit, the JSON Schema of `settings`,
+        and the lookup tools that find ids for those settings. Read this before the first post on a channel.
+      parameters:
+        - $ref: "#/components/parameters/ChannelId"
+      responses:
+        "200":
+          description: The rules, limit, settings and tools
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  output:
+                    type: object
+                    properties:
+                      rules: { type: string }
+                      maxLength: { type: integer }
+                      settings:
+                        description: A JSON Schema, or the text "No additional settings required".
+                        oneOf:
+                          - type: object
+                          - type: string
+                      tools:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            methodName: { type: string }
+                            description: { type: string }
+                            dataSchema: { type: array, items: { type: object } }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /integration-trigger/{id}:
+    post:
+      operationId: run-channel-tool
+      tags: [channels]
+      summary: Run a channel lookup tool
+      description: Runs one of the tools listed in the channel's settings, for example to list Pinterest boards. The result depends on the tool.
+      parameters:
+        - $ref: "#/components/parameters/ChannelId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [methodName]
+              properties:
+                methodName: { type: string, description: The `methodName` from the channel's `tools`. }
+                data:
+                  type: object
+                  additionalProperties: { type: string }
+                  description: The inputs in the tool's `dataSchema`.
+            example: { methodName: "boards", data: {} }
+      responses:
+        "201":
+          description: The tool's result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  output: { description: Depends on the tool. }
+        "401":
+          description: The API key is wrong, or the channel's access expired and it was disconnected. Reconnect it in the app.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /find-slot/{id}:
+    get:
+      operationId: find-slot
+      tags: [posts]
+      summary: Find the next free time
+      description: The next free posting time of a channel, from the posting times set for it in the app.
+      parameters:
+        - $ref: "#/components/parameters/ChannelId"
+      responses:
+        "200":
+          description: The next free time, in UTC
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string }
+              example: { date: "2027-01-15T09:00:00" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /posts:
+    get:
+      operationId: list-posts
+      tags: [posts]
+      summary: List posts
+      description: Every post with a publish date between two dates, in any state. A repeating post appears once per repetition with the same `id`.
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          description: Start of the range, ISO 8601 in UTC.
+          schema: { type: string, format: date-time }
+          example: "2027-01-01T00:00:00Z"
+        - name: endDate
+          in: query
+          required: true
+          description: End of the range, ISO 8601 in UTC.
+          schema: { type: string, format: date-time }
+          example: "2027-01-31T23:59:59Z"
+        - name: customer
+          in: query
+          description: Only posts on channels in this group.
+          schema: { type: string }
+      responses:
+        "200":
+          description: The posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  posts:
+                    type: array
+                    items: { $ref: "#/components/schemas/Post" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+    post:
+      operationId: create-post
+      tags: [posts]
+      summary: Create a post
+      description: >-
+        Saves a draft, schedules a post, or publishes it right away, on one or more channels.
+        The example here creates a draft, which is never published. It works as it is for LinkedIn, Facebook and Threads. Some networks need `settings`, for drafts too. `schedule` and `now` publish to the real social account.
+        This is the only rate limited request: 30 an hour per workspace. One request can hold several posts.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CreatePost" }
+            example:
+              type: draft
+              date: "2027-01-15T09:00:00Z"
+              shortLink: false
+              tags: []
+              posts:
+                - integration: { id: "your_channel_id" }
+                  value:
+                    - content: "<p>Hello from the Tidlly API</p>"
+                      image: []
+                  settings: {}
+      responses:
+        "201":
+          description: One item per channel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    postId: { type: string }
+                    integration: { type: string, description: The channel id. }
+              example: [{ postId: "post_id", integration: "your_channel_id" }]
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "402": { $ref: "#/components/responses/PlanLimit" }
+        "429":
+          description: More than 30 create requests in an hour. Wait, then try again.
+  /posts/{id}:
+    delete:
+      operationId: delete-post
+      tags: [posts]
+      summary: Delete a post
+      description: >-
+        Deletes the post and its comments from Tidlly. It cannot be undone. A scheduled post is not published.
+        A post that is already published stays live on the social network, except on Website channels, where it is also removed from the site.
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+      responses:
+        "200":
+          description: The deleted post
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Id" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /posts/group/{group}:
+    delete:
+      operationId: delete-post-group
+      tags: [posts]
+      summary: Delete a post group
+      description: Deletes every post that shares this `group` value. Get it from List posts. It cannot be undone, and it treats published posts the same way as Delete a post.
+      parameters:
+        - name: group
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: The first deleted post, or `error` when the group has no posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  error: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /posts/{id}/status:
+    put:
+      operationId: change-post-status
+      tags: [posts]
+      summary: Change a post's status
+      description: >-
+        `schedule` queues a draft for its saved date, or publishes it right away if that date has passed. `draft` takes a scheduled post out of the queue.
+        The settings are not checked here. Don't send `schedule` for a post that is already published: it would be published again.
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [draft, schedule] }
+            example: { status: draft }
+      responses:
+        "200":
+          description: The new state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  state: { type: string, enum: [DRAFT, QUEUE] }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /posts/{id}/settings:
+    put:
+      operationId: update-post-settings
+      tags: [posts]
+      summary: Update a post's settings
+      description: Changes the network settings of a draft or of a scheduled post that is not published yet. Only the keys you send change. The text and the date stay as they are.
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [settings]
+              properties:
+                settings: { type: object, additionalProperties: true }
+            example: { settings: { who_can_reply_post: following } }
+      responses:
+        "200":
+          description: The updated post
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  postId: { type: string }
+                  publishDate: { type: string }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /posts/{id}/missing:
+    get:
+      operationId: list-missing-content
+      tags: [posts]
+      summary: Find a published post on the network
+      description: >-
+        Some networks do not return an id when a post is published, so its `releaseId` is `missing` and it has no analytics.
+        This lists recent content on the channel, so you can pick the right one and link it with Link a published post.
+        Returns an empty list when nothing is missing.
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+      responses:
+        "200":
+          description: Recent content on the channel
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    url: { type: string, description: A cover picture. }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /posts/{id}/release-id:
+    put:
+      operationId: link-published-post
+      tags: [posts]
+      summary: Link a published post
+      description: Links a post whose `releaseId` is `missing` to its content on the network.
+      parameters:
+        - $ref: "#/components/parameters/PostId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [releaseId]
+              properties:
+                releaseId: { type: string, description: The `id` from Find a published post on the network. }
+      responses:
+        "200":
+          description: The linked post
+          content:
+            application/json:
+              schema: { type: object }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /upload:
+    post:
+      operationId: upload-file
+      tags: [media]
+      summary: Upload a file
+      description: "Uploads an image (up to 10 MB) or a video (up to 1 GB) to the media library. Use the returned `id` and `path` in a post. The playground on this page takes files up to 10 MB. For larger files, call the API directly."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: The uploaded file
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Media" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /upload-from-url:
+    post:
+      operationId: upload-from-url
+      tags: [media]
+      summary: Upload from a URL
+      description: Copies a public image or video to the media library. The URL must be HTTPS and end in .png, .jpg, .jpeg, .gif, .webp or .mp4.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [url]
+              properties:
+                url: { type: string, format: uri }
+            example: { url: "https://tidlly.com/og-cover.png" }
+      responses:
+        "201":
+          description: The uploaded file
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Media" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /media:
+    get:
+      operationId: list-media
+      tags: [media]
+      summary: List media
+      description: The media library, newest first, 18 per page.
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: search
+          in: query
+          description: Filter by the original file name. Files uploaded through the API have no original name, so a search doesn't find them.
+          schema: { type: string }
+      responses:
+        "200":
+          description: One page of media
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pages: { type: integer }
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        name: { type: string }
+                        originalName: { type: [string, "null"] }
+                        path: { type: string, format: uri }
+                        createdAt: { type: string, format: date-time }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /analytics/{integration}:
+    get:
+      operationId: get-channel-analytics
+      tags: [analytics]
+      summary: Get channel analytics
+      description: The metrics the network reports for a channel. Results are cached for an hour. Networks without analytics return an empty list.
+      parameters:
+        - name: integration
+          in: path
+          required: true
+          description: The channel id.
+          schema: { type: string }
+        - $ref: "#/components/parameters/Days"
+      responses:
+        "200":
+          description: The metrics
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Analytics" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /analytics/post/{postId}:
+    get:
+      operationId: get-post-analytics
+      tags: [analytics]
+      summary: Get post analytics
+      description: "The metrics of one published post. Returns `{ \"missing\": true }` when the post must first be linked to its content on the network."
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: date
+          in: query
+          required: true
+          description: How many days back to load.
+          schema: { type: integer, minimum: 1 }
+          example: 7
+      responses:
+        "200":
+          description: The metrics
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/Analytics"
+                  - type: object
+                    properties:
+                      missing: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /notifications:
+    get:
+      operationId: list-notifications
+      tags: [notifications]
+      summary: List notifications
+      description: The workspace's notifications, newest first, 100 per page. Published and failed posts show up here.
+      parameters:
+        - name: page
+          in: query
+          description: Starts at 0.
+          schema: { type: integer, minimum: 0, default: 0 }
+      responses:
+        "200":
+          description: One page of notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        content: { type: string }
+                        link: { type: [string, "null"] }
+                        createdAt: { type: string, format: date-time }
+                  total: { type: integer }
+                  page: { type: integer }
+                  limit: { type: integer }
+                  hasMore: { type: boolean }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+components:
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: Your API key, from Settings, API & MCP in the app.
+  parameters:
+    ChannelId:
+      name: id
+      in: path
+      required: true
+      description: The channel id, from List channels.
+      schema: { type: string }
+    PostId:
+      name: id
+      in: path
+      required: true
+      description: The post id, from List posts or Create a post.
+      schema: { type: string }
+    Days:
+      name: date
+      in: query
+      description: How many days back to load.
+      schema: { type: integer, minimum: 1, default: 7 }
+  responses:
+    Unauthorized:
+      description: The API key is missing or wrong, or the workspace has no plan
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { msg: "Invalid API key" }
+    BadRequest:
+      description: Something in the request is wrong. The body says what.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { statusCode: 400, provider: "x", name: "X", message: "post is too long, please fix it" }
+    PlanLimit:
+      description: The plan's limit is reached
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+    NotFound:
+      description: Not found in this workspace
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+  schemas:
+    Id:
+      type: object
+      properties:
+        id: { type: string }
+    Error:
+      type: object
+      description: The reason is in `msg` or in `message`, depending on the error.
+      properties:
+        msg: { type: string }
+        statusCode: { type: integer }
+        message:
+          description: One reason, or a list when several fields are wrong.
+          oneOf:
+            - type: string
+            - type: array
+              items: { type: string }
+        provider: { type: string, description: The network that refused the post. }
+        name: { type: string }
+    Channel:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        identifier: { type: string, description: "The network, such as `x`, `linkedin-page` or `instagram`." }
+        picture: { type: [string, "null"] }
+        disabled: { type: boolean }
+        profile: { type: [string, "null"] }
+        customer:
+          type: object
+          description: The channel's group, if it has one.
+          properties:
+            id: { type: string }
+            name: { type: string }
+    MediaInput:
+      type: object
+      required: [id, path]
+      properties:
+        id: { type: string, description: The `id` returned by the upload. }
+        path: { type: string, format: uri, description: The `path` returned by the upload. }
+        alt: { type: string, description: Alt text. }
+        thumbnail: { type: string, format: uri, description: Cover picture for a video. }
+    CreatePost:
+      type: object
+      required: [type, date, shortLink, tags, posts]
+      properties:
+        type:
+          type: string
+          enum: [draft, schedule, now]
+          description: "`draft` is saved and never published. `schedule` publishes at `date`. `now` publishes right away."
+        date: { type: string, format: date-time, description: "The publish time, ISO 8601 in UTC. Required for every type, `now` included." }
+        shortLink: { type: boolean, description: Replace links in the text with short links. }
+        inter: { type: integer, minimum: 1, description: Repeat the post every this many days. }
+        tags:
+          type: array
+          description: Calendar tags. Send an empty list for none.
+          items:
+            type: object
+            required: [value, label]
+            properties:
+              value: { type: string }
+              label: { type: string }
+        posts:
+          type: array
+          minItems: 1
+          description: One item per channel.
+          items:
+            type: object
+            required: [integration, value]
+            properties:
+              integration:
+                type: object
+                required: [id]
+                properties:
+                  id: { type: string, description: The channel id. }
+              value:
+                type: array
+                minItems: 1
+                description: The first item is the post. Every other item is a comment, or the next post of a thread on X and Threads.
+                items:
+                  type: object
+                  required: [content, image]
+                  properties:
+                    content: { type: string, description: "The text as HTML, with each line in a `<p>`." }
+                    image:
+                      type: array
+                      description: Images or videos. Send an empty list for none.
+                      items: { $ref: "#/components/schemas/MediaInput" }
+              settings:
+                type: object
+                additionalProperties: true
+                description: The network's own settings. Get them from Get a channel's rules and settings. Required settings are required for drafts too.
+    Post:
+      type: object
+      properties:
+        id: { type: string }
+        content: { type: string }
+        publishDate: { type: string, format: date-time }
+        state: { type: string, enum: [QUEUE, PUBLISHED, ERROR, DRAFT] }
+        releaseURL: { type: [string, "null"], description: The live post. }
+        releaseId: { type: [string, "null"], description: "The post's id on the network, or `missing`." }
+        error: { type: [string, "null"], description: Why publishing failed. }
+        errorCode: { type: [string, "null"] }
+        intervalInDays: { type: [integer, "null"] }
+        group: { type: string }
+        settings: { type: [string, "null"], description: The network settings, as a JSON string. }
+        tags: { type: array, items: { type: object } }
+        integration:
+          type: object
+          properties:
+            id: { type: string }
+            providerIdentifier: { type: string }
+            name: { type: string }
+            picture: { type: [string, "null"] }
+    Media:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        originalName: { type: [string, "null"] }
+        path: { type: string, format: uri }
+        thumbnail: { type: [string, "null"] }
+        alt: { type: [string, "null"] }
+        status: { type: string }
+    Analytics:
+      type: array
+      items:
+        type: object
+        properties:
+          label: { type: string }
+          percentageChange: { type: number }
+          data:
+            type: array
+            items:
+              type: object
+              properties:
+                total: { type: string }
+                date: { type: string }

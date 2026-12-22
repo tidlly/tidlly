@@ -1,0 +1,3 @@
+# apps/docs installs on its own, outside the root workspace (see the root pnpm-workspace.yaml)
+packages:
+  - .

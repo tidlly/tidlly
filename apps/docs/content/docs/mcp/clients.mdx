@@ -1,0 +1,102 @@
+---
+title: Connect your client
+icon: MonitorSmartphone
+description: Setup for Claude, ChatGPT, Claude Code, Cursor, VS Code, Codex, Gemini CLI and Windsurf.
+---
+
+<ClientLogos />
+
+## <Logo src="clients/claude.png" size={24} />&nbsp; Claude [#claude]
+
+1. Open **Settings**, then **Connectors**. On Team and Enterprise plans an owner adds it under **Organization settings**.
+2. Click **Add custom connector**, name it Tidlly and paste:
+
+```text
+https://app.tidlly.com/mcp-oauth-dynamic
+```
+
+3. Click **Connect**, sign in to Tidlly and approve the access.
+
+## <Logo src="clients/chatgpt.png" size={24} />&nbsp; ChatGPT [#chatgpt]
+
+In **Settings**, then **Connectors**, create a connector with the same address and sign in to Tidlly.
+
+## <Logo src="clients/claude-code.svg" size={24} />&nbsp; Claude Code [#claude-code]
+
+```bash title="Terminal"
+claude mcp add --transport http tidlly https://app.tidlly.com/mcp-oauth-dynamic
+```
+
+Start Claude Code, type `/mcp`, choose `tidlly` and authenticate. To use an API key instead:
+
+```bash title="Terminal"
+claude mcp add --transport http tidlly https://app.tidlly.com/mcp \
+  --header "Authorization: Bearer your_api_key"
+```
+
+## <Logo src="clients/cursor.png" size={24} />&nbsp; Cursor [#cursor]
+
+Add this to `.cursor/mcp.json`:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "tidlly": { "url": "https://app.tidlly.com/mcp-oauth-dynamic" }
+  }
+}
+```
+
+## <Logo src="clients/vscode.png" size={24} />&nbsp; VS Code [#vs-code]
+
+Add this to `.vscode/mcp.json`:
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "tidlly": { "type": "http", "url": "https://app.tidlly.com/mcp-oauth-dynamic" }
+  }
+}
+```
+
+## <Logo src="clients/codex.png" size={24} />&nbsp; Codex [#codex]
+
+Add this to `~/.codex/config.toml`, then run `codex mcp login tidlly`:
+
+```toml title="config.toml"
+[mcp_servers.tidlly]
+url = "https://app.tidlly.com/mcp-oauth-dynamic"
+```
+
+## <Logo src="clients/gemini.png" size={24} />&nbsp; Gemini CLI [#gemini-cli]
+
+Add this to `~/.gemini/settings.json`:
+
+```json title="settings.json"
+{
+  "mcpServers": {
+    "tidlly": { "url": "https://app.tidlly.com/mcp-oauth-dynamic" }
+  }
+}
+```
+
+## <Logo src="clients/windsurf.svg" size={24} />&nbsp; Windsurf [#windsurf]
+
+Add this to `~/.codeium/windsurf/mcp_config.json`:
+
+```json title="mcp_config.json"
+{
+  "mcpServers": {
+    "tidlly": { "serverUrl": "https://app.tidlly.com/mcp-oauth-dynamic" }
+  }
+}
+```
+
+## Other clients
+
+Any client that supports Streamable HTTP works. Use the sign-in address if the client supports OAuth. If not, use `https://app.tidlly.com/mcp` with your API key as a Bearer token.
+
+## If it doesn't work
+
+- **401 or "Invalid API Key":** copy the key again from **Settings**, then **API & MCP**. It may have been rotated.
+- **No tools show up:** restart the client, or reload its MCP servers.
+- **The wrong channels show up:** the key or sign-in belongs to another workspace.

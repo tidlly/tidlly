@@ -1,0 +1,41 @@
+---
+title: Instagram
+icon: networks/instagram.png
+description: Publish posts, Reels, carousels and stories to Instagram.
+---
+
+<NetworkFacts identifier="instagram or instagram-standalone" limit="2,200 characters" media="Required. Up to 20 photos or videos." comments="Text only" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Fresh out of the oven.</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/photo.jpg" }]
+    }
+  ],
+  "settings": {
+    "post_type": "post"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `post_type` | Yes | `post` or `story`. A single video sent as a `post` becomes a Reel. |
+| `collaborators` | No | Accounts to invite, such as `[{ "label": "username" }]` |
+| `audio` | No | Music for a Reel with one video. Find its `id` with the audio lookup. |
+| `is_trial_reel` | No | `true` publishes one video as a trial Reel |
+| `graduation_strategy` | No | For trial Reels: `MANUAL` or `SS_PERFORMANCE` |
+| `made_with_ai` | No | `true` adds the network's AI label |
+
+## Two kinds of channel
+
+`instagram` is an account connected through a Facebook Page. `instagram-standalone` is an account connected directly. Both take the same settings, except `audio`: use it with `instagram`, the only one with the lookup that finds audio ids.

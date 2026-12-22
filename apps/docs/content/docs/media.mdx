@@ -1,0 +1,60 @@
+---
+title: Images and videos
+icon: Image
+description: Upload a file, then attach it to a post.
+---
+
+Upload media to Tidlly first. Social networks often refuse files hosted somewhere else.
+
+<Steps>
+<Step>
+
+### Upload
+
+From your computer:
+
+```bash title="Terminal"
+curl -X POST https://app.tidlly.com/api/public/v1/upload \
+  -H "Authorization: Bearer $TIDLLY_API_KEY" \
+  -F "file=@photo.jpg"
+```
+
+Or from a public HTTPS address:
+
+```bash title="Terminal"
+curl -X POST https://app.tidlly.com/api/public/v1/upload-from-url \
+  -H "Authorization: Bearer $TIDLLY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "url": "https://example.com/photo.jpg" }'
+```
+
+</Step>
+<Step>
+
+### Attach
+
+Copy `id` and `path` from the response into `image`. The field is called `image` for videos too.
+
+```json
+"image": [
+  {
+    "id": "media_id",
+    "path": "https://m.tidlly.com/file.jpg",
+    "alt": "A red bicycle against a white wall"
+  }
+]
+```
+
+</Step>
+</Steps>
+
+## Limits
+
+| | Maximum size |
+| --- | --- |
+| Images | 10 MB |
+| Videos | 1 GB |
+
+Files in a post must be .png, .jpg, .jpeg, .gif, .webp or .mp4. Each network has its own limits on top of these, see [Networks](/networks).
+
+To use a file again, find it with [List media](/api-reference/media/list-media) instead of uploading it twice. The search only covers files added in the app. Files uploaded through the API are in the list, but a search doesn't find them, so keep their `id` and `path`.

@@ -1,0 +1,42 @@
+---
+title: Google Business Profile
+icon: networks/gmb.png
+description: Publish updates, events and offers to a Google Business Profile.
+---
+
+<NetworkFacts identifier="gmb" limit="1,500 characters" media="Text only, or one photo. No videos." comments="No" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>The spring menu is here.</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/photo.jpg" }]
+    }
+  ],
+  "settings": {
+    "topicType": "STANDARD",
+    "callToActionType": "LEARN_MORE",
+    "callToActionUrl": "https://example.com/menu"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `topicType` | No | `STANDARD`, `EVENT` or `OFFER` |
+| `callToActionType` | No | The button: `NONE`, `BOOK`, `ORDER`, `SHOP`, `LEARN_MORE`, `SIGN_UP`, `GET_OFFER` or `CALL` |
+| `callToActionUrl` | No | Where the button leads |
+| `eventTitle` | For events | The name of the event |
+| `eventStartDate, eventEndDate` | No | The days of the event |
+| `eventStartTime, eventEndTime` | No | The hours of the event |
+| `offerCouponCode` | No | The code of an offer |
+| `offerRedeemUrl` | No | Where to use the offer |
+| `offerTerms` | No | The terms of the offer |

@@ -1,0 +1,34 @@
+---
+title: Threads
+icon: networks/threads.png
+description: Publish posts and threads to Threads.
+---
+
+<NetworkFacts identifier="threads" limit="500 characters" media="Text only, photos or videos" comments="Yes, as a thread" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>What are you working on this week?</p>",
+      "image": []
+    }
+  ],
+  "settings": {}
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `made_with_ai` | No | `true` adds the network's AI label |
+
+## Post a thread
+
+Add more items to `value`. Each one becomes the next post of the thread, see [Create posts](/posts#threads-and-comments).

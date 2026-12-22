@@ -1,0 +1,50 @@
+---
+title: All networks
+icon: LayoutGrid
+description: Every network you can publish to, and how to read its rules.
+---
+
+Each network has its own limits and settings. These have a page with an example:
+
+| Network | `identifier` |
+| --- | --- |
+| <Logo src="networks/facebook.png" />&nbsp; [Facebook](/networks/facebook) | `facebook` |
+| <Logo src="networks/instagram.png" />&nbsp; [Instagram](/networks/instagram) | `instagram`, `instagram-standalone` |
+| <Logo src="networks/linkedin.png" />&nbsp; [LinkedIn](/networks/linkedin) | `linkedin`, `linkedin-page` |
+| <Logo src="networks/threads.png" />&nbsp; [Threads](/networks/threads) | `threads` |
+| <Logo src="networks/youtube.png" />&nbsp; [YouTube](/networks/youtube) | `youtube` |
+| <Logo src="networks/x.png" />&nbsp; [X](/networks/x) | `x` |
+| <Logo src="networks/tiktok.png" />&nbsp; [TikTok](/networks/tiktok) | `tiktok-postforme`, `tiktok-business-postforme` |
+| <Logo src="networks/snapchat.png" />&nbsp; [Snapchat](/networks/snapchat) | `snapchat-bundle` |
+| <Logo src="networks/pinterest.png" />&nbsp; [Pinterest](/networks/pinterest) | `pinterest` |
+| <Logo src="networks/gmb.png" />&nbsp; [Google Business Profile](/networks/google-business) | `gmb` |
+| <Logo src="networks/bluesky.png" />&nbsp; [Bluesky](/networks/bluesky) | `bluesky` |
+| <Logo src="networks/telegram.png" />&nbsp; [Telegram](/networks/telegram) | `telegram` |
+
+You can also publish to these. Read their settings from the API, as shown below.
+
+| Network | `identifier` |
+| --- | --- |
+| <Logo src="networks/slack.png" />&nbsp; Slack | `slack` |
+| <Logo src="networks/wordpress.png" />&nbsp; WordPress | `wordpress` |
+| <Logo src="networks/medium.png" />&nbsp; Medium | `medium` |
+| <Logo src="networks/devto.png" />&nbsp; Dev.to | `devto` |
+| <Logo src="networks/hashnode.png" />&nbsp; Hashnode | `hashnode` |
+| <Logo src="networks/tumblr.png" />&nbsp; Tumblr | `tumblr` |
+| <Logo src="networks/whop.png" />&nbsp; Whop | `whop` |
+| <Logo src="networks/skool.png" />&nbsp; Skool | `skool` |
+| <Logo src="networks/kick.png" />&nbsp; Kick | `kick` |
+| <Logo src="networks/lemmy.png" />&nbsp; Lemmy | `lemmy` |
+| <Logo src="networks/nostr.png" />&nbsp; Nostr | `nostr` |
+| <Logo src="networks/listmonk.png" />&nbsp; Listmonk | `listmonk` |
+
+## Read the rules from the API
+
+Call [Get a channel's rules and settings](/api-reference/channels/get-channel-settings) before the first post on a channel. It is always up to date, and returns:
+
+- `rules`: what the network accepts, in plain text
+- `maxLength`: the character limit for that account
+- `settings`: a JSON Schema of the settings you can send
+- `tools`: lookups that find ids for those settings, such as Pinterest boards
+
+You don't need to send the network's name in the settings. Tidlly adds it from the channel.

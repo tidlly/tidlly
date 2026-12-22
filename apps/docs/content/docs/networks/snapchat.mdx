@@ -1,0 +1,39 @@
+---
+title: Snapchat
+icon: networks/snapchat.png
+description: Publish stories and Spotlight videos to a Snapchat Public Profile.
+---
+
+<NetworkFacts identifier="snapchat-bundle" limit="160 characters (Spotlight only)" media="Exactly one photo or MP4 video, at least 540x960" comments="No" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Morning rush #bakery</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/video.mp4" }]
+    }
+  ],
+  "settings": {
+    "post_type": "spotlight"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `post_type` | Yes | `story` or `spotlight` |
+
+## Story or Spotlight
+
+- A `story` takes a video of 5 to 300 seconds, or one portrait photo. The text is not shown.
+- A `spotlight` takes a video of 5 to 180 seconds. The text becomes its description.
+
+The account needs a Public Profile, which you create in the Snapchat app.

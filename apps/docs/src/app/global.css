@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+@import 'fumadocs-openapi/css/preset.css';
+
+/* The Tidlly palette, from the landing site's tokens.css */
+@theme {
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
+  --font-display: var(--font-bodoni), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-fd-background: #faf4e8;
+  --color-fd-foreground: #082527;
+  --color-fd-muted: #f2eadb;
+  --color-fd-muted-foreground: #4d6567;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #082527;
+  --color-fd-card: #ffffff;
+  --color-fd-card-foreground: #082527;
+  --color-fd-border: #e7ddca;
+  --color-fd-primary: #0e3b3f;
+  --color-fd-primary-foreground: #f2e3c6;
+  --color-fd-secondary: #f2eadb;
+  --color-fd-secondary-foreground: #082527;
+  --color-fd-accent: #f2e3c6;
+  --color-fd-accent-foreground: #082527;
+  --color-fd-ring: #0e3b3f;
+}
+
+.dark {
+  --color-fd-background: #061a1c;
+  --color-fd-foreground: #faf4e8;
+  --color-fd-muted: #123134;
+  --color-fd-muted-foreground: #a7bbbc;
+  --color-fd-popover: #0e2c2f;
+  --color-fd-popover-foreground: #faf4e8;
+  --color-fd-card: #0b2629;
+  --color-fd-card-foreground: #faf4e8;
+  --color-fd-border: #17393c;
+  --color-fd-primary: #f2e3c6;
+  --color-fd-primary-foreground: #082527;
+  --color-fd-secondary: #123134;
+  --color-fd-secondary-foreground: #faf4e8;
+  --color-fd-accent: #17393c;
+  --color-fd-accent-foreground: #faf4e8;
+  --color-fd-ring: #f2e3c6;
+}
+
+.dark #nd-sidebar {
+  --color-fd-muted: #123134;
+  --color-fd-secondary: #17393c;
+  --color-fd-muted-foreground: #a7bbbc;
+}

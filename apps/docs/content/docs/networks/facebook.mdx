@@ -1,0 +1,36 @@
+---
+title: Facebook
+icon: networks/facebook.png
+description: Publish text, photos, videos and stories to a Facebook Page.
+---
+
+<NetworkFacts identifier="facebook" limit="63,206 characters" media="Text only, photos or a video. A story needs at least one." comments="Yes" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>We open at 8:00 from Monday.</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/photo.jpg" }]
+    }
+  ],
+  "settings": {
+    "post_type": "post"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `post_type` | No | `post` or `story`. Each file in a story is published as its own story. |
+| `url` | No | A link shown as a preview card, for posts without media. A link in the text alone gets no card. |
+| `title` | No | The title of a video |
+| `text_format_preset_id` | No | A coloured background for short text posts without media |
+| `made_with_ai` | No | `true` adds the network's AI label |

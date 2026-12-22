@@ -1,0 +1,49 @@
+---
+title: Pinterest
+icon: networks/pinterest.png
+description: Publish Pins to a Pinterest board.
+---
+
+<NetworkFacts identifier="pinterest" limit="500 characters" media="Required. Up to 5 photos of the same size, or a video and its cover photo." comments="No" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Our simplest loaf.</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/photo.jpg" }]
+    }
+  ],
+  "settings": {
+    "board": "1234567890",
+    "title": "Sourdough for beginners",
+    "link": "https://example.com/recipe"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `board` | Yes | The numeric id of the board, not its name |
+| `title` | No | Up to 100 characters |
+| `link` | No | Where the Pin leads |
+| `dominant_color` | No | The main colour of the Pin |
+
+## Find the board id
+
+Send this to [Run a channel lookup tool](/api-reference/channels/run-channel-tool) with your Pinterest channel's id:
+
+```json
+{ "methodName": "boards", "data": {} }
+```
+
+## Post a video
+
+Attach the MP4 first and its cover photo second.
