@@ -1472,13 +1472,14 @@ export class PostsRepository {
   }
 
   async getPostByForWebhookId(postId: string, integrationId: string) {
+    // Tidlly: no `note` (upstream v2.30.0 added it): outgoing webhooks don't
+    // carry it until the owner approves exposing it
     const select = {
       id: true,
       content: true,
       publishDate: true,
       releaseURL: true,
       state: true,
-      note: true,
       integration: {
         select: {
           id: true,

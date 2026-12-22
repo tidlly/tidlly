@@ -143,7 +143,9 @@ export class PublicIntegrationsController {
     Sentry.metrics.count('public_api-request', 1);
     const posts = await this._postsService.getPosts(org.id, query);
     return {
-      posts,
+      // Tidlly: the post note (v2.30.0) stays in the app until the owner
+      // approves showing it on the public API
+      posts: posts.map(({ note, ...post }) => post),
       // comments,
     };
   }
