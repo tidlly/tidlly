@@ -1,0 +1,38 @@
+---
+title: YouTube
+icon: networks/youtube.png
+description: Upload videos to a YouTube channel.
+---
+
+<NetworkFacts identifier="youtube" limit="5,000 characters (the description)" media="Exactly one MP4 video" comments="No" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>A tour of the bakery.</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/video.mp4" }]
+    }
+  ],
+  "settings": {
+    "title": "How we make our bread",
+    "type": "public"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `title` | Yes | 2 to 100 characters |
+| `type` | Yes | `public`, `private` or `unlisted` |
+| `selfDeclaredMadeForKids` | No | `yes` or `no` |
+| `thumbnail` | No | An uploaded picture, as `{ "id", "path" }` |
+| `tags` | No | A list such as `[{ "value": "baking", "label": "baking" }]`, up to 500 characters in total |
+| `made_with_ai` | No | `true` discloses realistic content made or altered with AI |

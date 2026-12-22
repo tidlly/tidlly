@@ -1,0 +1,157 @@
+---
+title: Quickstart
+icon: Rocket
+description: Get a key, find a channel and save your first draft.
+---
+
+You need a Tidlly account with at least one connected channel. [Open the app](https://app.tidlly.com) to set that up.
+
+<Steps>
+<Step>
+
+### Get your API key
+
+In the app, open **Settings**, then **API & MCP**, and copy the key. Only workspace admins can see it.
+
+```bash title="Terminal"
+export TIDLLY_API_KEY="your_api_key"
+```
+
+</Step>
+<Step>
+
+### Check that it works
+
+```bash title="Terminal"
+curl https://app.tidlly.com/api/public/v1/is-connected \
+  -H "Authorization: Bearer $TIDLLY_API_KEY"
+```
+
+```json
+{ "connected": true }
+```
+
+</Step>
+<Step>
+
+### Find a channel
+
+```bash title="Terminal"
+curl https://app.tidlly.com/api/public/v1/integrations \
+  -H "Authorization: Bearer $TIDLLY_API_KEY"
+```
+
+Copy the `id` of the channel you want. `identifier` tells you which network it is.
+
+</Step>
+<Step>
+
+### Save a draft
+
+This example works for a LinkedIn channel, which has no required settings. Other networks can need some, see [Networks](/networks).
+
+<Tabs items={['curl', 'JavaScript', 'Python']}>
+<Tab>
+
+```bash title="Terminal"
+curl -X POST https://app.tidlly.com/api/public/v1/posts \
+  -H "Authorization: Bearer $TIDLLY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "draft",
+    "date": "2027-01-15T09:00:00Z",
+    "shortLink": false,
+    "tags": [],
+    "posts": [
+      {
+        "integration": { "id": "your_channel_id" },
+        "value": [{ "content": "<p>Hello from the API</p>", "image": [] }],
+        "settings": {}
+      }
+    ]
+  }'
+```
+
+</Tab>
+<Tab>
+
+```js
+const response = await fetch('https://app.tidlly.com/api/public/v1/posts', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${process.env.TIDLLY_API_KEY}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    type: 'draft',
+    date: '2027-01-15T09:00:00Z',
+    shortLink: false,
+    tags: [],
+    posts: [
+      {
+        integration: { id: 'your_channel_id' },
+        value: [{ content: '<p>Hello from the API</p>', image: [] }],
+        settings: {},
+      },
+    ],
+  }),
+});
+
+console.log(response.status, await response.json());
+```
+
+</Tab>
+<Tab>
+
+```python
+import os
+import requests
+
+response = requests.post(
+    "https://app.tidlly.com/api/public/v1/posts",
+    headers={"Authorization": f"Bearer {os.environ['TIDLLY_API_KEY']}"},
+    json={
+        "type": "draft",
+        "date": "2027-01-15T09:00:00Z",
+        "shortLink": False,
+        "tags": [],
+        "posts": [
+            {
+                "integration": {"id": "your_channel_id"},
+                "value": [{"content": "<p>Hello from the API</p>", "image": []}],
+                "settings": {},
+            }
+        ],
+    },
+)
+
+print(response.status_code, response.json())
+```
+
+</Tab>
+</Tabs>
+
+```json
+[{ "postId": "post_id", "integration": "your_channel_id" }]
+```
+
+The draft is now in your calendar on the date you sent.
+
+</Step>
+<Step>
+
+### Schedule it
+
+Queue the draft for its saved date:
+
+```bash title="Terminal"
+curl -X PUT https://app.tidlly.com/api/public/v1/posts/post_id/status \
+  -H "Authorization: Bearer $TIDLLY_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "schedule" }'
+```
+
+<Callout type="warn">This publishes to the real account at that date, or right away if the date has passed. Send `"draft"` to take it out of the queue again.</Callout>
+
+</Step>
+</Steps>

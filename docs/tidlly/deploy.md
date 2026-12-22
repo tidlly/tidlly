@@ -6,9 +6,10 @@ Production is one Google Cloud VM (tidlly-prod-1) running the Docker Compose sta
 
 1. GitHub Actions runs **Build Tidlly images** (`.github/workflows/build-images.yml`).
    - It builds only the images whose files changed since the commit the current `production` image was built from. Each image records that commit in its `tidlly.sha` label.
-   - The app image is the whole repository except `apps/landing`, `docs` and `var/tidlly`.
+   - The app image is the whole repository except `apps/landing`, `apps/docs`, `docs` and `var/tidlly`.
    - The landing image is `apps/landing` plus the root install files.
-   - A merge that changes only docs builds nothing.
+   - The docs image (docs.tidlly.com) is `apps/docs`, which has its own lockfile.
+   - A merge that changes only `docs` or Markdown files outside `apps/docs` builds nothing.
    - A newer merge cancels a build that is still running. The new build includes both changes.
    - Only a build of the latest `tadween` commit is tagged `production`. Re-running an older build therefore can't take production back.
 2. The images are pushed to GHCR tagged with their version, `latest` and `production`. A GitHub release `<Postiz release>-tadween.<n>` is published. Its number is reserved when the build starts, so a cancelled build never hands its number to another commit.
@@ -17,7 +18,7 @@ Production is one Google Cloud VM (tidlly-prod-1) running the Docker Compose sta
    2. Recreates only that service. The database, Temporal, Redis and Elasticsearch are not touched.
    3. Waits up to 5 minutes for the service to run the new image and answer.
       - App: `/api/instance/settings`, the frontend, and every pm2 process online with no restarts for 20 seconds.
-      - Landing: its home page.
+      - Landing and docs: the home page.
    4. On success it removes older images of that service, keeping `production` and `rollback`. On failure it switches back to `rollback` and sends an error event to the backend's Sentry project. Either way, untagged leftovers are removed.
 
    Each build is tried once. A failed build is not deployed again until a newer one replaces it. If pulling fails for 30 minutes (GHCR down, disk full), that's reported to Sentry too.
@@ -39,9 +40,10 @@ An app deploy restarts the single app container, which runs the backend, fronten
 | --- | --- |
 | See what happened | `journalctl -u tidlly-auto-deploy -n 100`, and the Actions tab |
 | Pause auto-deploy | `touch /opt/tidlly/auto-deploy.paused` (remove the file to resume) |
-| Deploy a build now | Actions → Build Tadween images → Run workflow on `tadween`, tick **deploy**. It builds both images, and only a run on the latest `tadween` commit deploys. |
+| Deploy a build now | Actions → Build Tadween images → Run workflow on `tadween`, tick **deploy**. It builds every image, and only a run on the latest `tadween` commit deploys. |
 | Roll back the app | Pause auto-deploy first, then `cd /opt/tidlly && TIDLLY_TAG=rollback docker compose up -d --no-deps app` |
 | Roll back the landing | `TIDLLY_TAG=production TIDLLY_LANDING_TAG=rollback docker compose up -d --no-deps landing` |
+| Roll back the docs | `TIDLLY_TAG=production TIDLLY_DOCS_TAG=rollback docker compose up -d --no-deps docs` |
 | Recreate a service by hand (e.g. after editing `app.env`) | Use the tag the container runs now, not `production`: after a rolled-back deploy, `production` is the broken build. For the app: `TIDLLY_TAG=$(docker inspect -f '{{.Config.Image}}' tidlly-app-1 \| cut -d: -f2) docker compose up -d --no-deps app`. Never run a bare `docker compose up`: it falls back to `latest`, which any manual build also pushes. |
 | Rehearse a failed deploy | `ONLY=landing REHEARSE_FAILURE=1 /opt/tidlly/auto-deploy.sh`, run as `ubuntu`, never with `sudo` (root-owned state files stop the timer). It deploys the newest landing image only if it hasn't been deployed yet, treats it as unhealthy, rolls back and alerts. |
 
@@ -66,8 +68,8 @@ ssh ubuntu@<server> 'chmod 750 /opt/tidlly/auto-deploy.sh \
 
 ## Registry (since 19 Dec 2026)
 The repository moved from xerk/tadween to tidlly/tidlly, so "Build Tidlly images" pushes to
-`ghcr.io/tidlly/tidlly-app` and `ghcr.io/tidlly/tidlly-landing` (`github.repository_owner`).
-The server pulls them without a login, so both packages must stay public. `/opt/tidlly/auto-deploy.sh`
+`ghcr.io/tidlly/tidlly-app`, `ghcr.io/tidlly/tidlly-landing` and `ghcr.io/tidlly/tidlly-docs`
+(`github.repository_owner`). The server pulls them without a login, so all three packages must stay public. `/opt/tidlly/auto-deploy.sh`
 has `REGISTRY=ghcr.io/tidlly` and `/opt/tidlly/docker-compose.yml` uses the same names. The old
 `ghcr.io/xerk/tadween-*` images are no longer built.
 

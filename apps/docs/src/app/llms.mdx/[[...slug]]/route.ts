@@ -1,0 +1,14 @@
+import { notFound } from 'next/navigation';
+import { docsLlms, source } from '@/lib/source';
+
+export const dynamic = 'force-static';
+
+export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
+  const page = source.getPage((await params).slug);
+  if (!page) notFound();
+  return new Response(await docsLlms.page(page), { headers: { 'Content-Type': 'text/markdown; charset=utf-8' } });
+}
+
+export function generateStaticParams() {
+  return source.generateParams();
+}

@@ -1,0 +1,32 @@
+---
+title: MCP server
+icon: Plug
+description: Connect an AI assistant to your Tidlly workspace.
+---
+
+[MCP](https://modelcontextprotocol.io) is the standard that lets AI assistants use other tools. With the Tidlly server connected you can ask your assistant to list your channels, write a post for each network and put it in your calendar.
+
+## Addresses
+
+| Address | Sign in with | Use it for |
+| --- | --- | --- |
+| `https://app.tidlly.com/mcp-oauth-dynamic` | Your Tidlly account, in the browser | Claude, ChatGPT and most assistants |
+| `https://app.tidlly.com/mcp` | Your API key, in the `Authorization` header | Scripts, servers and tools without a browser |
+
+Both use Streamable HTTP and give the same posting, channel and media tools. The API key address also has a tool that passes a request to Tidlly's own AI agent. [Set up your client](/mcp/clients).
+
+## Try it
+
+Ask your assistant:
+
+> List my Tidlly channels.
+
+Then:
+
+> Write a post for my LinkedIn page about our new opening hours. Save it as a draft for tomorrow at 9:00.
+
+Drafts are never published. Check it in your calendar, then ask the assistant to schedule the real one.
+
+<Callout type="warn" title="Assistants can publish">
+The tools can publish and delete posts. Keep your client's confirmation prompts on for Tidlly, and add the [agent skill](/skill) so the assistant shows you each post first.
+</Callout>

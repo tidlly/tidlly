@@ -1,0 +1,20 @@
+{
+  "title": "Tidlly docs",
+  "pages": [
+    "---Get started---",
+    "index",
+    "quickstart",
+    "authentication",
+    "---Guides---",
+    "posts",
+    "media",
+    "errors",
+    "---Networks---",
+    "...networks",
+    "---AI agents---",
+    "mcp",
+    "skill",
+    "---API reference---",
+    "...api-reference"
+  ]
+}

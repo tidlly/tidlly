@@ -1,0 +1,28 @@
+---
+title: Bluesky
+icon: networks/bluesky.png
+description: Publish posts and threads to Bluesky.
+---
+
+<NetworkFacts identifier="bluesky" limit="300 characters" media="Text only, up to 4 photos, or one video" comments="Yes" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Good morning from the bakery.</p>",
+      "image": []
+    }
+  ],
+  "settings": {}
+}
+```
+
+## Settings
+
+Bluesky needs no settings. Send an empty object.

@@ -1,0 +1,35 @@
+---
+title: LinkedIn
+icon: networks/linkedin.png
+description: Publish to a LinkedIn profile or company page.
+---
+
+<NetworkFacts identifier="linkedin or linkedin-page" limit="3,000 characters" media="Text only, photos or one video" comments="Yes" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>We are hiring a product designer.</p>",
+      "image": []
+    }
+  ],
+  "settings": {}
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `post_as_images_carousel` | No | `true` turns two or more photos into a swipeable carousel |
+| `carousel_name` | No | The title shown on the carousel |
+
+## Profile or page
+
+`linkedin` is a personal profile and `linkedin-page` is a company page. Both take the same settings.

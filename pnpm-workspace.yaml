@@ -1,3 +1,5 @@
 packages:
   - apps/*
+  # its own lockfile, so docs packages never move the versions the app image installs
+  - '!apps/docs'
   - libraries/*

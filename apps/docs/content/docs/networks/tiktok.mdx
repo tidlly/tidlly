@@ -1,0 +1,56 @@
+---
+title: TikTok
+icon: networks/tiktok.png
+description: Publish videos and photo posts to TikTok.
+---
+
+<NetworkFacts identifier="tiktok-postforme or tiktok-business-postforme" limit="2,200 characters" media="Required. One video, or up to 35 photos." comments="No" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Behind the counter at 5 am.</p>",
+      "image": [{ "id": "media_id", "path": "https://m.tidlly.com/video.mp4" }]
+    }
+  ],
+  "settings": {
+    "content_posting_method": "DIRECT_POST",
+    "privacy_level": "PUBLIC_TO_EVERYONE",
+    "comment": true,
+    "duet": false,
+    "stitch": false,
+    "autoAddMusic": "no",
+    "brand_content_toggle": false,
+    "brand_organic_toggle": false
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `content_posting_method` | Yes | `DIRECT_POST` publishes. `UPLOAD` only sends a draft to the inbox of the TikTok app. |
+| `privacy_level` | Yes | `PUBLIC_TO_EVERYONE`, `MUTUAL_FOLLOW_FRIENDS`, `FOLLOWER_OF_CREATOR` or `SELF_ONLY` |
+| `comment` | Yes | `true` allows comments |
+| `duet` | Yes | `true` allows duets (videos only) |
+| `stitch` | Yes | `true` allows stitches (videos only) |
+| `autoAddMusic` | Yes | `yes` or `no` (photos only) |
+| `brand_content_toggle` | Yes | `true` for a paid partnership with another brand |
+| `brand_organic_toggle` | Yes | `true` when you promote your own business |
+| `title` | No | Up to 90 characters |
+| `video_made_with_ai` | No | `true` adds the AI label (videos only) |
+
+<Callout type="warn" title="UPLOAD does not publish">
+With `UPLOAD` you have to finish the post yourself in the TikTok app, and TikTok ignores every setting except the title and text.
+</Callout>
+
+## Which identifier
+
+`tiktok-postforme` is a personal account and `tiktok-business-postforme` is a business account. Read the exact value from [List channels](/api-reference/channels/list-channels).

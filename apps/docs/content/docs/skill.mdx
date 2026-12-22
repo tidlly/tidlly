@@ -1,0 +1,49 @@
+---
+title: Agent skill
+icon: Sparkles
+description: Instructions that teach an AI agent to use Tidlly properly.
+---
+
+The MCP server gives an agent the tools. The skill tells it how to use them: check the channel's rules before writing, upload media first, show you the post, and save a draft unless you ask it to publish.
+
+## Install
+
+Connect the [MCP server](/mcp/clients) first, then add the skill.
+
+### Claude Code, Codex, Cursor and others
+
+```bash title="Terminal"
+npx skills add https://docs.tidlly.com
+```
+
+The installer asks which agents to add it to.
+
+### Claude Code, by hand
+
+```bash title="Terminal"
+mkdir -p ~/.claude/skills/tidlly
+curl -fsSL https://docs.tidlly.com/.well-known/agent-skills/tidlly/SKILL.md \
+  -o ~/.claude/skills/tidlly/SKILL.md
+```
+
+### Any other assistant
+
+Open the [skill file](/.well-known/agent-skills/tidlly/SKILL.md) and paste it into the assistant's instructions.
+
+## Use it
+
+Ask for what you want:
+
+> Plan three LinkedIn posts for next week about our spring menu. Save them as drafts.
+
+> Post this photo to Instagram and Facebook tomorrow at 18:00 Dubai time.
+
+> Which of my posts failed this week, and why?
+
+## Without MCP
+
+The skill also covers the API, for agents that can run commands but can't connect to an MCP server. Give the agent your key as an environment variable, and don't paste it in the chat:
+
+```bash title="Terminal"
+export TIDLLY_API_KEY="your_api_key"
+```

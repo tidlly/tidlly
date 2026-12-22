@@ -1,0 +1,43 @@
+---
+title: X
+icon: networks/x.png
+description: Publish posts, threads and articles to X.
+---
+
+<NetworkFacts identifier="x" limit="280 characters, or 4,000 with X Premium" media="Text only, up to 4 photos, or one video" comments="Yes, as a thread" />
+
+## Example
+
+This is one item of the `posts` list in [Create a post](/api-reference/posts/create-post).
+
+```json title="One item of posts"
+{
+  "integration": { "id": "your_channel_id" },
+  "value": [
+    {
+      "content": "<p>Our new menu is live.</p>",
+      "image": []
+    }
+  ],
+  "settings": {
+    "who_can_reply_post": "everyone"
+  }
+}
+```
+
+## Settings
+
+| Setting | Required | What it does |
+| --- | --- | --- |
+| `who_can_reply_post` | Yes | `everyone`, `following`, `mentionedUsers`, `subscribers` or `verified`. Not needed for an article. |
+| `community` | No | The address of an X community, such as `https://x.com/i/communities/123` |
+| `post_type` | No | `post` or `article` |
+| `article_title` | For articles | The title of the article |
+| `article_status` | For articles | `draft` saves it on X, `published` publishes it |
+| `article_cover` | No | An uploaded picture, as `{ "id", "path" }` |
+| `made_with_ai` | No | `true` marks the post as made with AI |
+| `paid_partnership` | No | `true` marks the post as a paid partnership |
+
+## Post a thread
+
+Add more items to `value`. Each one becomes the next post of the thread, see [Create posts](/posts#threads-and-comments).

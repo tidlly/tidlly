@@ -1,0 +1,34 @@
+---
+title: Tidlly for developers
+icon: House
+description: Schedule social media posts from your code, your automations or your AI assistant.
+---
+
+<Hero />
+
+## Start here
+
+<Cards>
+  <Card icon={<Icon name="Code" />} title="API" href="/quickstart">Send HTTP requests from any language. Your first draft takes a few minutes.</Card>
+  <Card icon={<Icon name="Plug" />} title="MCP server" href="/mcp">Let Claude, ChatGPT, Cursor and other assistants work with your channels.</Card>
+  <Card icon={<Icon name="Sparkles" />} title="Agent skill" href="/skill">Teach an agent to check the rules and ask you before it publishes.</Card>
+  <Card icon={<Icon name="Play" />} title="Playground" href="/api-reference/account/check-connection">Paste your key and send a real request from your browser.</Card>
+</Cards>
+
+<Callout type="warn" title="The playground uses your real workspace">
+There is no separate test mode. Create posts with `type: "draft"` while you test: a draft is saved in your calendar and never published.
+</Callout>
+
+## Networks
+
+Limits, settings and an example for each one. [See all networks](/networks).
+
+<NetworkLogos />
+
+## AI assistants
+
+<ClientLogos />
+
+## For AI tools
+
+Add `.md` to the address of any page to get it as Markdown. The whole site is in [/llms.txt](/llms.txt) and [/llms-full.txt](/llms-full.txt), and the API schema is in [/openapi.json](/openapi.json).
