@@ -950,5 +950,9 @@
   "tdw_auth_exists_none": "Choose “Forgot password?” to set a password, then sign in.",
   "tdw_auth_no_password_provider": "This account signs in with {{provider}}. Use that button, or choose “Forgot password?” to set a password.",
   "tdw_auth_no_password": "This account doesn’t have a password yet. Choose “Forgot password?” to set one.",
-  "tdw_auth_unverified_email": "The email on that account isn’t verified yet. Verify it there, then sign in again."
+  "tdw_auth_unverified_email": "The email on that account isn’t verified yet. Verify it there, then sign in again.",
+  "tdw_reconnect_suggested": "আবার সংযোগের পরামর্শ",
+  "tdw_reconnect_suggest_tip": "এখনকার মতো কাজ করছে। যোগ করতে আবার সংযোগ করুন: {{features}}",
+  "tdw_feature_media_post_links": "ছবি ও ভিডিও পোস্টের লিংক এবং মন্তব্য",
+  "tdw_feature_account_insights": "অ্যাকাউন্টের পরিসংখ্যান"
 }

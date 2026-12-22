@@ -94,6 +94,16 @@ export interface Integrations {
     name?: string;
     id?: string;
   };
+  // what a reconnect would add (GET /integrations/list); none for a channel
+  // whose permissions weren't saved at its last connect
+  missingFeatures?: ReconnectFeature[];
+}
+
+export interface ReconnectFeature {
+  key: string;
+  title: string;
+  description: string;
+  pages: ('calendar' | 'analytics' | 'automations')[];
 }
 
 // Helper function to get start and end dates based on display type

@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "'비밀번호를 잊으셨나요?'에서 비밀번호를 설정한 다음 로그인하세요.",
   "tdw_auth_no_password_provider": "이 계정은 {{provider}}(으)로 로그인합니다. 해당 버튼을 사용하거나 '비밀번호를 잊으셨나요?'에서 비밀번호를 설정하세요.",
   "tdw_auth_no_password": "이 계정에는 아직 비밀번호가 없습니다. '비밀번호를 잊으셨나요?'에서 설정하세요.",
-  "tdw_auth_unverified_email": "해당 계정의 이메일이 아직 인증되지 않았습니다. 그곳에서 인증한 다음 다시 로그인하세요."
+  "tdw_auth_unverified_email": "해당 계정의 이메일이 아직 인증되지 않았습니다. 그곳에서 인증한 다음 다시 로그인하세요.",
+  "tdw_reconnect_suggested": "다시 연결 권장",
+  "tdw_reconnect_suggest_tip": "지금 그대로 작동합니다. 다음을 추가하려면 다시 연결하세요: {{features}}",
+  "tdw_feature_media_post_links": "이미지 및 동영상 게시물의 링크와 댓글",
+  "tdw_feature_account_insights": "계정 인사이트"
 }

@@ -153,6 +153,8 @@ export class IntegrationsController {
             changeNickName: !!findIntegration?.changeNickname,
             customer: p.customer,
             additionalSettings: p.additionalSettings || '[]',
+            // what a reconnect would add to this channel
+            missingFeatures: this._integrationService.missingFeatures(p),
           };
         })
       ),

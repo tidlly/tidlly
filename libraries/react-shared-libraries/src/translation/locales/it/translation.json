@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "Imposta una password da «Password dimenticata?», poi accedi.",
   "tdw_auth_no_password_provider": "Questo account accede con {{provider}}. Usa quel pulsante oppure imposta una password da «Password dimenticata?».",
   "tdw_auth_no_password": "Questo account non ha ancora una password. Impostane una da «Password dimenticata?».",
-  "tdw_auth_unverified_email": "L’email di quell’account non è ancora verificata. Verificala lì, poi accedi di nuovo."
+  "tdw_auth_unverified_email": "L’email di quell’account non è ancora verificata. Verificala lì, poi accedi di nuovo.",
+  "tdw_reconnect_suggested": "Riconnessione consigliata",
+  "tdw_reconnect_suggest_tip": "Funziona così com'è. Riconnetti per aggiungere: {{features}}",
+  "tdw_feature_media_post_links": "Link e commenti per i post con immagini e video",
+  "tdw_feature_account_insights": "Statistiche dell'account"
 }

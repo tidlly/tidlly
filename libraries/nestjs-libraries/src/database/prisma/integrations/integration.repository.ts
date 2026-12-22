@@ -215,6 +215,7 @@ export class IntegrationRepository {
             rootInternalId: true,
             refreshToken: true,
             tokenExpiration: true,
+            scopes: true,
           },
         })
       : null;
@@ -260,9 +261,40 @@ export class IntegrationRepository {
         ...(fresh?.tokenExpiration
           ? { tokenExpiration: fresh.tokenExpiration }
           : {}),
+        // the permissions of the login that picked the page
+        ...(fresh?.scopes ? { scopes: fresh.scopes } : {}),
         disabled: false,
         deletedAt: null,
         refreshNeeded: false,
+      },
+    });
+  }
+
+  // only a channel that still has none saved: a reconnect in the meantime
+  // saved the newer ones
+  fillScopes(org: string, id: string, scopes: string[]) {
+    return this._integration.model.integration.updateMany({
+      where: {
+        id,
+        organizationId: org,
+        scopes: null,
+        deletedAt: null,
+      },
+      data: {
+        scopes: JSON.stringify(scopes),
+      },
+    });
+  }
+
+  // the permissions granted at connect, as the platform reported them
+  saveScopes(org: string, id: string, scopes: string[]) {
+    return this._integration.model.integration.updateMany({
+      where: {
+        id,
+        organizationId: org,
+      },
+      data: {
+        scopes: JSON.stringify(scopes),
       },
     });
   }

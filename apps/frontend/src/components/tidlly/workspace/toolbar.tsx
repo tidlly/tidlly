@@ -14,6 +14,7 @@ import { useCalendarNavigation } from '@gitroom/frontend/components/launches/fil
 import { NewPost } from '@gitroom/frontend/components/launches/new.post';
 import { GeneratorComponent } from '@gitroom/frontend/components/launches/generator/generator';
 import { useChannelSelection } from '@gitroom/frontend/components/launches/select.channels';
+import { suggestedFeatures } from '@gitroom/frontend/components/tidlly/today/today.hooks';
 import { Button, Icon, IconButton, SegmentedControl, Tooltip } from '@gitroom/frontend/components/tidlly/ui';
 
 type View = 'day' | 'week' | 'month' | 'list';
@@ -69,6 +70,7 @@ export const WorkspaceToolbar: FC<{
   const marks = useNetworkMarks(channels);
   const shown = channels.filter((c) => selectedIds.includes(c.id)).length;
   const needsReconnect = channels.some((c) => c.refreshNeeded || c.inBetweenSteps);
+  const reconnectSuggested = channels.some((c) => suggestedFeatures(c).length);
 
   const views: { value: View; label: string }[] = [
     { value: 'day', label: t('day', 'Day') },
@@ -158,12 +160,17 @@ export const WorkspaceToolbar: FC<{
               : t('tdw_ws_n_of_m', '{{shown}} of {{total}}', { shown, total: channels.length })}
           </span>
           <Icon name="chevron-down" size={14} />
-          {needsReconnect && (
+          {needsReconnect ? (
             <i
               className="tdw-ws-alert-dot"
               title={t('channel_disconnected_click_to_reconnect', 'Channel disconnected, click to reconnect.')}
             />
-          )}
+          ) : reconnectSuggested ? (
+            <i
+              className="tdw-ws-alert-dot is-suggest"
+              title={t('tdw_reconnect_suggested', 'Reconnect suggested')}
+            />
+          ) : null}
         </button>
 
         <div className="tdw-ws-views">

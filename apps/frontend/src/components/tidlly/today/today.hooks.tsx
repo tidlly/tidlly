@@ -53,6 +53,48 @@ export type TodayIntegration = Integrations & {
   customFields?: any[];
 };
 
+// A channel that works but would gain features from a reconnect: nothing
+// is suggested to one that has to be reconnected, finished or enabled first
+export const suggestedFeatures = (
+  channel: Pick<
+    Integrations,
+    'disabled' | 'refreshNeeded' | 'inBetweenSteps' | 'missingFeatures'
+  >
+) =>
+  channel.disabled || channel.refreshNeeded || channel.inBetweenSteps
+    ? []
+    : channel.missingFeatures || [];
+
+// What the reconnect hint says (empty when there is nothing to suggest);
+// the features are named by the provider, translated by their key
+export const useReconnectHint = () => {
+  const t = useT();
+  return useCallback(
+    (
+      channel: Pick<
+        Integrations,
+        'disabled' | 'refreshNeeded' | 'inBetweenSteps' | 'missingFeatures'
+      >
+    ) => {
+      const features = suggestedFeatures(channel);
+      if (!features.length) {
+        return '';
+      }
+      return t(
+        'tdw_reconnect_suggest_tip',
+        'Works as it is. Reconnect to add: {{features}}',
+        {
+          features: features
+            .map((feature) => t(`tdw_feature_${feature.key}`, feature.title))
+            .join(' · '),
+          interpolation: { escapeValue: false },
+        }
+      );
+    },
+    [t]
+  );
+};
+
 const swrOptions = {
   revalidateOnFocus: false,
   refreshWhenHidden: false,

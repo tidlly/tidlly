@@ -778,6 +778,11 @@ html[dir='rtl'] .tdw-side-heading-btn {
   &:hover {
     background: var(--tdw-accent);
   }
+
+  // a working channel a reconnect would give more: suggested, not needed
+  &.is-suggest {
+    color: var(--tdw-primary);
+  }
 }
 
 // Upstream's channel menu: shown on hover / focus

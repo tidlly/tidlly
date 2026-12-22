@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "「パスワードをお忘れですか？」からパスワードを設定してから、サインインしてください。",
   "tdw_auth_no_password_provider": "このアカウントは {{provider}} でサインインします。そのボタンを使うか、「パスワードをお忘れですか？」からパスワードを設定してください。",
   "tdw_auth_no_password": "このアカウントにはまだパスワードがありません。「パスワードをお忘れですか？」から設定してください。",
-  "tdw_auth_unverified_email": "そのアカウントのメールアドレスはまだ確認されていません。そちらで確認してから、もう一度サインインしてください。"
+  "tdw_auth_unverified_email": "そのアカウントのメールアドレスはまだ確認されていません。そちらで確認してから、もう一度サインインしてください。",
+  "tdw_reconnect_suggested": "再接続をおすすめします",
+  "tdw_reconnect_suggest_tip": "このままでも使えます。次を追加するには再接続してください：{{features}}",
+  "tdw_feature_media_post_links": "画像・動画投稿のリンクとコメント",
+  "tdw_feature_account_insights": "アカウントのインサイト"
 }

@@ -224,6 +224,11 @@ html[dir='rtl'] .tdw-ws-flip svg {
   border-radius: 50%;
   background: var(--tdw-destructive);
   box-shadow: 0 0 0 2px var(--tdw-card);
+
+  // a channel a reconnect would give more: suggested, not needed
+  &.is-suggest {
+    background: var(--tdw-primary);
+  }
 }
 
 // A narrow bar keeps the first marks only (the count still says how many)
@@ -389,6 +394,11 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
   line-height: 1;
   box-shadow: 0 0 0 2px var(--tdw-muted);
   cursor: pointer;
+
+  // a working channel a reconnect would give more: suggested, not needed
+  &.is-suggest {
+    background: var(--tdw-primary);
+  }
 }
 
 // Upstream's channel menu trigger, shrunk to a corner badge on hover/focus

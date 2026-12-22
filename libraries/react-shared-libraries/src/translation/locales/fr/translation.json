@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "Définissez un mot de passe via « Mot de passe oublié ? », puis connectez-vous.",
   "tdw_auth_no_password_provider": "Ce compte se connecte avec {{provider}}. Utilisez ce bouton, ou définissez un mot de passe via « Mot de passe oublié ? ».",
   "tdw_auth_no_password": "Ce compte n’a pas encore de mot de passe. Définissez-en un via « Mot de passe oublié ? ».",
-  "tdw_auth_unverified_email": "L’adresse e-mail de ce compte n’est pas encore vérifiée. Vérifiez-la là-bas, puis reconnectez-vous."
+  "tdw_auth_unverified_email": "L’adresse e-mail de ce compte n’est pas encore vérifiée. Vérifiez-la là-bas, puis reconnectez-vous.",
+  "tdw_reconnect_suggested": "Reconnexion conseillée",
+  "tdw_reconnect_suggest_tip": "Fonctionne tel quel. Reconnectez pour ajouter : {{features}}",
+  "tdw_feature_media_post_links": "Liens et commentaires des publications image et vidéo",
+  "tdw_feature_account_insights": "Statistiques du compte"
 }

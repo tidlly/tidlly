@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "Lege über „Passwort vergessen?“ ein Passwort fest und melde dich dann an.",
   "tdw_auth_no_password_provider": "Dieses Konto meldet sich mit {{provider}} an. Nutze diesen Button oder lege über „Passwort vergessen?“ ein Passwort fest.",
   "tdw_auth_no_password": "Dieses Konto hat noch kein Passwort. Lege über „Passwort vergessen?“ eines fest.",
-  "tdw_auth_unverified_email": "Die E-Mail-Adresse dieses Kontos ist noch nicht bestätigt. Bestätige sie dort und melde dich dann erneut an."
+  "tdw_auth_unverified_email": "Die E-Mail-Adresse dieses Kontos ist noch nicht bestätigt. Bestätige sie dort und melde dich dann erneut an.",
+  "tdw_reconnect_suggested": "Neu verbinden empfohlen",
+  "tdw_reconnect_suggest_tip": "Funktioniert so weiter. Neu verbinden, um Folgendes hinzuzufügen: {{features}}",
+  "tdw_feature_media_post_links": "Links und Kommentare für Bild- und Videobeiträge",
+  "tdw_feature_account_insights": "Konto-Statistiken"
 }

@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "Crie uma senha em “Esqueceu a senha?” e depois entre.",
   "tdw_auth_no_password_provider": "Esta conta entra com {{provider}}. Use esse botão ou crie uma senha em “Esqueceu a senha?”.",
   "tdw_auth_no_password": "Esta conta ainda não tem senha. Crie uma em “Esqueceu a senha?”.",
-  "tdw_auth_unverified_email": "O e-mail dessa conta ainda não foi verificado. Verifique-o lá e entre novamente."
+  "tdw_auth_unverified_email": "O e-mail dessa conta ainda não foi verificado. Verifique-o lá e entre novamente.",
+  "tdw_reconnect_suggested": "Reconexão recomendada",
+  "tdw_reconnect_suggest_tip": "Funciona como está. Reconecte para adicionar: {{features}}",
+  "tdw_feature_media_post_links": "Links e comentários em publicações de imagem e vídeo",
+  "tdw_feature_account_insights": "Estatísticas da conta"
 }

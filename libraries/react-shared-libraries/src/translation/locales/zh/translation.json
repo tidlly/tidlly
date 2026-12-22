@@ -951,5 +951,9 @@
   "tdw_auth_exists_none": "请先通过“忘记密码？”设置密码，然后登录。",
   "tdw_auth_no_password_provider": "此账户通过 {{provider}} 登录。请使用该按钮，或通过“忘记密码？”设置密码。",
   "tdw_auth_no_password": "此账户还没有密码。请通过“忘记密码？”设置一个。",
-  "tdw_auth_unverified_email": "该账户的邮箱尚未验证。请先在那里完成验证，然后重新登录。"
+  "tdw_auth_unverified_email": "该账户的邮箱尚未验证。请先在那里完成验证，然后重新登录。",
+  "tdw_reconnect_suggested": "建议重新连接",
+  "tdw_reconnect_suggest_tip": "当前可正常使用。重新连接即可添加：{{features}}",
+  "tdw_feature_media_post_links": "图片和视频帖子的链接与评论",
+  "tdw_feature_account_insights": "账户数据"
 }

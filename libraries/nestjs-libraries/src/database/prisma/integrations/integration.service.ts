@@ -149,6 +149,53 @@ export class IntegrationService {
     );
   }
 
+  saveScopes(org: string, id: string, scopes: string[]) {
+    return this._integrationRepository.saveScopes(org, id, scopes);
+  }
+
+  // The permissions a channel has: the ones it was connected with. Tidlly:
+  // null for a channel connected before they were saved (or a provider that
+  // doesn't report them), and such a channel is never asked to reconnect
+  getGrantedScopes(integration: Pick<Integration, 'scopes'>) {
+    try {
+      const scopes = JSON.parse(integration.scopes || 'null');
+      if (Array.isArray(scopes)) {
+        return scopes as string[];
+      }
+    } catch (err) {
+      /** saved before **/
+    }
+
+    return null;
+  }
+
+  // The features a reconnect would add to a channel
+  missingFeatures(
+    integration: Pick<Integration, 'scopes' | 'providerIdentifier'>
+  ) {
+    const granted = this.getGrantedScopes(integration);
+    if (!granted) {
+      return [];
+    }
+
+    return (
+      this._integrationManager.getSocialIntegration(
+        integration.providerIdentifier
+      )?.features || []
+    )
+      .filter(
+        (feature) =>
+          feature.pages?.length &&
+          !feature.scopes.every((s) => granted.includes(s))
+      )
+      .map(({ key, title, description, pages }) => ({
+        key,
+        title,
+        description,
+        pages,
+      }));
+  }
+
   updateIntegrationGroup(org: string, id: string, group: string) {
     return this._integrationRepository.updateIntegrationGroup(org, id, group);
   }
