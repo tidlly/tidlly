@@ -41,7 +41,7 @@ export const legalEn: LegalCopy = {
   terms: {
     metaTitle: 'Terms of Service | tidlly',
     metaDescription: 'The terms that apply when you use tidlly: accounts, subscriptions and billing, trials, cancellation, acceptable use, connected social platforms and liability.',
-    title: 'Terms of Service',
+    title: 'tidlly Terms of Service',
     sub: 'The agreement between you and {company} for using tidlly. Please read it before you sign up.',
     sections: [
       {
@@ -237,7 +237,7 @@ export const legalEn: LegalCopy = {
   privacy: {
     metaTitle: 'Privacy Policy | tidlly',
     metaDescription: 'What personal data tidlly collects, why, who processes it, how long we keep it, how connected social accounts and YouTube data are handled, and your rights.',
-    title: 'Privacy Policy',
+    title: 'tidlly Privacy Policy',
     sub: 'How {company} collects, uses and protects personal data when you use tidlly.',
     sections: [
       {
