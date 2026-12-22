@@ -1014,8 +1014,10 @@ html[dir='rtl'] body .tdw-ws .tdw-chip::before {
     padding-inline-end: 14px;
   }
 
+  // clear of both marks (the note ends 40px from the edge, past the
+  // body's 6px padding) with a small gap
   .tdw-chip-note ~ .tdw-chip-body .tdw-chip-title {
-    padding-inline-end: 33px;
+    padding-inline-end: 38px;
   }
 
   // Narrow week/month chips: avatar and time share the first line and the
