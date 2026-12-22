@@ -395,14 +395,38 @@ export interface ReferralCopy {
   title: string;
   sub: string;
   more: string;
-  /** The commission tiers: from `n` paying customers the partner earns `percent` (`reward` in
-      words); `unit` is "paying customers" in the right plural form for `n`. */
+  /** The home card's caption over the worked example; "{plan}" is the popular plan's name. */
+  exampleTitle: string;
+  /** The accessible name of the sum (customers × price × months × rate). */
+  sumLabel: string;
+  /** The commission tiers: from `n` paying customers the partner earns `percent`. `from` says
+      "from n paying customers" in the right plural form for `n`; `fromShort` is the same in a
+      few characters, for the calculator's narrow zones. */
   ladderLabel: string;
-  rungs: { n: number; percent: number; unit: string; reward: string }[];
-  /** What the invited friend gets. */
+  rungs: { n: number; percent: number; from: string; fromShort: string }[];
+  /** What the invited friend gets (home section). */
   friend: string;
+  /** How a partner is paid (home section). */
+  payout: string;
+  /** The callout on the home section's mockup. */
+  homeNote: string;
   /** Under the pricing table. */
   pricingLink: string;
+  /** Labels and example values for the mockups of the app's Invite & earn screen (PartnerMocks).
+      The labels are the app's own (translation.json, tdw_ref_* and friends); keep them in step. */
+  demo: {
+    example: string;
+    alt: { hero: string; link: string; share: string; ledger: string; board: string; payout: string; home: string };
+    link: { title: string; terms: string; copy: string; share: string; codeTitle: string; code: string; codeHint: string; facts: { label: string; value: string; sub: string }[] };
+    activity: { title: string; range: string; clicks: string; signups: string; paying: string };
+    earnings: { title: string; settings: string; upcoming: string; paid: string; rate: string; next: string };
+    tabs: { quickstart: string; earnings: string; leaderboard: string; faq: string; resources: string; settings: string };
+    board: { rank: string; partner: string; earnings: string; you: string; names: string[]; note: string };
+    friends: { title: string; friend: string; joined: string; firstPaid: string; status: string; byCode: string; paying: string; signedUp: string; initials: string[] };
+    ledger: { pending: string; pendingHint: string; available: string; availableHint: string; paidOut: string; title: string; date: string; type: string; status: string; amount: string; commission: string; hold: string; ready: string; paid: string };
+    share: { title: string; they: string; theyValue: string; you: string; youValue: string; networks: string[]; message: string; button: string };
+    payout: { title: string; desc: string; balance: string; recommended: string; balanceDesc: string; current: string; cash: string; cashDesc: string; setup: string };
+  };
   page: {
     title: string;
     sub: string;
@@ -412,29 +436,11 @@ export interface ReferralCopy {
     estimateLink: string;
     /** Under the buttons. */
     startNote: string;
-    /** The hero's example card: one friend through the link on the most popular plan.
-        "{plan}" and "{price}" come from the live plans; "{amount}" is the balance value of the
-        first rung's commission. `code` is a made-up referral code for the example link. */
-    flow: {
-      title: string;
-      example: string;
-      link: string;
-      code: string;
-      friend: string;
-      friendGets: string[];
-      subscribes: string;
-      earn: string;
-      every: string;
-      balance: string;
-    };
-    /** What each side gets. */
-    offerTitle: string;
-    offerSub: string;
-    offer: { you: { title: string; items: string[] }; friend: { title: string; items: string[] } };
-    /** What Invite & earn in the app gives a partner. */
-    toolsTitle: string;
-    toolsSub: string;
-    tools: { icon: IconName; title: string; body: string }[];
+    /** The two callouts on the hero mockup: the link, then the rate. */
+    heroNotes: string[];
+    /** What Invite & earn in the app gives a partner in the first two steps; `step` is the step it
+        sits under. The tracking tools are under `inside`. */
+    tools: { icon: IconName; step: 1 | 2; title: string; body: string }[];
     /** Who the program suits. */
     whoTitle: string;
     whoSub: string;
@@ -448,17 +454,45 @@ export interface ReferralCopy {
       planLabel: string;
       countLabel: string;
       customers: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+      /** Over the result. */
+      earn: string;
       total: string;
       rate: string;
       balance: string;
+      /** The sum's terms: "{price}" is the plan's monthly price, "{percent}" the rate with its sign. */
+      priceTerm: string;
+      monthsTerm: string;
+      rateTerm: string;
       note: string;
+      /** The fact block beside the result. */
+      limit: { title: string; body: string };
     };
     stepsTitle: string;
+    /** Under the steps' heading. */
+    stepsSub: string;
     steps: { title: string; body: string }[];
+    /** The callout on the share dialog (step 2): what the friend gets. */
+    friendPerk: string;
+    /** The callout on the ledger mockup (step 3). */
+    holdNote: string;
+    /** The tracking tools, under the leaderboard mockup. */
+    inside: { title: string; sub: string; note: string; items: { icon: IconName; title: string; body: string }[] };
+    /** The rate track's heading and note: the note sits under the calculator's zones; both head
+        the section when there are no paid plans to estimate from. */
     ladderTitle: string;
     ladderSub: string;
+    /** How a commission becomes money: three stages, then the two ways to take it. */
+    pay: {
+      title: string;
+      sub: string;
+      stages: { title: string; body: string }[];
+      defaultTag: string;
+      balance: { title: string; figure: string; body: string };
+      cash: { title: string; figure: string; body: string };
+      choose: string;
+    };
     rulesTitle: string;
-    rules: string[];
+    rules: { title: string; body: string }[];
     /** Under the rules, to the Terms' program section. */
     rulesMore: string;
     faqTitle: string;
@@ -711,8 +745,20 @@ export interface Dict {
     close: string;
     breadcrumb: string;
     allChannels: string;
-    /** The AI tools column of the footer. */
+    /** The AI tools column of the footer, and its group in the phone menu. */
     aiClients: string;
+    /** The last menu: blog, guides, comparisons, the partners program and the company pages. */
+    resources: string;
+    /** The small labels over the groups in the phone menu. */
+    groups: { product: string; resources: string };
+    /** The muted line under the Features panel, before the link. */
+    featuresFoot: string;
+    /** Titles and one-line descriptions of the menu rows that have no copy of their own elsewhere. */
+    rows: {
+      features: string; channels: string; agent: string; pricing: string;
+      partners: string; blog: string; guidesTitle: string; guides: string; compareTitle: string; compare: string;
+      about: string; contact: string; terms: string; privacy: string; arabicScheduler?: string;
+    };
   };
   /** Feed chrome and status chips of the hero showcase cards. */
   showcase: {

@@ -52,6 +52,8 @@ export const PARTNER_START_URL = `${INVITE_URL}?returnUrl=${encodeURIComponent(I
 /** Commission taken as tidlly balance is worth this many times its amount (the app's
     PARTNERS.balanceMultiplier). */
 export const REFERRAL_BALANCE_TIMES = 1.5;
+/** The home section's example: this many paying customers on the popular plan. */
+export const REFERRAL_EXAMPLE_CUSTOMERS = 10;
 /** The domain of the tdw_ref cookie that hands a ?ref= code to the app at sign-up, such as
     .tidlly.com so the app's subdomain can read it. Unset: a cookie for this host only. */
 export const REFERRAL_COOKIE_DOMAIN = env(process.env.NEXT_PUBLIC_REFERRAL_COOKIE_DOMAIN);
