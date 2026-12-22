@@ -121,7 +121,7 @@ export class TikTokDto {
   })
   comment: boolean;
 
-  @IsIn(['yes', 'no'])
+  @IsIn(['yes', 'no'], { message: 'Choose whether to add music' })
   @JSONSchema({
     description:
       'Photo posts only, and only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD. ' +
@@ -170,8 +170,10 @@ export class TikTokDto {
   })
   location?: TikTokLocation;
 
-  @IsIn(['DIRECT_POST', 'UPLOAD'])
-  @IsString()
+  @IsIn(['DIRECT_POST', 'UPLOAD'], {
+    message: 'Choose how to send this post to TikTok',
+  })
+  @IsString({ message: 'Choose how to send this post to TikTok' })
   @JSONSchema({
     description:
       'Required. Use "DIRECT_POST" to actually publish the post to TikTok. ' +
