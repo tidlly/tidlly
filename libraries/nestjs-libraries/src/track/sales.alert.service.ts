@@ -181,7 +181,7 @@ const MISSING_STEPS: Record<
 > = {
   channel: 'لم يربط أي قناة',
   post: 'لم يكتب أي منشور',
-  onboarding: 'لم يجب أسئلة البداية',
+  onboarding: 'لم يُجب عن أسئلة البداية',
 };
 
 const planLine = (contact: SalesAlertContact) => {
