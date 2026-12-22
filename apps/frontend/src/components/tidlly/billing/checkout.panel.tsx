@@ -12,6 +12,7 @@ import React, {
   FormEvent,
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -35,8 +36,8 @@ import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.com
 import { PublicPlan } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import {
   Button,
+  Field,
   Icon,
-  Input,
   Skeleton,
   Spinner,
 } from '@gitroom/frontend/components/tidlly/ui';
@@ -151,6 +152,9 @@ const tidllyAppearance = (light: boolean): Appearance => {
       fontFamily: 'Geist, system-ui, sans-serif',
       fontSizeBase: '15px',
       borderRadius: '10px',
+      // room between Stripe's fields, closer to the kit's form spacing
+      gridRowSpacing: '20px',
+      gridColumnSpacing: '16px',
     },
     // The kit's inputs (.pz-input): the input border, the brand focus ring
     rules: {
@@ -183,35 +187,43 @@ const formatDate = (seconds: number) =>
     year: 'numeric',
   }).format(new Date(seconds * 1000));
 
-// "Have a promo code?": Stripe applies it to the session (monthly plans)
-const PromoCode: FC = () => {
+// What the customer typed in the promo code field, kept by PaymentForm so a
+// code typed but not applied is still applied before the payment
+type PromoInput = { code: string; error: string };
+
+// The promo code field, always shown so a customer with a code finds it:
+// Stripe applies the code to the session (monthly plans)
+const PromoCode: FC<{
+  promo: PromoInput;
+  onPromo: (promo: PromoInput) => void;
+}> = ({ promo, onPromo }) => {
   const t = useT();
   const state = useCheckout();
-  const [open, setOpen] = useState(false);
-  const [code, setCode] = useState('');
+  const id = useId();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   if (state.type !== 'success') {
     return null;
   }
   const { checkout } = state;
   const applied = checkout.discountAmounts?.[0];
   const apply = async () => {
-    if (!code.trim()) {
+    const code = promo.code.trim();
+    if (!code || busy) {
       return;
     }
     setBusy(true);
-    setError('');
-    const result = await checkout.applyPromotionCode(code.trim());
+    const result = await checkout.applyPromotionCode(code);
     setBusy(false);
-    if (result.type === 'error') {
-      setError(
-        result.error.message || t('tdw_promo_invalid', 'This code isn’t valid.')
-      );
-      return;
-    }
-    setCode('');
-    setOpen(false);
+    onPromo(
+      result.type === 'error'
+        ? {
+            code: promo.code,
+            error:
+              result.error.message ||
+              t('tdw_promo_invalid', 'This code isn’t valid.'),
+          }
+        : { code: '', error: '' }
+    );
   };
   if (applied) {
     return (
@@ -236,40 +248,37 @@ const PromoCode: FC = () => {
       </div>
     );
   }
-  if (!open) {
-    return (
-      <button
-        type="button"
-        className="tdw-promo-link"
-        onClick={() => setOpen(true)}
-      >
-        {t('tdw_promo_have', 'Have a promo code?')}
-      </button>
-    );
-  }
   return (
-    <div className="tdw-promo">
-      <Input
-        aria-label={t('tdw_promo_code', 'Promo code')}
-        placeholder={t('tdw_promo_code', 'Promo code')}
-        value={code}
-        autoFocus
-        error={error || undefined}
-        onChange={(e) => setCode(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            apply();
-          }
-          if (e.key === 'Escape') {
-            setOpen(false);
-          }
-        }}
-      />
-      <Button size="sm" loading={busy} onClick={apply}>
-        {t('tdw_apply', 'Apply')}
-      </Button>
-    </div>
+    <Field
+      id={id}
+      label={t('tdw_promo_have', 'Have a promo code?')}
+      error={promo.error || undefined}
+    >
+      <div className="tdw-promo">
+        <span className="pz-input-wrap has-icon">
+          <Icon name="tag" />
+          <input
+            id={id}
+            className="pz-input"
+            placeholder={t('tdw_promo_code', 'Promo code')}
+            autoComplete="off"
+            value={promo.code}
+            aria-invalid={promo.error ? true : undefined}
+            aria-describedby={promo.error ? id + '-note' : undefined}
+            onChange={(e) => onPromo({ code: e.target.value, error: '' })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                apply();
+              }
+            }}
+          />
+        </span>
+        <Button disabled={!promo.code.trim()} loading={busy} onClick={apply}>
+          {t('tdw_apply', 'Apply')}
+        </Button>
+      </div>
+    </Field>
   );
 };
 
@@ -289,6 +298,10 @@ const PaymentForm: FC<{
   const [ready, setReady] = useState(false);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
+  const [promoInput, setPromoInput] = useState<PromoInput>({
+    code: '',
+    error: '',
+  });
 
   if (state.type === 'error') {
     return (
@@ -311,6 +324,23 @@ const PaymentForm: FC<{
     }
     setPaying(true);
     setError('');
+    // A promo code typed but not applied: apply it first so the payment gets
+    // the discount, and stop if Stripe refuses it
+    const typed = promoInput.code.trim();
+    if (typed && !checkout.discountAmounts?.length) {
+      const applied = await checkout.applyPromotionCode(typed);
+      if (applied.type === 'error') {
+        setPromoInput({
+          code: promoInput.code,
+          error:
+            applied.error.message ||
+            t('tdw_promo_invalid', 'This code isn’t valid.'),
+        });
+        setPaying(false);
+        return;
+      }
+      setPromoInput({ code: '', error: '' });
+    }
     // Card, Link and wallets confirm here; only a payment method that needs
     // its own page goes to the session's return_url (CheckPayment finishes)
     const result = await checkout.confirm({ redirect: 'if_required' });
@@ -336,7 +366,9 @@ const PaymentForm: FC<{
       ) : null}
       {ready && checkout ? (
         <>
-          {promo && !keepTrial ? <PromoCode /> : null}
+          {promo && !keepTrial ? (
+            <PromoCode promo={promoInput} onPromo={setPromoInput} />
+          ) : null}
           <dl className="tdw-checkout-total">
             <div>
               <dt>{t('tdw_due_today_label', 'Due today')}</dt>

@@ -267,8 +267,8 @@
   .tdw-checkout-submit { width: 100%; }
   .tdw-checkout-fine { margin: 0; font-size: 12px; line-height: 18px; color: var(--muted-foreground); text-align: center; text-wrap: pretty; }
   .tdw-checkout-error { margin: 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); background: var(--destructive-soft); color: var(--destructive); font-size: 14px; line-height: 20px; }
-  .tdw-promo { display: flex; align-items: flex-start; gap: var(--space-2); }
-  .tdw-promo > :first-child { flex: 1; min-width: 0; }
+  .tdw-promo { display: flex; align-items: flex-start; gap: var(--space-3); }
+  .tdw-promo > .pz-input-wrap { flex: 1; min-width: 0; }
   .tdw-promo.is-applied { align-items: center; font-size: 14px; color: var(--success); }
   .tdw-promo-link { justify-self: start; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--primary); cursor: pointer; border-radius: var(--radius-sm); }
   .tdw-promo-link:hover { text-decoration: underline; text-underline-offset: 3px; }
