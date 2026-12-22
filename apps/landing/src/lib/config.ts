@@ -88,7 +88,7 @@ export const SOURCE_URL = 'https://github.com/tidlly/tidlly';
 export const BRAND_PROFILES: { network: string; url: string }[] = [
   { network: 'linkedin', url: 'https://www.linkedin.com/company/tidlly/' },
   { network: 'instagram', url: 'https://www.instagram.com/tidlly.app/' },
-  { network: 'facebook', url: 'https://www.facebook.com/profile.php?id=1402168492978122' },
+  { network: 'facebook', url: 'https://www.facebook.com/tidllyapp/' },
   { network: 'youtube', url: 'https://www.youtube.com/@tidlly-app' },
   { network: 'tiktok', url: 'https://www.tiktok.com/@tidlly.app' },
   { network: 'x', url: 'https://x.com/tidllyapp' },
