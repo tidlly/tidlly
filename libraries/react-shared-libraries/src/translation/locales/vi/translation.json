@@ -953,6 +953,8 @@
   "tdw_auth_no_password": "Tài khoản này chưa có mật khẩu. Hãy đặt một mật khẩu qua “Quên mật khẩu?”.",
   "tdw_auth_unverified_email": "Email của tài khoản đó chưa được xác minh. Hãy xác minh ở đó, rồi đăng nhập lại.",
   "tdw_reconnect_suggested": "Nên kết nối lại",
+  "tdw_notif_reconnect_action": "Kết nối lại",
+  "tdw_ws_reconnect": "Kết nối lại",
   "tdw_reconnect_suggest_tip": "Vẫn hoạt động như hiện tại. Kết nối lại để thêm: {{features}}",
   "tdw_feature_media_post_links": "Liên kết và bình luận cho bài đăng hình ảnh và video",
   "tdw_feature_account_insights": "Thống kê tài khoản",

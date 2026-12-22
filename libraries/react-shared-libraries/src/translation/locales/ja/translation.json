@@ -953,6 +953,8 @@
   "tdw_auth_no_password": "このアカウントにはまだパスワードがありません。「パスワードをお忘れですか？」から設定してください。",
   "tdw_auth_unverified_email": "そのアカウントのメールアドレスはまだ確認されていません。そちらで確認してから、もう一度サインインしてください。",
   "tdw_reconnect_suggested": "再接続をおすすめします",
+  "tdw_notif_reconnect_action": "再接続",
+  "tdw_ws_reconnect": "再接続",
   "tdw_reconnect_suggest_tip": "このままでも使えます。次を追加するには再接続してください：{{features}}",
   "tdw_feature_media_post_links": "画像・動画投稿のリンクとコメント",
   "tdw_feature_account_insights": "アカウントのインサイト",

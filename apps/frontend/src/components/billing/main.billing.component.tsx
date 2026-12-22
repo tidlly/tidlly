@@ -256,7 +256,13 @@ export const MainBillingComponent: FC<{
 
   // Yearly to monthly (StripeService.subscribe, always_invoice): the period
   // starts today, the unused yearly time is credited to the Stripe customer
-  // balance and pays the monthly invoices; nothing goes back to the card
+  // balance and pays the monthly invoices; nothing goes back to the card.
+  // Only a paid yearly Stripe plan has unused time to credit: not a trial,
+  // and not a plan granted by an admin (no Stripe status, goes to Checkout)
+  const paidYearly =
+    subscription?.period === 'YEARLY' &&
+    subscription?.status === 'active' &&
+    !isOnFreeTrial(user);
   const yearlyToMonthly = t(
     'tdw_yearly_to_monthly_credit',
     'Monthly billing starts the day you switch. The unused part of your yearly plan becomes credit on your account, and that credit pays your monthly invoices until it runs out. After that your card is charged each month. The credit isn’t refunded to your card. If you’d rather have a refund, contact support before you switch.'
@@ -268,7 +274,7 @@ export const MainBillingComponent: FC<{
       const target = planFor(tier);
       const current = planFor(subscription?.subscriptionTier || '');
       if (
-        subscription?.period === 'YEARLY' &&
+        paidYearly &&
         period === 'MONTHLY' &&
         !(await dialogs.confirm({
           title: t('tdw_switch_monthly_q', 'Switch to monthly billing?'),
@@ -358,7 +364,7 @@ export const MainBillingComponent: FC<{
         })
       );
     },
-    [subscription, period, utm, dub, fbc, fbp, planFor]
+    [subscription, period, utm, dub, fbc, fbp, planFor, paidYearly]
   );
 
   if (user?.isLifetime) {
@@ -533,7 +539,7 @@ export const MainBillingComponent: FC<{
             'You will not be charged again. Resume any time before then to keep it.'
           )}
         </Banner>
-      ) : !onePage && subscription?.period === 'YEARLY' && period === 'MONTHLY' ? (
+      ) : !onePage && paidYearly && period === 'MONTHLY' ? (
         // a yearly plan looking at the monthly prices: what switching means
         <Banner
           tone="info"

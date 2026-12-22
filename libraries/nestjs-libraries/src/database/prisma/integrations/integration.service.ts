@@ -282,6 +282,9 @@ export class IntegrationService {
       );
     }
 
+    // the account by its handle, or its name for a channel without one
+    const account = existing.profile ? `@${existing.profile}` : existing.name;
+
     // a provider whose ids change on every connect moves the channel to the
     // new id like a migration, under the same profile check
     const sameProviderReconnect =
@@ -296,7 +299,7 @@ export class IntegrationService {
       ) !== newProvider
     ) {
       throw new NotEnoughScopes(
-        `Please connect the same account (@${existing.profile}) that needs to be refreshed`
+        `Please connect the same account (${account}) that needs to be refreshed`
       );
     }
 
@@ -306,7 +309,7 @@ export class IntegrationService {
 
     if (!oldProvider.migrationMatch(auth, existing)) {
       throw new NotEnoughScopes(
-        `Please connect the same account (@${existing.profile}) that needs to be refreshed`
+        `Please connect the same account (${account}) that needs to be refreshed`
       );
     }
 

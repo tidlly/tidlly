@@ -953,6 +953,8 @@
   "tdw_auth_no_password": "Questo account non ha ancora una password. Impostane una da «Password dimenticata?».",
   "tdw_auth_unverified_email": "L’email di quell’account non è ancora verificata. Verificala lì, poi accedi di nuovo.",
   "tdw_reconnect_suggested": "Riconnessione consigliata",
+  "tdw_notif_reconnect_action": "Riconnetti",
+  "tdw_ws_reconnect": "Riconnetti",
   "tdw_reconnect_suggest_tip": "Funziona così com'è. Riconnetti per aggiungere: {{features}}",
   "tdw_feature_media_post_links": "Link e commenti per i post con immagini e video",
   "tdw_feature_account_insights": "Statistiche dell'account",

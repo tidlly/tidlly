@@ -537,15 +537,26 @@ export class UsersController {
       );
     }
 
-    if (!(await this._authService.verifyDeletionLink(body.token, user.id)).valid) {
+    // used up before anything is deleted: a second click finds it gone
+    const link = await this._authService.consumeDeletionLink(
+      body.token,
+      user.id
+    );
+    if (!link.valid) {
       throw new HttpException(
         'This deletion link has expired. You can delete your account yourself from Settings in the app, or contact support for a new deletion link.',
         400
       );
     }
 
-    await this.cancelBillingAndDeleteAccount(user.id);
-    await this._authService.forgetDeletionLink(user.id);
+    try {
+      await this.cancelBillingAndDeleteAccount(user.id);
+    } catch (err) {
+      await this._authService
+        .restoreDeletionLink(user.id, link.jti, link.expires)
+        .catch(() => {});
+      throw err;
+    }
 
     return this.logout(response);
   }

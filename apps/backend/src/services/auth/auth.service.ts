@@ -810,11 +810,6 @@ export class AuthService {
     );
   }
 
-  // the account is gone: its link (and any older one) stops working
-  async forgetDeletionLink(userId: string) {
-    await ioRedis.del(deletionLinkKey(userId));
-  }
-
   async isDeletionLinkAccountDeleted(token: string) {
     let payload: { id?: string; type?: string };
     try {
@@ -833,35 +828,63 @@ export class AuthService {
     return this._userService.isAccountDeleted(payload.id);
   }
 
-  async verifyDeletionLink(token: string, userId: string) {
+  // The token itself: signed, a deletion link, not expired, this account's
+  private parseDeletionLink(token: string, userId: string) {
     let payload: { id?: string; type?: string; expires?: string; jti?: string };
     try {
       payload = AuthChecker.verifyJWT(token) as typeof payload;
     } catch {
-      return { valid: false, reason: 'expired' as const };
+      return { valid: false as const, reason: 'expired' as const };
     }
 
     if (
       payload?.type !== 'delete-account' ||
       !payload.expires ||
+      !payload.jti ||
       dayjs(payload.expires).isBefore(dayjs())
     ) {
-      return { valid: false, reason: 'expired' as const };
+      return { valid: false as const, reason: 'expired' as const };
     }
 
     if (payload.id !== userId) {
-      return { valid: false, reason: 'other_account' as const };
+      return { valid: false as const, reason: 'other_account' as const };
     }
 
-    // a newer link replaced it, or the account was already deleted with it
-    if (
-      !payload.jti ||
-      (await ioRedis.get(deletionLinkKey(userId))) !== payload.jti
-    ) {
-      return { valid: false, reason: 'expired' as const };
-    }
+    return { valid: true as const, expires: payload.expires, jti: payload.jti };
+  }
 
-    return { valid: true, expires: payload.expires };
+  // A newer link replaced it, or the account was already deleted with it
+  async verifyDeletionLink(token: string, userId: string) {
+    const link = this.parseDeletionLink(token, userId);
+    if (!link.valid) {
+      return link;
+    }
+    if ((await ioRedis.get(deletionLinkKey(userId))) !== link.jti) {
+      return { valid: false as const, reason: 'expired' as const };
+    }
+    return { valid: true as const, expires: link.expires };
+  }
+
+  // Uses the link up in one step (GETDEL) before the account is deleted, so
+  // two quick clicks can't both pass
+  async consumeDeletionLink(token: string, userId: string) {
+    const link = this.parseDeletionLink(token, userId);
+    if (!link.valid) {
+      return link;
+    }
+    if ((await ioRedis.getdel(deletionLinkKey(userId))) !== link.jti) {
+      return { valid: false as const, reason: 'expired' as const };
+    }
+    return link;
+  }
+
+  // The deletion failed after the link was used up (a subscription that
+  // could not be cancelled): the same link works again until it expires
+  async restoreDeletionLink(userId: string, jti: string, expires: string) {
+    const seconds = dayjs(expires).diff(dayjs(), 'second');
+    if (seconds > 0) {
+      await ioRedis.set(deletionLinkKey(userId), jti, 'EX', seconds);
+    }
   }
 
   async forgotReturn(body: ForgotReturnPasswordDto) {

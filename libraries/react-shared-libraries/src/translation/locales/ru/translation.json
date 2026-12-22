@@ -953,6 +953,8 @@
   "tdw_auth_no_password": "У этого аккаунта ещё нет пароля. Задайте его через «Забыли пароль?».",
   "tdw_auth_unverified_email": "Почта в этом аккаунте ещё не подтверждена. Подтвердите её там и войдите снова.",
   "tdw_reconnect_suggested": "Рекомендуется переподключить",
+  "tdw_notif_reconnect_action": "Переподключить",
+  "tdw_ws_reconnect": "Переподключить",
   "tdw_reconnect_suggest_tip": "Работает как есть. Переподключите, чтобы добавить: {{features}}",
   "tdw_feature_media_post_links": "Ссылки и комментарии для постов с изображениями и видео",
   "tdw_feature_account_insights": "Статистика аккаунта",
