@@ -194,7 +194,7 @@ export const showMediaBox = (
 ) => {
   showModalEmitter.emit('show-modal', callback);
 };
-// The Tadween media library (components/tidlly/media) in its two modes:
+// The Tidlly media library (components/tidlly/media) in its two modes:
 // standalone is the /media page, otherwise it's the picker, which hands back
 // the selected media in the order they were picked.
 export const MediaBox: FC<{

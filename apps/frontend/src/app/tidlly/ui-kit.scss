@@ -1,4 +1,4 @@
-// Tadween UI kit: shared controls that replace native / Mantine widgets.
+// Tidlly UI kit: shared controls that replace native / Mantine widgets.
 //   · Select listbox   (libraries/react-shared-libraries/src/form/select.tsx)
 //   · Schedule picker  (components/launches/helpers/date.picker.tsx)
 //   · Toasts           (libraries/react-shared-libraries/src/toaster/toaster.tsx)
@@ -475,7 +475,7 @@
   }
 }
 
-// Language picker: a grid of language tiles, same layout as Postiz's, Tadween look
+// Language picker: a grid of language tiles, same layout as upstream's, Tidlly look
 .tdw-lang-trigger {
   display: block;
   flex: none;

@@ -15,7 +15,7 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useFireEvents } from '@gitroom/helpers/utils/use.fire.events';
-// Tadween: presentation from the design system; the logic below is Postiz's
+// Tidlly: presentation from the design system; the logic below is upstream's
 import {
   Banner,
   Button,
@@ -177,7 +177,7 @@ export const MainBillingComponent: FC<{
     }
   }, []);
 
-  // In-app cancel (with reason and retention offer) and resume, both Postiz's
+  // In-app cancel (with reason and retention offer) and resume, both upstream's
   const toggleCancel = useCallback(
     async (resume: boolean) => {
       let feedback = '';
@@ -196,7 +196,7 @@ export const MainBillingComponent: FC<{
             description: unpaid
               ? t(
                   'billing_cancel_unpaid_confirmation',
-                  'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to tidlly as soon as you confirm, are you sure?'
+                  'Your last payment did not go through, so cancelling takes effect immediately: you will lose access to Tidlly as soon as you confirm, are you sure?'
                 )
               : t(
                   'tdw_cancel_subscription_desc_plan',
@@ -395,7 +395,7 @@ export const MainBillingComponent: FC<{
     isOnFreeTrial(user) &&
     !!trialInfo &&
     !trialInfo.hasPaymentMethod;
-  // No paid plan yet: Postiz's one page, the plan picker beside the payment
+  // No paid plan yet: upstream's one page, the plan picker beside the payment
   const onePage = !subscription || cardless || !!payTier;
   // The questions go beside the payment when the page is only the checkout;
   // under a subscription's cards (payment method, credits, invoices) they
@@ -409,7 +409,7 @@ export const MainBillingComponent: FC<{
         : subscription.priceCents / 100
       : undefined;
 
-  // One action per plan on a paid plan, as Postiz's billing: current plan,
+  // One action per plan on a paid plan, as upstream's billing: current plan,
   // resume, switch the period, upgrade or downgrade (Stripe prorates)
   const planAction = (plan: PublicPlan) => {
     const run = (fn: () => void) => () => {

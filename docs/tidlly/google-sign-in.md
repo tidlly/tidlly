@@ -54,7 +54,7 @@ that send a server auth code instead of an ID token still work: the code is exch
 - **Same email as an existing email/password account:** users are unique on
   `(email, providerName)`, so Google creates a **second, separate user and workspace** with that
   email. Nothing is linked or merged. This is Postiz behaviour and is unchanged.
-- `POSTIZ_GENERIC_OAUTH` (generic OIDC button) still replaces Google when it is on, as in Postiz,
+- `TIDLLY_GENERIC_OAUTH` (generic OIDC button) still replaces Google when it is on, as in Postiz,
   so an SSO-only instance stays SSO-only. `"false"`, `"0"`, `"no"`, `"off"` and an empty value now
   all mean off; before, any non-empty value, including the `"false"` that `.env.example` ships,
   turned it on and hid Google.

@@ -21,7 +21,7 @@ import {
 } from '@gitroom/frontend/components/tidlly/media/media.hooks';
 
 // The upload dock: files dropped, pasted or picked anywhere in the library go
-// through Postiz's own uploader (useUppyUploader: same endpoints, storage,
+// through upstream's own uploader (useUppyUploader: same endpoints, storage,
 // compression and processing), one batch at a time, and land in the folder
 // that was open when they were added. Each file keeps its own row with
 // progress, cancel and retry, like Drive's upload panel.
@@ -52,7 +52,7 @@ export interface UploadEntry {
   dir?: string;
 }
 
-// Postiz uploads one session of up to 1 GB at a time (MediaBox's limit)
+// Upstream uploads one session of up to 1 GB at a time (MediaBox's limit)
 const MAX_BATCH_SIZE = 1024 * 1024 * 1024;
 // no more files than the uploaders send at once (XHR 5, S3 6): a file that is
 // removed while it still waits in Uppy's queue never settles its batch

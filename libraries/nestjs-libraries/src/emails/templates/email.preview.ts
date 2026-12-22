@@ -57,10 +57,10 @@ const digestFragment = [
   'Your post has been published on Myspace at https://myspace.com/nilestudio/post/1',
 ].join('<br/>');
 // UsersService.claimReviewAskEmail's block, added after the last line (off on
-// tidlly for now: its review url is empty)
+// Tidlly for now: its review url is empty)
 const reviewAsk = `
       <div style="margin-top: 32px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
-        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is tidlly working for you?</div>
+        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is Tidlly working for you?</div>
         <div style="font-size: 14px; color: #4b5563; margin-bottom: 16px;">We'd love an honest review on Trustpilot. It takes about 2 minutes.</div>
         <a href="${app}/review-ask?action=review" style="display: inline-block; padding: 8px 16px; border: 1px solid #612bd3; border-radius: 6px; color: #612bd3; font-size: 14px; font-weight: 500; text-decoration: none;">Review us on Trustpilot</a>
         <div style="margin-top: 12px; font-size: 12px;">
@@ -192,7 +192,7 @@ const arg = (name: string) => {
 const flag = (name: string) => process.argv.includes(`--${name}`);
 
 const brand = (logoUrl: string): EmailBrand => ({
-  name: 'tidlly',
+  name: 'Tidlly',
   appUrl: app,
   logoUrl,
   wordmarkUrl: arg('wordmark-url') || `${app}/tidlly/brand/email-wordmark.png`,
@@ -279,7 +279,7 @@ const writeAll = async (out: string, screenshots: boolean) => {
   }
 
   const escHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const index = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>tidlly emails</title>
+  const index = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tidlly emails</title>
 <style>
 :root{--bg:#faf4e8;--card:#fff;--fg:#082527;--muted:#566b6c;--border:#e7dcc8;--primary:#0e3b3f}
 @media (prefers-color-scheme:dark){:root{--bg:#061a1c;--card:#0b2629;--fg:#faf4e8;--muted:#9fb4b3;--border:#1a3c3f;--primary:#f2e3c6}}
@@ -293,7 +293,7 @@ img{display:block;border:1px solid var(--border);border-radius:8px;height:auto}
 .w600 img{width:300px}.w375 img{width:188px}
 a{color:var(--primary)}
 </style></head><body>
-<h1>tidlly emails</h1>
+<h1>Tidlly emails</h1>
 <p class="lead">${SAMPLES.length} emails × Arabic and English. Screenshots at 600px and 375px, light and dark. Open an HTML file to see it full size.</p>
 ${SAMPLES.map((s) => {
   const subjects = files.filter((f) => f.name === s.name);
@@ -355,7 +355,7 @@ const sendAll = async (to: string, dryRun: boolean) => {
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   const { Resend } = require('resend');
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const from = `${process.env.EMAIL_FROM_NAME || 'tidlly'} <${process.env.EMAIL_FROM_ADDRESS}>`;
+  const from = `${process.env.EMAIL_FROM_NAME || 'Tidlly'} <${process.env.EMAIL_FROM_ADDRESS}>`;
   for (const s of samples) {
     const { subject, html } = combined(s);
     const { error } = await resend.emails.send({

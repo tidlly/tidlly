@@ -12,10 +12,10 @@ import { useIntegrationList } from '@gitroom/frontend/components/launches/helper
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
 import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
-// Data for the Tadween analytics page. Every request is one Postiz already
+// Data for the Tidlly analytics page. Every request is one upstream already
 // serves: /integrations/list (the calendar's channel list), /analytics/:id (the
-// network's own numbers, Postiz's analytics page) and /analytics/posts/published
-// (what the workspace published from Tadween). One SWR hook each.
+// network's own numbers, upstream's analytics page) and /analytics/posts/published
+// (what the workspace published from Tidlly). One SWR hook each.
 
 export interface AnalyticsSeries {
   label: string;
@@ -63,7 +63,7 @@ export interface PublishedSummary {
   posts: PublishedPost[];
 }
 
-// Ranges each network's analytics API answers for: the same lists as Postiz's
+// Ranges each network's analytics API answers for: the same lists as upstream's
 // platform.analytics.tsx (kept there for upstream syncs; update both when a
 // network gains or loses analytics). A network missing here has no analytics API.
 const ANALYTICS_RANGES: Record<string, number[]> = {
@@ -80,7 +80,7 @@ const ANALYTICS_RANGES: Record<string, number[]> = {
   x: [7, 30, 90],
 };
 
-// Tadween's own data (posts published) goes back as far as the user wants, up
+// Tidlly's own data (posts published) goes back as far as the user wants, up
 // to this many days at a time (the published-posts endpoint allows 366)
 export const OWN_DATA_MAX_DAYS = 365;
 
@@ -338,7 +338,7 @@ export const useChannelAnalytics = (channelId?: string, days?: number) => {
   );
 };
 
-// Posts published from Tadween between two ISO dates (all channels when no channel)
+// Posts published from Tidlly between two ISO dates (all channels when no channel)
 export const usePublishedPosts = (
   channelId: string | undefined,
   from: string,
@@ -365,7 +365,7 @@ export const usePublishedPosts = (
 };
 
 // "Reconnect" sends the user through the network's OAuth again (same request
-// as Postiz's analytics and calendar)
+// as upstream's analytics and calendar)
 export const useReconnectChannel = () => {
   const fetch = useFetch();
   return useCallback(

@@ -24,7 +24,7 @@ import { rememberConnectCallback } from '@gitroom/frontend/components/launches/h
 
 // Data and actions for the Today page. Every request is an endpoint the calendar
 // already uses (/posts, /posts/list, /posts/group, /integrations/list, /sets),
-// one SWR hook each. The create / edit actions open Postiz's own AddEditModal
+// one SWR hook each. The create / edit actions open upstream's own AddEditModal
 // the same way the calendar's "Create Post" and post chips do.
 
 export type TodayPost = {

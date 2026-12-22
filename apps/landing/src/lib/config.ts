@@ -4,9 +4,9 @@ import type { LegalValueKey, RefundMode } from '@/content/types';
 const trim = (u: string) => u.replace(/\/+$/, '');
 const env = (v: string | undefined) => (v || '').trim();
 
-/** The tidlly app (sign-up and sign-in live there). */
+/** The Tidlly app (sign-up and sign-in live there). */
 export const APP_URL = trim(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:4200');
-/** The tidlly API; when set, pricing reads plans from GET /instance/settings. */
+/** The Tidlly API; when set, pricing reads plans from GET /instance/settings. */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ? trim(process.env.NEXT_PUBLIC_API_URL) : '';
 /** Where this marketing site is served from (canonical URLs, sitemap, Open Graph). */
 export const SITE_URL = trim(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:4300');
@@ -32,7 +32,7 @@ export const SHOW_PROOF = process.env.NEXT_PUBLIC_SHOW_PROOF_PLACEHOLDERS === '1
 export const SIGN_UP_URL = `${APP_URL}/auth`;
 export const SIGN_IN_URL = `${APP_URL}/auth/login`;
 
-// ── tidlly Partners (Invite & earn in the app) ─────────────────────────────────────────
+// ── Tidlly Partners (Invite & earn in the app) ─────────────────────────────────────────
 /** Show the program's home section, the /partners page, its footer and pricing links and its
     sitemap entry. Off by default; set NEXT_PUBLIC_REFERRAL_PROGRAM=1 when the app's program
     is live. The ?ref= handoff below is always on. */
@@ -49,7 +49,7 @@ export const INVITE_URL = `${APP_URL}/invite`;
     sign-up with the query kept, and the app's returnUrl brings them back to Invite & earn once
     their account exists. */
 export const PARTNER_START_URL = `${INVITE_URL}?returnUrl=${encodeURIComponent(INVITE_URL)}`;
-/** Commission taken as tidlly balance is worth this many times its amount (the app's
+/** Commission taken as Tidlly balance is worth this many times its amount (the app's
     PARTNERS.balanceMultiplier). */
 export const REFERRAL_BALANCE_TIMES = 1.5;
 /** The home section's example: this many paying customers on the popular plan. */
@@ -78,7 +78,7 @@ export const CONSENT_COOKIE_DOMAIN = env(process.env.NEXT_PUBLIC_CONSENT_COOKIE_
 /** The footer's "Cookie settings" link, which reopens the banner (ConsentBanner). */
 export const COOKIE_SETTINGS_HREF = '#cookie-settings';
 
-/** tidlly's own source (AGPL-3.0 asks that users of the hosted app can get the source). The
+/** Tidlly's own source (AGPL-3.0 asks that users of the hosted app can get the source). The
     Terms (section 8) link it with the {source} token; since the footer link was dropped, that
     is the only place the site or the app offers it, so keep it. */
 export const SOURCE_URL = 'https://github.com/tidlly/tidlly';
@@ -115,7 +115,7 @@ export const LEGAL: Record<LegalValueKey, string> = {
   analytics: env(process.env.NEXT_PUBLIC_LEGAL_ANALYTICS),
 };
 
-/** Who founded tidlly and when, as /about says; also in the Organization data. */
+/** Who founded Tidlly and when, as /about says; also in the Organization data. */
 export const FOUNDER = 'Ahmed Mamdouh';
 export const FOUNDED = '2026';
 

@@ -1,6 +1,6 @@
 'use client';
 
-// Loading shape for Billing (replaces Postiz's purple spinner): the title and
+// Loading shape for Billing (replaces upstream's purple spinner): the title and
 // period switch, the plan cards side by side, then the payment method.
 import React, { FC } from 'react';
 import {

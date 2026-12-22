@@ -66,7 +66,7 @@ export class SubscriptionService {
     if (!org.isTrailing) {
       return false;
     }
-    // Tadween: the free plan and early access are never a trial, whatever
+    // Tidlly: the free plan and early access are never a trial, whatever
     // the stored flag says (AccessService.trialApplies)
     const access = await this._access.forOrganizationId(org.id);
     if (!access || !(await this._access.trialApplies(access))) {
@@ -527,7 +527,7 @@ export class SubscriptionService {
     };
   }
 
-  // Tadween AI credits: the plan's monthly allowance (Plan.aiCredits, reset
+  // Tidlly AI credits: the plan's monthly allowance (Plan.aiCredits, reset
   // every billing month) plus purchased top-ups, which never expire and are
   // spent after the allowance
   private async aiCreditsWindow(organizationId: string) {

@@ -14,7 +14,7 @@ import { AuthBrand } from '@gitroom/frontend/components/tidlly/auth/auth.brand';
 import { AuthControls } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 
-// Tadween sign-in / sign-up shell: the form pane (lockup + language/theme
+// Tidlly sign-in / sign-up shell: the form pane (lockup + language/theme
 // controls, then the card) beside the brand pane. Styles: app/tidlly/auth.scss.
 // Theme and direction are read from the same cookies the app uses and painted on
 // the shell itself, so the first render is already right (no dark/LTR flash);

@@ -2,7 +2,7 @@
 
 // The workspace toolbar: one floating bar of translucent material holding the
 // date title, navigation, the Channels control, the view switch and Create.
-// It drives Postiz's own calendar state through useCalendarNavigation (the
+// It drives upstream's own calendar state through useCalendarNavigation (the
 // same functions <Filters /> uses), so nothing about loading changes. The
 // channels themselves (chips, filters, menus, customers, Add channel) live in
 // the "All channels" sheet the Channels control opens.

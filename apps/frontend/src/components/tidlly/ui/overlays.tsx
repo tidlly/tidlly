@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: overlays (design system overlays.tsx). Toasts reuse Postiz's
+// Tidlly UI kit: overlays (design system overlays.tsx). Toasts reuse upstream's
 // own toaster (`useToaster`) so the app keeps a single toast stack.
 import React, {
   FC,

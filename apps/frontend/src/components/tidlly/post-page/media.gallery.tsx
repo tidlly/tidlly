@@ -15,7 +15,7 @@ import {
 } from '@gitroom/frontend/components/tidlly/ui';
 import type { PublicPostMedia } from '@gitroom/frontend/components/tidlly/post-page/post.page';
 
-// Same rule as VideoOrImage: Tadween uploads videos as mp4.
+// Same rule as VideoOrImage: Tidlly uploads videos as mp4.
 const isVideo = (path: string) => hasExtension(path, 'mp4');
 
 const Lightbox: FC<{

@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
 
-// Tadween: billing shows only when Stripe is set up and payments are switched
+// Tidlly: billing shows only when Stripe is set up and payments are switched
 // on in /admin (GET /instance/settings → billing.enabled). Without Stripe keys
 // nothing is asked; a failed read keeps billing hidden.
 export const paymentsEnabledServerSide = cache(async () => {

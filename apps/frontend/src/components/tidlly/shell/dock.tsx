@@ -261,7 +261,7 @@ export const MobileDock: FC = () => {
         onClose={() => setMore(false)}
         title={moreLabel}
         className="tdw-dock-sheet"
-        // full height: Postiz's channel menu places itself in screen
+        // full height: upstream's channel menu places itself in screen
         // coordinates, which only match a sheet resting at the top
         detent="large"
         keepMounted={true}

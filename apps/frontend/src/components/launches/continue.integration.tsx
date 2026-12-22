@@ -58,7 +58,7 @@ interface ConfirmState {
   workspace: string;
 }
 
-// Tadween: connecting, connected, failed or waiting for a confirmation, on
+// Tidlly: connecting, connected, failed or waiting for a confirmation, on
 // the continue step's page card (app/tidlly/continue.scss) with the kit's
 // empty-state layout
 const ConnectState: FC<{
@@ -440,7 +440,7 @@ export const ContinueIntegration: FC<{
     );
   }
 
-  // Show the two-step selection UI (Tadween: the same step as the app's
+  // Show the two-step selection UI (Tidlly: the same step as the app's
   // continue dialog, on a page card; styles in app/tidlly/continue.scss)
   if (twoStepState && Provider) {
     return (
@@ -493,7 +493,7 @@ export const ContinueIntegration: FC<{
         tone="confirm"
         title={t(
           'connect_confirm_title',
-          'Connect your {{platform}} to the tidlly workspace "{{workspace}}"?',
+          'Connect your {{platform}} to the Tidlly workspace "{{workspace}}"?',
           values
         )}
         body={t(

@@ -1,7 +1,7 @@
-// Tadween UI kit styles (apps/frontend/src/components/tidlly/ui).
+// Tidlly UI kit styles (apps/frontend/src/components/tidlly/ui).
 //
-// Ported from the Tadween design system (components/bundle.css) and scoped to
-// `.tdw-ui`, so nothing here touches Postiz's own screens. The design system
+// Ported from the Tidlly design system (components/bundle.css) and scoped to
+// `.tdw-ui`, so nothing here touches upstream's own screens. The design system
 // names its tokens like shadcn (--primary, --card…); inside the scope those
 // names point at the app's --tdw-* tokens from tidlly.scss, which already
 // switch with body.light / body.dark. Rules are copied as-is; keep class names

@@ -356,7 +356,7 @@ export class SubscriptionRepository {
     });
   }
 
-  // Tadween AI credits. Rows of type "ai_credits" hold the credits an action
+  // Tidlly AI credits. Rows of type "ai_credits" hold the credits an action
   // cost; older "ai_images" rows are one image each and are counted, not summed
   async getAiCreditsUsage(
     organizationId: string,

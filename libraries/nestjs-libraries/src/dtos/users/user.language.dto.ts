@@ -1,6 +1,6 @@
 import { IsString, Matches } from 'class-validator';
 
-// Tadween: the app language ("en", "ar", "pt-BR"…), kept on the user so
+// Tidlly: the app language ("en", "ar", "pt-BR"…), kept on the user so
 // emails speak it
 export class UserLanguageDto {
   @IsString()

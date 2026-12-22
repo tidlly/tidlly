@@ -1,9 +1,9 @@
-// Tadween billing and onboarding screens.
+// Tidlly billing and onboarding screens.
 //
 // The pricing, billing and accordion rules already ship with the UI kit
 // (components/tidlly/ui/tidlly-ui.scss). This file adds what the kit does not
 // carry yet: the onboarding frame from the design system (bundle.css
-// "Onboarding"), plus the few layout pieces the Postiz billing screens need
+// "Onboarding"), plus the few layout pieces the upstream billing screens need
 // (current-plan card, checkout column, coupon row). Everything is scoped to
 // `.tdw-ui` so the kit's token aliases (--primary, --card…) apply.
 
@@ -22,7 +22,7 @@
   .pz-ob-chip-av > img:first-child { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
   .pz-ob-chip-av > img:last-child { position: absolute; inset-inline-end: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--card); }
 
-  // Every other provider: Postiz's own AddProviderComponent, restyled as tiles
+  // Every other provider: upstream's own AddProviderComponent, restyled as tiles
   .pz-ob-providers > div > div > div { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)) !important; gap: var(--space-2) !important; }
   .pz-ob-providers > div > div > div > div { height: 96px !important; padding: var(--space-3) !important; border-radius: var(--radius-lg) !important; background: var(--card) !important; color: var(--foreground) !important; box-shadow: var(--shadow-sm); font-size: 13px !important; line-height: 16px; gap: 8px !important; transition: box-shadow var(--duration-fast) ease, transform var(--duration-instant) ease-out; }
   .pz-ob-providers > div > div > div > div:hover { box-shadow: var(--shadow-md); }
@@ -300,7 +300,7 @@
 }
 
 
-// Billing (main.billing.component.tsx), laid out as Postiz's billing: title
+// Billing (main.billing.component.tsx), laid out as upstream's billing: title
 // and Monthly/Yearly, the plan cards with one action each (the current plan
 // filled in the brand colour), the payment method, AI credits, the billing
 // history and the questions

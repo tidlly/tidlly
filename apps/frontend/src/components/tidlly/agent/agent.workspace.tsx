@@ -22,11 +22,11 @@ import {
 } from './agent.hooks';
 import { ChannelPanel } from './agent.parts';
 
-// Tadween agent workspace, laid out like Postiz's agent page: the channels on
+// Tidlly agent workspace, laid out like upstream's agent page: the channels on
 // the start side, the conversation in the middle (children: the /agents/[id]
 // page) and past chats on the end side; on phones both side panels are sheets
 // opened from the top bar. It owns the channel selection and still provides
-// Postiz's PropertiesContext, which the agent's "manualPosting" action reads.
+// upstream's PropertiesContext, which the agent's "manualPosting" action reads.
 // Styles: app/tidlly/agent.scss.
 
 // Opens a fresh chat: back to /agents/new, or a reset when already there
@@ -175,7 +175,7 @@ export const AgentWorkspace: FC<{ children: ReactNode }> = ({ children }) => {
   const [selected, setSelected] = useState<AgentChannel[]>([]);
   const [draft, setDraftState] = useState({ text: '', at: 0 });
   const [chatKey, setChatKey] = useState(0);
-  // the same cookie Postiz's agent page collapses its channel list with
+  // the same cookie upstream's agent page collapses its channel list with
   const [collapseMenu, setCollapseMenu] = useCookie('collapseMenu', '0');
 
   const value = useMemo(
@@ -192,7 +192,7 @@ export const AgentWorkspace: FC<{ children: ReactNode }> = ({ children }) => {
 
   return (
     <AgentWorkspaceContext.Provider value={value}>
-      {/* Postiz types this context from its `[]` default */}
+      {/* Upstream types this context from its `[]` default */}
       <PropertiesContext.Provider value={{ properties: selected as never[] }}>
         <TidllyScope className="tdw-ag-scope">
           <aside

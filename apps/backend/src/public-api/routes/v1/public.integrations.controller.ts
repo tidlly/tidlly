@@ -365,7 +365,7 @@ export class PublicIntegrationsController {
       throw new HttpException({ msg: 'Integration not allowed' }, 400);
     }
 
-    // Tadween: only providers the super admin made available (on, with app
+    // Tidlly: only providers the super admin made available (on, with app
     // keys) can be newly connected; channels the workspace already has can
     // still reconnect.
     if (
@@ -686,7 +686,12 @@ export class PublicIntegrationsController {
     @Body() body: ChangePostStatusDto
   ) {
     Sentry.metrics.count('public_api-request', 1);
-    return this._postsService.changePostStatus(org.id, id, body.status);
+    return this._postsService.changePostStatus(
+      org.id,
+      id,
+      body.status,
+      body.republish
+    );
   }
 
   @Put('/posts/:id/release-id')

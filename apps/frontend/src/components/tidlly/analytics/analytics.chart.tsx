@@ -4,7 +4,7 @@ import { FC, useEffect, useRef, useState } from 'react';
 import DrawChart from 'chart.js/auto';
 
 // Area / bar chart for the analytics page, drawn with chart.js (already used by
-// Postiz's analytics). Colours come from the --tdw-* tokens, so it follows
+// upstream's analytics). Colours come from the --tdw-* tokens, so it follows
 // light/dark; it redraws when <body> switches theme. No animation under
 // prefers-reduced-motion.
 

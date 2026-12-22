@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: feedback (design system feedback.tsx). EmptyState uses the
+// Tidlly UI kit: feedback (design system feedback.tsx). EmptyState uses the
 // icon-tile variant; spot illustrations can be ported from illustrations.tsx later.
 import React, { FC, ReactNode } from 'react';
 import Link from 'next/link';

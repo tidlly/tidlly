@@ -19,7 +19,7 @@ import { AddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/add.te
 import { SettingsSection } from '@gitroom/frontend/components/tidlly/settings/settings.nav';
 import { SettingsIcon } from '@gitroom/frontend/components/tidlly/settings/settings.icons';
 
-// Tadween Team page. Same data, endpoints and rules as Postiz's
+// Tidlly Team page. Same data, endpoints and rules as upstream's
 // components/settings/teams.component.tsx (GET/POST/DELETE /settings/team,
 // remove only people below your level); laid out as a searchable member list,
 // an invite dialog with role cards and a static "what each role can do".
@@ -38,7 +38,7 @@ type Filter = 'all' | 'admins' | 'members';
 const getLevel = (role?: Role) =>
   role === 'USER' ? 0 : role === 'ADMIN' ? 1 : 2;
 
-// The profile name; without one, the first part of the email (as Postiz does).
+// The profile name; without one, the first part of the email (as upstream does).
 const memberName = (user: TeamMember['user']) =>
   user.name?.trim() || capitalize(user.email.split('@')[0]).split('.')[0];
 const memberInitials = (user: TeamMember['user']) =>

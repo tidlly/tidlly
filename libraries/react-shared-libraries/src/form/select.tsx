@@ -21,7 +21,7 @@ import { useFormContext } from 'react-hook-form';
 import { RegisterOptions } from 'react-hook-form/dist/types/validator';
 import { TranslatedLabel } from '../translation/translated-label';
 
-// Tadween: the native <select> stays in the DOM (visually hidden) as the
+// Tidlly: the native <select> stays in the DOM (visually hidden) as the
 // source of truth, so react-hook-form registration, controlled `value` /
 // `onChange` and `<option>` children keep working unchanged at every call
 // site. A popover listbox, portalled to <body> so cards can't clip it, drives it.

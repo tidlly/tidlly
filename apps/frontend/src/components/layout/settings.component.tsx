@@ -60,7 +60,7 @@ export const SettingsPopup: FC<{
   const phone = usePhoneLayout();
   const showLogout = !url.get('onboarding') || user?.tier?.current === 'FREE';
   const t = useT();
-  // Tadween: tabs for features the super admin switched off are hidden
+  // Tidlly: tabs for features the super admin switched off are hidden
   const isOn = useFeatures();
   const list = useMemo(() => {
     const arr: SettingsNavItem[] = [];
@@ -103,7 +103,7 @@ export const SettingsPopup: FC<{
       label: t('tdw_set_notifications', 'Notifications'),
       description: t(
         'tdw_set_notifications_desc',
-        'Which emails tidlly sends you.'
+        'Which emails Tidlly sends you.'
       ),
       keywords: [
         t('success_emails', 'Success Emails'),
@@ -126,7 +126,7 @@ export const SettingsPopup: FC<{
       ],
     });
     // Populate tabs based on user permissions
-    // Tadween: Members (USER) can't list or invite the team (the API refuses them), so hide the page.
+    // Tidlly: Members (USER) can't list or invite the team (the API refuses them), so hide the page.
     if (user?.tier?.team_members && isGeneral && user?.role !== 'USER') {
       arr.push({
         tab: 'teams',
@@ -204,7 +204,7 @@ export const SettingsPopup: FC<{
         label: t('tdw_set_api', 'API & MCP'),
         description: t(
           'tdw_set_api_desc',
-          'Use tidlly from your code, the CLI or an AI agent.'
+          'Use Tidlly from your code, the CLI or an AI agent.'
         ),
         keywords: [
           'API key',
@@ -252,7 +252,7 @@ export const SettingsPopup: FC<{
         'Apps and agents you have allowed into this workspace.'
       ),
     });
-    // Tadween partners program, behind its switch (payments on or off)
+    // Tidlly partners program, behind its switch (payments on or off)
     if (isOn('affiliate')) {
       arr.push({
         tab: 'invite',

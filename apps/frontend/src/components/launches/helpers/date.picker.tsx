@@ -8,9 +8,9 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { CalendarIcon } from '@gitroom/frontend/components/ui/icons';
 
-// Tadween schedule picker: month grid, a typed time field for any minute and a
+// Tidlly schedule picker: month grid, a typed time field for any minute and a
 // 15-minute quick list, replacing Mantine's Calendar / TimeInput. Same props
-// and output as Postiz's picker.
+// and output as upstream's picker.
 const STEP = 15;
 
 type Segment = 'hour' | 'minute';

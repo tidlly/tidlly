@@ -40,8 +40,8 @@ import {
   useSaveState,
 } from '@gitroom/frontend/components/tidlly/settings/settings.nav';
 
-// Tadween settings, Account group: Profile, Preferences, Notifications and the
-// Danger zone. Same endpoints and stored values as Postiz's settings panels
+// Tidlly settings, Account group: Profile, Preferences, Notifications and the
+// Danger zone. Same endpoints and stored values as upstream's settings panels
 // (/user/personal, the `isUS` time format, /user/email-notifications,
 // /user/delete-account), laid out as rows with an inline save state.
 
@@ -69,7 +69,7 @@ export const usePersonal = () => {
   });
 };
 
-// How the person signs in (Postiz's AuthenticationComponent)
+// How the person signs in (upstream's AuthenticationComponent)
 const useSignInMethod = () => {
   const t = useT();
   const user = useUser();
@@ -224,7 +224,7 @@ export const ProfileSettings: FC<{ getRef?: Ref<any> }> = ({ getRef }) => {
             label={t('tdw_profile_email', 'Email')}
             description={t(
               'tdw_profile_email_desc',
-              'Where tidlly sends invitations and notices.'
+              'Where Tidlly sends invitations and notices.'
             )}
           >
             <span className="tdw-set-value tdw-set-ltr">{user?.email}</span>
@@ -235,7 +235,7 @@ export const ProfileSettings: FC<{ getRef?: Ref<any> }> = ({ getRef }) => {
             label={t('authentication', 'Authentication')}
             description={t(
               'tdw_profile_method_desc',
-              'How you sign in to tidlly.'
+              'How you sign in to Tidlly.'
             )}
           >
             <span className="tdw-set-value">{method.label}</span>

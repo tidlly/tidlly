@@ -2,7 +2,7 @@ import type { Lang } from '@/content/types';
 
 // The blog under /blog: dated posts by the founder, each written in one language (its copy
 // lives in that language's posts file, src/content/posts.<lang>.ts). `news` is what changed in
-// tidlly; `article` is a longer piece. Claims about tidlly follow the app and its live plans
+// Tidlly; `article` is a longer piece. Claims about Tidlly follow the app and its live plans
 // on the day the post was published; facts about other products come from `sources`, read on
 // the date given, like the guides'. Move `updated` when a post changes.
 
@@ -33,7 +33,7 @@ export const POSTS: PostFacts[] = [
     published: '2026-12-12',
     updated: '2026-12-12',
     cover: 'green',
-    og: { eyebrow: 'News', title: 'What’s new in tidlly: December 2026' },
+    og: { eyebrow: 'News', title: 'What’s new in Tidlly: December 2026' },
   },
   {
     slug: 'tidlly-news-december-2026',
@@ -42,7 +42,7 @@ export const POSTS: PostFacts[] = [
     published: '2026-12-12',
     updated: '2026-12-12',
     cover: 'green',
-    og: { eyebrow: 'News', title: 'What’s new in tidlly: December 2026' },
+    og: { eyebrow: 'News', title: 'What’s new in Tidlly: December 2026' },
   },
 ];
 

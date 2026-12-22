@@ -1,7 +1,7 @@
 'use client';
 
 // The top bar's gift dialog (invite.earn.button.tsx): "Gift a friend
-// Tadween". What the friend gets and what the partner earns, the link with
+// Tidlly". What the friend gets and what the partner earns, the link with
 // Copy, one tab per way to share (email, LinkedIn, WhatsApp, X) with the
 // message to send, which can be edited, and the button that opens it; a row
 // at the bottom leads to the full Invite & earn page. GET /partners/me is
@@ -170,7 +170,7 @@ export const InviteEarnDialog: FC<{ open: boolean; onClose: () => void }> = ({ o
       size="sm"
       sheet={true}
       className="tdw-gift-dialog"
-      title={t('tdw_gift_title', 'Gift a friend tidlly')}
+      title={t('tdw_gift_title', 'Gift a friend Tidlly')}
     >
       {isLoading || (!data && !error) ? (
         <div className="tdw-gift">

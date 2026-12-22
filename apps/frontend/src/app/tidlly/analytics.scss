@@ -1,4 +1,4 @@
-// Tadween analytics (components/tidlly/analytics). Loaded from global.scss.
+// Tidlly analytics (components/tidlly/analytics). Loaded from global.scss.
 //
 // A channel list on the start side, the dashboard on the other: header with
 // the range picker, KPI tiles, chart cards, then published posts and the
@@ -305,7 +305,7 @@
   @media (hover: hover) and (pointer: fine) {
     .tdw-an-rp-day:not([aria-disabled='true']):not([data-end]):hover .tdw-an-rp-num { box-shadow: inset 0 0 0 1px var(--muted-foreground); }
   }
-  // the ring goes round the day's circle, not the whole cell (Postiz strips
+  // the ring goes round the day's circle, not the whole cell (upstream strips
   // outlines, so it is drawn as a shadow, like the schedule picker's days)
   .tdw-an-rp-day:focus-visible { outline: none !important; }
   .tdw-an-rp-day:focus-visible .tdw-an-rp-num { box-shadow: 0 0 0 2px var(--popover), 0 0 0 4px var(--ring); }

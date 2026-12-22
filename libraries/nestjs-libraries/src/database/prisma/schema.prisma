@@ -20,13 +20,13 @@ model Organization {
   deletedAt           DateTime?
   allowTrial          Boolean              @default(false)
   isTrailing          Boolean              @default(false)
-  /// Tadween: when the workspace first subscribed at a founder price (null =
+  /// Tidlly: when the workspace first subscribed at a founder price (null =
   /// never). Kept after cancelling, so the founder cap counts the first N.
   founderSince        DateTime?
-  /// Tadween: set when the workspace signed up while the free plan was full
+  /// Tidlly: set when the workspace signed up while the free plan was full
   /// (null = has access). Cleared when an admin lets it in.
   waitlistedAt        DateTime?
-  /// Tadween: how a workspace created at sign-up got its access: 'signup'
+  /// Tidlly: how a workspace created at sign-up got its access: 'signup'
   /// (counts toward the free plan's cap), 'referral' or 'invite' (skipped the
   /// line, not counted). Null for workspaces from before this field.
   freeAccessVia       String?
@@ -130,7 +130,7 @@ model User {
   sendSuccessEmails     Boolean              @default(true)
   sendFailureEmails     Boolean              @default(true)
   sendStreakEmails      Boolean              @default(true)
-  /// Tadween: the app language the user last used (en, ar…), for emails.
+  /// Tidlly: the app language the user last used (en, ar…), for emails.
   /// Null until they sign up or switch language after this was added.
   language              String?
   sendInfoEmails        Boolean              @default(true)
@@ -315,10 +315,10 @@ model Credits {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   type           String       @default("ai_images")
-  /// Tadween AI credits (type "ai_credits"): what was charged (write,
+  /// Tidlly AI credits (type "ai_credits"): what was charged (write,
   /// agent_message, image, image_hd). Null on older rows.
   action         String?
-  /// Tadween AI credits: the part of `credits` taken from purchased top-ups
+  /// Tidlly AI credits: the part of `credits` taken from purchased top-ups
   /// rather than the monthly allowance.
   purchased      Int          @default(0)
   organization   Organization @relation(fields: [organizationId], references: [id])
@@ -381,13 +381,13 @@ model Subscription {
   period           Period
   totalChannels    Int
   isLifetime       Boolean          @default(false)
-  /// Tadween: the payment provider's own status (Stripe: trialing, active,
+  /// Tidlly: the payment provider's own status (Stripe: trialing, active,
   /// past_due, unpaid…), written by its webhooks. Null = not reported yet
   /// (rows from before this column, admin-granted and lifetime plans).
   status           String?
-  /// Tadween: when the provider's free trial ends (null = no trial)
+  /// Tidlly: when the provider's free trial ends (null = no trial)
   trialEndsAt      DateTime?
-  /// Tadween: what the subscription's provider price charges per period, in
+  /// Tidlly: what the subscription's provider price charges per period, in
   /// USD cents (keeps showing a locked founder price after list prices change)
   priceCents       Int?
   createdAt        DateTime         @default(now())
@@ -581,7 +581,7 @@ model Notifications {
   @@index([organizationId, createdAt, deletedAt])
 }
 
-/// Tadween: a phone the mobile app runs on, for push notifications (FCM).
+/// Tidlly: a phone the mobile app runs on, for push notifications (FCM).
 /// One row per device token; a token moves to whoever signs in on that phone.
 model UserDevice {
   id        String   @id @default(uuid())
@@ -595,7 +595,7 @@ model UserDevice {
   @@index([userId])
 }
 
-/// Tadween: the "About you" onboarding answers, one row per user, set once.
+/// Tidlly: the "About you" onboarding answers, one row per user, set once.
 /// Its own table so the full User row (JWT, /user/self) never carries them.
 /// Admin-only reporting: where users come from, who they are, what they want.
 model UserOnboarding {
@@ -1929,10 +1929,10 @@ model Announcement {
   createdAt   DateTime          @default(now())
 }
 
-// ─── Tadween: super-admin console ────────────────────────────────────────────
+// ─── Tidlly: super-admin console ────────────────────────────────────────────
 // Instance-wide configuration edited from /admin. Every model is optional: when
-// a row is missing the app falls back to env vars and Postiz's defaults, so an
-// empty table behaves exactly like upstream Postiz.
+// a row is missing the app falls back to env vars and upstream's defaults, so an
+// empty table behaves exactly like upstream.
 
 // Key/value settings: registration mode, feature toggles, branding.
 model PlatformSetting {
@@ -1977,7 +1977,7 @@ model AiCreditPurchase {
   @@index([organizationId])
 }
 
-// A sellable plan. `tier` maps it onto Postiz's SubscriptionTier so Stripe,
+// A sellable plan. `tier` maps it onto upstream's SubscriptionTier so Stripe,
 // permissions and existing subscriptions keep working; the plan overlays the
 // static pricing map for that tier (prices, channels, team, posts, AI credits).
 model Plan {
@@ -1994,7 +1994,7 @@ model Plan {
   /// (platform settings, billing) is open. Null = no founder offer. The yearly
   /// founder price is derived with the yearly discount, like the list one.
   founderMonthlyPriceUsd Int?
-  /// Tadween: the same three prices in USD cents (999 = $9.99), so a price can
+  /// Tidlly: the same three prices in USD cents (999 = $9.99), so a price can
   /// end in .99. They win over the whole-dollar columns; null on plans saved
   /// before cents existed, where the whole-dollar price × 100 applies.
   monthlyPriceCents        Int?
@@ -2003,7 +2003,7 @@ model Plan {
   /// Webhooks allowed on this plan (-1 unlimited, 0 none). Null = the tier's
   /// static value from pricing.ts.
   webhooks               Int?
-  /// Deprecated, unused: Tadween sells in USD only. Kept so existing rows and
+  /// Deprecated, unused: Tidlly sells in USD only. Kept so existing rows and
   /// deployments are untouched; drop in a later migration.
   monthlyPriceEgp        Int              @default(0)
   yearlyPriceEgp         Int              @default(0)
@@ -2025,7 +2025,7 @@ model Plan {
   @@index([deletedAt])
 }
 
-// Tadween: media library folders. Media.folderId (nullable) points here; media
+// Tidlly: media library folders. Media.folderId (nullable) points here; media
 // without a folder sit at the top level, which is where all existing rows stay.
 model MediaFolder {
   id             String        @id @default(uuid())
@@ -2045,9 +2045,9 @@ model MediaFolder {
   @@index([deletedAt])
 }
 
-// ── Tadween partners program (one program: referrals, commission, payouts) ──
+// ── Tidlly partners program (one program: referrals, commission, payouts) ──
 // docs/tidlly/partners.md. No relations to upstream models (ids only), so the
-// Postiz models stay untouched. Rewards are a ledger with deterministic ids
+// Upstream models stay untouched. Rewards are a ledger with deterministic ids
 // (one row per event), so a webhook delivered twice changes nothing.
 enum PartnerKind {
   REFERRER
@@ -2238,4 +2238,4 @@ model ReferralClickDay {
   @@id([partnerId, day])
 }
 
-// ─── end Tadween ─────────────────────────────────────────────────────────────
+// ─── end Tidlly ─────────────────────────────────────────────────────────────

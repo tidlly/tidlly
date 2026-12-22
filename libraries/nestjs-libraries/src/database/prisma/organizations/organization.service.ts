@@ -180,7 +180,7 @@ export class OrganizationService {
         timeLimit,
         id,
       })}`;
-    // Tadween: tell the app whether an email went out (none without an email
+    // Tidlly: tell the app whether an email went out (none without an email
     // provider, or a send that failed), so it can hand over the link instead
     const emailSent =
       !!body.sendEmail && this._notificationsService.hasEmailProvider();

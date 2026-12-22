@@ -2,9 +2,9 @@
 
 import { FC } from 'react';
 
-// Tadween: one quiet ring spinner everywhere (styles: app/tidlly/consistency.scss).
+// Tidlly: one quiet ring spinner everywhere (styles: app/tidlly/consistency.scss).
 // A white spinner sits on a filled button, so it takes the text colour; any other
-// colour (Postiz's purple) becomes the Nile accent.
+// colour (upstream's purple) becomes the Nile accent.
 const Spinner: FC<{
   type?: string;
   color?: string;

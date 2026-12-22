@@ -1,6 +1,6 @@
-// Tadween consistency layer: the shared Postiz building blocks every screen uses,
+// Tidlly consistency layer: the shared upstream building blocks every screen uses,
 // restyled once at the source so pages that were never redesigned still read as
-// Tadween.
+// Tidlly.
 //   · Button            (libraries/react-shared-libraries/src/form/button.tsx)
 //   · Input / Textarea / Select labels + errors, Checkbox, Slider (form/*)
 //   · Modal shell + confirm dialog (components/layout/new-modal.tsx)
@@ -58,7 +58,7 @@ body {
   .tdw-button-primary:hover, .tdw-button-destructive:hover { filter: brightness(1.08); }
   .tdw-button-secondary:hover, .tdw-button-ghost:hover { background-color: var(--tdw-accent); }
   .tdw-button.is-loading { cursor: progress; }
-  // disabled reads quieter than Postiz's 50% (pointer-events stay off)
+  // disabled reads quieter than upstream's 50% (pointer-events stay off)
   .tdw-button.opacity-50:not(.is-loading) { opacity: 0.45; }
 }
 
@@ -251,7 +251,7 @@ body {
   // Today / Calendar: no title, so the bar is a thin, borderless strip that
   // melts into the page and only carries the tools
   .tdw-topbar.is-bare { position: relative; z-index: 1; margin-bottom: -1px; background: var(--tdw-background); }
-  // streak: a small Papyrus pill (amber is Tadween's "smart/progress" colour)
+  // streak: a small Papyrus pill (amber is Tidlly's "smart/progress" colour)
   .tdw-topbar-actions > .tdw-streak {
     min-width: 0;
     height: 28px;
@@ -550,7 +550,7 @@ body {
   .tdw-tile-desc { font-size: 14px; line-height: 20px; color: var(--tdw-muted-foreground); }
   .tdw-tile .tdw-button { height: 36px; margin-top: 6px; }
 
-  // admin errors / stats (Postiz tables inside the admin console frame)
+  // admin errors / stats (upstream tables inside the admin console frame)
   .tdw-admin-legacy {
     select, input[type='date'], input[type='text'], input[type='search'] {
       height: 36px;

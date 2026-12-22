@@ -94,7 +94,7 @@ export const SignatureModal: FC<{
   appendSignature: (sign: string) => void;
 }> = (props) => {
   const { appendSignature, close } = props;
-  // using a signature is the end of this dialog, back to the post. Tadween:
+  // using a signature is the end of this dialog, back to the post. Tidlly:
   // the list of Settings → Signatures, where a row is used, edited or deleted
   return (
     <SignaturesSettings

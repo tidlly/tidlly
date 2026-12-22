@@ -66,8 +66,8 @@ export const Webhooks: FC = () => {
       </h3>
       <div className="text-customColor18 mt-[4px]">
         {t(
-          'webhooks_are_a_way_to_get_notified_when_something_happens_in_postiz_via_an_http_request',
-          'Webhooks are a way to get notified when something happens in tidlly via\n        an HTTP request.'
+          'webhooks_are_a_way_to_get_notified_when_something_happens_in_tidlly_via_an_http_request',
+          'Webhooks are a way to get notified when something happens in Tidlly via\n        an HTTP request.'
         )}
       </div>
       <div className="my-[16px] mt-[16px] bg-sixth border-fifth items-center border rounded-[4px] p-[24px] flex gap-[24px]">
@@ -293,7 +293,7 @@ export const AddOrEditWebhook: FC<{
                 isMain={true}
               />
             )}
-            {/* Tadween: the test is the secondary action, Save the last one */}
+            {/* Tidlly: the test is the secondary action, Save the last one */}
             <div className="tdw-modal-foot mt-[24px]">
               <Button
                 type="button"

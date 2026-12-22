@@ -11,7 +11,7 @@ export const deleteDialog = async (
   return areYouSure({
     title: title || i18next.t('are_you_sure', 'Are you sure?'),
     description: message,
-    // Tadween: plain verbs, not "Yes, delete it!" / "No, cancel!"
+    // Tidlly: plain verbs, not "Yes, delete it!" / "No, cancel!"
     approveLabel: confirmButton || i18next.t('delete', 'Delete'),
     cancelLabel: cancelButton || i18next.t('cancel', 'Cancel'),
     // a delete / remove confirm (the default one too) gets the destructive

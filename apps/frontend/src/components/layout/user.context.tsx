@@ -38,7 +38,7 @@ export const UserContext = createContext<
     } & TidllyAccess)
 >(undefined);
 
-// Tadween free launch (GET /user/self, additive)
+// Tidlly free launch (GET /user/self, additive)
 export interface TidllyAccess {
   // Stripe keys set and payments switched on in /admin
   paymentsEnabled?: boolean;
@@ -69,9 +69,9 @@ export const ContextWrapper: FC<{
   } & TidllyAccess;
   children: ReactNode;
 }> = ({ user, children }) => {
-  // Tadween: plan limits set in /admin overlay the static pricing map
+  // Tidlly: plan limits set in /admin overlay the static pricing map
   const { pricing: plans } = useTidllyPricing();
-  // Tadween: the app language is kept on the user, so emails speak it
+  // Tidlly: the app language is kept on the user, so emails speak it
   const fetch = useFetch();
   const settings = useTranslationSettings();
   const savedLanguage = useRef(user?.language);

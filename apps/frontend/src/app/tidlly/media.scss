@@ -1,4 +1,4 @@
-// Tadween media library (/media and the composer's media picker). Loaded from
+// Tidlly media library (/media and the composer's media picker). Loaded from
 // global.scss.
 //
 // Components: components/tidlly/media/*. Everything sits inside `.tdw-ui`, so
@@ -266,7 +266,7 @@ $tdw-media-phone: '(max-width: 1025px)';
   }
 }
 
-// Postiz's import button (third parties), dressed like the kit's secondary one
+// Upstream's import button (third parties), dressed like the kit's secondary one
 .tdw-media .tdw-media-import:empty {
   display: none;
 }

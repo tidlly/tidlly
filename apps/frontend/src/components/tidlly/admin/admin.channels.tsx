@@ -157,7 +157,7 @@ const KeysDrawer: FC<{
       open={!!provider}
       onClose={onClose}
       title={provider ? `${provider.name} keys` : ''}
-      description="The app credentials tidlly uses to connect this channel type. Values saved here are encrypted, override the env var and are never shown again."
+      description="The app credentials Tidlly uses to connect this channel type. Values saved here are encrypted, override the env var and are never shown again."
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
@@ -411,7 +411,7 @@ export const AdminChannelsPage = () => {
   return (
     <AdminPage
       title="Channels"
-      description="Which channel types people can add, in what order, and the app keys tidlly connects them with."
+      description="Which channel types people can add, in what order, and the app keys Tidlly connects them with."
       action={
         <div className="flex gap-[8px]">
           <Button variant="ghost" disabled={!dirty || saving} onClick={() => data && setRows(data)}>

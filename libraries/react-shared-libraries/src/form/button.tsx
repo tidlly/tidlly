@@ -25,8 +25,8 @@ const ReactLoading = ({ width = 20, height = 20 }: { type?: string; color?: stri
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'destructive';
 
-// Tadween: call sites colour Postiz buttons with Tailwind classes (`!bg-red-800`,
-// `bg-transparent`, `rounded-[4px]`…). Those become a Tadween variant (styles in
+// Tidlly: call sites colour upstream buttons with Tailwind classes (`!bg-red-800`,
+// `bg-transparent`, `rounded-[4px]`…). Those become a Tidlly variant (styles in
 // app/tidlly/consistency.scss) and are dropped; every other class passes through.
 const variantTokens: Array<[RegExp, ButtonVariant | null]> = [
   [/^!?bg-red-\d+$/, 'destructive'],

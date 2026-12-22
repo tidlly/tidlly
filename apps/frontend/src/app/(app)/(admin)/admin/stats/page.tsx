@@ -5,11 +5,11 @@ import { Metadata } from 'next';
 import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
 
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'tidlly' : 'Gitroom'} Admin Stats`,
+  title: `${isGeneralServerSide() ? 'Tidlly' : 'Gitroom'} Admin Stats`,
   description: '',
 };
 
-// Postiz's stats screen (charts, date range) inside the console frame.
+// Upstream's stats screen (charts, date range) inside the console frame.
 export default async function Page() {
   return (
     <AdminPage

@@ -29,7 +29,7 @@ function NavRow({ href, icon, title, blurb, current }: { href: string; icon: Ico
 /** The site bar: logo, then Features, Channels, AI agent, Pricing and Resources; each but Pricing
     is a link to its page that also opens a panel on hover or keyboard focus, with no script
     (Channels lists the networks customers can connect now, AI agent the agent's page and every AI
-    tool, Resources tidlly Partners when the program is on, the blog, guides, comparisons and the
+    tool, Resources Tidlly Partners when the program is on, the blog, guides, comparisons and the
     company pages). Then the language switch, theme, sign in and trial. Below 960px the links
     move into a full-height panel that the menu button opens (NavController), grouped under small
     labels. The bar is teal and neutrals only (.pz-cool). `altHref` is the same page in the other
@@ -53,7 +53,7 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
     ...MORE_CHANNELS.filter(on).map((c) => ({ href: `${lp(PATHS.channels)}#g-more`, name: c.name, icon: c.icon, brand: true })),
   ];
   const features = FEATURE_SLUGS.map((slug) => ({ href: `${lp(PATHS.features)}#${slug}`, icon: FEATURES[slug].icon, title: t.features[slug].nav.label, blurb: t.features[slug].nav.blurb }));
-  // Resources: the first three as rich rows (tidlly Partners first when the program is on), the
+  // Resources: the first three as rich rows (Tidlly Partners first when the program is on), the
   // rest as compact links with the company pages
   const compare = { href: lp(PATHS.compare), icon: 'layers' as IconName, title: t.nav.rows.compareTitle, blurb: t.nav.rows.compare };
   const resources = [
@@ -72,7 +72,7 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
   const compact = [...resources.slice(3), ...company];
   const resourcesHref = lp(PATHS.resources);
   const resourcesCurrent = within(resourcesHref, [...resources, ...company].map((r) => r.href));
-  // The phone menu's Resources group: tidlly Partners as a rich row, then the rest as compact rows
+  // The phone menu's Resources group: Tidlly Partners as a rich row, then the rest as compact rows
   const sheetResources = resources.filter((r) => r.href !== lp(PATHS.partners));
   const product = [
     { href: lp(PATHS.features), icon: 'layers' as IconName, title: t.nav.features, blurb: t.nav.rows.features },

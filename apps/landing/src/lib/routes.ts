@@ -18,16 +18,16 @@ export const PATHS = {
   privacy: '/privacy',
   refund: '/refund',
   contact: '/contact',
-  /** Who makes tidlly; laid out like /contact. */
+  /** Who makes Tidlly; laid out like /contact. */
   about: '/about',
   deleteAccount: '/delete-account',
-  /** tidlly against other tools; one page per tool in lib/compare.ts. */
+  /** Tidlly against other tools; one page per tool in lib/compare.ts. */
   compare: '/compare',
   /** Guides; each is written in one language (lib/guides.ts). */
   resources: '/resources',
   /** News and articles; each post is written in one language (lib/posts.ts). */
   blog: '/blog',
-  /** tidlly Partners (Invite & earn in the app); only built when REFERRAL_PROGRAM is on. */
+  /** Tidlly Partners (Invite & earn in the app); only built when REFERRAL_PROGRAM is on. */
   partners: '/partners',
 } as const;
 
@@ -61,7 +61,7 @@ export const ARABIC_SCHEDULER_LANGS: Lang[] = ['en'];
 export const LANGS: Lang[] = ['en', 'ar'];
 /** A tool's section on /features. */
 export const featurePath = (slug: FeatureSlug) => `${PATHS.features}#${slug}`;
-/** AI client pages sit at the top level (/chatgpt, /ar/chatgpt), like Postiz's. lib/clientRoutes.ts
+/** AI client pages sit at the top level (/chatgpt, /ar/chatgpt), like upstream's. lib/clientRoutes.ts
     keeps them from colliding with any other route. */
 export const clientPath = (slug: string) => `/${slug}`;
 

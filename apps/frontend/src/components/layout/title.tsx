@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useMenuItem } from '@gitroom/frontend/components/layout/top.menu';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 
-// Tadween: Today and the calendar lead with their own heading (greeting, month),
+// Tidlly: Today and the calendar lead with their own heading (greeting, month),
 // so the top bar doesn't repeat it and sits slimmer there.
 export const isBareTopBar = (path: string) =>
   /^\/(today|launches)(\/|$)/.test(path);
@@ -21,7 +21,7 @@ export const Title = () => {
     if (fromMenu) {
       return fromMenu;
     }
-    // Tadween: Billing lives in the account menu, not the sidebar
+    // Tidlly: Billing lives in the account menu, not the sidebar
     return /^\/billing(\/|$)/.test(path)
       ? { name: t('billing', 'Billing'), description: undefined }
       : undefined;

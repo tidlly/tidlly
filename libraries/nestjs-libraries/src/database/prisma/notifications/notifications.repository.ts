@@ -11,7 +11,7 @@ export class NotificationsRepository {
     private _userDevice: PrismaRepository<'userDevice'>
   ) {}
 
-  // Tadween: the phones of the workspace's active members, for push
+  // Tidlly: the phones of the workspace's active members, for push
   getOrganizationDevices(organizationId: string) {
     return this._userDevice.model.userDevice.findMany({
       where: {

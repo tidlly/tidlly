@@ -6,8 +6,8 @@ import { orderBy } from 'lodash';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 
-// Data for the Tadween agent workspace: the saved chats (/copilot/list, the
-// request and SWR key Postiz's agent page used) and the channels the agent
+// Data for the Tidlly agent workspace: the saved chats (/copilot/list, the
+// request and SWR key upstream's agent page used) and the channels the agent
 // may post to (the calendar's /integrations/list).
 
 export interface AgentThread {

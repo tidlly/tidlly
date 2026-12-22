@@ -18,7 +18,7 @@ const ModeComponent = dynamic(
   }
 );
 
-// Tadween free launch: replaces the app while the workspace waits for a free
+// Tidlly free launch: replaces the app while the workspace waits for a free
 // spot (/user/self → waitlisted). Same frame as the first billing screen: the
 // brand, the workspace switcher, theme, language and log out; the body says
 // where the workspace is in line and what happens next. Nothing here calls an
@@ -70,7 +70,7 @@ export const WaitlistScreen: FC<{ position: number | null }> = ({
           <p className="tdw-wl-lead">
             {t(
               'tdw_waitlist_lead',
-              'tidlly is free during early access, and the free spots are taken for now. Your workspace is saved and waiting.'
+              'Tidlly is free during early access, and the free spots are taken for now. Your workspace is saved and waiting.'
             )}
           </p>
           {position ? (

@@ -120,7 +120,7 @@ export const InviteEarnings: FC<{ data: PartnerMe }> = ({ data }) => {
           title={t('tdw_ref_earn_empty', 'No earnings yet')}
           body={t(
             'tdw_ref_earn_empty_body',
-            'When a friend you invited pays for tidlly, your commission shows up here.'
+            'When a friend you invited pays for Tidlly, your commission shows up here.'
           )}
         />
       </div>

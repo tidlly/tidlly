@@ -89,7 +89,7 @@ export const AiCreditsBadge: FC<{ className?: string }> = ({ className }) => {
     return null;
   }
   const out = data.available <= 0;
-  // Its own kit scope: the badge also sits in Postiz screens (composer media bar)
+  // Its own kit scope: the badge also sits in upstream screens (composer media bar)
   return (
     <span className={cx('tdw-ui tdw-credits-badge-scope', className)}>
       <Link

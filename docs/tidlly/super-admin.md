@@ -65,7 +65,7 @@ Each one is a fallback or an opt-in; what the admin saves in `/admin` wins. All 
 | `INVITE_ONLY_REGISTRATION=true` | Registration mode falls back to **invite only** |
 | `TIDLLY_DISABLED_FEATURES` | Comma-separated feature keys that start off |
 | `TIDLLY_ENABLED_FEATURES` | Comma-separated keys that start on although they default off (today only `ugc`) |
-| `TIDLLY_INSTANCE_NAME` | Brand name in emails, MCP metadata and provider user agents (default `tidlly`) |
+| `TIDLLY_INSTANCE_NAME` | Brand name in emails, MCP metadata and provider user agents (default `Tidlly`) |
 | `TIDLLY_WEBSITE_URL`, `TIDLLY_TERMS_URL`, `TIDLLY_PRIVACY_URL`, `TIDLLY_DOCS_URL`, `TIDLLY_SUPPORT_URL`, `TIDLLY_TUTORIAL_VIDEO_URL` | Branding links until saved in Admin → Branding. Empty hides the link (the tutorial video hides the paywall's "See how it works") |
 | `TIDLLY_PLACEHOLDER_EMAIL_DOMAIN` | Domain for generated addresses; defaults to the `FRONTEND_URL` host |
 | `CHROME_EXTENSION_URL` | Store listing of your own browser extension; empty hides the extension button |

@@ -3,7 +3,7 @@ import { ForgotReturn } from '@gitroom/frontend/components/auth/forgot-return';
 import { Metadata } from 'next';
 import { isGeneralServerSide } from '@gitroom/helpers/utils/is.general.server.side';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'tidlly' : 'Gitroom'} Forgot Password`,
+  title: `${isGeneralServerSide() ? 'Tidlly' : 'Gitroom'} Forgot Password`,
   description: '',
 };
 export default async function Auth(params: {

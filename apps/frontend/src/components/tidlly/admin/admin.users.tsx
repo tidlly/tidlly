@@ -32,7 +32,7 @@ import {
 } from './admin.api';
 import { ChangePlanDialog, PlanTarget } from './admin.change.plan';
 
-// A workspace membership as the team page names it: Postiz's SUPERADMIN role
+// A workspace membership as the team page names it: upstream's SUPERADMIN role
 // is the workspace owner, not the instance's super admin
 const workspaceRole = (role: string) =>
   role === 'SUPERADMIN' ? 'owner' : role === 'USER' ? 'member' : role.toLowerCase();
@@ -78,7 +78,7 @@ const UserDrawer: FC<{
   const [planFor, setPlanFor] = useState<PlanTarget | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  // Reuses Postiz's impersonation: POST /user/impersonate with the
+  // Reuses upstream's impersonation: POST /user/impersonate with the
   // user-organization id, then reload into the app as that user.
   const impersonate = async (w: Workspace) => {
     setBusy(w.id);

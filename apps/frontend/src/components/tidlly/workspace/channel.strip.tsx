@@ -2,8 +2,8 @@
 
 // Channel chips for the calendar workspace toolbar and the channels sheet.
 // A chip is the channel's avatar with its network badge: clicking it shows or
-// hides the channel's posts (Postiz's own `selectedChannels` filter), the
-// corner button opens Postiz's channel menu (launches/menu/menu.tsx, unchanged),
+// hides the channel's posts (upstream's own `selectedChannels` filter), the
+// corner button opens upstream's channel menu (launches/menu/menu.tsx, unchanged),
 // and the red badge reconnects a channel that needs it.
 import React, { FC } from 'react';
 import clsx from 'clsx';

@@ -1,8 +1,8 @@
-// Tadween onboarding and first load. Loaded from global.scss.
+// Tidlly onboarding and first load. Loaded from global.scss.
 //
 //   · First billing: components/billing/first.billing.component.tsx, the
-//     one-page plan picker and payment that replaces the app (Postiz's).
-//   · Onboarding modal: components/onboarding/onboarding.modal.tsx (Postiz's
+//     one-page plan picker and payment that replaces the app (upstream's).
+//   · Onboarding modal: components/onboarding/onboarding.modal.tsx (upstream's
 //     steps, one question per screen). The channel tiles, agent chips and
 //     panels are the design system's Onboarding pieces in billing.scss.
 //   · Boot screen: components/tidlly/shell/boot.screen.tsx, the Loading
@@ -14,7 +14,7 @@
 $phone: '(max-width: 1025px)';
 
 // ── First billing screen (components/billing/first.billing.component.tsx) ──
-// Postiz's first billing: it replaces the app shell, edge to edge. One page:
+// upstream's first billing: it replaces the app shell, edge to edge. One page:
 // the plan picker beside Stripe's payment form; phones stack them, plan
 // first, with a bar that leads to the payment while it is out of view.
 .tdw-shell:has(> .tdw-fb) {
@@ -54,7 +54,7 @@ $phone: '(max-width: 1025px)';
   .tdw-fb-choose { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-2); }
   .tdw-fb-h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
 
-  // Tier cards (Postiz's plan boxes): a radio group, one tap each. Every card
+  // Tier cards (upstream's plan boxes): a radio group, one tap each. Every card
   // has the same rows (name, price, founder tag) so the prices share a line;
   // "Most popular" sits on the card's top edge, as the kit's pricing tiers.
   .tdw-tiers { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: var(--space-3); }
@@ -149,7 +149,7 @@ $phone: '(max-width: 1025px)';
     .tdw-fb-title { font-size: 28px; line-height: 34px; }
     &.is-ar .tdw-fb-title { font-size: 26px; line-height: 40px; }
     .tdw-fb-checks { flex-direction: column; gap: var(--space-2); }
-    // as Postiz: the first billing screen keeps the questions for wide screens
+    // as upstream: the first billing screen keeps the questions for wide screens
     .tdw-fb-faq, &.tdw-fb .tdw-fb-after { display: none; }
     .tdw-fb-features { margin-top: var(--space-2); }
     .tdw-fb-features .tdw-plan-features { grid-template-columns: minmax(0, 1fr); }
@@ -205,7 +205,7 @@ $phone: '(max-width: 1025px)';
 }
 
 // ── Onboarding modal (components/onboarding/onboarding.modal.tsx) ─────────────
-// Postiz's full-screen onboarding modal, one question per screen, in a plain
+// upstream's full-screen onboarding modal, one question per screen, in a plain
 // frame on the page background (onboarding.frame.tsx, shared with the first
 // billing screen): a top bar (logo, Back; signed in as, Skip, Log out), a
 // centred stage and a footer. The stage shows a faded miniature of the app

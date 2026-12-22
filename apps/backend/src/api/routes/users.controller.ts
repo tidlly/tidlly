@@ -137,7 +137,7 @@ export class UsersController {
     const impersonate =
       req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate;
     const billingExempt = isBillingExempt(user, req);
-    // Tadween: which limits apply (early access, free plan, a plan) and
+    // Tidlly: which limits apply (early access, free plan, a plan) and
     // whether payments are on (AccessService)
     const [access, paymentsEnabled] = await Promise.all([
       this._access.forOrganization(organization as any),
@@ -169,7 +169,7 @@ export class UsersController {
       admin: !!user.isSuperAdmin,
       impersonate: !!impersonate,
       isTrailing: trialApplies ? organization?.isTrailing : false,
-      // Tadween: the payment provider's status (past_due = the last renewal
+      // Tidlly: the payment provider's status (past_due = the last renewal
       // failed, not a trial) and the real trial end, for the app's banner
       subscriptionStatus: !paymentsEnabled
         ? null
@@ -179,7 +179,7 @@ export class UsersController {
         ? null
         : // @ts-ignore
           organization?.subscription?.trialEndsAt || null,
-      // Tadween free launch (additive, also read by the mobile app)
+      // Tidlly free launch (additive, also read by the mobile app)
       paymentsEnabled,
       earlyAccess: access.mode === 'early',
       freePlan: access.freePlan,
@@ -315,7 +315,7 @@ export class UsersController {
     return this._userService.updateEmailNotifications(user.id, body);
   }
 
-  // Tadween: the app language, so emails are sent in it
+  // Tidlly: the app language, so emails are sent in it
   @Post('/language')
   async setLanguage(
     @GetUserFromRequest() user: User,
@@ -333,7 +333,7 @@ export class UsersController {
     return { ok: true };
   }
 
-  // Tadween: the "About you" onboarding questions, asked once
+  // Tidlly: the "About you" onboarding questions, asked once
   @Get('/onboarding-answers')
   async getOnboardingAnswers(@GetUserFromRequest() user: User) {
     return { answered: await this._userService.onboardingAnswered(user.id) };
@@ -356,7 +356,7 @@ export class UsersController {
     return { ok: true };
   }
 
-  // Tadween: the mobile app registers its push token after notifications are
+  // Tidlly: the mobile app registers its push token after notifications are
   // allowed, and forgets it on sign-out
   @Post('/devices')
   async saveDevice(

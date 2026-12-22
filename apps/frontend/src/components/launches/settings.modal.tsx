@@ -13,7 +13,7 @@ export const Element: FC<{
 }> = (props) => {
   const { setting, onChange } = props;
   const [value, setValue] = useState(setting.value);
-  // Tadween: a settings row, the switch on the end side
+  // Tidlly: a settings row, the switch on the end side
   return (
     <div className="tdw-modal-setting">
       <div className="tdw-modal-setting-text">

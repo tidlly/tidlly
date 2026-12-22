@@ -17,7 +17,7 @@ interface ServiceAccount {
   private_key: string;
 }
 
-// Tadween: push notifications to the mobile app through Firebase Cloud
+// Tidlly: push notifications to the mobile app through Firebase Cloud
 // Messaging (HTTP v1). Off unless FIREBASE_SERVICE_ACCOUNT holds the Firebase
 // admin service-account key: its JSON, the JSON in base64, or a path to the file.
 @Injectable()

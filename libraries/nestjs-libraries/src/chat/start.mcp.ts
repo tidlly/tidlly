@@ -71,26 +71,26 @@ export const startMcp = async (app: INestApplication) => {
     if (token.startsWith('pos_')) {
       const authorization = await oauthService.getOrgByOAuthToken(token);
       if (!authorization) return null;
-      // Tadween: nothing for a waitlisted workspace yet
+      // Tidlly: nothing for a waitlisted workspace yet
       if (authorization.organization.waitlistedAt) return null;
       return authorization.organization;
     }
     return organizationService.getOrgByApiKey(token);
   };
 
-  // PublicAuthMiddleware refuses a workspace without any plan (tidlly: the
+  // PublicAuthMiddleware refuses a workspace without any plan (Tidlly: the
   // free plan and early access count, AccessService). The keyed endpoints
-  // below take the same API key and also serve the agent (ask_postiz), so
+  // below take the same API key and also serve the agent (ask_tidlly), so
   // they refuse it too
   const noSubscription = async (org: { id: string }) =>
     !(await accessService.canPublish(org.id));
 
-  // psh_ tokens: a self-hosted Postiz this server relays to (McpRelayService)
+  // psh_ tokens: a self-hosted upstream this server relays to (McpRelayService)
   const resolveSelfHosted = (token: string) =>
     oauthService.getSelfHostedByAccessToken(token);
 
   const mastra = await mastraService.mastra();
-  const agent = mastra.getAgent('postiz');
+  const agent = mastra.getAgent('tidlly');
   const agentTools = await agent.listTools();
   const tools = {
     ...agentTools,
@@ -410,7 +410,7 @@ export const startMcp = async (app: INestApplication) => {
     name: `${brandNameFromEnv()} MCP`,
     version: '1.0.0',
     tools,
-    agents: { postiz: agent },
+    agents: { tidlly: agent },
     appResources,
     resources: openAiResources,
   };
@@ -418,7 +418,7 @@ export const startMcp = async (app: INestApplication) => {
   const server = new MCPServer({ ...serverConfig, protocolVersion: '2026-07-28' });
 
   // The directory-facing servers don't register the agent - it would be
-  // exposed as an annotation-less catch-all ask_postiz tool, which the
+  // exposed as an annotation-less catch-all ask_tidlly tool, which the
   // ChatGPT and Claude directory reviews reject
   const oauthServer = new MCPServer({
     name: `${brandNameFromEnv()} MCP`,

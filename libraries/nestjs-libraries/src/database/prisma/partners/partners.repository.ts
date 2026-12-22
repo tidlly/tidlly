@@ -77,7 +77,7 @@ export interface NewReward {
   invoiceId?: string | null;
 }
 
-// Tadween partners program: partners, referrals, paid invoices of referred
+// Tidlly partners program: partners, referrals, paid invoices of referred
 // workspaces, the rewards ledger, manual payouts and daily link clicks. Every
 // write selects only ids; organizations and users are read with explicit
 // selects (no tokens).
@@ -675,7 +675,7 @@ export class PartnersRepository {
   }
 
   // Ties every available commission row of a partner to one payout (cash
-  // or Tadween balance) in one transaction; answers the payout's total
+  // or Tidlly balance) in one transaction; answers the payout's total
   async attachAvailableCommission(partnerId: string, payoutId: string) {
     await this._reward.model.referralReward.updateMany({
       where: {

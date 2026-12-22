@@ -265,7 +265,7 @@ export abstract class PaymentProviderAbstract {
   // --- partners program (docs/tidlly/partners.md) ------------------------
 
   // Credit the workspace's account balance, used on its next invoices (a
-  // free month, an affiliate's commission taken as Tadween balance).
+  // free month, an affiliate's commission taken as Tidlly balance).
   // `idempotencyKey` is the reward or payout id, so a retry grants once.
   // Answers granted: false when the platform has no balance (the default) or
   // the workspace can't take one yet; the reward then stays to apply later.

@@ -34,7 +34,7 @@ export class PermissionsService {
     private _access: AccessService
   ) {}
   // The limits of the workspace's tier (AccessService decides which: its
-  // plan, the free plan, or Postiz's FREE)
+  // plan, the free plan, or upstream's FREE)
   async getPackageOptions(orgId: string, access: OrganizationAccess) {
     const subscription =
       await this._subscriptionService.getSubscriptionByOrganizationId(orgId);

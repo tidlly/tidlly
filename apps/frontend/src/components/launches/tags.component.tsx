@@ -600,7 +600,7 @@ const ConfirmDeleteModal: FC<{
 }> = ({ tagName, close, resolve }) => {
   const t = useT();
 
-  // Tadween: the confirm's look (layout/new-modal.tsx DecisionModal)
+  // Tidlly: the confirm's look (layout/new-modal.tsx DecisionModal)
   return (
     <TidllyScope className="tdw-confirm">
       <p className="tdw-confirm-desc">

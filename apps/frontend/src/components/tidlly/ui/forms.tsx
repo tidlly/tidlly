@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: form controls (design system forms.tsx).
+// Tidlly UI kit: form controls (design system forms.tsx).
 import React, {
   FC,
   InputHTMLAttributes,

@@ -67,7 +67,7 @@ export class RedditProvider extends SocialAbstract implements SocialProvider {
       key: 'media_post_links',
       title: 'Links and comments for image and video posts',
       description:
-        'tidlly now needs one more Reddit permission to find the link of image and video posts. Without it they link to the subreddit and their comments are not posted.',
+        'Tidlly now needs one more Reddit permission to find the link of image and video posts. Without it they link to the subreddit and their comments are not posted.',
       scopes: ['history'],
       pages: ['calendar'],
     },

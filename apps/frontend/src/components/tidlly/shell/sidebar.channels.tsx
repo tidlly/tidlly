@@ -31,7 +31,7 @@ import {
 // Sidebar: "Create post" and the channel list (design system Sidebar). Both run
 // on what the calendar already uses: the shared /integrations/list SWR entry,
 // Today's create / reconnect (the calendar's NewPost and refreshChannel), the
-// add-channel modal and Postiz's own channel menu (launches/menu/menu.tsx).
+// add-channel modal and upstream's own channel menu (launches/menu/menu.tsx).
 // That menu reads the channels from the calendar context, so the list gives it
 // one with this list's channels. Styles: app/tidlly/shell.scss.
 
@@ -199,7 +199,7 @@ export const SidebarChannels: FC<{ collapsed: boolean }> = ({ collapsed }) => {
   const totalActive = integrations.filter((i) => !i.disabled).length;
   const addLabel = t('add_channel', 'Add Channel');
 
-  // Postiz's channel menu finds its channel in the calendar context
+  // Upstream's channel menu finds its channel in the calendar context
   const context = useMemo(
     () => ({ ...calendar, integrations, reloadCalendarView: reload }),
     [calendar, integrations, reload]

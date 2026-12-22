@@ -13,11 +13,11 @@ import {
 import { useLoginProviders } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 
 // The social sign-in buttons above the email form, shared by sign-in and
-// sign-up. The generic OIDC button shows when POSTIZ_GENERIC_OAUTH is on and,
-// as in Postiz, replaces Google (an SSO-only instance stays SSO-only);
+// sign-up. The generic OIDC button shows when TIDLLY_GENERIC_OAUTH is on and,
+// as in upstream, replaces Google (an SSO-only instance stays SSO-only);
 // otherwise Google shows when the backend has its credentials (public
 // /instance/settings). The rest keep their own env switches. Without any
-// button, no divider either. Postiz's Solana wallet sign-in (shown on its
+// button, no divider either. Upstream's Solana wallet sign-in (shown on its
 // own cloud whenever billing is on) is left out: it signs up an account with
 // no email address, so receipts, invites and password resets can't reach it.
 export const SocialProviders = () => {

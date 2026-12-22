@@ -4,7 +4,7 @@ import { AdminOverviewPage } from '@gitroom/frontend/components/tidlly/admin/adm
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'tidlly Admin',
+  title: 'Tidlly Admin',
   description: '',
 };
 

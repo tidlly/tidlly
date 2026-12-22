@@ -33,8 +33,8 @@ const nextConfig = {
           },
         ],
       },
-      // except the payload wizard, which Postiz's API docs embed. Its
-      // "schedule" only shows the request body, it posts nothing. Tadween: no
+      // except the payload wizard, which upstream's API docs embed. Its
+      // "schedule" only shows the request body, it posts nothing. Tidlly: no
       // other site frames it (add the docs site here once it embeds it)
       {
         source: '/modal/:style/all',

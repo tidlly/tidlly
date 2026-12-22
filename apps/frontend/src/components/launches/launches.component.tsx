@@ -541,7 +541,7 @@ export const LaunchesComponent = () => {
       ['desc', 'asc']
     );
   }, [sortedIntegrations]);
-  // Tadween: the side panel's Up next and drafts lists drop or show the
+  // Tidlly: the side panel's Up next and drafts lists drop or show the
   // posts of a channel that was just disabled, enabled or deleted
   const { mutate: mutateKeys } = useSWRConfig();
   const update = useCallback(async (shouldReload: boolean) => {
@@ -645,12 +645,12 @@ export const LaunchesComponent = () => {
   // @ts-ignore
   return (
     <DNDProvider>
-      {/* Tadween: Postiz's <Onboarding /> (?onboarding=true) is mounted by
+      {/* Tidlly: upstream's <Onboarding /> (?onboarding=true) is mounted by
           LayoutComponent, so it opens on Today too */}
       <ChannelsAfterPayment integrations={integrations} />
       <HubspotInstalled />
       <CalendarWeekProvider integrations={sortedIntegrations}>
-        {/* Tadween: the channel column became chips + an "All channels"
+        {/* Tidlly: the channel column became chips + an "All channels"
             sheet; the list below is the column's content, unchanged. */}
         <CalendarWorkspace
           hasChannels={sortedIntegrations?.length > 0}

@@ -246,7 +246,7 @@ export class IntegrationsController {
       throw new Error('Integration not allowed');
     }
 
-    // Tadween: only providers the super admin made available (on, with app
+    // Tidlly: only providers the super admin made available (on, with app
     // keys) can be newly connected; channels the workspace already has can
     // still reconnect.
     if (

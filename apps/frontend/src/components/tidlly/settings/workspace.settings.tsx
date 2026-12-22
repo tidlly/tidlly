@@ -38,10 +38,10 @@ import {
 // without loading this module (and the composer through AddEditModal)
 export { SignaturesSettings } from '@gitroom/frontend/components/tidlly/settings/signatures.settings';
 
-// Tadween settings, Workspace group: General (workspace, short links) and the
+// Tidlly settings, Workspace group: General (workspace, short links) and the
 // saved lists — Signatures, Sets, Auto post, Webhooks. Each list reads the same
-// SWR key and calls the same endpoints as Postiz's panel (components/webhooks,
-// autopost, sets, settings/signatures) and opens Postiz's own editor, so what
+// SWR key and calls the same endpoints as upstream's panel (components/webhooks,
+// autopost, sets, settings/signatures) and opens upstream's own editor, so what
 // is saved and how is unchanged; only the list around it is new.
 
 const swrOptions = {
@@ -90,7 +90,7 @@ export const GeneralSettings: FC = () => {
       ? t('tdw_role_admin', 'Admin')
       : t('tdw_role_member', 'Member');
 
-  // Tadween: owners and admins rename the workspace here (sign-up names it
+  // Tidlly: owners and admins rename the workspace here (sign-up names it
   // after the person); saved when the field loses focus or on Enter
   const canRename = user?.role === 'SUPERADMIN' || user?.role === 'ADMIN';
   const nextName = (name ?? workspace?.name ?? '').trim();
@@ -284,7 +284,7 @@ export const WebhooksSettings: FC = () => {
       title={t('webhooks', 'Webhooks')}
       description={t(
         'tdw_webhooks_lead',
-        'tidlly calls your URL with the post details each time a post is published.'
+        'Tidlly calls your URL with the post details each time a post is published.'
       )}
       count={
         // plans without a real cap store a huge number; show the count alone
@@ -494,7 +494,7 @@ export const SetsSettings: FC = () => {
   const { data: integrations } = useSetChannels();
   const { data, mutate, isLoading } = useSets();
 
-  // Same flow as Postiz's Sets: the composer opens, "Save as set" asks for a name
+  // Same flow as upstream's Sets: the composer opens, "Save as set" asks for a name
   const open = useCallback(
     (params?: { id?: string; name?: string; content?: string }) => () => {
       modal.openModal({
