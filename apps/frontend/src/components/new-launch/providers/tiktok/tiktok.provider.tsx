@@ -241,20 +241,21 @@ const TikTokSettings: FC<{
           ))}
         </Select>
       </div>
-      <div className="text-[14px] mt-[10px] mb-[18px] text-balance">
-        {t(
-          'choose_upload_without_posting_description',
-          `Choose upload without posting if you want to review and edit your content within TikTok's app before publishing.
+      {!isUploadMode && (
+        <div className="text-[14px] mt-[10px] mb-[18px] text-balance">
+          {t(
+            'choose_upload_without_posting_description',
+            `Choose upload without posting if you want to review and edit your content within TikTok's app before publishing.
         This gives you access to TikTok's built-in editing tools and lets you make final adjustments before posting. The additional settings are only available when posting directly to TikTok.`
-        )}
-      </div>
+          )}
+        </div>
+      )}
       <Select
         label={t('label_content_posting_method', 'Content posting method')}
         {...register('content_posting_method', {
           value: 'DIRECT_POST',
         })}
       >
-        <option value="">{t('select', 'Select')}</option>
         {contentPostingMethod.map((item) => (
           <option key={item.value} value={item.value}>
             {item.label}
@@ -262,10 +263,10 @@ const TikTokSettings: FC<{
         ))}
       </Select>
       {isUploadMode && (
-        <div className="-mt-[23px] mb-[23px] text-red-600">
+        <div className="-mt-[12px] text-[14px] text-balance">
           {t(
             'tiktok_upload_inbox_notice',
-            'After posting you will find a notification inside your Inbox about your post (not content studio)'
+            'TikTok sends the video to your TikTok inbox as a draft. Open the notification there to finish and post it.'
           )}
         </div>
       )}
@@ -281,7 +282,6 @@ const TikTokSettings: FC<{
             value: 'no',
           })}
         >
-          <option value="">{t('select', 'Select')}</option>
           {yesNo.map((item) => (
             <option key={item.value} value={item.value}>
               {item.label}

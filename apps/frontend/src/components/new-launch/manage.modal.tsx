@@ -1048,23 +1048,24 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 <div
                   id="wrapper-settings"
                   className={clsx(
-                    'flex-1 flex px-[20px] pb-[20px] pt-[4px] mobile:p-0 select-none',
+                    'flex-1 flex min-h-0 px-[20px] pb-[20px] pt-[4px] mobile:p-0 select-none',
                     current === 'global' && 'hidden'
                   )}
                 >
-                  <div className="tdw-pem-settings flex-1 flex flex-col overflow-hidden">
+                  {/* the panel ends with its settings (scrolling once they
+                      are taller than the column), so no empty block of
+                      panel background sits under a short card */}
+                  <div className="tdw-pem-settings w-full self-start max-h-full mobile:max-h-none flex flex-col overflow-hidden">
                     <div className="tdw-pem-settings-head mobile:hidden">
                       <div className="flex-1 min-w-0">
                         {currentIntegrationText}
                       </div>
                     </div>
-                    <div className="flex-1 text-[14px] text-textColor font-[500] relative">
-                      <div className="absolute mobile:static left-0 top-0 w-full h-full mobile:h-auto flex flex-col overflow-x-hidden overflow-y-auto mobile:overflow-visible scrollbar scrollbar-thumb-newBgColorInner scrollbar-track-newColColor">
-                        <div
-                          id="social-settings"
-                          className="flex flex-col gap-[20px] bg-newBgColor"
-                        />
-                      </div>
+                    <div className="min-h-0 text-[14px] text-textColor font-[500] flex flex-col overflow-x-hidden overflow-y-auto mobile:overflow-visible scrollbar scrollbar-thumb-newBgColorInner scrollbar-track-newColColor">
+                      <div
+                        id="social-settings"
+                        className="flex flex-col gap-[20px] bg-newBgColor"
+                      />
                     </div>
                     <style>
                       {`#social-settings [data-id="${current}"] {display: block !important;}`}
