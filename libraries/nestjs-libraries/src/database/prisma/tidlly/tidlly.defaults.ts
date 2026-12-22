@@ -422,6 +422,47 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
   },
 ];
 
+// ── Sales alerts (Telegram) ──────────────────────────────────────────────────
+// Sales events posted to the team's private Telegram channel by the instance's
+// bot (TELEGRAM_TOKEN). Nothing is sent while chatId is empty.
+export const SALES_ALERT_EVENTS = [
+  'signup',
+  'trial',
+  'payment',
+  'paymentFailed',
+  'cancelRequested',
+  'subscriptionEnded',
+  'checkoutAbandoned',
+  'onboardingStalled',
+  'dailySummary',
+] as const;
+export type SalesAlertEvent = (typeof SALES_ALERT_EVENTS)[number];
+
+export interface SalesAlertSettings {
+  // a private chat's numeric id: -100… (channel or supergroup) or a negative
+  // group id. Never @channelname: a public channel would show customers'
+  // names and emails to anyone. '' = off
+  chatId: string;
+  events: Record<SalesAlertEvent, boolean>;
+  // "Stuck after sign-up" is checked this long after the sign-up
+  onboardingStalledHours: number;
+  // "Opened checkout, didn't pay" is checked this long after checkout opened
+  checkoutAbandonedHours: number;
+}
+
+export const SALES_ALERT_CHAT_ID = /^-\d{5,20}$/;
+export const SALES_ALERT_MAX_HOURS = 168;
+
+export const DEFAULT_SALES_ALERTS: SalesAlertSettings = {
+  chatId: '',
+  events: SALES_ALERT_EVENTS.reduce(
+    (all, key) => ({ ...all, [key]: true }),
+    {} as Record<SalesAlertEvent, boolean>
+  ),
+  onboardingStalledHours: 24,
+  checkoutAbandonedHours: 2,
+};
+
 // ── Partners program (one program for every workspace) ───────────────────────
 // Owner-approved rules (docs/tidlly/partners.md). Behind the `affiliate`
 // feature switch. The credits ladder of the first version ended on 2026-12-12:

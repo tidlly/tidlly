@@ -34,6 +34,7 @@ import {
   ProviderCredentialsDto,
   ProviderSettingsDto,
   RegistrationSettingsDto,
+  SalesAlertsSettingsDto,
 } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.console.dto';
 import {
   AdminOrganizationsQueryDto,
@@ -57,6 +58,7 @@ import { AdminListQueryDto } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.l
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { paging } from '@gitroom/nestjs-libraries/database/prisma/tidlly/admin-console.service';
 import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
+import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 
 
 // Tadween super-admin console. Every route is behind AuthMiddleware (listed in
@@ -72,7 +74,8 @@ export class AdminConsoleController {
     private _console: AdminConsoleService,
     private _credentials: ProviderCredentialsService,
     private _partners: PartnersService,
-    private _access: AccessService
+    private _access: AccessService,
+    private _salesAlerts: SalesAlertService
   ) {}
 
   // While impersonating, `user` is the impersonated account; the admin is the
@@ -101,11 +104,13 @@ export class AdminConsoleController {
     return this._console.onboarding();
   }
 
-  // ── Settings: registration, features, branding ─────────────────────────────
+  // ── Settings: registration, features, branding, Telegram alerts ────────────
   @Get('/settings')
   async getSettings() {
     return {
       ...(await this._settings.getPublicSettings()),
+      // admin only, never in the public settings
+      alerts: await this._settings.getSalesAlerts(),
       featureDefinitions: FEATURES,
       env: {
         DISABLE_REGISTRATION: process.env.DISABLE_REGISTRATION === 'true',
@@ -158,6 +163,23 @@ export class AdminConsoleController {
       this.adminId(req, user)
     );
     return this._settings.getPublicSettings();
+  }
+
+  @Put('/settings/alerts')
+  async setSalesAlerts(
+    @GetUserFromRequest() user: User,
+    @Req() req: Request,
+    @Body() body: SalesAlertsSettingsDto
+  ) {
+    await this._settings.setSalesAlerts(body, this.adminId(req, user));
+    return { alerts: await this._settings.getSalesAlerts() };
+  }
+
+  // "tidlly alerts are connected" to the saved chat: { ok } or { ok: false,
+  // error } with Telegram's answer, never an error status
+  @Post('/settings/alerts/test')
+  testSalesAlerts() {
+    return this._salesAlerts.sendTest();
   }
 
   // ── Providers ──────────────────────────────────────────────────────────────

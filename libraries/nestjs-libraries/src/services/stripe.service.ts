@@ -15,11 +15,16 @@ import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
 import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
 import {
+  PaymentActivity,
   PaymentInvoice,
   PaymentPlatform,
   PaymentProvider,
   PaymentProviderAbstract,
 } from '@gitroom/nestjs-libraries/services/payment/payment.provider.interface';
+import {
+  SalesAlertPayloads,
+  SalesAlertService,
+} from '@gitroom/nestjs-libraries/track/sales.alert.service';
 
 import { STRIPE_PROVIDER } from '@gitroom/nestjs-libraries/services/payment/payment.providers';
 import { PartnersService } from '@gitroom/nestjs-libraries/database/prisma/partners/partners.service';
@@ -28,7 +33,10 @@ import {
   EmailTemplate,
   EmailTemplateData,
 } from '@gitroom/nestjs-libraries/emails/templates/email.templates';
-import { stripeConfigured } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
+import {
+  SalesAlertEvent,
+  stripeConfigured,
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing');
 
@@ -43,7 +51,8 @@ export class StripeService extends PaymentProviderAbstract {
     private _trackService: TrackService,
     private _plans: PlansService,
     private _partners: PartnersService,
-    private _notifications: NotificationService
+    private _notifications: NotificationService,
+    private _salesAlerts: SalesAlertService
   ) {
     super();
   }
@@ -283,6 +292,22 @@ export class StripeService extends PaymentProviderAbstract {
       ).catch((err) => {});
     }
 
+    if (this.alertedTrial(event.data.object)) {
+      this.salesAlert(
+        event.data.object.customer,
+        'trial',
+        {
+          userId: event.data.object.metadata?.userId,
+          tier: billing,
+          period,
+          trialEnd: event.data.object.trial_end
+            ? new Date(event.data.object.trial_end * 1000)
+            : null,
+        },
+        event.data.object.id
+      ).catch((err) => {});
+    }
+
     return saved;
   }
   async updateSubscription(event: Stripe.CustomerSubscriptionUpdatedEvent) {
@@ -322,7 +347,59 @@ export class StripeService extends PaymentProviderAbstract {
       event.data.object.cancel_at
     );
     await this.saveProviderState(event.data.object);
+
+    // A cancel from Stripe's billing portal. The app's own cancel
+    // (setToCancel) also rewrites the metadata in the same update: the cancel
+    // endpoint reports that one, with the customer's reason.
+    if (
+      this.cancelRequested(event) &&
+      !event.data.previous_attributes?.metadata
+    ) {
+      const details = event.data.object.cancellation_details;
+      this.salesAlert(
+        event.data.object.customer,
+        'cancelRequested',
+        {
+          userId: event.data.object.metadata?.userId,
+          tier: billing,
+          period,
+          cancelAt: event.data.object.cancel_at
+            ? new Date(event.data.object.cancel_at * 1000)
+            : null,
+          via: 'portal',
+          reason:
+            [details?.feedback?.replace(/_/g, ' '), details?.comment]
+              .filter(Boolean)
+              .join(': ') || undefined,
+        },
+        event.id
+      ).catch((err) => {});
+    }
     return saved;
+  }
+
+  // A trial the sales alerts report: not the card-less trial every sign-up
+  // starts (startTrial), the sign-up alert already covers that one
+  private alertedTrial(subscription: Stripe.Subscription) {
+    return (
+      subscription.status === 'trialing' &&
+      subscription.trial_settings?.end_behavior?.missing_payment_method !==
+        'cancel'
+    );
+  }
+
+  // Cancel-at-period-end (or a cancel date) was switched on by this update
+  private cancelRequested(event: Stripe.CustomerSubscriptionUpdatedEvent) {
+    const previous = event.data.previous_attributes;
+    const subscription = event.data.object;
+    if (!previous) {
+      return false;
+    }
+    return (
+      (previous.cancel_at_period_end === false &&
+        subscription.cancel_at_period_end) ||
+      ('cancel_at' in previous && !previous.cancel_at && !!subscription.cancel_at)
+    );
   }
 
   async deleteSubscription(event: Stripe.CustomerSubscriptionDeletedEvent) {
@@ -335,7 +412,9 @@ export class StripeService extends PaymentProviderAbstract {
       );
       // ended at the end of its trial (no card, or cancelled during it)
       const { trial_end, ended_at } = event.data.object;
-      if (trial_end && ended_at && Math.abs(ended_at - trial_end) < 3600) {
+      const trialEnded =
+        !!trial_end && !!ended_at && Math.abs(ended_at - trial_end) < 3600;
+      if (trialEnded) {
         await this.billingEmail(
           customer,
           'trialEnded',
@@ -343,6 +422,17 @@ export class StripeService extends PaymentProviderAbstract {
           `trial_ended_${event.data.object.id}`
         );
       }
+      this.salesAlert(
+        customer,
+        'subscriptionEnded',
+        {
+          userId: event.data.object.metadata?.userId,
+          tier: event.data.object.metadata?.billing,
+          period: event.data.object.metadata?.period,
+          trialEnded,
+        },
+        event.data.object.id
+      ).catch((err) => {});
       return;
     }
 
@@ -455,6 +545,19 @@ export class StripeService extends PaymentProviderAbstract {
           { amountCents: invoice.amount_due, currency: invoice.currency },
           `payment_failed_${invoice.id}_${invoice.attempt_count}`
         );
+        this.salesAlert(
+          invoice.customer,
+          'paymentFailed',
+          {
+            userId: subscription.metadata?.userId,
+            tier: subscription.metadata?.billing,
+            period: subscription.metadata?.period,
+            amountCents: invoice.amount_due,
+            currency: invoice.currency,
+            attempt: invoice.attempt_count,
+          },
+          `${invoice.id}_${invoice.attempt_count}`
+        ).catch((err) => {});
       }
     } catch (err) {
       console.error('stripe_invoice_status_not_saved', {
@@ -1559,13 +1662,23 @@ export class StripeService extends PaymentProviderAbstract {
         trial.status === 'trialing' &&
         !(await this.hasPaymentMethod(trial))
       ) {
-        return this.createTrialPlanCheckout(id, customer, trial, body);
+        const checkout = await this.createTrialPlanCheckout(
+          id,
+          customer,
+          trial,
+          body
+        );
+        // never fails the checkout
+        this._salesAlerts
+          .followCheckout(organizationId, body.billing, body.period)
+          .catch((err) => {});
+        return checkout;
       }
       return { blocked: true };
     }
     const findPrice = await this.findOrCreatePrice(body);
 
-    return this.createEmbeddedCheckout(
+    const checkout = await this.createEmbeddedCheckout(
       uniqueId,
       id,
       customer,
@@ -1574,6 +1687,11 @@ export class StripeService extends PaymentProviderAbstract {
       userId,
       allowTrial
     );
+    // never fails the checkout
+    this._salesAlerts
+      .followCheckout(organizationId, body.billing, body.period)
+      .catch((err) => {});
+    return checkout;
   }
 
   async subscribe(
@@ -1592,7 +1710,7 @@ export class StripeService extends PaymentProviderAbstract {
       await this._subscriptionService.getSubscription(organizationId);
 
     if (!getCurrentSubscriptions) {
-      return this.createCheckoutSession(
+      const checkout = await this.createCheckoutSession(
         uniqueId,
         id,
         customer,
@@ -1601,6 +1719,11 @@ export class StripeService extends PaymentProviderAbstract {
         userId,
         allowTrial
       );
+      // never fails the checkout
+      this._salesAlerts
+        .followCheckout(organizationId, body.billing, body.period)
+        .catch((err) => {});
+      return checkout;
     }
 
     // A plan granted by an admin has no Stripe subscription to change: the
@@ -1688,9 +1811,51 @@ export class StripeService extends PaymentProviderAbstract {
       }
       await this.recordPartnerInvoice(event.data.object, subscription, customer);
       await this.receiptEmail(event.data.object, subscription, customer);
+      this.salesAlert(
+        customer,
+        'payment',
+        {
+          userId: subscription.metadata.userId,
+          tier: subscription.metadata.billing,
+          period: subscription.metadata.period,
+          amountCents: event.data.object.amount_paid,
+          currency: event.data.object.currency,
+          kind: this.paymentKind(event.data.object, subscription),
+        },
+        event.data.object.id
+      ).catch((err) => {});
     }
 
     return { ok: true };
+  }
+
+  // The first payment of a subscription (at checkout, or when its trial
+  // converts), not a renewal. A subscription invoice's period is the one just
+  // ended: the trial's conversion invoice closes the trial (period_end =
+  // trial_end).
+  private firstPayment(
+    invoice: Stripe.Invoice,
+    subscription: Stripe.Subscription
+  ) {
+    return (
+      invoice.billing_reason === 'subscription_create' ||
+      (invoice.billing_reason === 'subscription_cycle' &&
+        !!subscription.trial_end &&
+        Math.abs(invoice.period_end - subscription.trial_end) < 86400)
+    );
+  }
+
+  // First payment, renewal, or the charge of a plan change (proration)
+  private paymentKind(
+    invoice: Stripe.Invoice,
+    subscription: Stripe.Subscription
+  ): 'first' | 'renewal' | 'planChange' {
+    if (this.firstPayment(invoice, subscription)) {
+      return 'first';
+    }
+    return invoice.billing_reason === 'subscription_update'
+      ? 'planChange'
+      : 'renewal';
   }
 
   // Tadween: the receipt, or "your plan has started" for the first payment
@@ -1700,13 +1865,7 @@ export class StripeService extends PaymentProviderAbstract {
     subscription: Stripe.Subscription,
     customer: string
   ) {
-    // a subscription invoice's period is the one just ended: the trial's
-    // conversion invoice closes the trial (period_end = trial_end)
-    const started =
-      invoice.billing_reason === 'subscription_create' ||
-      (invoice.billing_reason === 'subscription_cycle' &&
-        !!subscription.trial_end &&
-        Math.abs(invoice.period_end - subscription.trial_end) < 86400);
+    const started = this.firstPayment(invoice, subscription);
     await this.billingEmail(
       customer,
       'paymentReceipt',
@@ -1785,6 +1944,162 @@ export class StripeService extends PaymentProviderAbstract {
         error: err instanceof Error ? err.message : String(err),
       });
     }
+  }
+
+  // Tadween: a sales alert to the team's Telegram channel about the
+  // customer's workspace (SalesAlertService). Reached from webhooks: callers
+  // don't wait for it, and it logs, never throws.
+  private async salesAlert<E extends SalesAlertEvent>(
+    customer: string | Stripe.Customer | Stripe.DeletedCustomer | null,
+    event: E,
+    data: SalesAlertPayloads[E],
+    dedupeKey: string
+  ) {
+    try {
+      // alerts off: no lookup at all
+      if (!(await this._salesAlerts.enabled(event))) {
+        return;
+      }
+      const id = typeof customer === 'string' ? customer : customer?.id;
+      const org = id
+        ? await this._organizationService.getOrgByCustomerId(id)
+        : null;
+      if (org) {
+        await this._salesAlerts.notify(
+          event,
+          { ...data, organizationId: org.id },
+          dedupeKey
+        );
+      }
+    } catch (err) {
+      console.error('stripe_sales_alert_failed', {
+        event,
+        error: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+
+  // Tadween: the daily sales summary's billing numbers, from this service's
+  // subscription and invoice events (Stripe keeps 30 days of events; other
+  // services sharing the account are skipped)
+  async getPaymentActivity(from: Date, to: Date): Promise<PaymentActivity | null> {
+    if (!stripeConfigured()) {
+      return null;
+    }
+    const activity: PaymentActivity = {
+      trials: 0,
+      firstPayments: 0,
+      renewals: 0,
+      planChanges: 0,
+      amounts: {},
+      failedPayments: 0,
+      cancelRequests: 0,
+      ended: 0,
+    };
+    const ours = (metadata?: Stripe.Metadata | null) =>
+      metadata?.service === 'gitroom';
+    // events follow the account's API version: parent is the 2025-03-31+
+    // shape, subscription / subscription_details the older one
+    const invoiceSubscription = (invoice: Stripe.Invoice) => ({
+      id:
+        invoice.parent?.subscription_details?.subscription ||
+        (invoice as any).subscription,
+      metadata:
+        invoice.parent?.subscription_details?.metadata ||
+        (invoice as any).subscription_details?.metadata,
+    });
+    let seen = 0;
+    for await (const event of stripe.events.list({
+      types: [
+        'customer.subscription.created',
+        'customer.subscription.updated',
+        'customer.subscription.deleted',
+        'invoice.payment_succeeded',
+        'invoice.payment_failed',
+      ],
+      created: {
+        gte: Math.floor(from.getTime() / 1000),
+        lt: Math.floor(to.getTime() / 1000),
+      },
+      limit: 100,
+    })) {
+      if (++seen > 5000) {
+        activity.partial = true;
+        break;
+      }
+      switch (event.type) {
+        case 'customer.subscription.created':
+          if (
+            ours(event.data.object.metadata) &&
+            this.alertedTrial(event.data.object)
+          ) {
+            activity.trials++;
+          }
+          break;
+        case 'customer.subscription.updated':
+          if (ours(event.data.object.metadata) && this.cancelRequested(event)) {
+            activity.cancelRequests++;
+          }
+          break;
+        case 'customer.subscription.deleted':
+          if (ours(event.data.object.metadata)) {
+            activity.ended++;
+          }
+          break;
+        case 'invoice.payment_failed': {
+          const invoice = event.data.object;
+          if (
+            invoice.amount_due > 0 &&
+            ours(invoiceSubscription(invoice).metadata)
+          ) {
+            activity.failedPayments++;
+          }
+          break;
+        }
+        case 'invoice.payment_succeeded': {
+          const invoice = event.data.object;
+          const { id: subscriptionId, metadata } =
+            invoiceSubscription(invoice);
+          if (
+            invoice.amount_paid <= 0 ||
+            !subscriptionId ||
+            !ours(metadata)
+          ) {
+            break;
+          }
+          // a cycle invoice is the first payment when it closes the trial
+          const subscription =
+            invoice.billing_reason === 'subscription_cycle'
+              ? await stripe.subscriptions
+                  .retrieve(
+                    typeof subscriptionId === 'string'
+                      ? subscriptionId
+                      : subscriptionId.id
+                  )
+                  .catch((): null => null)
+              : null;
+          const kind =
+            invoice.billing_reason === 'subscription_create'
+              ? 'first'
+              : subscription
+              ? this.paymentKind(invoice, subscription)
+              : invoice.billing_reason === 'subscription_update'
+              ? 'planChange'
+              : 'renewal';
+          if (kind === 'first') {
+            activity.firstPayments++;
+          } else if (kind === 'planChange') {
+            activity.planChanges++;
+          } else {
+            activity.renewals++;
+          }
+          activity.amounts[invoice.currency] =
+            (activity.amounts[invoice.currency] || 0) + invoice.amount_paid;
+          break;
+        }
+      }
+    }
+    return activity;
   }
 
   // Partners program: a paid invoice of a referred workspace, in USD cents

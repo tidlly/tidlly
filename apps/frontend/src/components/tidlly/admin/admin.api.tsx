@@ -46,10 +46,31 @@ export interface Branding {
   tutorialVideoUrl: string;
 }
 
+export type SalesAlertEvent =
+  | 'signup'
+  | 'trial'
+  | 'payment'
+  | 'paymentFailed'
+  | 'cancelRequested'
+  | 'subscriptionEnded'
+  | 'checkoutAbandoned'
+  | 'onboardingStalled'
+  | 'dailySummary';
+
+// Telegram sales alerts (admin only, not in the public settings)
+export interface SalesAlerts {
+  // -100… or @channelname; empty: nothing is sent
+  chatId: string;
+  events: Record<SalesAlertEvent, boolean>;
+  onboardingStalledHours: number;
+  checkoutAbandonedHours: number;
+}
+
 export interface AdminSettings {
   registration: { mode: RegistrationMode };
   features: Record<string, boolean>;
   branding: Branding;
+  alerts: SalesAlerts;
   featureDefinitions: FeatureDefinition[];
   env: {
     DISABLE_REGISTRATION: boolean;

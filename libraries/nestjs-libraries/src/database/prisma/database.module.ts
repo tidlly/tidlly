@@ -30,6 +30,7 @@ import { ClippingRepository } from '@gitroom/nestjs-libraries/database/prisma/cl
 import { AgenciesService } from '@gitroom/nestjs-libraries/database/prisma/agencies/agencies.service';
 import { AgenciesRepository } from '@gitroom/nestjs-libraries/database/prisma/agencies/agencies.repository';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 import { ShortLinkService } from '@gitroom/nestjs-libraries/short-linking/short.link.service';
 import { WebhooksRepository } from '@gitroom/nestjs-libraries/database/prisma/webhooks/webhooks.repository';
 import { WebhooksService } from '@gitroom/nestjs-libraries/database/prisma/webhooks/webhooks.service';
@@ -100,6 +101,7 @@ import { TIDLLY_DATABASE_PROVIDERS } from '@gitroom/nestjs-libraries/database/pr
     PushService,
     EncryptionService,
     TrackService,
+    SalesAlertService,
     ShortLinkService,
     SetsService,
     SetsRepository,

@@ -79,6 +79,7 @@ export const ADMIN_NAV: NavGroup[] = [
       { href: '/admin/errors', key: 'tdw_admin_errors', label: 'Post errors', icon: 'triangle-alert' },
       { href: '/admin/stats', key: 'tdw_admin_stats', label: 'Usage stats', icon: 'chart-column' },
       { href: '/admin/api', key: 'tdw_admin_api', label: 'API', icon: 'webhook' },
+      { href: '/admin/alerts', key: 'tdw_admin_alerts', label: 'Telegram alerts', icon: 'bell' },
     ],
   },
 ];
