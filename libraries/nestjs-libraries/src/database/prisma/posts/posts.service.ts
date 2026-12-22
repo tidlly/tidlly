@@ -1498,14 +1498,14 @@ export class PostsService {
       publishDate: Date;
       integration?: { providerIdentifier: string };
     } | null,
-    source: 'createPost' | 'changeDate' | 'changeStatus'
+    source: 'createPost' | 'changeDate'
   ) {
     if (post?.state !== 'PUBLISHED') {
       return;
     }
 
     const howToUpdate =
-      source === 'changeDate' ? `use action 'update'` : `use type 'update'`;
+      source === 'createPost' ? `use type 'update'` : `use action 'update'`;
 
     throw new BadRequestException(
       `This post was already published on ${dayjs
@@ -1779,19 +1779,34 @@ export class PostsService {
       throw new BadRequestException('Post not found');
     }
 
-    // A published post that was moved back to draft keeps its releaseURL:
-    // scheduling it would publish it again too
-    if (status === 'schedule' && !republish) {
-      this.guardAgainstRepublish(
-        getPostById.releaseURL
-          ? { ...getPostById, state: 'PUBLISHED' }
-          : getPostById,
-        'changeStatus'
+    // A published post that was moved back to draft keeps its release (some
+    // networks give no URL): scheduling it would publish it again too. A queued
+    // post is already set to publish.
+    const published =
+      getPostById.state === 'PUBLISHED' ||
+      (getPostById.state !== 'QUEUE' &&
+        !!(getPostById.releaseId || getPostById.releaseURL));
+
+    if (status === 'schedule' && published && !republish) {
+      throw new BadRequestException(
+        `This post was already published. Scheduling it would publish it again to ${
+          getPostById.integration?.providerIdentifier || 'the channel'
+        }. To intentionally publish again, pass republish: true.`
       );
     }
 
     const state: State = status === 'draft' ? 'DRAFT' : 'QUEUE';
-    await this._postRepository.changeState(id, state);
+    if (status === 'schedule' && published) {
+      // same date, but the old release is cleared like in a reschedule
+      await this._postRepository.changeDate(
+        orgId,
+        id,
+        getPostById.publishDate.toISOString(),
+        false
+      );
+    } else {
+      await this._postRepository.changeState(id, state);
+    }
 
     try {
       await this.startWorkflow(
