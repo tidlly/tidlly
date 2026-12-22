@@ -32,6 +32,7 @@ import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 import { adTrackingAllowed } from '@gitroom/nestjs-libraries/track/track.cookies';
+import { countryFromHeaders } from '@gitroom/helpers/utils/tracking.consent';
 import {
   AuthorizationActions,
   Sections,
@@ -72,6 +73,12 @@ export class BillingController {
     }
     const { fbc, fbp, ...rest } = body;
     return { ...rest, adsDenied: '1' } as BillingSubscribeDto;
+  }
+
+  // The visitor's country as the edge reports it (Cloudflare cf-ipcountry),
+  // for the checkout's payment methods
+  private visitorCountry(req: Request) {
+    return countryFromHeaders((name) => req?.headers?.[name]);
   }
 
   private async assertNoOtherSubscribedAccount(user: User) {
@@ -146,7 +153,8 @@ export class BillingController {
       org.id,
       user.id,
       this.withAllowedAdIds(req, body),
-      org.allowTrial
+      org.allowTrial,
+      this.visitorCountry(req)
     );
   }
 
@@ -211,7 +219,8 @@ export class BillingController {
       org.id,
       user.id,
       this.withAllowedAdIds(req, body),
-      org.allowTrial
+      org.allowTrial,
+      this.visitorCountry(req)
     );
   }
 
@@ -256,13 +265,15 @@ export class BillingController {
   async buyAiCredits(
     @GetOrgFromRequest() org: Organization,
     @GetUserFromRequest() user: User,
-    @Body() body: BillingAiCreditsDto
+    @Body() body: BillingAiCreditsDto,
+    @Req() req: Request
   ) {
     await this.assertPaymentsEnabled();
     return (await this.provider(org)).embeddedAiCredits(
       org.id,
       user.id,
-      body.pack
+      body.pack,
+      this.visitorCountry(req)
     );
   }
 

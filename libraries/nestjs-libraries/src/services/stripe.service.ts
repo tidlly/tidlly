@@ -41,6 +41,60 @@ import {
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing');
 
+// Wallets Stripe offers on any USD checkout although only buyers in some
+// countries can pay with them: Cash App Pay works for US customers only, and
+// Amazon Pay in the countries Stripe lists for it
+// (docs.stripe.com/payments/amazon-pay). The Dashboard can't limit
+// them by country (custom rules aren't supported on the configuration that
+// Billing uses), so a checkout leaves them out for a visitor elsewhere.
+const WALLET_COUNTRIES: Partial<
+  Record<
+    Stripe.Checkout.SessionCreateParams.ExcludedPaymentMethodType,
+    string[]
+  >
+> = {
+  cashapp: ['US'],
+  amazon_pay: [
+    'US',
+    'GB',
+    'AT',
+    'BE',
+    'CH',
+    'CY',
+    'DE',
+    'DK',
+    'ES',
+    'FR',
+    'HU',
+    'IE',
+    'IT',
+    'LU',
+    'NL',
+    'PT',
+    'SE',
+  ],
+};
+
+// A checkout's excluded_payment_method_types for the visitor's country; with
+// no country (no edge header, or Cloudflare's XX unknown / T1 Tor) Stripe's
+// own choice stands
+const excludedWallets = (
+  country?: string
+): Pick<
+  Stripe.Checkout.SessionCreateParams,
+  'excluded_payment_method_types'
+> => {
+  if (!country || country === 'XX' || country === 'T1') {
+    return {};
+  }
+  const excluded = (
+    Object.keys(
+      WALLET_COUNTRIES
+    ) as Stripe.Checkout.SessionCreateParams.ExcludedPaymentMethodType[]
+  ).filter((type) => !WALLET_COUNTRIES[type]!.includes(country));
+  return excluded.length ? { excluded_payment_method_types: excluded } : {};
+};
+
 @PaymentProvider({ provider: STRIPE_PROVIDER })
 export class StripeService extends PaymentProviderAbstract {
   platform: PaymentPlatform = 'web';
@@ -903,7 +957,8 @@ export class StripeService extends PaymentProviderAbstract {
     body: BillingSubscribeDto,
     price: string,
     userId: string,
-    allowTrial: boolean
+    allowTrial: boolean,
+    country?: string
   ) {
     const user = await this._userService.getUserById(userId);
 
@@ -943,6 +998,7 @@ export class StripeService extends PaymentProviderAbstract {
       return_url: process.env['FRONTEND_URL'] + `/today?check=${uniqueId}`,
       customer,
       mode: 'subscription',
+      ...excludedWallets(country),
       // Local currency at checkout (also needs Adaptive Pricing on in the
       // Stripe Dashboard); prices stay USD in Stripe and in the app.
       adaptive_pricing: { enabled: true },
@@ -989,7 +1045,8 @@ export class StripeService extends PaymentProviderAbstract {
     body: BillingSubscribeDto,
     price: string,
     userId: string,
-    allowTrial: boolean
+    allowTrial: boolean,
+    country?: string
   ) {
     const isUtm = body.utm ? `&utm_source=${body.utm}` : '';
 
@@ -1010,6 +1067,7 @@ export class StripeService extends PaymentProviderAbstract {
         process.env['FRONTEND_URL'] +
         `/launches?onboarding=true&trialStart=true&check=${uniqueId}${isUtm}`,
       mode: 'subscription',
+      ...excludedWallets(country),
       adaptive_pricing: { enabled: true },
       subscription_data: {
         ...(allowTrial && trialDays > 0
@@ -1564,7 +1622,8 @@ export class StripeService extends PaymentProviderAbstract {
   async embeddedAiCredits(
     organizationId: string,
     userId: string,
-    packId: string
+    packId: string,
+    country?: string
   ) {
     const pack = aiCreditPacks.find((p) => p.id === packId)!;
     const org = await this._organizationService.getOrgById(organizationId);
@@ -1575,6 +1634,7 @@ export class StripeService extends PaymentProviderAbstract {
       redirect_on_completion: 'never',
       customer,
       mode: 'payment',
+      ...excludedWallets(country),
       adaptive_pricing: { enabled: true },
       metadata: {
         service: 'gitroom',
@@ -1647,7 +1707,8 @@ export class StripeService extends PaymentProviderAbstract {
     organizationId: string,
     userId: string,
     body: BillingSubscribeDto,
-    allowTrial: boolean
+    allowTrial: boolean,
+    country?: string
   ) {
     const id = makeId(10);
     const org = await this._organizationService.getOrgById(organizationId);
@@ -1686,7 +1747,8 @@ export class StripeService extends PaymentProviderAbstract {
       body,
       findPrice!.id,
       userId,
-      allowTrial
+      allowTrial,
+      country
     );
     // never fails the checkout
     this._salesAlerts
@@ -1700,7 +1762,8 @@ export class StripeService extends PaymentProviderAbstract {
     organizationId: string,
     userId: string,
     body: BillingSubscribeDto,
-    allowTrial: boolean
+    allowTrial: boolean,
+    country?: string
   ) {
     const id = makeId(10);
     const org = await this._organizationService.getOrgById(organizationId);
@@ -1718,7 +1781,8 @@ export class StripeService extends PaymentProviderAbstract {
         body,
         findPrice!.id,
         userId,
-        allowTrial
+        allowTrial,
+        country
       );
       // never fails the checkout
       this._salesAlerts
