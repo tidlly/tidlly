@@ -21,6 +21,7 @@ import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import { SignInMethodsException } from '@gitroom/backend/services/auth/sign.in.methods.exception';
+import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 
 @Injectable()
 export class AuthService {
@@ -34,7 +35,8 @@ export class AuthService {
     private _paymentService: PaymentService,
     private _mediaService: MediaService,
     private _access: AccessService,
-    private _trackService: TrackService
+    private _trackService: TrackService,
+    private _salesAlerts: SalesAlertService
   ) {}
 
   // Tadween: the mode comes from the super-admin console, falling back to
@@ -93,14 +95,16 @@ export class AuthService {
           throw new Error('Registration is disabled');
         }
 
+        const company = this.workspaceName(body.company, body.email);
+        const signup = await this.freeSignup(
+          body.ref,
+          !!addToOrg && typeof addToOrg !== 'boolean'
+        );
         const create = await this._organizationService.createOrgAndUser(
-          { ...body, company: this.workspaceName(body.company, body.email) },
+          { ...body, company },
           ip,
           userAgent,
-          await this.freeSignup(
-            body.ref,
-            !!addToOrg && typeof addToOrg !== 'boolean'
-          )
+          signup
         );
         // never fails the sign-up
         await this._partners.attributeSignup(
@@ -118,6 +122,13 @@ export class AuthService {
             })
             .catch((err) => {});
         }
+        this.signupAlert(create.users[0].user, create.id, {
+          workspace: company,
+          provider: 'Email',
+          referral: body.ref,
+          invited: !!addToOrg && typeof addToOrg !== 'boolean',
+          waitlisted: signup.waitlisted,
+        });
 
         // an invited teammate joins a workspace that has its own plan
         if (!addToOrg || typeof addToOrg === 'boolean') {
@@ -348,6 +359,43 @@ export class AuthService {
     return { waitlisted: await this._access.shouldWaitlist(), via: 'signup' };
   }
 
+  // Tadween: the team's sales channel (Telegram alerts) hears about the new
+  // account, and a new workspace gets its "stuck after sign-up" check. An
+  // internal alert, not ad tracking: not behind the consent gate. Runs in the
+  // background and never throws.
+  private signupAlert(
+    user: { id: string; email: string; activated: boolean },
+    organizationId: string,
+    data: {
+      name?: string;
+      workspace: string;
+      provider: string;
+      referral?: string;
+      invited: boolean;
+      waitlisted: boolean;
+    }
+  ) {
+    this._salesAlerts
+      .notify(
+        'signup',
+        {
+          ...data,
+          userId: user.id,
+          organizationId,
+          email: user.email,
+          unconfirmed: !user.activated,
+        },
+        user.id
+      )
+      .catch((err) => {});
+    // an invited teammate works in the team's workspace, not this one
+    if (!data.invited) {
+      this._salesAlerts
+        .followSignup(user.id, organizationId)
+        .catch((err) => {});
+    }
+  }
+
   // A new workspace starts its free trial without a card at sign-up (the
   // trial "Maybe later" starts), unless another account with this email
   // already pays: the same rule that blocks its checkout. Never throws.
@@ -564,13 +612,15 @@ export class AuthService {
       );
     }
 
+    const company = this.workspaceName(
+      body.company,
+      providerUser.email,
+      providerUser.name
+    );
+    const signup = await this.freeSignup(body.ref, hasInvite);
     const create = await this._organizationService.createOrgAndUser(
       {
-        company: this.workspaceName(
-          body.company,
-          providerUser.email,
-          providerUser.name
-        ),
+        company,
         email: providerUser.email,
         password: '',
         provider,
@@ -579,7 +629,7 @@ export class AuthService {
       },
       ip,
       userAgent,
-      await this.freeSignup(body.ref, hasInvite)
+      signup
     );
 
     // never fails the sign-up
@@ -612,6 +662,14 @@ export class AuthService {
         })
         .catch((err) => {});
     }
+    this.signupAlert(create.users[0].user, create.id, {
+      name: providerUser.name,
+      workspace: company,
+      provider: providerInstance.displayName || provider,
+      referral: body.ref,
+      invited: hasInvite,
+      waitlisted: signup.waitlisted,
+    });
 
     await NewsletterService.register(providerUser.email);
 

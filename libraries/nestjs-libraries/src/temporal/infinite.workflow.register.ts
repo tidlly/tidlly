@@ -15,6 +15,17 @@ export class InfiniteWorkflowRegister implements OnModuleInit {
             taskQueue: 'main',
           });
       } catch (err) {}
+
+      // Telegram sales alerts: the daily summary (sends only when it is
+      // switched on and a chat is saved in /admin)
+      try {
+        await this._temporalService.client
+          ?.getRawClient()
+          ?.workflow?.start('salesSummaryWorkflow', {
+            workflowId: 'sales-summary-workflow',
+            taskQueue: 'main',
+          });
+      } catch (err) {}
     }
   }
 }

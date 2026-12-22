@@ -24,6 +24,30 @@ export interface PaymentInvoice {
   viewUrl: string | null;
 }
 
+// What happened in billing during a time window, for the team's daily sales
+// summary (Telegram sales alerts)
+export interface PaymentActivity {
+  trials: number;
+  firstPayments: number;
+  renewals: number;
+  planChanges: number;
+  // minor units (cents) paid, per lowercase currency code
+  amounts: Record<string, number>;
+  failedPayments: number;
+  cancelRequests: number;
+  ended: number;
+  // the provider stopped reading before the end of the window
+  partial?: boolean;
+}
+
+// What was paid since a date (the sales alerts' month to date)
+export interface PaymentRevenue {
+  // minor units (cents) paid, per lowercase currency code
+  amounts: Record<string, number>;
+  // the provider stopped reading before reaching the date
+  partial?: boolean;
+}
+
 // Every billing use-case goes through this contract. Webhooks and `platform`
 // are mandatory; everything else has a default that says "not supported on
 // this platform" so a provider only implements what its platform offers
@@ -255,6 +279,20 @@ export abstract class PaymentProviderAbstract {
   // the partners program can refuse a referral paid with the referrer's card
   async getPaymentFingerprints(organizationId: string): Promise<string[]> {
     return [];
+  }
+
+  // --- sales alerts -------------------------------------------------------
+
+  // Trials, payments, failures, cancels and ends between `from` and `to`, for
+  // the daily summary. null: this provider doesn't report it (the default).
+  async getPaymentActivity(from: Date, to: Date): Promise<PaymentActivity | null> {
+    return null;
+  }
+
+  // Paid since `from`, for the month-to-date revenue in the sales alerts.
+  // null: this provider doesn't report it (the default).
+  async getRevenueSince(from: Date): Promise<PaymentRevenue | null> {
+    return null;
   }
 
   // After a login swap, keep the provider's customer email in sync (no-op by default)

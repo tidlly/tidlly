@@ -21,6 +21,10 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
+import {
+  SALES_ALERT_CHAT_ID,
+  SALES_ALERT_MAX_HOURS,
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
 // ── Registration and features ────────────────────────────────────────────────
 export class RegistrationSettingsDto {
@@ -304,6 +308,62 @@ export class AccessSettingsDto {
   @ValidateIf((o) => o.cutoff !== undefined)
   @IsISO8601()
   cutoff?: string;
+}
+
+// ── Telegram sales alerts (PlatformSettingsService.getSalesAlerts) ──────────
+export class SalesAlertEventsDto {
+  @IsBoolean()
+  signup: boolean;
+
+  @IsBoolean()
+  trial: boolean;
+
+  @IsBoolean()
+  payment: boolean;
+
+  @IsBoolean()
+  paymentFailed: boolean;
+
+  @IsBoolean()
+  cancelRequested: boolean;
+
+  @IsBoolean()
+  subscriptionEnded: boolean;
+
+  @IsBoolean()
+  checkoutAbandoned: boolean;
+
+  @IsBoolean()
+  onboardingStalled: boolean;
+
+  @IsBoolean()
+  dailySummary: boolean;
+}
+
+export class SalesAlertsSettingsDto {
+  // A private channel or group's numeric id (-100…, or a negative group id);
+  // empty turns alerts off. No @channelname: public channels are refused.
+  @IsString()
+  @ValidateIf((o) => o.chatId !== '')
+  @Matches(SALES_ALERT_CHAT_ID, {
+    message: 'chatId must be the numeric ID of a private Telegram channel or group (starts with -100)',
+  })
+  chatId: string;
+
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => SalesAlertEventsDto)
+  events: SalesAlertEventsDto;
+
+  @IsInt()
+  @Min(1)
+  @Max(SALES_ALERT_MAX_HOURS)
+  onboardingStalledHours: number;
+
+  @IsInt()
+  @Min(1)
+  @Max(SALES_ALERT_MAX_HOURS)
+  checkoutAbandonedHours: number;
 }
 
 export class YearlyDiscountDto {

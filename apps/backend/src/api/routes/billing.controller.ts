@@ -30,6 +30,7 @@ import {
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
+import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 import { adTrackingAllowed } from '@gitroom/nestjs-libraries/track/track.cookies';
 import {
   AuthorizationActions,
@@ -45,7 +46,8 @@ export class BillingController {
     private _usersService: UsersService,
     private _paymentService: PaymentService,
     private _access: AccessService,
-    private _trackService: TrackService
+    private _trackService: TrackService,
+    private _salesAlerts: SalesAlertService
   ) {}
 
   // Tadween: nothing is sold while payments are off in /admin
@@ -326,6 +328,26 @@ export class BillingController {
         { workspace: org.name, email: user.email, feedback: body.feedback },
         user.email
       );
+      // the team's sales channel, with the reason. One alert per request:
+      // cancelling again after resuming is a new cancel.
+      const cancelAt = new Date(result.cancel_at);
+      this._salesAlerts
+        .notify(
+          'cancelRequested',
+          {
+            organizationId: org.id,
+            userId: user.id,
+            name: [user.name, user.lastName].filter(Boolean).join(' '),
+            email: user.email,
+            workspace: org.name,
+            cancelAt,
+            via: 'app',
+            reason:
+              typeof body?.feedback === 'string' ? body.feedback : undefined,
+          },
+          `${org.id}_${Date.now()}`
+        )
+        .catch((err) => {});
     }
 
     return result;

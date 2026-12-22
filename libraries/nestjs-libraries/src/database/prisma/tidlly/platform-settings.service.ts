@@ -14,6 +14,12 @@ import {
   REGISTRATION_MODES,
   RegistrationMode,
   registrationModeFromEnv,
+  DEFAULT_SALES_ALERTS,
+  SALES_ALERT_CHAT_ID,
+  SALES_ALERT_EVENTS,
+  SALES_ALERT_MAX_HOURS,
+  SalesAlertEvent,
+  SalesAlertSettings,
 } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
 const KEYS = {
@@ -22,6 +28,7 @@ const KEYS = {
   branding: 'branding',
   billing: 'billing',
   access: 'access',
+  alerts: 'alerts',
 } as const;
 
 // Settings are read on hot paths (sign-up, every page load), so they are kept
@@ -242,6 +249,60 @@ export class PlatformSettingsService {
     await this._repository.createIfMissing(KEYS.access, { cutoff }, 'system');
     this._cache = null;
     this._loading = null;
+  }
+
+  // Telegram sales alerts, with defaults for anything not saved. Admin only:
+  // never part of the public settings.
+  async getSalesAlerts(): Promise<SalesAlertSettings> {
+    const stored = (await this.values())[KEYS.alerts] || {};
+    const events = stored.events || {};
+    const hours = (value: unknown, fallback: number) =>
+      Number.isInteger(value) &&
+      (value as number) >= 1 &&
+      (value as number) <= SALES_ALERT_MAX_HOURS
+        ? (value as number)
+        : fallback;
+    return {
+      chatId:
+        typeof stored.chatId === 'string' &&
+        SALES_ALERT_CHAT_ID.test(stored.chatId)
+          ? stored.chatId
+          : DEFAULT_SALES_ALERTS.chatId,
+      events: SALES_ALERT_EVENTS.reduce(
+        (all, key) => ({
+          ...all,
+          [key]:
+            typeof events[key] === 'boolean'
+              ? events[key]
+              : DEFAULT_SALES_ALERTS.events[key],
+        }),
+        {} as Record<SalesAlertEvent, boolean>
+      ),
+      onboardingStalledHours: hours(
+        stored.onboardingStalledHours,
+        DEFAULT_SALES_ALERTS.onboardingStalledHours
+      ),
+      checkoutAbandonedHours: hours(
+        stored.checkoutAbandonedHours,
+        DEFAULT_SALES_ALERTS.checkoutAbandonedHours
+      ),
+    };
+  }
+
+  setSalesAlerts(alerts: SalesAlertSettings, userId: string) {
+    return this.save(
+      KEYS.alerts,
+      {
+        chatId: alerts.chatId.trim(),
+        events: SALES_ALERT_EVENTS.reduce(
+          (all, key) => ({ ...all, [key]: alerts.events[key] !== false }),
+          {} as Record<SalesAlertEvent, boolean>
+        ),
+        onboardingStalledHours: alerts.onboardingStalledHours,
+        checkoutAbandonedHours: alerts.checkoutAbandonedHours,
+      },
+      userId
+    );
   }
 
   // What any visitor may read: no secrets, nothing per-user. `ai.available`

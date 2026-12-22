@@ -515,6 +515,115 @@ export class AdminConsoleRepository {
     });
   }
 
+  // ── Sales alerts (SalesAlertService) ──────────────────────────────────────
+  // Who a sales alert is about: the user who acted, else the workspace owner.
+  // Contact fields only.
+  async salesAlertContact(organizationId?: string, userId?: string) {
+    const [organization, user] = await Promise.all([
+      organizationId
+        ? this._organization.model.organization.findFirst({
+            where: { id: organizationId },
+            select: {
+              id: true,
+              name: true,
+              subscription: {
+                select: { subscriptionTier: true, period: true },
+              },
+              users: {
+                where: { role: 'SUPERADMIN' },
+                orderBy: { createdAt: 'asc' },
+                take: 1,
+                select: { userId: true },
+              },
+            },
+          })
+        : null,
+      userId
+        ? this._user.model.user.findFirst({
+            where: { id: userId },
+            select: { id: true, email: true, name: true, lastName: true },
+          })
+        : null,
+    ]);
+    const ownerId = !user ? organization?.users[0]?.userId : undefined;
+    const owner = ownerId
+      ? await this._user.model.user.findFirst({
+          where: { id: ownerId },
+          select: { id: true, email: true, name: true, lastName: true },
+        })
+      : null;
+    return {
+      organization: organization
+        ? { id: organization.id, name: organization.name }
+        : null,
+      subscription: organization?.subscription || null,
+      user: user || owner,
+    };
+  }
+
+  // What a new account did since signing up (the "stuck after sign-up" check)
+  async signupProgress(userId: string, organizationId: string) {
+    const [user, organization, channels, posts] = await Promise.all([
+      this._user.model.user.findFirst({
+        where: { id: userId, deletedAt: null },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          lastName: true,
+          activated: true,
+          createdAt: true,
+          onboarding: { select: { id: true } },
+        },
+      }),
+      this._organization.model.organization.findFirst({
+        where: { id: organizationId, deletedAt: null },
+        select: { id: true, name: true, waitlistedAt: true },
+      }),
+      this._integration.model.integration.count({
+        where: { organizationId },
+      }),
+      this._post.model.post.count({
+        where: { organizationId },
+      }),
+    ]);
+    return { user, organization, channels, posts };
+  }
+
+  // The plan the workspace has now (the "checkout not finished" check): a
+  // paid or trialing subscription, or one without a provider status
+  // (admin-granted and lifetime plans). null: no plan.
+  liveSubscription(organizationId: string) {
+    return this._subscription.model.subscription.findFirst({
+      where: {
+        organizationId,
+        deletedAt: null,
+        OR: [{ status: null }, { status: { in: ['active', 'trialing'] } }],
+      },
+      select: { status: true, provider: true },
+    });
+  }
+
+  // Daily summary: sign-ups in the window and the plans running now
+  async salesSummary(from: Date, to: Date) {
+    const [signups, workspaces, paying, trialing] = await Promise.all([
+      this._user.model.user.count({
+        where: { deletedAt: null, createdAt: { gte: from, lt: to } },
+      }),
+      this._organization.model.organization.count({
+        where: { deletedAt: null, createdAt: { gte: from, lt: to } },
+      }),
+      // the Subscribers page's Active and Trialing filters
+      this._organization.model.organization.count({
+        where: this.organizationWhere({ status: 'active' }),
+      }),
+      this._organization.model.organization.count({
+        where: this.organizationWhere({ status: 'trialing' }),
+      }),
+    ]);
+    return { signups, workspaces, paying, trialing };
+  }
+
   getOrgForAdmin(id: string) {
     return this._organization.model.organization.findFirst({
       where: { id, deletedAt: null },
