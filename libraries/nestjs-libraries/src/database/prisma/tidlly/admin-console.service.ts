@@ -13,6 +13,7 @@ import {
   OrganizationStatus,
 } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.list.dto';
 import { Prisma } from '@prisma/client';
+import { isEmail } from 'class-validator';
 
 const PAGE_SIZE = 20;
 
@@ -213,6 +214,31 @@ export class AdminConsoleService {
       throw new HttpException('Super admins can’t be deactivated here.', 400);
     }
     return this._repository.setActivated(userId, activated);
+  }
+
+  // The account an admin may send a deletion link to: someone else's, with
+  // an email address, and not a super admin (they delete theirs in Settings)
+  async deletionLinkUser(adminId: string, userId: string) {
+    if (adminId === userId) {
+      throw new HttpException(
+        'Delete your own account from Settings instead.',
+        400
+      );
+    }
+    const user = await this._repository.getUserForDeletionLink(userId);
+    if (!user) {
+      throw new HttpException('User not found', 404);
+    }
+    if (user.isSuperAdmin) {
+      throw new HttpException(
+        'Super admins delete their own account from Settings.',
+        400
+      );
+    }
+    if (!isEmail(user.email)) {
+      throw new HttpException('This user has no email address.', 400);
+    }
+    return user;
   }
 
   // Grants a plan without a payment, the same way upstream's admin "add

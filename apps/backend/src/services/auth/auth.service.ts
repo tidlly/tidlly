@@ -25,6 +25,9 @@ import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.s
 import { isDisposableEmailDomain } from 'disposable-email-domains-js';
 import { isFakeDomain } from 'fakefilter';
 
+// the id of the latest deletion link sent to an account (sendDeletionLink)
+const deletionLinkKey = (userId: string) => `delete-account-link:${userId}`;
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -773,41 +776,43 @@ export class AuthService {
     );
   }
 
-  async sendDeletionLink(user: User) {
+  // Tidlly: sent from the admin console (AdminConsoleService checks who may
+  // get one). Upstream's token: signed like the password reset one, refused
+  // as a session by the auth middleware, valid for 30 minutes. Its id is kept
+  // under the account until the account is deleted, so only the latest link
+  // works and none works twice
+  async sendDeletionLink(
+    user: Pick<User, 'id' | 'email' | 'timezoneName' | 'language'>
+  ) {
     const expires = dayjs().add(30, 'minutes');
+    const jti = makeSecureId(24);
     const token = AuthChecker.signJWT(
       {
         id: user.id,
         type: 'delete-account',
         expires: expires.toISOString(),
+        jti,
       },
       { expiresIn: '30m' }
     );
+    await ioRedis.set(deletionLinkKey(user.id), jti, 'EX', 30 * 60);
 
-    const format = (timeZone: string) =>
-      new Intl.DateTimeFormat('en-US', {
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        timeZone,
-        timeZoneName: 'short',
-      }).format(expires.toDate());
-
-    let validUntil: string;
-    try {
-      validUntil = format(user.timezoneName || 'UTC');
-    } catch {
-      // an unknown stored time zone name
-      validUntil = format('UTC');
-    }
-
-    await this._emailService.sendEmailSync(
-      user.email,
-      'Confirm your account deletion',
-      `You have asked us to delete your account (${user.email}).<br />To confirm, log in to this account and open <a href="${process.env.FRONTEND_URL}/delete-account/${token}">this link</a>, then click Delete Account.<br />This deletion link is valid until ${validUntil}. If it has expired, you can delete your account yourself from Settings in the app, or contact support for a new deletion link.<br />If you did not ask for this, you can ignore this email.`
+    await this._emailService.sendTemplate(
+      { email: user.email, language: user.language },
+      'deleteAccountLink',
+      {
+        url: `${process.env.FRONTEND_URL}/delete-account/${token}`,
+        email: user.email,
+        expires: expires.toDate(),
+        timeZone: user.timezoneName,
+      },
+      { sync: true }
     );
+  }
+
+  // the account is gone: its link (and any older one) stops working
+  async forgetDeletionLink(userId: string) {
+    await ioRedis.del(deletionLinkKey(userId));
   }
 
   async isDeletionLinkAccountDeleted(token: string) {
@@ -828,8 +833,8 @@ export class AuthService {
     return this._userService.isAccountDeleted(payload.id);
   }
 
-  verifyDeletionLink(token: string, userId: string) {
-    let payload: { id?: string; type?: string; expires?: string };
+  async verifyDeletionLink(token: string, userId: string) {
+    let payload: { id?: string; type?: string; expires?: string; jti?: string };
     try {
       payload = AuthChecker.verifyJWT(token) as typeof payload;
     } catch {
@@ -846,6 +851,14 @@ export class AuthService {
 
     if (payload.id !== userId) {
       return { valid: false, reason: 'other_account' as const };
+    }
+
+    // a newer link replaced it, or the account was already deleted with it
+    if (
+      !payload.jti ||
+      (await ioRedis.get(deletionLinkKey(userId))) !== payload.jti
+    ) {
+      return { valid: false, reason: 'expired' as const };
     }
 
     return { valid: true, expires: payload.expires };

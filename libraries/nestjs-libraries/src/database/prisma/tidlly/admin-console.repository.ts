@@ -507,6 +507,20 @@ export class AdminConsoleRepository {
     });
   }
 
+  // what an account deletion link needs: where it goes and how it reads
+  getUserForDeletionLink(id: string) {
+    return this._user.model.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        email: true,
+        isSuperAdmin: true,
+        timezoneName: true,
+        language: true,
+      },
+    });
+  }
+
   setActivated(id: string, activated: boolean) {
     return this._user.model.user.update({
       where: { id },

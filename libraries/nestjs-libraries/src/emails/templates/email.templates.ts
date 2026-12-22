@@ -382,6 +382,38 @@ const templates = {
     category: 'transactional',
   }),
 
+  // `expires` in the account's time zone when it has a known one, else UTC
+  deleteAccountLink: (
+    t: EmailStrings,
+    f: Format,
+    d: { url: string; email: string; expires: Date | string; timeZone?: string | null }
+  ): EmailContent => {
+    const until = (timeZone: string) =>
+      new Intl.DateTimeFormat(t.locale, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone,
+        timeZoneName: 'short',
+      }).format(new Date(d.expires));
+    let validUntil: string;
+    try {
+      validUntil = until(d.timeZone || 'UTC');
+    } catch {
+      validUntil = until('UTC');
+    }
+    return {
+      subject: t.deleteAccountLink.subject,
+      preheader: t.deleteAccountLink.preheader,
+      title: t.deleteAccountLink.title,
+      blocks: [
+        { p: t.deleteAccountLink.body(`<strong>${esc(d.email)}</strong>`) },
+        { note: t.deleteAccountLink.note(esc(validUntil)) },
+      ],
+      button: { label: t.deleteAccountLink.button, url: d.url },
+      category: 'transactional',
+    };
+  },
+
   subscriptionCancelled: (
     t: EmailStrings,
     f: Format,

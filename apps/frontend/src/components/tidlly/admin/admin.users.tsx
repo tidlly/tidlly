@@ -72,9 +72,11 @@ const UserDrawer: FC<{
   onClose: () => void;
   onChanged: () => void;
 }> = ({ user, onClose, onChanged }) => {
+  const t = useT();
   const save = useAdminMutation();
   const toast = useToaster();
   const [confirm, setConfirm] = useState(false);
+  const [deletionLink, setDeletionLink] = useState(false);
   const [planFor, setPlanFor] = useState<PlanTarget | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -101,25 +103,46 @@ const UserDrawer: FC<{
     }
   };
 
+  // Upstream's deletion link: the user gets an email and deletes their own
+  // account from it (signed in, with a confirmation); nothing happens here
+  const sendDeletionLink = async () => {
+    try {
+      await save(`/admin/console/users/${user!.id}/deletion-link`, 'POST');
+      toast.show(
+        t('tdw_admin_deletion_link_sent', 'Deletion link sent to {{email}}', {
+          email: user!.email,
+          interpolation: { escapeValue: false },
+        })
+      );
+    } catch (e) {
+      toast.show((e as Error).message, 'warning');
+    }
+  };
+
   return (
     <>
       <Drawer
-        open={!!user && !planFor && !confirm}
+        open={!!user && !planFor && !confirm && !deletionLink}
         onClose={onClose}
         size="lg"
         title={user ? fullName(user) : ''}
         description={user ? `${user.email} · joined ${date(user.createdAt)} · signs in with ${user.providerName.toLowerCase()}` : ''}
         footer={
           user && !user.isSuperAdmin ? (
-            user.activated ? (
-              <Button variant="ghost" className="is-danger" icon="lock" onClick={() => setConfirm(true)}>
-                Deactivate user
+            <>
+              <Button variant="ghost" className="is-danger" icon="mail" onClick={() => setDeletionLink(true)}>
+                {t('tdw_admin_send_deletion_link', 'Send account deletion link')}
               </Button>
-            ) : (
-              <Button variant="primary" icon="check" onClick={() => setActivated(true)}>
-                Activate user
-              </Button>
-            )
+              {user.activated ? (
+                <Button variant="ghost" className="is-danger" icon="lock" onClick={() => setConfirm(true)}>
+                  Deactivate user
+                </Button>
+              ) : (
+                <Button variant="primary" icon="check" onClick={() => setActivated(true)}>
+                  Activate user
+                </Button>
+              )}
+            </>
           ) : undefined
         }
       >
@@ -219,6 +242,21 @@ const UserDrawer: FC<{
         description="They’re signed out on their next request and can’t sign in until you activate them again. Their workspaces and scheduled posts are kept."
         confirmLabel="Deactivate"
         onConfirm={() => setActivated(false)}
+      />
+      <ConfirmDialog
+        open={deletionLink}
+        onClose={() => setDeletionLink(false)}
+        title={t('tdw_admin_deletion_link_title', 'Send {{name}} an account deletion link?', {
+          name: user ? fullName(user) : '',
+          interpolation: { escapeValue: false },
+        })}
+        description={t(
+          'tdw_admin_deletion_link_desc',
+          'We email {{email}} a link that works for 30 minutes. Nothing is deleted unless they sign in to this account, open the link and confirm. Then their account and the workspaces they own, with channels and posts, are deleted, and any subscription is cancelled.',
+          { email: user?.email || '', interpolation: { escapeValue: false } }
+        )}
+        confirmLabel={t('tdw_admin_deletion_link_confirm', 'Send link')}
+        onConfirm={sendDeletionLink}
       />
       <ChangePlanDialog workspace={planFor} onClose={() => setPlanFor(null)} onDone={onChanged} />
     </>

@@ -108,6 +108,17 @@ const en = {
     note: 'Your plan and subscription didn’t change. To cancel a subscription, do it from Billing.',
     button: 'Sign in',
   },
+  // sent by a super admin from the admin console (AuthService.sendDeletionLink)
+  deleteAccountLink: {
+    subject: 'Confirm your Tidlly account deletion',
+    preheader: 'The link works for 30 minutes.',
+    title: 'Confirm your account deletion',
+    body: (email: string) =>
+      `You asked us to delete your Tidlly account (${email}). To confirm, sign in to this account, open the link below and click Delete my account.`,
+    button: 'Review and delete',
+    note: (until: string) =>
+      `The link works until ${until}. After that, you can delete your account yourself in Settings, or ask support for a new link. If you didn’t ask for this, ignore this email and nothing is deleted.`,
+  },
   subscriptionCancelled: {
     subject: (workspace: string) => `Cancellation: ${workspace}`,
     preheader: 'A workspace cancelled its subscription.',
@@ -429,6 +440,16 @@ const ar: EmailStrings = {
       `غيّر أحد المسؤولين بيانات الدخول لحسابك. من الآن تسجّل الدخول باستخدام ${email}.`,
     note: 'لم تتغير خطتك ولا اشتراكك. لإلغاء اشتراك، ألغِه من صفحة الفوترة.',
     button: 'سجّل الدخول',
+  },
+  deleteAccountLink: {
+    subject: 'أكّد حذف حسابك في Tidlly',
+    preheader: 'يعمل الرابط لمدة 30 دقيقة.',
+    title: 'أكّد حذف حسابك',
+    body: (email: string) =>
+      `طلبت منا حذف حسابك في Tidlly (${email}). للتأكيد، سجّل الدخول إلى هذا الحساب وافتح الرابط أدناه ثم اضغط «احذف حسابي».`,
+    button: 'راجِع واحذف',
+    note: (until: string) =>
+      `يعمل الرابط حتى ${until}. بعد ذلك يمكنك حذف حسابك بنفسك من الإعدادات، أو طلب رابط جديد من الدعم. إذا لم تطلب ذلك، تجاهل هذه الرسالة ولن يُحذف شيء.`,
   },
   subscriptionCancelled: {
     subject: (workspace: string) => `إلغاء اشتراك: ${workspace}`,

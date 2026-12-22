@@ -41,7 +41,6 @@ import { ReviewAskDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dt
 import { DeletionLinkDto } from '@gitroom/nestjs-libraries/dtos/users/deletion-link.dto';
 import { HttpForbiddenException } from '@gitroom/nestjs-libraries/services/exception.filter';
 import { RealIP } from 'nestjs-real-ip';
-import { isEmail } from 'class-validator';
 import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
 import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
@@ -512,32 +511,8 @@ export class UsersController {
     return this.logout(response);
   }
 
-  @Post('/impersonate/send-deletion-link')
-  async sendDeletionLink(
-    @GetUserFromRequest() user: User,
-    @Body('id') id: string,
-    @Req() req: Request
-  ) {
-    const impersonate =
-      req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate;
-    const adminId = this.getRequestUserId(req);
-    if (
-      !user.isSuperAdmin ||
-      !impersonate ||
-      !adminId ||
-      adminId === user.id ||
-      id !== user.id
-    ) {
-      throw new HttpException('Unauthorized', 400);
-    }
-
-    if (!isEmail(user.email)) {
-      throw new HttpException('This user has no email address', 400);
-    }
-
-    await this._authService.sendDeletionLink(user);
-  }
-
+  // The page a deletion link opens (sent from the admin console), for the
+  // signed-in account the link belongs to
   @Post('/delete-account-link/check')
   checkDeletionLink(
     @GetUserFromRequest() user: User,
@@ -562,7 +537,7 @@ export class UsersController {
       );
     }
 
-    if (!this._authService.verifyDeletionLink(body.token, user.id).valid) {
+    if (!(await this._authService.verifyDeletionLink(body.token, user.id)).valid) {
       throw new HttpException(
         'This deletion link has expired. You can delete your account yourself from Settings in the app, or contact support for a new deletion link.',
         400
@@ -570,6 +545,7 @@ export class UsersController {
     }
 
     await this.cancelBillingAndDeleteAccount(user.id);
+    await this._authService.forgetDeletionLink(user.id);
 
     return this.logout(response);
   }
