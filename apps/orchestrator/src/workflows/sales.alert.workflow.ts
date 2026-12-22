@@ -12,13 +12,16 @@ const { sendSalesAlert } = proxyActivities<SalesAlertActivity>({
 });
 
 // One Telegram message to the team's sales channel (SalesAlertService.notify),
-// started with a deterministic id so a webhook retry doesn't send it twice
+// started with a deterministic id so a webhook retry doesn't send it twice.
+// `buttonUrl`: the admin console page the message's button opens (https only).
 export async function salesAlertWorkflow({
   chatId,
   text,
+  buttonUrl,
 }: {
   chatId: string;
   text: string;
+  buttonUrl?: string;
 }) {
-  await sendSalesAlert(chatId, text);
+  await sendSalesAlert(chatId, text, buttonUrl);
 }

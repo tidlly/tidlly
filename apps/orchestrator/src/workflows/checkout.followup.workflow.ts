@@ -1,4 +1,4 @@
-import { proxyActivities, sleep } from '@temporalio/workflow';
+import { proxyActivities, sleep, workflowInfo } from '@temporalio/workflow';
 import { SalesAlertActivity } from '@gitroom/orchestrator/activities/sales.alert.activity';
 
 const { checkCheckoutPaid } = proxyActivities<SalesAlertActivity>({
@@ -25,5 +25,11 @@ export async function checkoutFollowupWorkflow({
   hours: number;
 }) {
   await sleep(hours * 60 * 60 * 1000);
-  await checkCheckoutPaid(organizationId, billing, period);
+  // started when the checkout opened
+  await checkCheckoutPaid(
+    organizationId,
+    billing,
+    period,
+    workflowInfo().startTime.getTime()
+  );
 }

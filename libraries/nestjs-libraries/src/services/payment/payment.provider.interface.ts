@@ -40,6 +40,14 @@ export interface PaymentActivity {
   partial?: boolean;
 }
 
+// What was paid since a date (the sales alerts' month to date)
+export interface PaymentRevenue {
+  // minor units (cents) paid, per lowercase currency code
+  amounts: Record<string, number>;
+  // the provider stopped reading before reaching the date
+  partial?: boolean;
+}
+
 // Every billing use-case goes through this contract. Webhooks and `platform`
 // are mandatory; everything else has a default that says "not supported on
 // this platform" so a provider only implements what its platform offers
@@ -278,6 +286,12 @@ export abstract class PaymentProviderAbstract {
   // Trials, payments, failures, cancels and ends between `from` and `to`, for
   // the daily summary. null: this provider doesn't report it (the default).
   async getPaymentActivity(from: Date, to: Date): Promise<PaymentActivity | null> {
+    return null;
+  }
+
+  // Paid since `from`, for the month-to-date revenue in the sales alerts.
+  // null: this provider doesn't report it (the default).
+  async getRevenueSince(from: Date): Promise<PaymentRevenue | null> {
     return null;
   }
 

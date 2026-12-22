@@ -17,6 +17,7 @@ import { TrackEnum } from '@gitroom/nestjs-libraries/user/track.enum';
 import {
   PaymentActivity,
   PaymentInvoice,
+  PaymentRevenue,
   PaymentPlatform,
   PaymentProvider,
   PaymentProviderAbstract,
@@ -1979,6 +1980,58 @@ export class StripeService extends PaymentProviderAbstract {
     }
   }
 
+  // The subscription an invoice bills and that subscription's metadata (a
+  // snapshot on the invoice). Events follow the account's API version:
+  // parent is the 2025-03-31+ shape, subscription / subscription_details the
+  // older one.
+  private invoiceSubscription(invoice: Stripe.Invoice) {
+    return {
+      id:
+        invoice.parent?.subscription_details?.subscription ||
+        (invoice as any).subscription,
+      metadata: (invoice.parent?.subscription_details?.metadata ||
+        (invoice as any).subscription_details?.metadata) as
+        | Stripe.Metadata
+        | null
+        | undefined,
+    };
+  }
+
+  // Tadween: what this service's subscriptions took since `from` (the month
+  // to date in the sales alerts), from paid invoices: the Events API only
+  // keeps 30 days. Invoices are listed from a week earlier and counted by
+  // when they were paid, so a renewal created just before `from` and paid
+  // after it counts. Other services sharing the account are skipped.
+  async getRevenueSince(from: Date): Promise<PaymentRevenue | null> {
+    if (!stripeConfigured()) {
+      return null;
+    }
+    const since = Math.floor(from.getTime() / 1000);
+    const revenue: PaymentRevenue = { amounts: {} };
+    let seen = 0;
+    for await (const invoice of stripe.invoices.list({
+      status: 'paid',
+      created: { gte: since - 7 * 86400 },
+      limit: 100,
+    })) {
+      if (++seen > 3000) {
+        revenue.partial = true;
+        break;
+      }
+      const paidAt = invoice.status_transitions?.paid_at || invoice.created;
+      if (
+        invoice.amount_paid <= 0 ||
+        paidAt < since ||
+        this.invoiceSubscription(invoice).metadata?.service !== 'gitroom'
+      ) {
+        continue;
+      }
+      revenue.amounts[invoice.currency] =
+        (revenue.amounts[invoice.currency] || 0) + invoice.amount_paid;
+    }
+    return revenue;
+  }
+
   // Tadween: the daily sales summary's billing numbers, from this service's
   // subscription and invoice events (Stripe keeps 30 days of events; other
   // services sharing the account are skipped)
@@ -1998,16 +2051,6 @@ export class StripeService extends PaymentProviderAbstract {
     };
     const ours = (metadata?: Stripe.Metadata | null) =>
       metadata?.service === 'gitroom';
-    // events follow the account's API version: parent is the 2025-03-31+
-    // shape, subscription / subscription_details the older one
-    const invoiceSubscription = (invoice: Stripe.Invoice) => ({
-      id:
-        invoice.parent?.subscription_details?.subscription ||
-        (invoice as any).subscription,
-      metadata:
-        invoice.parent?.subscription_details?.metadata ||
-        (invoice as any).subscription_details?.metadata,
-    });
     let seen = 0;
     for await (const event of stripe.events.list({
       types: [
@@ -2050,7 +2093,7 @@ export class StripeService extends PaymentProviderAbstract {
           const invoice = event.data.object;
           if (
             invoice.amount_due > 0 &&
-            ours(invoiceSubscription(invoice).metadata)
+            ours(this.invoiceSubscription(invoice).metadata)
           ) {
             activity.failedPayments++;
           }
@@ -2059,7 +2102,7 @@ export class StripeService extends PaymentProviderAbstract {
         case 'invoice.payment_succeeded': {
           const invoice = event.data.object;
           const { id: subscriptionId, metadata } =
-            invoiceSubscription(invoice);
+            this.invoiceSubscription(invoice);
           if (
             invoice.amount_paid <= 0 ||
             !subscriptionId ||
