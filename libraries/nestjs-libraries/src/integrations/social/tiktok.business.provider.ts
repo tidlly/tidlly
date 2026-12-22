@@ -4,6 +4,7 @@ import {
   PendingCheckResponse,
   PostDetails,
   PostResponse,
+  ProviderFeature,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import dayjs from 'dayjs';
@@ -48,6 +49,19 @@ export class TiktokBusinessProvider
     'video.list',
     'video.upload',
     'video.publish',
+    'user.insights',
+  ];
+  // business/get answers followers_count as a daily metric too, which needs
+  // user.insights; without it the whole account stats request fails
+  features: ProviderFeature[] = [
+    {
+      key: 'account_insights',
+      title: 'Account insights',
+      description:
+        'Followers, following, total likes and video count in the channel analytics.',
+      scopes: ['user.insights'],
+      pages: ['analytics'],
+    },
   ];
   override maxConcurrentJob = 10000;
   dto = TikTokDto;
@@ -443,6 +457,7 @@ export class TiktokBusinessProvider
       expiresIn: dayjs().add(23, 'hours').unix() - dayjs().unix(),
       picture: profile_image || '',
       username: username,
+      scopes: String(scope || '').split(',').filter(Boolean),
     };
   }
 
@@ -1085,8 +1100,8 @@ export class TiktokBusinessProvider
 
       // Every value is a snapshot taken now (lifetime account counts and the
       // lifetime counts of the latest videos), hence 'latest'. The daily
-      // business/get metrics that could load a previous period need the
-      // user.insights scope, which this provider does not request.
+      // business/get metrics that could load a previous period are not
+      // loaded.
       const result: AnalyticsData[] = [];
 
       if (userStats) {

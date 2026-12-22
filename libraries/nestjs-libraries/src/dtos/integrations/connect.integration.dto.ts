@@ -1,4 +1,4 @@
-import { IsDefined, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsDefined, IsOptional, IsString } from 'class-validator';
 
 export class ConnectIntegrationDto {
   @IsString()
@@ -21,4 +21,9 @@ export class ConnectIntegrationDto {
   @IsString()
   @IsOptional()
   error?: string;
+
+  // the person read where the channel goes and chose to continue
+  @IsBoolean()
+  @IsOptional()
+  confirmed?: boolean;
 }

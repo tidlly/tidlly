@@ -11,7 +11,7 @@ export function getCookieUrlFromDomain(domain: string) {
 // names. With NOT_SECURED the browser code reads these cookies by their plain
 // names, so the prefix only applies to secured instances.
 export function sessionCookieName(
-  name: 'auth' | 'showorg' | 'impersonate' | 'org' | 'oauth_state'
+  name: 'auth' | 'showorg' | 'impersonate' | 'org' | 'oauth_state' | 'connect'
 ) {
   return process.env.NOT_SECURED
     ? name

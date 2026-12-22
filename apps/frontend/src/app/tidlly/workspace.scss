@@ -1001,8 +1001,21 @@ html[dir='rtl'] body .tdw-ws .tdw-chip::before {
     color: var(--tdw-success);
   }
 
+  // A published post's note (upstream v2.30.0): next to its check mark
+  .tdw-chip-note {
+    inset-inline-end: 25px;
+    background: color-mix(in srgb, var(--tdw-primary) 16%, transparent);
+    color: var(--tdw-primary);
+    font-style: italic;
+    cursor: help;
+  }
+
   .tdw-chip-error ~ .tdw-chip-body .tdw-chip-title {
     padding-inline-end: 14px;
+  }
+
+  .tdw-chip-note ~ .tdw-chip-body .tdw-chip-title {
+    padding-inline-end: 33px;
   }
 
   // Narrow week/month chips: avatar and time share the first line and the
@@ -1117,6 +1130,7 @@ html[dir='rtl'] body .tdw-ws .tdw-chip::before {
   .tdw-ws .tdw-chip--month .tdw-chip-main,
   .tdw-ws .tdw-chip--month .tdw-chip-acts,
   .tdw-ws .tdw-chip--month .tdw-chip-published,
+  .tdw-ws .tdw-chip--month .tdw-chip-note,
   .tdw-ws .tdw-chip--month .tdw-chip-error {
     display: none !important;
   }

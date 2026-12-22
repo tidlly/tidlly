@@ -399,6 +399,9 @@ importers:
       dayjs:
         specifier: 1.11.19
         version: 1.11.19
+      disposable-email-domains-js:
+        specifier: ^2.9.0
+        version: 2.9.0
       dotenv:
         specifier: ^16.5.0
         version: 16.6.1
@@ -414,6 +417,9 @@ importers:
       facebook-nodejs-business-sdk:
         specifier: ^21.0.5
         version: 21.0.5
+      fakefilter:
+        specifier: ^1.1.1759
+        version: 1.1.1764
       fast-xml-parser:
         specifier: ^5.11.0
         version: 5.11.0
@@ -11069,6 +11075,9 @@ packages:
     resolution: {integrity: sha512-9S6m9Sukh1cZNknO1CWAr2QAWsbKLafQiyM5gZ7VgXHeuaoUwffKN4q6NC4A/Mf9iiPlOXQEKW/Mv/mh9/3YFA==}
     hasBin: true
 
+  disposable-email-domains-js@2.9.0:
+    resolution: {integrity: sha512-sU81IC1MsjdqF2ArYw3tnwYhhBP9xU1UEGdcZ9dvxau881lRaMj4NBT9EsxvSLqSEA8gi1BuA1SkagHmUXmzWQ==}
+
   dlv@1.1.3:
     resolution: {integrity: sha512-+HlytyjlPKnIG8XuRG8WvmBP8xs8P71y+SKKS6ZXWoEgLuePxtDoUEiH7WkdePWrQ5JBpE6aoVqfZfJUQkjXwA==}
 
@@ -11664,6 +11673,9 @@ packages:
 
   facebook-nodejs-business-sdk@21.0.5:
     resolution: {integrity: sha512-WRmYZQtQYZWFHCrzlIqgj0tSRCDslSWd9IT2ccs8ah+Mr4QxC3uZrP7tVAkqYJshINKL1v30swlGDCGK5VmMTg==}
+
+  fakefilter@1.1.1764:
+    resolution: {integrity: sha512-CoPbh46OBE+SEa3M13SbkwPiGVgXWYKRM6UIqkTRowD9NqgEPn+3aMntk8vfH7ZYBdA9UqMlXKDkU6lZkI821Q==}
 
   fast-copy@3.0.2:
     resolution: {integrity: sha512-dl0O9Vhju8IrcLndv2eU4ldt1ftXMqqfgN4H1cpmGV7P6jeB9FwpN9a2c8DPGE1Ys88rNUJVYDHq73CGAGOPfQ==}
@@ -31293,6 +31305,8 @@ snapshots:
 
   direction@2.0.1: {}
 
+  disposable-email-domains-js@2.9.0: {}
+
   dlv@1.1.3: {}
 
   dnd-core@16.0.1:
@@ -32219,6 +32233,8 @@ snapshots:
     transitivePeerDependencies:
       - debug
       - supports-color
+
+  fakefilter@1.1.1764: {}
 
   fast-copy@3.0.2: {}
 

@@ -17,6 +17,7 @@ import { ANALYTICS_WIDGET_URI, analyticsWidgetHtml } from '@gitroom/nestjs-libra
 import { POSTS_WIDGET_URI, postsWidgetHtml } from '@gitroom/nestjs-libraries/chat/ui/posts.widget';
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { McpRelayService } from '@gitroom/nestjs-libraries/chat/mcp.relay.service';
+import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 import { cloneDeep, get } from 'lodash';
 const fixAcceptHeader = (req: Request) => {
   const value = 'application/json, text/event-stream';
@@ -64,6 +65,7 @@ export const startMcp = async (app: INestApplication) => {
   const oauthService = app.get(OAuthService, { strict: false });
   const loadToolsService = app.get(LoadToolsService, { strict: false });
   const mcpRelayService = app.get(McpRelayService, { strict: false });
+  const accessService = app.get(AccessService, { strict: false });
 
   const resolveAuth = async (token: string) => {
     if (token.startsWith('pos_')) {
@@ -75,6 +77,13 @@ export const startMcp = async (app: INestApplication) => {
     }
     return organizationService.getOrgByApiKey(token);
   };
+
+  // PublicAuthMiddleware refuses a workspace without any plan (tidlly: the
+  // free plan and early access count, AccessService). The keyed endpoints
+  // below take the same API key and also serve the agent (ask_postiz), so
+  // they refuse it too
+  const noSubscription = async (org: { id: string }) =>
+    !(await accessService.canPublish(org.id));
 
   // psh_ tokens: a self-hosted Postiz this server relays to (McpRelayService)
   const resolveSelfHosted = (token: string) =>
@@ -708,6 +717,12 @@ export const startMcp = async (app: INestApplication) => {
       return;
     }
 
+    // @ts-ignore
+    if (await noSubscription(req.auth)) {
+      res.status(402).send('No subscription found');
+      return;
+    }
+
     const url = new URL('/mcp', process.env.NEXT_PUBLIC_BACKEND_URL);
 
     endListenStream(req, res);
@@ -743,6 +758,12 @@ export const startMcp = async (app: INestApplication) => {
     // @ts-ignore
     if (!req.auth) {
       res.status(400).send('Invalid API Key');
+      return;
+    }
+
+    // @ts-ignore
+    if (await noSubscription(req.auth)) {
+      res.status(402).send('No subscription found');
       return;
     }
 
@@ -787,6 +808,12 @@ export const startMcp = async (app: INestApplication) => {
     // @ts-ignore
     if (!req.auth) {
       res.status(400).send('Invalid API Key');
+      return;
+    }
+
+    // @ts-ignore
+    if (await noSubscription(req.auth)) {
+      res.status(402).send('No subscription found');
       return;
     }
 

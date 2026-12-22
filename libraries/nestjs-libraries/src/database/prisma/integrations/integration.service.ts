@@ -229,22 +229,27 @@ export class IntegrationService {
       oldInternalId
     );
 
+    if (!existing) {
+      throw new NotEnoughScopes(
+        'Please refresh the channel that needs to be refreshed'
+      );
+    }
+
     // a provider whose ids change on every connect moves the channel to the
     // new id like a migration, under the same profile check
     const sameProviderReconnect =
-      existing?.providerIdentifier === newProvider &&
+      existing.providerIdentifier === newProvider &&
       !!this._integrationManager.getSocialIntegration(newProvider)
         ?.newIdOnReconnect;
 
     if (
-      !existing ||
-      (!sameProviderReconnect &&
-        this._integrationManager.getMigrationTarget(
-          existing.providerIdentifier
-        ) !== newProvider)
+      !sameProviderReconnect &&
+      this._integrationManager.getMigrationTarget(
+        existing.providerIdentifier
+      ) !== newProvider
     ) {
       throw new NotEnoughScopes(
-        'Please refresh the channel that needs to be refreshed'
+        `Please connect the same account (@${existing.profile}) that needs to be refreshed`
       );
     }
 

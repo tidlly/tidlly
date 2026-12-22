@@ -1234,6 +1234,18 @@ const CalendarItem: FC<{
       {state === 'PUBLISHED' && (
         <div className="tdw-chip-error tdw-chip-published">✓</div>
       )}
+      {!!post.note && (
+        // something to know about a published post (e.g. Reddit gave no
+        // link for it), saved on the post by the publish workflow
+        <div
+          className="tdw-chip-error tdw-chip-note"
+          data-tooltip-id="tooltip"
+          data-tooltip-class-name="!max-w-[400px] break-words"
+          data-tooltip-content={post.note}
+        >
+          i
+        </div>
+      )}
       {showCreationMethodBadge && (
         <div className="absolute -bottom-[4px] -right-[4px] z-10">
           <CreationMethodBadge creationMethod={post.creationMethod} ringColor="var(--new-bgColor)" />
