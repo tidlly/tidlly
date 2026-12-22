@@ -41,8 +41,8 @@ export const postsEn: PostsDict = {
   items: {
     'whats-new-in-tidlly-december-2026': {
       title: 'What’s new in Tidlly, December 2026',
-      description: 'December in tidlly: founder prices to the cent, 30 posts a month on the free plan, TikTok settings that follow TikTok’s rules, and 14 schedulers compared.',
-      h1: 'What’s new in tidlly: December 2026',
+      description: 'December in Tidlly: founder prices to the cent, 30 posts a month on the free plan, TikTok settings that follow TikTok’s rules, and 14 schedulers compared.',
+      h1: 'What’s new in Tidlly: December 2026',
       intro: 'This month we changed how plans are priced, gave the free plan a monthly post count, reworked the TikTok post settings and compared Tidlly with 14 other schedulers. All of it is live as of 12 December 2026.',
       excerpt: 'Founder prices to the cent, 30 posts a month on the free plan, TikTok settings that follow TikTok’s rules, and 14 schedulers compared.',
       cover: 'New in December',

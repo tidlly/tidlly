@@ -17,7 +17,7 @@ export const en: Dict = {
   base: '',
   numberLocale: 'en-US',
   meta: {
-    title: 'tidlly: social media scheduler with an AI agent',
+    title: 'Tidlly: social media scheduler with an AI agent',
     description:
       'Plan, preview and schedule posts, reels and Shorts to Facebook, Instagram, LinkedIn, Threads and YouTube in any language, yourself or with the AI agent.',
     pricingTitle: 'Tidlly pricing: a free plan, then Creator, Business and Agency',
@@ -28,7 +28,7 @@ export const en: Dict = {
     features: {
       title: 'Features: calendar, board, composer and AI agent | Tidlly',
       description:
-        'Every tool in tidlly: calendar and board, a composer with network previews and right-to-left writing, media library, analytics, team tools and an AI agent.',
+        'Every tool in Tidlly: calendar and board, a composer with network previews and right-to-left writing, media library, analytics, team tools and an AI agent.',
     },
     agent: {
       title: 'AI agent for social media, with an MCP server | Tidlly',
@@ -102,7 +102,7 @@ export const en: Dict = {
     'composer-arabic': 'The Tidlly composer with an Arabic post written right to left and its preview',
     analytics: 'Tidlly analytics: posts published from Tidlly per day and per network',
   },
-  shotUrl: 'Tidlly',
+  shotUrl: 'tidlly',
   hero: {
     eyebrow: 'Social media scheduler with an AI agent',
     title: 'Plan and schedule your social posts on one calendar.',
@@ -496,13 +496,13 @@ export const en: Dict = {
     demo: {
       example: 'Example',
       alt: {
-        hero: 'Example of the Invite & earn page in tidlly: your referral link with Copy and Share, clicks, sign-ups and paying friends over the last 30 days, and your earnings and rate.',
-        link: 'Example of the referral link card in tidlly: the link with Copy and Share, and the referral code.',
-        share: 'Example of the Gift a friend dialog in tidlly: what your friend gets, what you earn, and a message ready to share on WhatsApp.',
-        ledger: 'Example of the Earnings tab in tidlly: pending, available and paid out amounts, and a list of commissions marked In hold, Ready or Paid.',
-        board: 'Example of the Leaderboard tab in tidlly: partners ranked by earnings under made-up names, with your own row marked.',
-        payout: 'Example of the payout method card in tidlly: Tidlly balance, recommended and in use, and Cash with a Set up button.',
-        home: 'Example of Invite & earn in tidlly: upcoming and paid earnings, your rate with progress to the next one, and the friends you invited.',
+        hero: 'Example of the Invite & earn page in Tidlly: your referral link with Copy and Share, clicks, sign-ups and paying friends over the last 30 days, and your earnings and rate.',
+        link: 'Example of the referral link card in Tidlly: the link with Copy and Share, and the referral code.',
+        share: 'Example of the Gift a friend dialog in Tidlly: what your friend gets, what you earn, and a message ready to share on WhatsApp.',
+        ledger: 'Example of the Earnings tab in Tidlly: pending, available and paid out amounts, and a list of commissions marked In hold, Ready or Paid.',
+        board: 'Example of the Leaderboard tab in Tidlly: partners ranked by earnings under made-up names, with your own row marked.',
+        payout: 'Example of the payout method card in Tidlly: Tidlly balance, recommended and in use, and Cash with a Set up button.',
+        home: 'Example of Invite & earn in Tidlly: upcoming and paid earnings, your rate with progress to the next one, and the friends you invited.',
       },
       link: {
         title: 'Referral link', terms: 'View terms', copy: 'Copy', share: 'Share',
@@ -648,7 +648,7 @@ export const en: Dict = {
   aiClients: aiClientsEn,
   legal: legalEn,
   about: {
-    metaTitle: 'About tidlly: who makes it and how to reach us',
+    metaTitle: 'About Tidlly: who makes it and how to reach us',
     metaDescription: 'Tidlly is a social media scheduler with an AI agent, made by Xerk LLC in the United States. What it does, who it is for and how to contact us.',
     title: 'About Tidlly',
     sub: 'Tidlly is a social media scheduler with an AI agent, made by {company} in the United States.',

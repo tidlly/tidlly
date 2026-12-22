@@ -11,7 +11,7 @@ export const aiClientsAr: AiClientsDict = {
     smallPrint:
       'Tidlly أداة لجدولة منشورات الشبكات الاجتماعية على فيسبوك وإنستغرام ولينكدإن وثريدز ويوتيوب. يعمل {name} معها عبر خادم MCP الخاص بـ Tidlly، بالأدوات نفسها التي يستخدمها الوكيل داخل التطبيق. راجِع بنفسك ما يجدوله قبل نشره. {updated}',
     smallPrintLink: 'كل أدوات الذكاء الاصطناعي التي تعمل مع Tidlly',
-    connectTitle: 'إعداد {name} مع tidlly: {n} خطوات',
+    connectTitle: 'إعداد {name} مع Tidlly: {n} خطوات',
     connectSub: 'Tidlly ليس تطبيقًا في أي متجر للذكاء الاصطناعي، لذلك تضيفه إلى {name} بنفسك كخادم MCP بعيد. يستغرق ذلك دقيقة تقريبًا، ويمكنك إزالته في أي وقت.',
     frameOnline: 'Tidlly متصل',
     frameInput: 'اكتب لـ{name}…',
@@ -66,7 +66,7 @@ export const aiClientsAr: AiClientsDict = {
     securityTitle: 'حماية مساحة عملك',
     securityBody: 'حين يدعم {name} تسجيل الدخول، يفتح نافذة Tidlly، ولا يتم الاتصال حتى توافق، ولا تُشارك أي كلمة مرور. والمفتاح، حين تقبله الأداة، يوضع في ترويسة أو متغيّر بيئة، لا في رابط أبدًا. ألغِ أي تطبيق من الإعدادات، التطبيقات المعتمدة، أو جدّد مفتاحك من الإعدادات، API وMCP.',
     troubleTitle: 'إذا لم يعمل الربط',
-    faqTitle: '{name} و tidlly: أسئلتك',
+    faqTitle: '{name} و Tidlly: أسئلتك',
     relatedTitle: 'أدوات ذكاء اصطناعي أخرى لـ Tidlly',
     allClients: 'اعرض كل الأدوات',
     relatedLabel: 'صفحات ذات صلة:',
@@ -419,7 +419,7 @@ export const aiClientsAr: AiClientsDict = {
         'في بعض الحسابات تجتمع المحادثة وCowork في مربع رسائل واحد، وفي غيرها تختار Cowork أولًا.',
       ],
       trouble: [
-        'لا يرى Cowork tidlly: يحمّل الموصِّلات عند بدء الجلسة، فابدأ مهمة جديدة بعد إضافة الموصِّل.',
+        'لا يرى Cowork Tidlly: يحمّل الموصِّلات عند بدء الجلسة، فابدأ مهمة جديدة بعد إضافة الموصِّل.',
         'يظهر على الموصِّل زر Connect: افتح Customize → Connectors، واضغط Connect على Tidlly وسجّل الدخول.',
         'لا يرى Cowork أي قنوات: اربط حساباتك الاجتماعية في Tidlly أولًا، ثم اطلب منه عرض قنواتك.',
       ],
@@ -654,7 +654,7 @@ export const aiClientsAr: AiClientsDict = {
       title: 'موصِّل Perplexity MCP: جدولة منشوراتك على مواقع التواصل | Tidlly',
       description: 'أضف Tidlly إلى Perplexity كموصِّل MCP مخصّص من Plugins وسجّل الدخول، ثم ابحث في موضوع وجدول المنشور عنه. ويعمل في Perplexity Computer أيضًا.',
       h1: 'جدولة منشورات التواصل الاجتماعي مع Perplexity',
-      bullets: ['موصِّل MCP بعيد مخصّص، تضيفه من Plugins', 'تسجيل دخول بـ tidlly: بلا Client ID وبلا مفتاح برمجي', 'موصِّل واحد لـPerplexity وPerplexity Computer'],
+      bullets: ['موصِّل MCP بعيد مخصّص، تضيفه من Plugins', 'تسجيل دخول بـ Tidlly: بلا Client ID وبلا مفتاح برمجي', 'موصِّل واحد لـPerplexity وPerplexity Computer'],
       blurb: 'موصِّل MCP مخصّص من Plugins، بتسجيل الدخول',
       methods: {
         oauth: {
@@ -726,7 +726,7 @@ export const aiClientsAr: AiClientsDict = {
       trouble: [
         'لا تستطيع إضافة موصِّل مخصّص: قد لا تشمل خطتك خوادم MCP المخصّصة، أو لم يسمح مسؤول Enterprise للأعضاء بإضافتها.',
         'الموصِّل لا يتصل: تأكد أن العنوان ينتهي بـ‎/mcp-oauth-dynamic، وأن Authentication على OAuth وأن Transport على Streamable HTTP.',
-        'لا يستخدم Perplexity tidlly: اختر + في شريط البحث ثم Use a plugin، أو اذكر الموصِّل بعلامة @.',
+        'لا يستخدم Perplexity Tidlly: اختر + في شريط البحث ثم Use a plugin، أو اذكر الموصِّل بعلامة @.',
       ],
       faq: [
         {
@@ -941,7 +941,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
       trouble: [
         'لا تظهر Connected Apps: اضغط Personal Intelligence أولًا. وتحتاج التطبيقات المخصّصة إلى حساب Google شخصي، داخل الولايات المتحدة، بالإنجليزية، مع تفعيل History.',
-        'لا يستخدم Gemini tidlly: اكتب @ في المحادثة واختر تطبيق Tidlly.',
+        'لا يستخدم Gemini Tidlly: اكتب @ في المحادثة واختر تطبيق Tidlly.',
         'لا يبدأ تسجيل الدخول: تأكد أن العنوان ينتهي بـ‎/mcp-oauth-dynamic واترك Advanced features مغلقة. لا يستطيع Gemini إرسال مفتاح برمجي.',
         'لا يرى Gemini أي قنوات: اربط حساباتك الاجتماعية في Tidlly أولًا، ثم اطلب منه عرض قنواتك.',
       ],
@@ -1464,7 +1464,7 @@ export const aiClientsAr: AiClientsDict = {
       trouble: [
         'الخادم لا يتصل: شغّل openclaw mcp doctor tidlly --probe، وتأكد أن الإدخال يحتوي "transport":"streamable-http".',
         'يبدو أن المفتاح مُتجاهَل: تُتجاهَل ترويسة Authorization الثابتة ما دام auth يساوي "oauth". احفظ إدخال المفتاح دون auth.',
-        'الوكيل لا يجد أدوات tidlly: تأكد أنه يستخدم نمط الأدوات coding أو messaging، لا minimal.',
+        'الوكيل لا يجد أدوات Tidlly: تأكد أنه يستخدم نمط الأدوات coding أو messaging، لا minimal.',
         'لا يرى OpenClaw أي قنوات: اربط حساباتك الاجتماعية في Tidlly أولًا، ثم اطلب منه عرض قنواتك.',
       ],
       faq: [
@@ -1675,7 +1675,7 @@ export const aiClientsAr: AiClientsDict = {
         'تبدأ الإجراءات النشطة بوضع Allowed، ومنها إجراءات الكتابة. ويوصي Paperclip بجعل الكتابة Off ثم السماح بها عن قصد.',
       ],
       trouble: [
-        'وكيل لا يستطيع استخدام tidlly: افتح تبويب Permissions للاتصال وتأكد أن الوكيل مسموح له وأن الإجراء ليس Off.',
+        'وكيل لا يستطيع استخدام Tidlly: افتح تبويب Permissions للاتصال وتأكد أن الوكيل مسموح له وأن الإجراء ليس Off.',
         'أخطأ Paperclip في تحديد طريقة الدخول مع المفتاح: استخدم خيار Custom headers، بترويسة Authorization قيمتها Bearer ثم مفتاحك.',
         'أضفت Tidlly بالأمر claude mcp add أو في ‎~/.hermes/config.yaml: الوكلاء على Paperclip Runner لا يرونه. أضفه من صفحة Plugins.',
         'لا يرى Paperclip أي قنوات: اربط حساباتك الاجتماعية في Tidlly أولًا، ثم اطلب من أحد الوكلاء عرض قنواتك.',
@@ -1786,7 +1786,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
       trouble: [
         'لا تجد Connect OAuth: الخادم مدرج تحت Manage MCP servers. وإن لم يتضح مسار OAuth في نسختك، فاستخدم طريقة رمز Bearer.',
-        'البوت لا يستخدم tidlly: افتح الخادم في Integrations واختر Use in this bot. وإذا طلب البوت الإذن أولًا فاختر Approve.',
+        'البوت لا يستخدم Tidlly: افتح الخادم في Integrations واختر Use in this bot. وإذا طلب البوت الإذن أولًا فاختر Approve.',
         'مع رمز Bearer: تأكد أن المفتاح بلا مسافات زائدة ولم يُجدَّد.',
         'لا يرى Rakazo أي قنوات: اربط حساباتك الاجتماعية في Tidlly أولًا، ثم اطلب من البوت عرض قنواتك.',
       ],
@@ -1916,7 +1916,7 @@ export const aiClientsAr: AiClientsDict = {
   },
   status: {
     'openai-dots': {
-      title: 'OpenAI dots و tidlly: ما توثّقه OpenAI اليوم | Tidlly',
+      title: 'OpenAI dots و Tidlly: ما توثّقه OpenAI اليوم | Tidlly',
       description: 'هل يستطيع dot من OpenAI جدولة منشوراتك عبر Tidlly؟ توثّق OpenAI خوادم MCP المخصّصة في ChatGPT لا في dots. ما يقوله توثيقها، وما يعمل اليوم.',
       h1: 'OpenAI dots و Tidlly',
       bullets: ['يستخدم الـdot الإضافات المثبّتة في حسابك على ChatGPT', 'لا تذكر OpenAI هل تشمل إضافات MCP المخصّصة', 'ولـChatGPT نفسه خطوات موثّقة لربط Tidlly'],
@@ -1963,7 +1963,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     'claude-duet': {
-      title: 'Claude Duet و tidlly: ما توثّقه Anthropic اليوم | Tidlly',
+      title: 'Claude Duet و Tidlly: ما توثّقه Anthropic اليوم | Tidlly',
       description: 'هل يستطيع Claude Duet جدولة منشوراتك عبر Tidlly؟ تقول Anthropic إن موصِّلات حسابك في Claude تنتقل إلى Duet، لكنها لا تذكر هل تشمل الموصِّلات المخصّصة.',
       h1: 'Claude Duet و Tidlly',
       bullets: ['يعمل Claude Duet على حسابك في Claude، بالموصِّلات التي أعددتها فيه', 'لا تذكر Anthropic هل تشمل الموصِّلات المخصّصة', 'ولـClaude نفسه خطوات موثّقة لربط Tidlly'],
@@ -2013,7 +2013,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     nanoclaw: {
-      title: 'NanoClaw و tidlly: ما يوثّقه NanoClaw اليوم | Tidlly',
+      title: 'NanoClaw و Tidlly: ما يوثّقه NanoClaw اليوم | Tidlly',
       description: 'يوثّق NanoClaw إضافة خادم MCP بعيد بعنوانه، لكنه لا يوثّق تسجيل الدخول ولا الترويسة التي يُرسل فيها المفتاح. ما يقوله توثيقه، وما يعمل مع Tidlly اليوم.',
       h1: 'NanoClaw و Tidlly',
       bullets: ['يوثّق NanoClaw إضافة خادم MCP بعيد إلى مجموعة وكلاء بعنوانه', 'لا يوثّق تسجيل دخول لهذا الخادم، ولا طريقة دقيقة لإرسال المفتاح', 'لذلك لا توجد بعد خطوات كاملة لربط Tidlly'],
@@ -2067,7 +2067,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     muse: {
-      title: 'Muse و tidlly: ما توثّقه Meta اليوم | Tidlly',
+      title: 'Muse و Tidlly: ما توثّقه Meta اليوم | Tidlly',
       description: 'توثّق Meta موصِّلات مخصّصة ينشئها Muse في المحادثة، لكنها لا تذكر MCP ولا عنوان خادم ولا تسجيل دخول. ما تقوله صفحات مساعدتها، وما يعمل اليوم.',
       h1: 'Muse و Tidlly',
       bullets: ['يستطيع Muse إنشاء موصِّل مخصّص حين تطلب منه ذلك في المحادثة', 'صفحة مساعدة Meta لا تذكر MCP ولا عنوان خادم', 'Tidlly غير مُدرج في Connectors داخل Muse'],
@@ -2116,7 +2116,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     manus: {
-      title: 'Manus و tidlly: ما يوثّقه Manus اليوم | Tidlly',
+      title: 'Manus و Tidlly: ما يوثّقه Manus اليوم | Tidlly',
       description: 'يوثّق Manus إضافة خادم MCP بعنوانه، لكنه لا يذكر أين يوضع المفتاح أو تسجيل الدخول. طريق Custom API إلى الواجهة البرمجية العامة لـ Tidlly، في أربع خطوات.',
       h1: 'Manus و Tidlly',
       bullets: ['يوثّق Manus إضافة خادم MCP بعنوانه، دون خانة لبيانات الاعتماد', 'ويوثّق أيضًا حفظ مفتاح برمجي على هيئة Custom API', 'الخطوات هنا تستخدم هذا الطريق، إلى الواجهة البرمجية العامة لـ Tidlly'],
@@ -2160,7 +2160,7 @@ export const aiClientsAr: AiClientsDict = {
       faq: [
         {
           title: 'هل يستطيع Manus جدولة منشورات في Tidlly؟',
-          content: 'يوثّق Manus طريقًا إلى الواجهة البرمجية العامة لـ tidlly: أن تحفظ مفتاحك على هيئة Custom API مع ملاحظة عن طريقة استخدامه. لكنه لا يوثّق كيف يُرسل المفتاح، فهذا الطريق غير مؤكَّد حتى تجرّبه. أما طريق MCP فليس موثّقًا بدقة، ولذلك لا يذكر Tidlly Manus ضمن طرق الربط عبر MCP.',
+          content: 'يوثّق Manus طريقًا إلى الواجهة البرمجية العامة لـ Tidlly: أن تحفظ مفتاحك على هيئة Custom API مع ملاحظة عن طريقة استخدامه. لكنه لا يوثّق كيف يُرسل المفتاح، فهذا الطريق غير مؤكَّد حتى تجرّبه. أما طريق MCP فليس موثّقًا بدقة، ولذلك لا يذكر Tidlly Manus ضمن طرق الربط عبر MCP.',
         },
         {
           title: 'لماذا لا أضيف خادم MCP في Tidlly بعنوانه؟',
@@ -2177,7 +2177,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     n8n: {
-      title: 'n8n و tidlly: ما يوثّقه n8n اليوم | Tidlly',
+      title: 'n8n و Tidlly: ما يوثّقه n8n اليوم | Tidlly',
       description: 'توثيق MCP Client Tool في n8n ما زال يذكر SSE Endpoint فقط، فلا توجد خطوات MCP دقيقة. أما عقدة HTTP Request فتصل إلى الواجهة البرمجية العامة لـ Tidlly في خمس خطوات.',
       h1: 'n8n و Tidlly',
       bullets: ['توثيق MCP Client Tool في n8n يذكر SSE Endpoint فقط', 'عقدة HTTP Request موثّقة، مع المصادقة بالترويسة', 'الخطوات هنا تستخدم هذه العقدة مع الواجهة البرمجية العامة لـ Tidlly'],
@@ -2239,7 +2239,7 @@ export const aiClientsAr: AiClientsDict = {
       ],
     },
     cue: {
-      title: 'Cue و tidlly: ما يوثّقه Cue اليوم | Tidlly',
+      title: 'Cue و Tidlly: ما يوثّقه Cue اليوم | Tidlly',
       description: 'يتصل Cue بالتطبيقات الموجودة في دليله فقط، و Tidlly ليس منها. ما يقوله مركز مساعدة Cue، وكيف تجدول منشوراتك بالذكاء الاصطناعي في Tidlly اليوم.',
       h1: 'Cue و Tidlly',
       bullets: ['يتصل Cue بالتطبيقات الموجودة في دليله', 'Tidlly غير مُدرج فيه', 'لا يوثّق مركز مساعدة Cue طريقة لإضافة خادم MCP خاص بك'],

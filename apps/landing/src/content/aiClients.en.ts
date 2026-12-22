@@ -15,7 +15,7 @@ export const aiClientsEn: AiClientsDict = {
     smallPrint:
       'Tidlly is a social media scheduler for Facebook, Instagram, LinkedIn, Threads and YouTube. {name} works with it through Tidlly’s MCP server, using the same tools as the agent inside the app. Read what it schedules before it goes out. {updated}',
     smallPrintLink: 'Every AI tool that works with Tidlly',
-    connectTitle: 'Set up {name} with tidlly: {n} steps',
+    connectTitle: 'Set up {name} with Tidlly: {n} steps',
     connectSub: 'Tidlly is not an app in any AI directory, so you add it to {name} yourself as a remote MCP server. It takes about a minute, and you can remove it at any time.',
     frameOnline: 'Tidlly connected',
     frameInput: 'Reply to {name}…',
@@ -70,7 +70,7 @@ export const aiClientsEn: AiClientsDict = {
     securityTitle: 'Keeping your workspace safe',
     securityBody: 'Where {name} signs in, it opens a Tidlly window and nothing connects until you approve it; no password is shared. A key, where a client takes one, goes in a header or an environment variable, never in a URL. Revoke an app under Settings, Approved apps, or rotate your key under Settings, API & MCP.',
     troubleTitle: 'If it doesn’t connect',
-    faqTitle: '{name} and tidlly: your questions',
+    faqTitle: '{name} and Tidlly: your questions',
     relatedTitle: 'More AI tools for Tidlly',
     allClients: 'See every AI tool',
     relatedLabel: 'Related:',
@@ -423,7 +423,7 @@ export const aiClientsEn: AiClientsDict = {
         'On some accounts chat and Cowork share one message box; on others you select Cowork first.',
       ],
       trouble: [
-        'Cowork doesn’t see tidlly: it loads connectors when a session starts, so start a new task after you add the connector.',
+        'Cowork doesn’t see Tidlly: it loads connectors when a session starts, so start a new task after you add the connector.',
         'The connector shows Connect: open Customize → Connectors, click Connect on Tidlly and sign in.',
         'Cowork sees no channels: connect your social accounts in Tidlly first, then ask it to list your channels.',
       ],
@@ -658,7 +658,7 @@ export const aiClientsEn: AiClientsDict = {
       title: 'Perplexity MCP connector: schedule social posts | Tidlly',
       description: 'Add Tidlly to Perplexity as a custom MCP connector from Plugins, sign in, then research a topic and schedule the post. It works in Perplexity Computer too.',
       h1: 'Schedule social posts with Perplexity',
-      bullets: ['A custom remote MCP connector, added from Plugins', 'Sign in with tidlly: no Client ID and no API key', 'One connector for Perplexity and Perplexity Computer'],
+      bullets: ['A custom remote MCP connector, added from Plugins', 'Sign in with Tidlly: no Client ID and no API key', 'One connector for Perplexity and Perplexity Computer'],
       blurb: 'Custom MCP connector from Plugins, sign in',
       methods: {
         oauth: {
@@ -730,7 +730,7 @@ export const aiClientsEn: AiClientsDict = {
       trouble: [
         'You can’t add a custom connector: your plan may not include custom MCP servers, or your Enterprise administrator hasn’t allowed members to add them.',
         'The connector won’t connect: check that the address ends in /mcp-oauth-dynamic, that Authentication is OAuth and that Transport is Streamable HTTP.',
-        'Perplexity doesn’t use tidlly: select + in the search bar and choose Use a plugin, or mention the connector with @.',
+        'Perplexity doesn’t use Tidlly: select + in the search bar and choose Use a plugin, or mention the connector with @.',
       ],
       faq: [
         {
@@ -944,7 +944,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
       trouble: [
         'There is no Connected Apps: click Personal Intelligence first. Custom apps need a personal Google Account, in the US, in English, with History on.',
-        'Gemini doesn’t use tidlly: type @ in the chat and select the Tidlly app.',
+        'Gemini doesn’t use Tidlly: type @ in the chat and select the Tidlly app.',
         'The sign-in doesn’t start: check that the address ends in /mcp-oauth-dynamic and leave Advanced features closed. Gemini can’t send an API key.',
         'Gemini sees no channels: connect your social accounts in Tidlly first, then ask it to list your channels.',
       ],
@@ -1678,7 +1678,7 @@ export const aiClientsEn: AiClientsDict = {
         'Active actions start as Allowed, including writes. Paperclip recommends turning writes Off and allowing them deliberately.',
       ],
       trouble: [
-        'An agent can’t use tidlly: open the connection’s Permissions tab and check that the agent has access and the action isn’t Off.',
+        'An agent can’t use Tidlly: open the connection’s Permissions tab and check that the agent has access and the action isn’t Off.',
         'Paperclip reads the sign-in wrong with a key: use the Custom headers option, with Authorization: Bearer and your key.',
         'You added Tidlly with claude mcp add or in ~/.hermes/config.yaml: agents on Paperclip Runner don’t see it. Add it on the Plugins page.',
         'Paperclip sees no channels: connect your social accounts in Tidlly first, then ask an agent to list your channels.',
@@ -1789,7 +1789,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
       trouble: [
         'You can’t find Connect OAuth: the server is listed under Manage MCP servers. If the OAuth route is unclear in your version, use the Bearer token method.',
-        'The bot doesn’t use tidlly: open the server in Integrations and choose Use in this bot. If the bot asks first, choose Approve.',
+        'The bot doesn’t use Tidlly: open the server in Integrations and choose Use in this bot. If the bot asks first, choose Approve.',
         'With a Bearer token: check that the key has no extra spaces and wasn’t rotated.',
         'Rakazo sees no channels: connect your social accounts in Tidlly first, then ask the bot to list your channels.',
       ],
@@ -1919,7 +1919,7 @@ export const aiClientsEn: AiClientsDict = {
   },
   status: {
     'openai-dots': {
-      title: 'OpenAI dots and tidlly: what OpenAI documents today | Tidlly',
+      title: 'OpenAI dots and Tidlly: what OpenAI documents today | Tidlly',
       description: 'Can an OpenAI dot schedule posts through Tidlly? OpenAI documents custom MCP servers for ChatGPT, not for dots. What its docs say, and what works today.',
       h1: 'OpenAI dots and Tidlly',
       bullets: ['A dot uses the plugins installed on your ChatGPT account', 'OpenAI doesn’t say whether a custom MCP plugin is one of them', 'ChatGPT itself has documented steps for Tidlly'],
@@ -1966,7 +1966,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
     },
     'claude-duet': {
-      title: 'Claude Duet and tidlly: what Anthropic documents today | Tidlly',
+      title: 'Claude Duet and Tidlly: what Anthropic documents today | Tidlly',
       description: 'Can Claude Duet schedule posts through Tidlly? Anthropic says Duet carries over your Claude connectors, but not whether a custom one is among them.',
       h1: 'Claude Duet and Tidlly',
       bullets: ['Claude Duet runs on your Claude account, with the connectors you set up there', 'Anthropic doesn’t say whether a custom connector is one of them', 'Claude itself has documented steps for Tidlly'],
@@ -2016,7 +2016,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
     },
     nanoclaw: {
-      title: 'NanoClaw and tidlly: what NanoClaw documents today | Tidlly',
+      title: 'NanoClaw and Tidlly: what NanoClaw documents today | Tidlly',
       description: 'NanoClaw documents adding a remote MCP server by URL, but not a sign-in or the header a key is sent in. What its docs say, and what works with Tidlly today.',
       h1: 'NanoClaw and Tidlly',
       bullets: ['NanoClaw documents adding a remote MCP server to an agent group by URL', 'It documents no sign-in for that server, and no exact way to send a key', 'So there are no complete steps for Tidlly yet'],
@@ -2070,7 +2070,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
     },
     muse: {
-      title: 'Muse and tidlly: what Meta documents today | Tidlly',
+      title: 'Muse and Tidlly: what Meta documents today | Tidlly',
       description: 'Meta documents custom connectors that Muse builds in chat, but never mentions MCP, a server address or a sign-in. What its help pages say, and what works today.',
       h1: 'Muse and Tidlly',
       bullets: ['Muse can build a custom connector when you ask it in chat', 'Meta’s help page never mentions MCP or a server address', 'Tidlly isn’t listed in Muse’s Connectors'],
@@ -2119,7 +2119,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
     },
     manus: {
-      title: 'Manus and tidlly: what Manus documents today | Tidlly',
+      title: 'Manus and Tidlly: what Manus documents today | Tidlly',
       description: 'Manus documents adding an MCP server by URL, but not where a key or sign-in goes. Its Custom API route to Tidlly’s public API, in four steps.',
       h1: 'Manus and Tidlly',
       bullets: ['Manus documents adding an MCP server by URL, with no field for a credential', 'It also documents saving an API key as a Custom API', 'The steps here use that route, to Tidlly’s public API'],
@@ -2180,7 +2180,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
     },
     n8n: {
-      title: 'n8n and tidlly: what n8n documents today | Tidlly',
+      title: 'n8n and Tidlly: what n8n documents today | Tidlly',
       description: 'n8n’s MCP Client Tool docs still name only an SSE endpoint, so there are no exact MCP steps. Its HTTP Request node reaches Tidlly’s public API in five steps.',
       h1: 'n8n and Tidlly',
       bullets: ['n8n’s MCP Client Tool docs name only an “SSE Endpoint”', 'Its HTTP Request node is documented, with header auth', 'The steps here use that node with Tidlly’s public API'],
@@ -2242,7 +2242,7 @@ export const aiClientsEn: AiClientsDict = {
       ],
     },
     cue: {
-      title: 'Cue and tidlly: what Cue documents today | Tidlly',
+      title: 'Cue and Tidlly: what Cue documents today | Tidlly',
       description: 'Cue connects only to the apps in its own catalog, and Tidlly isn’t one of them. What Cue’s help center says, and how to schedule with AI in Tidlly today.',
       h1: 'Cue and Tidlly',
       bullets: ['Cue connects to the apps in its own catalog', 'Tidlly isn’t listed there', 'Cue’s help center documents no way to add your own MCP server'],

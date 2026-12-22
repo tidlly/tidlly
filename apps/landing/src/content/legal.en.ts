@@ -40,7 +40,7 @@ export const legalEn: LegalCopy = {
 
   terms: {
     metaTitle: 'Terms of Service | Tidlly',
-    metaDescription: 'The terms that apply when you use tidlly: accounts, subscriptions and billing, trials, cancellation, acceptable use, connected social platforms and liability.',
+    metaDescription: 'The terms that apply when you use Tidlly: accounts, subscriptions and billing, trials, cancellation, acceptable use, connected social platforms and liability.',
     title: 'Tidlly Terms of Service',
     sub: 'The agreement between you and {company} for using Tidlly. Please read it before you sign up.',
     sections: [

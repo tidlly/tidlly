@@ -33,7 +33,7 @@ export const POSTS: PostFacts[] = [
     published: '2026-12-12',
     updated: '2026-12-12',
     cover: 'green',
-    og: { eyebrow: 'News', title: 'What’s new in tidlly: December 2026' },
+    og: { eyebrow: 'News', title: 'What’s new in Tidlly: December 2026' },
   },
   {
     slug: 'tidlly-news-december-2026',
@@ -42,7 +42,7 @@ export const POSTS: PostFacts[] = [
     published: '2026-12-12',
     updated: '2026-12-12',
     cover: 'green',
-    og: { eyebrow: 'News', title: 'What’s new in tidlly: December 2026' },
+    og: { eyebrow: 'News', title: 'What’s new in Tidlly: December 2026' },
   },
 ];
 
