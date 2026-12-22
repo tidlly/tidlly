@@ -1498,14 +1498,14 @@ export class PostsService {
       publishDate: Date;
       integration?: { providerIdentifier: string };
     } | null,
-    source: 'createPost' | 'changeDate'
+    source: 'createPost' | 'changeDate' | 'changeStatus'
   ) {
     if (post?.state !== 'PUBLISHED') {
       return;
     }
 
     const howToUpdate =
-      source === 'createPost' ? `use type 'update'` : `use action 'update'`;
+      source === 'changeDate' ? `use action 'update'` : `use type 'update'`;
 
     throw new BadRequestException(
       `This post was already published on ${dayjs
@@ -1771,11 +1771,23 @@ export class PostsService {
   async changePostStatus(
     orgId: string,
     id: string,
-    status: 'draft' | 'schedule'
+    status: 'draft' | 'schedule',
+    republish = false
   ) {
     const getPostById = await this._postRepository.getPostById(id, orgId);
     if (!getPostById) {
       throw new BadRequestException('Post not found');
+    }
+
+    // A published post that was moved back to draft keeps its releaseURL:
+    // scheduling it would publish it again too
+    if (status === 'schedule' && !republish) {
+      this.guardAgainstRepublish(
+        getPostById.releaseURL
+          ? { ...getPostById, state: 'PUBLISHED' }
+          : getPostById,
+        'changeStatus'
+      );
     }
 
     const state: State = status === 'draft' ? 'DRAFT' : 'QUEUE';

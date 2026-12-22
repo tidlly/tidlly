@@ -66,7 +66,7 @@ Drafts need the network's required settings too. The text length and the media r
 
 Send `{ "status": "schedule" }` to [Change a post's status](/api-reference/posts/change-post-status). If the saved date has passed, the post is published right away.
 
-<Callout type="warn">Only do this with drafts. A post that is already published would be published again.</Callout>
+A post that was already published is refused with a 400, so it can't go out twice by accident. To publish it again on purpose, add `"republish": true`.
 
 ## Repeat a post
 
