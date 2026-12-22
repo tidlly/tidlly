@@ -110,6 +110,10 @@ body {
   .tdw-checkbox[aria-checked='true'] svg { animation: tdw-check-in 320ms var(--tdw-ease-bounce) both; }
   .tdw-checkbox:active { transform: scale(0.92); }
   .tdw-check-row { align-items: center; font-size: 14px; }
+  // disabled: dimmed, no hover ring, no press (TikTok greys out what the creator or the privacy level does not allow)
+  .tdw-check-row[data-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
+  .tdw-checkbox[aria-disabled='true']:hover { border-color: var(--tdw-input); }
+  .tdw-checkbox[aria-disabled='true']:active { transform: none; }
 }
 
 // ── Switch (Slider) ─────────────────────────────────────────────────────────

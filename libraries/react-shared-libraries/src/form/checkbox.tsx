@@ -18,15 +18,20 @@ export const Checkbox = forwardRef<
       };
     }) => void;
     variant?: 'default' | 'hollow';
+    // a disabled box shows its value but ignores clicks and keys
+    disabled?: boolean;
   }
 >((props, ref: any) => {
-  const { checked, className, label, disableForm, variant } = props;
+  const { checked, className, label, disableForm, variant, disabled } = props;
   const form = useFormContext();
   const register = disableForm ? {} : form.register(props.name!);
   const watch = disableForm ? false : form.watch(props.name!);
   const val = watch || checked;
 
   const changeStatus = useCallback(() => {
+    if (disabled) {
+      return;
+    }
     props?.onChange?.({
       target: {
         name: props.name!,
@@ -42,16 +47,20 @@ export const Checkbox = forwardRef<
         },
       });
     }
-  }, [val]);
+  }, [val, disabled]);
   return (
-    <div className="tdw-check-row flex gap-[10px]">
+    <div
+      className="tdw-check-row flex gap-[10px]"
+      data-disabled={disabled ? 'true' : undefined}
+    >
       <div
         ref={ref}
         {...disableForm ? {} : form.register(props.name!)}
         onClick={changeStatus}
         role="checkbox"
         aria-checked={!!val}
-        tabIndex={0}
+        aria-disabled={disabled || undefined}
+        tabIndex={disabled ? -1 : 0}
         onKeyDown={(e) => {
           if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();
@@ -60,7 +69,8 @@ export const Checkbox = forwardRef<
         }}
         data-variant={variant || 'default'}
         className={clsx(
-          'tdw-checkbox cursor-pointer select-none w-[20px] h-[20px] justify-center items-center flex',
+          'tdw-checkbox select-none w-[20px] h-[20px] justify-center items-center flex',
+          disabled ? 'cursor-not-allowed' : 'cursor-pointer',
           className
         )}
       >

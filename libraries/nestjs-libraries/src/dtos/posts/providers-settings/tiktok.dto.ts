@@ -67,7 +67,7 @@ export class TikTokLocation {
 // music / location are TikTok Business only: the legacy TikTok provider ignores
 // them (its Content Posting API has no music_sound_info / location fields).
 // Fields stay required here (existing clients depend on it); the constraints are
-// documented, not enforced.
+// documented, not enforced. privacy_level is the exception: UPLOAD skips it.
 export class TikTokDto {
   @ValidateIf((p) => p.title)
   @MaxLength(90)
@@ -77,16 +77,22 @@ export class TikTokDto {
   })
   title: string;
 
-  @IsIn([
-    'PUBLIC_TO_EVERYONE',
-    'MUTUAL_FOLLOW_FRIENDS',
-    'FOLLOWER_OF_CREATOR',
-    'SELF_ONLY',
-  ])
-  @IsString()
+  // the one field that is not required on UPLOAD: the editor hides it there,
+  // so requiring it left a draft that could not be sent and no visible reason
+  @ValidateIf((p) => p.content_posting_method !== 'UPLOAD')
+  @IsIn(
+    [
+      'PUBLIC_TO_EVERYONE',
+      'MUTUAL_FOLLOW_FRIENDS',
+      'FOLLOWER_OF_CREATOR',
+      'SELF_ONLY',
+    ],
+    { message: 'Choose who can see this post' }
+  )
+  @IsString({ message: 'Choose who can see this post' })
   @JSONSchema({
     description:
-      'Applied only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD.',
+      'Required when content_posting_method=DIRECT_POST. Not needed on UPLOAD, where TikTok ignores it.',
   })
   privacy_level:
     | 'PUBLIC_TO_EVERYONE'
@@ -115,7 +121,7 @@ export class TikTokDto {
   })
   comment: boolean;
 
-  @IsIn(['yes', 'no'])
+  @IsIn(['yes', 'no'], { message: 'Choose whether to add music' })
   @JSONSchema({
     description:
       'Photo posts only, and only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD. ' +
@@ -164,8 +170,10 @@ export class TikTokDto {
   })
   location?: TikTokLocation;
 
-  @IsIn(['DIRECT_POST', 'UPLOAD'])
-  @IsString()
+  @IsIn(['DIRECT_POST', 'UPLOAD'], {
+    message: 'Choose how to send this post to TikTok',
+  })
+  @IsString({ message: 'Choose how to send this post to TikTok' })
   @JSONSchema({
     description:
       'Required. Use "DIRECT_POST" to actually publish the post to TikTok. ' +
