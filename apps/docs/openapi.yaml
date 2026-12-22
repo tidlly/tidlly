@@ -380,7 +380,7 @@ paths:
       summary: Change a post's status
       description: >-
         `schedule` queues a draft for its saved date, or publishes it right away if that date has passed. `draft` takes a scheduled post out of the queue.
-        The settings are not checked here. Don't send `schedule` for a post that is already published: it would be published again.
+        The settings are not checked here. `schedule` is refused with a 400 for a post that was already published, unless you send `republish: true`.
       parameters:
         - $ref: "#/components/parameters/PostId"
       requestBody:
@@ -392,6 +392,7 @@ paths:
               required: [status]
               properties:
                 status: { type: string, enum: [draft, schedule] }
+                republish: { type: boolean, default: false, description: Publish a post again that was already published. }
             example: { status: draft }
       responses:
         "200":
