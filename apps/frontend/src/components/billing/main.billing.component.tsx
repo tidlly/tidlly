@@ -265,7 +265,7 @@ export const MainBillingComponent: FC<{
     !isOnFreeTrial(user);
   const yearlyToMonthly = t(
     'tdw_yearly_to_monthly_credit',
-    'Monthly billing starts the day you switch. The unused part of your yearly plan becomes credit on your account, and that credit pays your monthly invoices until it runs out. After that your card is charged each month. The credit isn’t refunded to your card. If you’d rather have a refund, contact support before you switch.'
+    'Monthly billing starts today. Your unused yearly time becomes credit for your monthly bills and isn’t refunded to your card.'
   );
 
   // Switch plan or period on a live subscription: Stripe prorates

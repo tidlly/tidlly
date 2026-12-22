@@ -1241,7 +1241,8 @@ const CalendarItem: FC<{
           className="tdw-chip-error tdw-chip-note"
           data-tooltip-id="tooltip"
           data-tooltip-class-name="!max-w-[400px] break-words"
-          data-tooltip-content={post.note}
+          // the provider's English note keeps its own direction in Arabic (FSI … PDI)
+          data-tooltip-content={`\u2068${post.note}\u2069`}
         >
           i
         </div>

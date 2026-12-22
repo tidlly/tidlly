@@ -93,6 +93,7 @@ export const Pagination: FC<{
   pages: number;
   onChange: (page: number) => void;
 }> = ({ page, pages, onChange }) => {
+  const t = useT();
   if (pages <= 1) return null;
   const nums: (number | '…')[] =
     pages <= 7
@@ -105,7 +106,7 @@ export const Pagination: FC<{
           pages,
         ];
   return (
-    <nav className="pz-pages" aria-label="Pagination">
+    <nav className="pz-pages" aria-label={t('tdw_pagination', 'Pagination')}>
       <button
         type="button"
         className="pz-page-btn pz-page-nav"
@@ -113,7 +114,7 @@ export const Pagination: FC<{
         onClick={() => onChange(page - 1)}
       >
         <Icon name="chevron-left" size={14} />
-        Previous
+        {t('tdw_page_previous', 'Previous')}
       </button>
       {nums.map((n, i) =>
         n === '…' ? (
@@ -138,7 +139,7 @@ export const Pagination: FC<{
         disabled={page === pages}
         onClick={() => onChange(page + 1)}
       >
-        Next
+        {t('tdw_page_next', 'Next')}
         <Icon name="chevron-right" size={14} />
       </button>
     </nav>

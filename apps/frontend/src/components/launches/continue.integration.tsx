@@ -515,12 +515,8 @@ export const ContinueIntegration: FC<{
         }
         notes={[
           t(
-            'connect_confirm_trust',
-            'Only continue if you started this connection yourself, or you trust whoever sent you the link'
-          ),
-          t(
-            'connect_link_close',
-            'Not what you expected? Close this page and nothing will be connected.'
+            'tdw_connect_confirm_note',
+            'Didn’t start this yourself? Close this page and nothing is connected.'
           ),
         ]}
       />

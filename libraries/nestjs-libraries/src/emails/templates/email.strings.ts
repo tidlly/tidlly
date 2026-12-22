@@ -117,7 +117,7 @@ const en = {
       `You asked us to delete your Tidlly account (${email}). To confirm, sign in to this account, open the link below and click Delete my account.`,
     button: 'Review and delete',
     note: (until: string) =>
-      `The link works until ${until}. After that, you can delete your account yourself in Settings, or ask support for a new link. If you didn’t ask for this, ignore this email and nothing is deleted.`,
+      `The link works until ${until}. If you didn’t ask for this, ignore this email and nothing is deleted.`,
   },
   subscriptionCancelled: {
     subject: (workspace: string) => `Cancellation: ${workspace}`,
@@ -449,7 +449,7 @@ const ar: EmailStrings = {
       `طلبت منا حذف حسابك في Tidlly (${email}). للتأكيد، سجّل الدخول إلى هذا الحساب وافتح الرابط أدناه ثم اضغط «احذف حسابي».`,
     button: 'راجِع واحذف',
     note: (until: string) =>
-      `يعمل الرابط حتى ${until}. بعد ذلك يمكنك حذف حسابك بنفسك من الإعدادات، أو طلب رابط جديد من الدعم. إذا لم تطلب ذلك، تجاهل هذه الرسالة ولن يُحذف شيء.`,
+      `يعمل الرابط حتى ${until}. إذا لم تطلب ذلك، تجاهل هذه الرسالة ولن يُحذف شيء.`,
   },
   subscriptionCancelled: {
     subject: (workspace: string) => `إلغاء اشتراك: ${workspace}`,

@@ -10,7 +10,6 @@ import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
-import { useDeleteAccountInfo } from '@gitroom/frontend/components/settings/delete-account.component';
 import {
   Button,
   ConfirmDialog,
@@ -53,15 +52,13 @@ const LinkCard: FC<{
   </TidllyScope>
 );
 
-// The confirm step, mounted only for the signed-in account the valid link is
-// for: what goes with the account comes from its own delete info
+// The confirm step, for the signed-in account the valid link is for
 const ConfirmDeletion: FC<{
   expires: string;
   onDelete: () => Promise<void>;
 }> = ({ expires, onDelete }) => {
   const t = useT();
   const [confirm, setConfirm] = useState(false);
-  const { data: info } = useDeleteAccountInfo();
 
   return (
     <>
@@ -71,7 +68,7 @@ const ConfirmDeletion: FC<{
         title={t('tdw_delete_link_title', 'Delete your Tidlly account?')}
         body={t(
           'tdw_delete_link_what',
-          'This deletes your account and the workspaces you own, with their channels and posts. In workspaces you joined, you are removed. This can’t be undone.'
+          'Your account and the workspaces you own, with their channels and posts, are deleted, and any subscription is cancelled. This can’t be undone.'
         )}
         action={
           <Button
@@ -83,22 +80,6 @@ const ConfirmDeletion: FC<{
           </Button>
         }
         notes={[
-          ...(info?.hasSubscription
-            ? [
-                t(
-                  'tdw_delete_link_subscription',
-                  'Your subscription is cancelled first, so you are not charged again.'
-                ),
-              ]
-            : []),
-          ...(info?.hasAdditionalMembers
-            ? [
-                t(
-                  'tdw_delete_link_members',
-                  'Your team members lose access to the workspaces you own.'
-                ),
-              ]
-            : []),
           t('tdw_delete_link_valid_until', 'This link works until {{date}}.', {
             date: new Date(expires).toLocaleString(undefined, {
               dateStyle: 'medium',
@@ -117,7 +98,7 @@ const ConfirmDeletion: FC<{
         )}
         description={t(
           'tdw_delete_link_confirm_desc',
-          'You will be signed out, and your account, workspaces, channels and posts can’t be brought back.'
+          'You’ll be signed out, and this can’t be undone.'
         )}
         confirmLabel={t('yes_delete_my_account', 'Yes, delete my account')}
         cancelLabel={t('cancel', 'Cancel')}
