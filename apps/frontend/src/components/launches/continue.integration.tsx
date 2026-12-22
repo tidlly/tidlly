@@ -379,7 +379,7 @@ export const ContinueIntegration: FC<{
       'tiktok-business': 'TikTok Business',
       'tiktok-bundle': 'TikTok',
       'tiktok-postforme': 'TikTok',
-      'tiktok-business-postforme': 'TikTok Business',
+      'tiktok-business-postforme': 'TikTok (Business)',
       'snapchat-bundle': 'Snapchat',
     };
     return names[provider] || provider;
