@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "サインアウトされ、アカウント、ワークスペース、チャンネル、投稿は元に戻せません。",
   "tdw_delete_link_deleted_body": "Tidlly をお試しいただきありがとうございました。このページは閉じて構いません。",
   "tdw_delete_link_invalid_title": "このリンクは使用できません",
+  "tdw_yearly_to_monthly_title": "年払いから月払いへの切り替え",
+  "tdw_switch_monthly_q": "月払いに切り替えますか？",
+  "tdw_yearly_to_monthly_credit": "月払いは切り替えた日から始まります。年間プランの未使用分はアカウントのクレジットになり、なくなるまで毎月の請求に充てられます。その後は毎月カードに請求されます。クレジットはカードに返金されません。返金をご希望の場合は、切り替える前にサポートへご連絡ください。",
+  "tdw_switch_monthly": "月払いに切り替える",
   "please_wait": "お待ちください...",
   "yes_delete_my_account": "はい、アカウントを削除します"
 }

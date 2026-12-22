@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "로그아웃되며 계정, 워크스페이스, 채널, 게시물은 복구할 수 없습니다.",
   "tdw_delete_link_deleted_body": "Tidlly를 사용해 주셔서 감사합니다. 이 페이지를 닫아도 됩니다.",
   "tdw_delete_link_invalid_title": "이 링크는 사용할 수 없습니다",
+  "tdw_yearly_to_monthly_title": "연간에서 월간으로 전환",
+  "tdw_switch_monthly_q": "월간 결제로 전환할까요?",
+  "tdw_yearly_to_monthly_credit": "월간 결제는 전환한 날부터 시작됩니다. 연간 플랜에서 사용하지 않은 부분은 계정 크레딧이 되며, 이 크레딧이 소진될 때까지 월간 청구서를 결제합니다. 그 후에는 매달 카드로 청구됩니다. 크레딧은 카드로 환불되지 않습니다. 환불을 원하시면 전환하기 전에 고객 지원에 문의하세요.",
+  "tdw_switch_monthly": "월간으로 전환",
   "please_wait": "잠시 기다려 주세요...",
   "yes_delete_my_account": "네, 내 계정을 삭제합니다"
 }

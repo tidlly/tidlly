@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "Vous serez déconnecté, et votre compte, vos espaces de travail, canaux et publications ne pourront pas être récupérés.",
   "tdw_delete_link_deleted_body": "Merci d'avoir essayé Tidlly. Vous pouvez fermer cette page.",
   "tdw_delete_link_invalid_title": "Ce lien ne peut pas être utilisé",
+  "tdw_yearly_to_monthly_title": "Passer de l'annuel au mensuel",
+  "tdw_switch_monthly_q": "Passer à la facturation mensuelle ?",
+  "tdw_yearly_to_monthly_credit": "La facturation mensuelle commence le jour du changement. La partie non utilisée de votre plan annuel devient un crédit sur votre compte, qui paie vos factures mensuelles jusqu'à épuisement. Ensuite, votre carte est débitée chaque mois. Le crédit n'est pas remboursé sur votre carte. Si vous préférez un remboursement, contactez le support avant de changer.",
+  "tdw_switch_monthly": "Passer au mensuel",
   "please_wait": "Veuillez patienter...",
   "yes_delete_my_account": "Oui, supprimer mon compte"
 }

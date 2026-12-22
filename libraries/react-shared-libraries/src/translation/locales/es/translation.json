@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "Se cerrará tu sesión y no se podrán recuperar tu cuenta, espacios de trabajo, canales ni publicaciones.",
   "tdw_delete_link_deleted_body": "Gracias por probar Tidlly. Ya puedes cerrar esta página.",
   "tdw_delete_link_invalid_title": "Este enlace no se puede usar",
+  "tdw_yearly_to_monthly_title": "Cambiar de anual a mensual",
+  "tdw_switch_monthly_q": "¿Cambiar a facturación mensual?",
+  "tdw_yearly_to_monthly_credit": "La facturación mensual empieza el día que cambias. La parte no usada de tu plan anual se convierte en crédito en tu cuenta, y ese crédito paga tus facturas mensuales hasta que se agote. Después se cobra a tu tarjeta cada mes. El crédito no se reembolsa a tu tarjeta. Si prefieres un reembolso, contacta con soporte antes de cambiar.",
+  "tdw_switch_monthly": "Cambiar a mensual",
   "please_wait": "Espera un momento...",
   "yes_delete_my_account": "Sí, eliminar mi cuenta"
 }

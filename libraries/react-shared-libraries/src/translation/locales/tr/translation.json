@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "Oturumunuz kapatılır ve hesabınız, çalışma alanlarınız, kanallarınız ve gönderileriniz geri getirilemez.",
   "tdw_delete_link_deleted_body": "Tidlly'yi denediğiniz için teşekkürler. Bu sayfayı kapatabilirsiniz.",
   "tdw_delete_link_invalid_title": "Bu bağlantı kullanılamaz",
+  "tdw_yearly_to_monthly_title": "Yıllıktan aylığa geçiş",
+  "tdw_switch_monthly_q": "Aylık faturalandırmaya geçilsin mi?",
+  "tdw_yearly_to_monthly_credit": "Aylık faturalandırma geçiş yaptığınız gün başlar. Yıllık planınızın kullanılmayan kısmı hesabınızda krediye dönüşür ve bu kredi bitene kadar aylık faturalarınızı öder. Ardından kartınızdan her ay ücret alınır. Kredi kartınıza iade edilmez. İade tercih ederseniz geçiş yapmadan önce destekle iletişime geçin.",
+  "tdw_switch_monthly": "Aylığa geç",
   "please_wait": "Lütfen bekleyin...",
   "yes_delete_my_account": "Evet, hesabımı sil"
 }

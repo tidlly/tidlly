@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "Bạn sẽ bị đăng xuất, và không thể khôi phục tài khoản, không gian làm việc, kênh và bài đăng.",
   "tdw_delete_link_deleted_body": "Cảm ơn bạn đã dùng thử Tidlly. Bạn có thể đóng trang này.",
   "tdw_delete_link_invalid_title": "Không thể dùng liên kết này",
+  "tdw_yearly_to_monthly_title": "Chuyển từ trả theo năm sang theo tháng",
+  "tdw_switch_monthly_q": "Chuyển sang thanh toán hằng tháng?",
+  "tdw_yearly_to_monthly_credit": "Thanh toán hằng tháng bắt đầu từ ngày bạn chuyển. Phần chưa dùng của gói năm sẽ thành tín dụng trong tài khoản và tín dụng này thanh toán các hóa đơn hằng tháng cho đến khi hết. Sau đó thẻ của bạn bị trừ tiền mỗi tháng. Tín dụng không được hoàn về thẻ. Nếu bạn muốn hoàn tiền, hãy liên hệ bộ phận hỗ trợ trước khi chuyển.",
+  "tdw_switch_monthly": "Chuyển sang hằng tháng",
   "please_wait": "Vui lòng chờ...",
   "yes_delete_my_account": "Có, xóa tài khoản của tôi"
 }

@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "Du wirst abgemeldet, und dein Konto, deine Arbeitsbereiche, Kanäle und Beiträge lassen sich nicht wiederherstellen.",
   "tdw_delete_link_deleted_body": "Danke, dass du Tidlly ausprobiert hast. Du kannst diese Seite schließen.",
   "tdw_delete_link_invalid_title": "Dieser Link kann nicht verwendet werden",
+  "tdw_yearly_to_monthly_title": "Wechsel von jährlich zu monatlich",
+  "tdw_switch_monthly_q": "Zur monatlichen Abrechnung wechseln?",
+  "tdw_yearly_to_monthly_credit": "Die monatliche Abrechnung beginnt am Tag des Wechsels. Der ungenutzte Teil deines Jahresplans wird zu einem Guthaben auf deinem Konto, das deine Monatsrechnungen bezahlt, bis es aufgebraucht ist. Danach wird deine Karte jeden Monat belastet. Das Guthaben wird nicht auf deine Karte erstattet. Wenn du lieber eine Erstattung möchtest, wende dich vor dem Wechsel an den Support.",
+  "tdw_switch_monthly": "Zu monatlich wechseln",
   "please_wait": "Bitte warten...",
   "yes_delete_my_account": "Ja, mein Konto löschen"
 }

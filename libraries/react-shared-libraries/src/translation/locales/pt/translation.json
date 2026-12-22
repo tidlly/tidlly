@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "Você será desconectado e sua conta, espaços de trabalho, canais e publicações não poderão ser recuperados.",
   "tdw_delete_link_deleted_body": "Obrigado por experimentar o Tidlly. Você pode fechar esta página.",
   "tdw_delete_link_invalid_title": "Este link não pode ser usado",
+  "tdw_yearly_to_monthly_title": "Mudar de anual para mensal",
+  "tdw_switch_monthly_q": "Mudar para cobrança mensal?",
+  "tdw_yearly_to_monthly_credit": "A cobrança mensal começa no dia da mudança. A parte não usada do seu plano anual vira crédito na sua conta, e esse crédito paga suas faturas mensais até acabar. Depois disso, seu cartão é cobrado todo mês. O crédito não é reembolsado no cartão. Se preferir um reembolso, fale com o suporte antes de mudar.",
+  "tdw_switch_monthly": "Mudar para mensal",
   "please_wait": "Aguarde...",
   "yes_delete_my_account": "Sim, excluir minha conta"
 }

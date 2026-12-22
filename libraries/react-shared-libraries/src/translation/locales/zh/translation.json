@@ -972,6 +972,10 @@
   "tdw_delete_link_confirm_desc": "你将被退出登录，账户、工作区、频道和帖子都无法恢复。",
   "tdw_delete_link_deleted_body": "感谢试用 Tidlly。你可以关闭此页面。",
   "tdw_delete_link_invalid_title": "此链接无法使用",
+  "tdw_yearly_to_monthly_title": "从按年改为按月",
+  "tdw_switch_monthly_q": "要改为按月计费吗？",
+  "tdw_yearly_to_monthly_credit": "按月计费从你切换当天开始。年度方案中未使用的部分会转为账户余额，用于支付每月账单，直到用完。之后每月从你的银行卡扣费。余额不会退回到你的银行卡。如果你希望退款，请在切换前联系客服。",
+  "tdw_switch_monthly": "改为按月",
   "please_wait": "请稍候...",
   "yes_delete_my_account": "是的，删除我的账户"
 }
