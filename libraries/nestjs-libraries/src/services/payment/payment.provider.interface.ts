@@ -81,13 +81,16 @@ export abstract class PaymentProviderAbstract {
     return this.notSupported();
   }
 
-  // Hosted checkout page
+  // Hosted checkout page. The checkouts get the visitor's country (two-letter
+  // code from the edge, when known) to offer only payment methods that work
+  // there.
   async subscribe(
     uniqueId: string,
     organizationId: string,
     userId: string,
     body: BillingSubscribeDto,
-    allowTrial: boolean
+    allowTrial: boolean,
+    country?: string
   ): Promise<any> {
     return this.notSupported();
   }
@@ -98,7 +101,8 @@ export abstract class PaymentProviderAbstract {
     organizationId: string,
     userId: string,
     body: BillingSubscribeDto,
-    allowTrial: boolean
+    allowTrial: boolean,
+    country?: string
   ): Promise<any> {
     return this.notSupported();
   }
@@ -108,7 +112,8 @@ export abstract class PaymentProviderAbstract {
   async embeddedAiCredits(
     organizationId: string,
     userId: string,
-    packId: string
+    packId: string,
+    country?: string
   ): Promise<any> {
     return this.notSupported();
   }
