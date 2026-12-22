@@ -257,6 +257,7 @@ const UserDrawer: FC<{
           { email: `\u2068${user?.email || ''}\u2069`, interpolation: { escapeValue: false } }
         )}
         confirmLabel={t('tdw_admin_deletion_link_confirm', 'Send link')}
+        cancelLabel={t('cancel', 'Cancel')}
         onConfirm={sendDeletionLink}
       />
       <ChangePlanDialog workspace={planFor} onClose={() => setPlanFor(null)} onDone={onChanged} />

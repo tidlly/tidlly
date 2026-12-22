@@ -53,6 +53,80 @@ const LinkCard: FC<{
   </TidllyScope>
 );
 
+// The confirm step, mounted only for the signed-in account the valid link is
+// for: what goes with the account comes from its own delete info
+const ConfirmDeletion: FC<{
+  expires: string;
+  onDelete: () => Promise<void>;
+}> = ({ expires, onDelete }) => {
+  const t = useT();
+  const [confirm, setConfirm] = useState(false);
+  const { data: info } = useDeleteAccountInfo();
+
+  return (
+    <>
+      <LinkCard
+        icon="trash-2"
+        tone="danger"
+        title={t('tdw_delete_link_title', 'Delete your Tidlly account?')}
+        body={t(
+          'tdw_delete_link_what',
+          'This deletes your account and the workspaces you own, with their channels and posts. In workspaces you joined, you are removed. This can’t be undone.'
+        )}
+        action={
+          <Button
+            variant="destructive"
+            icon="trash-2"
+            onClick={() => setConfirm(true)}
+          >
+            {t('tdw_delete_link_button', 'Delete my account')}
+          </Button>
+        }
+        notes={[
+          ...(info?.hasSubscription
+            ? [
+                t(
+                  'tdw_delete_link_subscription',
+                  'Your subscription is cancelled first, so you are not charged again.'
+                ),
+              ]
+            : []),
+          ...(info?.hasAdditionalMembers
+            ? [
+                t(
+                  'tdw_delete_link_members',
+                  'Your team members lose access to the workspaces you own.'
+                ),
+              ]
+            : []),
+          t('tdw_delete_link_valid_until', 'This link works until {{date}}.', {
+            date: new Date(expires).toLocaleString(undefined, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+            interpolation: { escapeValue: false },
+          }),
+        ]}
+      />
+      <ConfirmDialog
+        open={confirm}
+        onClose={() => setConfirm(false)}
+        title={t(
+          'tdw_delete_link_confirm_title',
+          'Delete your account for good?'
+        )}
+        description={t(
+          'tdw_delete_link_confirm_desc',
+          'You will be signed out, and your account, workspaces, channels and posts can’t be brought back.'
+        )}
+        confirmLabel={t('yes_delete_my_account', 'Yes, delete my account')}
+        cancelLabel={t('cancel', 'Cancel')}
+        onConfirm={onDelete}
+      />
+    </>
+  );
+};
+
 export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
   token,
   logged,
@@ -63,9 +137,6 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
   const [state, setState] = useState<LinkState>('loading');
   const [expires, setExpires] = useState('');
   const [error, setError] = useState('');
-  const [confirm, setConfirm] = useState(false);
-  // what goes with the account: only asked once the link is valid
-  const { data: info } = useDeleteAccountInfo();
 
   useEffect(() => {
     (async () => {
@@ -137,67 +208,7 @@ export const DeleteAccountLink: FC<{ token: string; logged: boolean }> = ({
   }
 
   if (state === 'confirm') {
-    return (
-      <>
-        <LinkCard
-          icon="trash-2"
-          tone="danger"
-          title={t('tdw_delete_link_title', 'Delete your Tidlly account?')}
-          body={t(
-            'tdw_delete_link_what',
-            'This deletes your account and the workspaces you own, with their channels and posts. In workspaces you joined, you are removed. This can’t be undone.'
-          )}
-          action={
-            <Button
-              variant="destructive"
-              icon="trash-2"
-              onClick={() => setConfirm(true)}
-            >
-              {t('tdw_delete_link_button', 'Delete my account')}
-            </Button>
-          }
-          notes={[
-            ...(info?.hasSubscription
-              ? [
-                  t(
-                    'tdw_delete_link_subscription',
-                    'Your subscription is cancelled first, so you are not charged again.'
-                  ),
-                ]
-              : []),
-            ...(info?.hasAdditionalMembers
-              ? [
-                  t(
-                    'tdw_delete_link_members',
-                    'Your team members lose access to the workspaces you own.'
-                  ),
-                ]
-              : []),
-            t('tdw_delete_link_valid_until', 'This link works until {{date}}.', {
-              date: new Date(expires).toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }),
-              interpolation: { escapeValue: false },
-            }),
-          ]}
-        />
-        <ConfirmDialog
-          open={confirm}
-          onClose={() => setConfirm(false)}
-          title={t(
-            'tdw_delete_link_confirm_title',
-            'Delete your account for good?'
-          )}
-          description={t(
-            'tdw_delete_link_confirm_desc',
-            'You will be signed out, and your account, workspaces, channels and posts can’t be brought back.'
-          )}
-          confirmLabel={t('yes_delete_my_account', 'Yes, delete my account')}
-          onConfirm={deleteAccount}
-        />
-      </>
-    );
+    return <ConfirmDeletion expires={expires} onDelete={deleteAccount} />;
   }
 
   if (state === 'deleted' || state === 'already_deleted') {
