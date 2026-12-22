@@ -43,7 +43,8 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || 'sk_nothing');
 
 // Wallets Stripe offers on any USD checkout although only buyers in some
 // countries can pay with them: Cash App Pay works for US customers only, and
-// Amazon Pay in the countries Stripe lists for it. The Dashboard can't limit
+// Amazon Pay in the countries Stripe lists for it
+// (docs.stripe.com/payments/amazon-pay). The Dashboard can't limit
 // them by country (custom rules aren't supported on the configuration that
 // Billing uses), so a checkout leaves them out for a visitor elsewhere.
 const WALLET_COUNTRIES: Partial<
@@ -75,14 +76,15 @@ const WALLET_COUNTRIES: Partial<
 };
 
 // A checkout's excluded_payment_method_types for the visitor's country; with
-// no country (no edge header) Stripe's own choice stands
+// no country (no edge header, or Cloudflare's XX unknown / T1 Tor) Stripe's
+// own choice stands
 const excludedWallets = (
   country?: string
 ): Pick<
   Stripe.Checkout.SessionCreateParams,
   'excluded_payment_method_types'
 > => {
-  if (!country) {
+  if (!country || country === 'XX' || country === 'T1') {
     return {};
   }
   const excluded = (
