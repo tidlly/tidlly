@@ -247,13 +247,14 @@ const UserDrawer: FC<{
         open={deletionLink}
         onClose={() => setDeletionLink(false)}
         title={t('tdw_admin_deletion_link_title', 'Send {{name}} an account deletion link?', {
-          name: user ? fullName(user) : '',
+          // the name and address keep their own direction in Arabic (FSI … PDI)
+          name: `\u2068${user ? fullName(user) : ''}\u2069`,
           interpolation: { escapeValue: false },
         })}
         description={t(
           'tdw_admin_deletion_link_desc',
           'We email {{email}} a link that works for 30 minutes. Nothing is deleted unless they sign in to this account, open the link and confirm. Then their account and the workspaces they own, with channels and posts, are deleted, and any subscription is cancelled.',
-          { email: user?.email || '', interpolation: { escapeValue: false } }
+          { email: `\u2068${user?.email || ''}\u2069`, interpolation: { escapeValue: false } }
         )}
         confirmLabel={t('tdw_admin_deletion_link_confirm', 'Send link')}
         onConfirm={sendDeletionLink}

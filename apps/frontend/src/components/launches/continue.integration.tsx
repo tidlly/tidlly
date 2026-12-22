@@ -482,9 +482,10 @@ export const ContinueIntegration: FC<{
 
   // The platform sent back a browser that did not ask for the connection
   if (confirmState) {
+    // the names keep their own direction inside an Arabic sentence (FSI … PDI)
     const values = {
-      platform: confirmState.platform,
-      workspace: confirmState.workspace,
+      platform: `\u2068${confirmState.platform}\u2069`,
+      workspace: `\u2068${confirmState.workspace}\u2069`,
       interpolation: { escapeValue: false },
     };
     return (

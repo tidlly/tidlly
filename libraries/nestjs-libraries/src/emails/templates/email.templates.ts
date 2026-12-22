@@ -388,10 +388,14 @@ const templates = {
     f: Format,
     d: { url: string; email: string; expires: Date | string; timeZone?: string | null }
   ): EmailContent => {
+    // field by field: dateStyle / timeStyle can't be combined with timeZoneName
     const until = (timeZone: string) =>
       new Intl.DateTimeFormat(t.locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
         timeZone,
         timeZoneName: 'short',
       }).format(new Date(d.expires));

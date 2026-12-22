@@ -18,5 +18,9 @@ export default async function Page(props: {
 }) {
   const { token } = await props.params;
   const get = (await cookies()).get(sessionCookieName('auth'));
-  return <DeleteAccountLink token={token} logged={!!get?.name} />;
+  return (
+    <div className="flex flex-1 min-h-screen w-screen">
+      <DeleteAccountLink token={token} logged={!!get?.name} />
+    </div>
+  );
 }

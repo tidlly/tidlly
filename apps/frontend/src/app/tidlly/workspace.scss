@@ -398,6 +398,7 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
   // a working channel a reconnect would give more: suggested, not needed
   &.is-suggest {
     background: var(--tdw-primary);
+    color: var(--tdw-on-primary);
   }
 }
 
