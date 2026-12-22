@@ -31,7 +31,7 @@ export interface LegalDoc {
 
 /** The company values the legal pages read from NEXT_PUBLIC_LEGAL_* (lib/config.ts). */
 export type LegalValueKey = 'company' | 'state' | 'address' | 'email' | 'law' | 'venue' | 'refundDays' | 'aiProviders' | 'emailProvider' | 'hostingProvider' | 'analytics';
-/** Links a legal text can name: the legal pages themselves, the platform policies and tidlly's
+/** Links a legal text can name: the legal pages themselves, the platform policies and Tidlly's
     source code. */
 export type LegalLinkKey =
   | 'terms'
@@ -340,7 +340,7 @@ export interface AiClientsDict {
     methodTitle: string;
     /** Above the card that links to the closest client with documented steps ("{name}"). */
     siblingTitle: string;
-    /** The card with tidlly's MCP address, for any tool that documents adding one. */
+    /** The card with Tidlly's MCP address, for any tool that documents adding one. */
     addressTitle: string;
     addressBody: string;
     addressLabel: string;
@@ -384,7 +384,7 @@ export interface CalendarDemoCopy {
   refusedPublished: string;
 }
 
-/** tidlly Partners, the referral and affiliate program (lib/config.ts REFERRAL_PROGRAM): the
+/** Tidlly Partners, the referral and affiliate program (lib/config.ts REFERRAL_PROGRAM): the
     home page section, the /partners page and the links to it. In the app the same program is
     the Invite & earn screen. The page's FAQ feeds FAQPage data. */
 export interface ReferralCopy {
@@ -504,8 +504,8 @@ export interface ReferralCopy {
   };
 }
 
-/** One comparison page: tidlly against another tool, in one language. Facts about the other
-    tool live in lib/compare.ts with their source and date; tidlly's prices come from the live
+/** One comparison page: Tidlly against another tool, in one language. Facts about the other
+    tool live in lib/compare.ts with their source and date; Tidlly's prices come from the live
     plans at render time. */
 export interface CompareCopy {
   title: string;
@@ -536,11 +536,11 @@ export interface CompareDict {
   /** The /compare index. */
   meta: PageMeta;
   index: Head & {
-    /** Every tool in one table, tidlly first. `head` names the columns: the tool, free plan,
+    /** Every tool in one table, Tidlly first. `head` names the columns: the tool, free plan,
         free trial, Arabic interface, AI assistants, approvals and the price at
         `pricing.sizes[1]` of each comparison. `days` is the trial by plural form ("{n}"),
         `noTrial` stands in for a trial of 0 days, and `notStated` for one the tool's pages don't
-        mention. `us` is tidlly's row; `us.free` takes
+        mention. `us` is Tidlly's row; `us.free` takes
         "{n}" channels from the live free plan, `freeNo` when there is none. */
     table: {
       title: string;
@@ -569,14 +569,14 @@ export interface CompareDict {
     faqTitle: string;
     /** The name of the closing section about the sources. */
     about: string;
-    /** The price table's column heads: the size, tidlly, the other tool ("{name}"). */
+    /** The price table's column heads: the size, Tidlly, the other tool ("{name}"). */
     pricingHead: [string, string, string];
-    /** A tidlly price cell with a founder price: "{price}" on "{plan}" ("{regular}" and "{cap}"
+    /** A Tidlly price cell with a founder price: "{price}" on "{plan}" ("{regular}" and "{cap}"
         are also filled in, though the regular price isn't shown for now). */
     tidllyCell: string;
-    /** A tidlly price cell when no founder price applies. */
+    /** A Tidlly price cell when no founder price applies. */
     tidllyCellRegular: string;
-    /** tidlly's free plan, filled in for "{ourFree}" and "{ourFreeAnswer}" in a comparison:
+    /** Tidlly's free plan, filled in for "{ourFree}" and "{ourFreeAnswer}" in a comparison:
         with the free plan on ("{n}" is its channels, "{posts}" its posts a month), or without one. */
     freeYes: string;
     freeNo: string;
@@ -587,7 +587,7 @@ export interface CompareDict {
     freePostsUnlimited: string;
     /** The other tool's cell: "{price}" (the total its pricing page shows) a month on "{plan}". */
     themCell: string;
-    /** Under the price table, shown only while true: tidlly's yearly saving ("{pct}") and the
+    /** Under the price table, shown only while true: Tidlly's yearly saving ("{pct}") and the
         founder offer ("{cap}"). */
     yearlyNote: string;
     founderNote: string;
@@ -611,7 +611,7 @@ export interface ArabicSchedulerCopy {
   intro: string;
   /** Where Arabic posts tend to break in a left-to-right editor. */
   problems: Head & { items: { title: string; body: string }[] };
-  /** What tidlly does about it; the composer screenshot sits beside it. */
+  /** What Tidlly does about it; the composer screenshot sits beside it. */
   how: Head & { points: string[] };
   /** The other pages to read next; `lang` marks a link in the other language. */
   next: Head & { links: { href: string; label: string; body: string; lang?: Lang }[] };
@@ -619,7 +619,7 @@ export interface ArabicSchedulerCopy {
 }
 
 /** One guide, written in one language (lib/guides.ts says which). Facts about other products
-    come from the pages in its `sources`; claims about tidlly follow the app. */
+    come from the pages in its `sources`; claims about Tidlly follow the app. */
 export interface GuideCopy {
   title: string;
   description: string;
@@ -702,7 +702,7 @@ export interface PostsDict {
     faqTitle: string;
     /** Above the links to the other posts. */
     more: string;
-    /** The card beside a post that says what tidlly does, with its sign-up button. */
+    /** The card beside a post that says what Tidlly does, with its sign-up button. */
     pitch: Head & { points: string[]; cta: string };
   };
   items: Record<string, PostCopy>;
@@ -719,7 +719,7 @@ export interface Dict {
     description: string;
     pricingTitle: string;
     pricingDescription: string;
-    /** What tidlly is, in one sentence: the Organization description in structured data. */
+    /** What Tidlly is, in one sentence: the Organization description in structured data. */
     organization: string;
     ogLocale: string;
     features: PageMeta;
@@ -737,7 +737,7 @@ export interface Dict {
     startTrial: string;
     home: string;
     /** The home page's name as the first breadcrumb and in BreadcrumbList data: the brand
-        alone ("tidlly"), where `home` is the logo link's accessible name. */
+        alone ("Tidlly"), where `home` is the logo link's accessible name. */
     crumbHome: string;
     switchTo: { label: string; title: string; lang: Lang };
     theme: string;
@@ -949,7 +949,7 @@ export interface Dict {
   channels: ChannelsDict;
   aiClients: AiClientsDict;
   legal: LegalCopy;
-  /** /about: what tidlly is and the company behind it, laid out like /contact. */
+  /** /about: what Tidlly is and the company behind it, laid out like /contact. */
   about: LegalDoc;
   compare: CompareDict;
   /** Guides exist in one language each; a language without any leaves this out. */

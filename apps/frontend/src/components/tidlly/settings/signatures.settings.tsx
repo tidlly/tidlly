@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween: Settings → Signatures, and the composer's signature picker
+// Tidlly: Settings → Signatures, and the composer's signature picker
 // (components/signature.tsx, with `onUse`)
 import React, { FC, useCallback } from 'react';
 import useSWR from 'swr';

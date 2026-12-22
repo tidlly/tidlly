@@ -9,7 +9,7 @@ export const featuresEn: Record<FeatureSlug, FeatureCopy> = {
   calendar: {
     nav: { label: 'Calendar', blurb: 'Day, week and month, every channel side by side' },
     title: 'Your whole week on one calendar',
-    body: 'Day, week and month views with every channel side by side. Drag a post to move it, rest on it to read it, and let tidlly find the next free slot.',
+    body: 'Day, week and month views with every channel side by side. Drag a post to move it, rest on it to read it, and let Tidlly find the next free slot.',
     points: [
       'Read a post without opening it',
       'Zoom out to the month, in to the day',
@@ -55,12 +55,12 @@ export const featuresEn: Record<FeatureSlug, FeatureCopy> = {
   analytics: {
     nav: { label: 'Analytics', blurb: 'Network numbers and what you published' },
     title: 'Network numbers next to what you published',
-    body: 'The figures each network shares, next to what you published from tidlly. Pick a period, compare it with the last one, export it.',
+    body: 'The figures each network shares, next to what you published from Tidlly. Pick a period, compare it with the last one, export it.',
     points: [
       'What you published, over a year',
       'The network’s own numbers',
     ],
-    faq: { title: 'Does LinkedIn analytics work for personal profiles?', content: 'LinkedIn shares page analytics with apps like tidlly, not profile analytics. For profiles you still get “Published from tidlly”.' },
+    faq: { title: 'Does LinkedIn analytics work for personal profiles?', content: 'LinkedIn shares page analytics with apps like Tidlly, not profile analytics. For profiles you still get “Published from Tidlly”.' },
   },
   collaboration: {
     nav: { label: 'Team, clients and alerts', blurb: 'Roles, customers, preview links and notifications' },
@@ -77,7 +77,7 @@ export const featuresEn: Record<FeatureSlug, FeatureCopy> = {
   'auto-post': {
     nav: { label: 'Auto-post and plugs', blurb: 'RSS feeds, auto-repost and webhooks' },
     title: 'Turn new blog posts into social posts',
-    body: 'Point tidlly at an RSS feed and every new item becomes a post on your next free slot. Plugs repost or reply when a post takes off, and webhooks tell your own tools.',
+    body: 'Point Tidlly at an RSS feed and every new item becomes a post on your next free slot. Plugs repost or reply when a post takes off, and webhooks tell your own tools.',
     points: [
       'RSS to posts, every hour',
       'Plugs: act when a post takes off',

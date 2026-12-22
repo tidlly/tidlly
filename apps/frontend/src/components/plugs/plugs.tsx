@@ -20,7 +20,7 @@ import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.stat
 import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
 export const Plugs = () => {
   const fetch = useFetch();
-  // Tadween: the empty state opens Add channel instead of sending to the calendar
+  // Tidlly: the empty state opens Add channel instead of sending to the calendar
   const addChannel = useAddProvider();
   const [current, setCurrent] = useState(0);
   const [refresh, setRefresh] = useState(false);

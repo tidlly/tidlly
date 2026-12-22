@@ -89,7 +89,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     refreshWhenHidden: false,
   });
 
-  // Tadween free launch: a workspace let in from the waitlist while the app
+  // Tidlly free launch: a workspace let in from the waitlist while the app
   // is open goes straight into onboarding, which the waitlist skipped
   const router = useRouter();
   const wasWaitlisted = useRef(false);
@@ -128,9 +128,9 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     }
   }, [user, workspace, organizationsSettled]);
 
-  // As Postiz: a workspace without a plan sees the first billing screen in
+  // As upstream: a workspace without a plan sees the first billing screen in
   // place of the app; super admins never, and neither does a workspace on
-  // the free plan (Tadween: /user/self → freePlan)
+  // the free plan (Tidlly: /user/self → freePlan)
   const needsPlan =
     !!user &&
     user.tier === 'FREE' &&
@@ -158,7 +158,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     );
   }
 
-  // Tadween free launch: a waitlisted workspace sees its place in line in
+  // Tidlly free launch: a waitlisted workspace sees its place in line in
   // place of the app (the backend refuses everything else)
   if (user.waitlisted && !user.billingExempt) {
     return (
@@ -194,7 +194,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <NewSubscription />
             <PaywallModal />
             <ContinueProvider />
-            {/* Postiz's onboarding modal (?onboarding=true), once the app shows */}
+            {/* Upstream's onboarding modal (?onboarding=true), once the app shows */}
             {firstBilling.show ? null : <Onboarding />}
             <div
               className={clsx(
@@ -203,7 +203,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                 jakartaSans.className
               )}
             >
-              {/* Tadween: the full admin bar while impersonating; otherwise the
+              {/* Tidlly: the full admin bar while impersonating; otherwise the
                   admin tools are one pill in the top bar (here only when the
                   billing screen replaces the top bar) */}
               <div className="tdw-adminbar-slot">

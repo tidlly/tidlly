@@ -12,8 +12,8 @@ const useFaqList = () => {
   const user = useUser();
   const t = useT();
   return [
-    // Tadween: the questions from the design system's PricingTable, in place
-    // of Postiz's (which name Postiz and its open-source repository)
+    // Tidlly: the questions from the design system's PricingTable, in place
+    // of upstream's (which name upstream and its open-source repository)
     ...(user?.allowTrial
       ? [
           {
@@ -149,7 +149,7 @@ export const FAQSection: FC<{
 };
 export const FAQComponent: FC = () => {
   const list = useFaqList();
-  // Tadween: the design system's Accordion
+  // Tidlly: the design system's Accordion
   return (
     <Accordion
       defaultOpen={[0]}

@@ -1,4 +1,4 @@
-// Tadween partners program: Invite & earn (components/tidlly/referral):
+// Tidlly partners program: Invite & earn (components/tidlly/referral):
 // the page (invite.earn.tsx and its tabs), the payout method rows and the top
 // bar's gift dialog. Scoped to `.tdw-ui` so the kit's token aliases
 // (--primary, --card…) apply; light and dark come from the tokens, RTL from
@@ -61,7 +61,7 @@
   .tdw-ref-panel-desc { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
   .tdw-ref-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
 
-  // the Tadween mark (new-layout/logo.tsx) at the sizes these drawings need
+  // the Tidlly mark (new-layout/logo.tsx) at the sizes these drawings need
   .tdw-ref-logo {
     display: grid; place-items: center;
     svg { display: block; width: 40px !important; height: 40px !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; }
@@ -70,7 +70,7 @@
   }
 
   // ── The referral link card ────────────────────────────────────────────────
-  // The link and its actions, the code on one quiet line, the Tadween tile on
+  // The link and its actions, the code on one quiet line, the Tidlly tile on
   // the end side; the terms run along the bottom as a row of facts split by
   // hairlines (no boxes inside the card)
   .tdw-ref-hero {
@@ -137,7 +137,7 @@
     &:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   }
 
-  // the end side: a soft grid fading out, a Nile glow and the Tadween tile
+  // the end side: a soft grid fading out, a Nile glow and the Tidlly tile
   .tdw-ref-hero-art {
     position: relative;
     min-height: 200px;

@@ -1,8 +1,8 @@
-// Tadween super-admin console: registries and defaults.
+// Tidlly super-admin console: registries and defaults.
 //
 // Everything here describes what the instance does when the admin has not saved
-// anything yet. Most defaults equal current Postiz behaviour (all features on,
-// registration driven by env vars, the focus networks first in Postiz's
+// anything yet. Most defaults equal current upstream behaviour (all features on,
+// registration driven by env vars, the focus networks first in upstream's
 // provider order).
 // The exception is the channel list: only the focus networks (FOCUS_PROVIDERS)
 // can be added until the admin chooses otherwise. Channels a workspace already
@@ -78,13 +78,13 @@ export const FEATURES: FeatureDefinition[] = [
 ];
 
 // Env fallback: TIDLLY_DISABLED_FEATURES="plugs,ugc" turns features off until
-// the admin saves a value (same shape as Postiz's HIDDEN_PROVIDERS).
+// the admin saves a value (same shape as upstream's HIDDEN_PROVIDERS).
 export const featureDefaultsFromEnv = (): Record<FeatureKey, boolean> => {
   const off = tidllyEnv('DISABLED_FEATURES')
     .split(',')
     .map((p) => p.trim())
     .filter(Boolean);
-  // Partner shortcuts that point at Postiz's own deals (AgentMedia UGC videos)
+  // Partner shortcuts that point at upstream's own deals (AgentMedia UGC videos)
   // start off; a super admin can switch them on, or list them in
   // TIDLLY_ENABLED_FEATURES. Keep in sync with FEATURES_OFF_BY_DEFAULT in
   // the frontend's instance.settings.tsx.
@@ -92,7 +92,7 @@ export const featureDefaultsFromEnv = (): Record<FeatureKey, boolean> => {
     .split(',')
     .map((p) => p.trim())
     .filter(Boolean);
-  // off until the admin switches them on: UGC (a Postiz partner deal),
+  // off until the admin switches them on: UGC (an upstream partner deal),
   // Integrations (hidden for now) and the partners program
   const offByDefault: FeatureKey[] = ['ugc', 'thirdParty', 'affiliate'];
   return FEATURE_KEYS.reduce(
@@ -107,7 +107,7 @@ export const featureDefaultsFromEnv = (): Record<FeatureKey, boolean> => {
 
 // ── Branding ─────────────────────────────────────────────────────────────────
 // Public links shown in the product (terms, docs, support…). Empty hides the
-// link; nothing falls back to Postiz's own sites.
+// link; nothing falls back to upstream's own sites.
 export const BRAND_LINK_KEYS = [
   'websiteUrl',
   'termsUrl',
@@ -139,16 +139,16 @@ export const brandLinksFromEnv = (): BrandLinks => ({
 });
 
 export const brandingDefaults = (): Branding => ({
-  instanceName: tidllyEnv('INSTANCE_NAME') || 'tidlly',
+  instanceName: tidllyEnv('INSTANCE_NAME') || 'Tidlly',
   supportEmail: process.env.EMAIL_FROM_ADDRESS || '',
   defaultLanguage: 'en',
-  // Empty means "use the browser's time zone", which is what Postiz does today.
+  // Empty means "use the browser's time zone", which is what upstream does today.
   defaultTimezone: '',
   ...brandLinksFromEnv(),
 });
 
 // For code that has no access to the settings service (provider user agents,
-// MCP server metadata): the instance name from env, never "Postiz".
+// MCP server metadata): the instance name from env, never "upstream".
 export const brandNameFromEnv = () => brandingDefaults().instanceName;
 
 // User-Agent for outgoing provider calls (WordPress, Tumblr): this instance,
@@ -160,7 +160,7 @@ export const brandUserAgent = () =>
 
 // Domain for generated addresses (accounts without an email, Stripe customers):
 // TIDLLY_PLACEHOLDER_EMAIL_DOMAIN, else this instance's host. Used to be
-// @postiz.com, which would route Stripe mail to Postiz's domain.
+// @postiz.com, which would route Stripe mail to upstream's domain.
 export const placeholderEmailDomain = () => {
   const fromEnv = tidllyEnv('PLACEHOLDER_EMAIL_DOMAIN');
   if (fromEnv) {
@@ -230,7 +230,7 @@ export const PROVIDER_CREDENTIALS: Record<string, ProviderCredentials> = {
   'snapchat-bundle': { required: ['BUNDLE_SOCIAL_API_KEY'], note: 'Set BUNDLE_SOCIAL_WEBHOOK_SECRET too (optional): the signing secret of the bundle.social webhook pointed at <backend>/public/integrations/tiktok-bundle/webhook. Without it every delivery is refused, so late post links, late failures and disconnected accounts are not picked up.' },
 };
 
-// The networks Tadween focuses on, as equals in alphabetical order (Facebook,
+// The networks Tidlly focuses on, as equals in alphabetical order (Facebook,
 // Instagram, LinkedIn, Threads, YouTube). They also sort to the top, in this
 // order, until the admin saves an order. Until the super admin saves Admin →
 // Channels, only these can be added (and only once their app keys are set). A
@@ -279,9 +279,9 @@ export const credentialStatus = (identifier: string) => {
 // derived from the monthly one with the yearly discount below (editable in
 // /admin/plans, stored in platform settings). 17% ≈ two months free.
 //
-// Each plan sells its own Postiz tier (Stripe products, prices and webhooks map
+// Each plan sells its own upstream tier (Stripe products, prices and webhooks map
 // subscriptions back by tier): Creator → STANDARD, Business → TEAM, Agency →
-// PRO. Business and Agency take over the tiers the first two Tadween plans sold
+// PRO. Business and Agency take over the tiers the first two Tidlly plans sold
 // (Pro → TEAM, Business → PRO), so those subscribers only gain limits and keep
 // the Stripe price they pay.
 //
@@ -483,7 +483,7 @@ export const PARTNERS = {
   maxCreditRewardsPerMonth: 10,
   // cash payouts: monthly, from this much
   payoutMinimumCents: 2000,
-  // commission taken as Tadween balance is worth this much more
+  // commission taken as Tidlly balance is worth this much more
   balanceMultiplier: 1.5,
   // commission by paying customers the partner brought
   tierRates: [

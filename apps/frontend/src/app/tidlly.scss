@@ -1,21 +1,21 @@
-// Tadween theme overlay.
+// Tidlly theme overlay.
 //
-// Re-themes Postiz without editing its components, so upstream syncs stay clean:
-//   1. --tdw-* tokens from the Tadween design system (light + dark).
-//   2. Postiz's own --new-* / --color-* variables remapped onto those tokens.
-//   3. Selector-level overrides for colours Postiz hardcodes (Tailwind arbitrary
+// Re-themes upstream without editing its components, so upstream syncs stay clean:
+//   1. --tdw-* tokens from the Tidlly design system (light + dark).
+//   2. Upstream's own --new-* / --color-* variables remapped onto those tokens.
+//   3. Selector-level overrides for colours upstream hardcodes (Tailwind arbitrary
 //      classes like bg-[#612BD3] and SVG fill/stroke attributes).
 //   4. Base polish: fonts, focus ring, selection, scrollbars, motion, auth art.
 //
-// Loaded from global.scss right after colors.scss. Postiz puts the theme class
+// Loaded from global.scss right after colors.scss. Upstream puts the theme class
 // (.dark / .light) on <body>, so everything below is scoped the same way.
 // Social previews (--linkedin-*, --facebook-* …) are deliberately untouched:
-// a preview shows the destination, not Tadween.
-//   5. The Tadween UI kit (components/tidlly/ui), scoped to `.tdw-ui`.
+// a preview shows the destination, not Tidlly.
+//   5. The Tidlly UI kit (components/tidlly/ui), scoped to `.tdw-ui`.
 
 @use '../components/tidlly/ui/tidlly-ui.scss';
 
-// ── 1 + 2. Tokens and the Postiz variable map ───────────────────────────────
+// ── 1 + 2. Tokens and the upstream variable map ───────────────────────────────
 :root {
   --tdw-ease-spring: linear(0, 0.0571, 0.1793, 0.3192, 0.4533, 0.571, 0.6691, 0.7483, 0.8106, 0.8587, 0.8954, 0.9231, 0.9437, 0.959, 0.9703, 0.9785, 0.9845, 0.9889, 0.992, 0.9943, 0.9959, 0.9971, 0.9979, 0.9985, 1);
   --tdw-ease-bounce: linear(0, 0.0821, 0.2558, 0.4481, 0.6212, 0.7598, 0.8615, 0.9306, 0.9739, 0.9986, 1.0106, 1.0148, 1.0147, 1.0125, 1.0096, 1.0068, 1.0045, 1.0027, 1.0014, 1.0006, 1.0002, 0.9999, 0.9998, 0.9998, 1);
@@ -87,14 +87,14 @@
     --tdw-warning: #b54708;
     --tdw-destructive: #cc1f2f;
     --tdw-ring: #0e3b3f;
-    --tdw-brand-logo: #0e3b3f; // tidlly logo: deep teal
+    --tdw-brand-logo: #0e3b3f; // Tidlly logo: deep teal
     --tdw-scrim: rgba(0, 0, 0, 0.32);
     --tdw-material: rgba(250, 244, 232, 0.72);
     --tdw-shadow-sm: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);
     --tdw-shadow-md: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.08);
     --tdw-shadow-lg: 0 0 0 1px rgba(0, 0, 0, 0.05), 0 16px 48px rgba(0, 0, 0, 0.14);
 
-    // Postiz "new" layer
+    // Upstream "new" layer
     --new-back-drop: rgba(0, 0, 0, 0.32);
     --new-settings: var(--tdw-muted);
     --new-sep: var(--tdw-border);
@@ -123,7 +123,7 @@
     --menu-shadow: var(--tdw-shadow-md);
     --popup-color: rgba(0, 0, 0, 0.32);
 
-    // Postiz "color" layer — purples become Nile, neutrals become Tadween greys
+    // Upstream "color" layer — purples become Nile, neutrals become Tidlly greys
     --color-primary: var(--tdw-background);
     --color-secondary: var(--tdw-card);
     --color-text: var(--tdw-foreground);
@@ -167,7 +167,7 @@
     --tdw-warning: #ff9f5a;
     --tdw-destructive: #ff6b6b;
     --tdw-ring: #f2e3c6;
-    --tdw-brand-logo: #f2e3c6; // tidlly logo: sand
+    --tdw-brand-logo: #f2e3c6; // Tidlly logo: sand
     --tdw-scrim: rgba(0, 0, 0, 0.56);
     --tdw-material: rgba(11, 38, 41, 0.72);
     --tdw-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -226,20 +226,20 @@
   }
 }
 
-// ── 3. Colours Postiz hardcodes (no component edits) ───────────────────────
+// ── 3. Colours upstream hardcodes (no component edits) ───────────────────────
 // `body` raises specificity above Tailwind's own utility of the same name.
 body {
   .bg-\[\#612BD3\], .bg-\[\#612bd3\], .hover\:bg-\[\#612BD3\]:hover { background-color: var(--tdw-primary-strong); }
   .text-\[\#612BD3\], .text-\[\#612bd3\] { color: var(--tdw-primary); }
   .border-\[\#612BD3\], .hover\:border-\[\#612BD3\]:hover, .hover\:border-\[\#612bd3\]:hover, .focus\:border-\[\#612BD3\]:focus { border-color: var(--tdw-primary); }
   .scrollbar-thumb-\[\#612AD5\] { --scrollbar-thumb: var(--tdw-input) !important; }
-  // Postiz's pink accent (#FC69FF) becomes Nile.
+  // Upstream's pink accent (#FC69FF) becomes Nile.
   .bg-\[\#FC69FF\] { background-color: var(--tdw-primary); }
   .text-\[\#FC69FF\] { color: var(--tdw-primary); }
   .border-\[\#FC69FF\] { border-color: var(--tdw-primary); }
   // #D82D7E marks secondary editor actions (Add comment, Edit content, Post now, delay pill),
   // not AI, so it becomes a neutral secondary button. Papyrus stays reserved for the smart layer
-  // (Postiz's `bg-ai` generator button, mapped via --new-ai-btn).
+  // (upstream's `bg-ai` generator button, mapped via --new-ai-btn).
   .bg-\[\#D82D7E\] {
     background-color: var(--tdw-muted);
     color: var(--tdw-foreground) !important;
@@ -258,11 +258,11 @@ body {
   [stroke='#612BD3' i] { stroke: var(--tdw-primary); }
   [stroke='#FC69FF' i] { stroke: var(--tdw-primary); }
 
-  // Postiz's hardcoded near-black auth surfaces
+  // Upstream's hardcoded near-black auth surfaces
   .bg-\[\#0E0E0E\] { background-color: var(--tdw-background); }
   .bg-\[\#1A1919\] { background-color: var(--tdw-card); }
 
-  // Postiz login/register marketing art is replaced by a calm Tadween panel
+  // Upstream login/register marketing art is replaced by a calm Tidlly panel
   .bg-loginBg { background-image: none; background-color: var(--tdw-background); }
   .bg-loginBox {
     background-image: none;
@@ -287,7 +287,7 @@ html[lang='ar'] body {
   font-family: 'DM Sans', var(--font-arabic), var(--font-ui), system-ui, sans-serif;
 }
 
-// Postiz removes every outline (`body * { outline: none !important }`).
+// Upstream removes every outline (`body * { outline: none !important }`).
 // Keyboard users get a solid Nile ring back; mouse clicks stay ring-free.
 body *:focus-visible {
   outline: 2px solid var(--tdw-ring) !important;

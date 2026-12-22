@@ -42,7 +42,7 @@ export function ForgotReturn({ token }: { token: string }) {
         }),
       })
     ).json();
-    // Tadween: only show the success state when the reset went through, so an
+    // Tidlly: only show the success state when the reset went through, so an
     // expired link keeps the form and shows the error under the password field
     if (!reset) {
       form.setError('password', {

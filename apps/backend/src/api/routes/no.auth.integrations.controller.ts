@@ -45,7 +45,7 @@ export class NoAuthIntegrationsController {
   @Get('/')
   async getIntegrations() {
     const all = await this._integrationManager.getAllIntegrations();
-    // Tadween: only list providers customers can add (on, with app keys) and
+    // Tidlly: only list providers customers can add (on, with app keys) and
     // apply the admin's order
     return { ...all, social: await this._providerSettings.apply(all.social) };
   }
@@ -94,7 +94,7 @@ export class NoAuthIntegrationsController {
     }
 
     const org = await this._organizationService.getOrgById(organization);
-    // Tadween: no channels for a waitlisted workspace yet
+    // Tidlly: no channels for a waitlisted workspace yet
     const access = await this._access.forOrganizationId(organization);
     if (!access || access.waitlisted) {
       throw new HttpException('This workspace is on the waitlist.', 403);
@@ -226,7 +226,7 @@ export class NoAuthIntegrationsController {
       throw new NotEnoughScopes('Invalid API key');
     }
 
-    // Tadween: a channel type customers can't add only accepts a reconnect or
+    // Tidlly: a channel type customers can't add only accepts a reconnect or
     // the account of a channel this workspace already has.
     if (
       !(await this._providerSettings.canConnect(

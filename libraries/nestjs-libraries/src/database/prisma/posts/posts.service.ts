@@ -72,7 +72,7 @@ import {
   SubscriptionException,
 } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
-// Tadween analytics (getPublishedPostsSummary): the longest range, the most
+// Tidlly analytics (getPublishedPostsSummary): the longest range, the most
 // dated rows and the newest posts with text one request returns
 const PUBLISHED_MAX_DAYS = 366;
 const PUBLISHED_DATES_LIMIT = 5000;
@@ -713,7 +713,7 @@ export class PostsService {
     );
   }
 
-  // Tadween analytics: what the organisation published between `from` and
+  // Tidlly analytics: what the organisation published between `from` and
   // `to` (the client's local day boundaries) and how many posts the same
   // length of time before had, so the page can show "posts published" with a
   // delta even for networks whose API has no analytics. `published` carries

@@ -1,7 +1,7 @@
 'use client';
 
 // The workspace side panel: Up next, a mini month and Drafts. Everything here
-// reads Postiz's existing endpoints (/posts/list, /posts) and opens posts with
+// reads upstream's existing endpoints (/posts/list, /posts) and opens posts with
 // the calendar's own edit flow (usePostActions). Drafts are react-dnd 'post'
 // items, so dropping one on a calendar slot runs the calendar's own drop
 // (PUT /posts/:id/date) — the post keeps its DRAFT state, as it does today.

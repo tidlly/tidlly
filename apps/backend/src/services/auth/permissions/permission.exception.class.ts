@@ -10,7 +10,7 @@ export enum Sections {
   FEATURED_BY_GITROOM = 'featured_by_gitroom',
   AI = 'ai',
   AI_CREDITS = 'ai_credits',
-  // Tadween: in-app AI is not part of the free plan
+  // Tidlly: in-app AI is not part of the free plan
   FREE_PLAN_AI = 'free_plan_ai',
   IMPORT_FROM_CHANNELS = 'import_from_channels',
   ADMIN = 'admin',
@@ -31,7 +31,7 @@ export class SubscriptionException extends HttpException {
   }
 }
 
-// Tadween: an action refused because the free plan has no AI (MCP tools turn
+// Tidlly: an action refused because the free plan has no AI (MCP tools turn
 // it into words for the model)
 export const FREE_PLAN_AI_MESSAGE = "AI isn't included in the free plan";
 export const isFreePlanAiRefusal = (err: unknown) =>

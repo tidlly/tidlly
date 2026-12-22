@@ -22,8 +22,8 @@ export const remoteMcpClients = {
     'In ChatGPT go to Settings > Connectors > Create and paste this URL.',
 } as const;
 
-// The page on tidlly.com that sets each assistant up with tidlly (none of
-// them has a directory listing under tidlly's name yet), shown with
+// The page on tidlly.com that sets each assistant up with Tidlly (none of
+// them has a directory listing under Tidlly's name yet), shown with
 // MCP_OFFICIAL_CONNECTORS=true.
 export const mcpConnectorUrls = {
   Claude: 'https://tidlly.com/claude',
@@ -32,13 +32,13 @@ export const mcpConnectorUrls = {
   'Grok Bot': 'https://tidlly.com/grok-bot',
 } as const;
 
-// tidlly's published listings. Empty until the user confirms the public URL:
+// Tidlly's published listings. Empty until the user confirms the public URL:
 // an empty value hides the one-click action.
 export const CLAUDE_APP_URL = '';
 export const GROK_APP_URL = '';
 
 // Clients with no MCP or CLI settings: you paste instructions into the chat,
-// the agent calls the public API and asks you for the API key. Tadween: no
+// the agent calls the public API and asks you for the API key. Tidlly: no
 // CLI package is published under its name yet, so nothing gets installed.
 export const chatOnlyMcpClients = {
   'Grok Bot':
@@ -67,7 +67,7 @@ export type ChatOnlyMcpClient = keyof typeof chatOnlyMcpClients;
 export type McpClient = (typeof mcpClients)[number];
 export type AnyMcpClient = RemoteMcpClient | ChatOnlyMcpClient | McpClient;
 
-// oauth: no API key, the client registers itself (DCR) and the user signs in to Postiz
+// oauth: no API key, the client registers itself (DCR) and the user signs in to Tidlly
 // apikey: the organization API key, as a Bearer header (or inside the URL for remote clients)
 export type McpAuth = 'oauth' | 'apikey';
 
@@ -331,7 +331,7 @@ const McpSection = ({
   const { mcpOfficialConnectors, backendUrl } = useVariables();
   const brand = useBrandLinks();
   const [activeClient, setActiveClient] = useState<AnyMcpClient>('Claude');
-  // Tadween: the assistants' tidlly pages only show when
+  // Tidlly: the assistants' Tidlly pages only show when
   // MCP_OFFICIAL_CONNECTORS=true
   const officialConnectors = !!mcpOfficialConnectors;
   // the directory connectors come first wherever they work
@@ -372,8 +372,8 @@ const McpSection = ({
           </div>
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
-              'connect_your_mcp_client_to_postiz_to_schedule_your_posts_faster',
-              'Connect tidlly MCP server to your client (Http streaming) to schedule your posts faster.'
+              'connect_your_mcp_client_to_tidlly_to_schedule_your_posts_faster',
+              'Connect Tidlly MCP server to your client (Http streaming) to schedule your posts faster.'
             )}
           </div>
         </div>
@@ -452,7 +452,7 @@ const McpSection = ({
                   )
                 : t(
                     'connector_onboarding_description',
-                    'The fastest way: add tidlly with one click, you will be asked to sign in'
+                    'The fastest way: add Tidlly with one click, you will be asked to sign in'
                   )}
             </div>
             <div className="flex flex-wrap gap-[8px]">
@@ -515,7 +515,7 @@ const McpSection = ({
               !chatOnly &&
               ` ${t(
                 'oauth_sign_in_hint',
-                'Your agent will open a browser window to sign in to tidlly.'
+                'Your agent will open a browser window to sign in to Tidlly.'
               )}`}
           </div>
           <pre className="bg-newBgColorInner border border-newBorder rounded-[8px] p-[16px] text-[13px] whitespace-pre-wrap break-all overflow-x-auto leading-[1.6]">
@@ -597,9 +597,9 @@ const McpSection = ({
   );
 };
 
-// Tadween: the public API of this instance from a terminal, with the API key.
-// Postiz's CLI (`npm install -g postiz`) is left out: it is Postiz's package,
-// and no CLI is published under Tadween's name yet.
+// Tidlly: the public API of this instance from a terminal, with the API key.
+// upstream's CLI (`npm install -g postiz`) is left out: it is upstream's package,
+// and no CLI is published under Tidlly's name yet.
 export const cliSteps = [
   {
     label: 'Point requests at this workspace',
@@ -649,7 +649,7 @@ const CliSection = ({ apiKey, apiUrl }: { apiKey: string; apiUrl: string }) => {
           <div className="text-[13px] text-customColor18 mt-[2px]">
             {t(
               'cli_description',
-              'Use the tidlly API from your terminal to automate posting.'
+              'Use the Tidlly API from your terminal to automate posting.'
             )}
           </div>
         </div>
@@ -765,7 +765,7 @@ const PublicApiContent = () => {
         <br />
         {t(
           'api_auth_note_line2',
-          'If you are building a product that schedules posts on behalf of other tidlly users,'
+          'If you are building a product that schedules posts on behalf of other Tidlly users,'
         )}
         <br />
         {t(
@@ -786,8 +786,8 @@ const PublicApiContent = () => {
             </div>
             <div className="text-[13px] text-customColor18 mt-[2px]">
               {t(
-                'use_postiz_api_to_integrate_with_your_tools',
-                'Use tidlly API to integrate with your tools.'
+                'use_tidlly_api_to_integrate_with_your_tools',
+                'Use Tidlly API to integrate with your tools.'
               )}
             </div>
           </div>

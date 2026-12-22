@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween board: Jira-like columns of cards. Presentational and data-agnostic;
+// Tidlly board: Jira-like columns of cards. Presentational and data-agnostic;
 // launches/posts.board.tsx feeds it the calendar's posts. Styles live in
 // app/tidlly/board.scss. See docs/tidlly/board.md for props and states.
 //   · <Board>        lanes side by side (a snapping pager on phones), drag and

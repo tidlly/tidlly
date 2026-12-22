@@ -661,7 +661,7 @@ export class StripeService extends PaymentProviderAbstract {
   }
 
   // Plans granted by an admin used to store the owner's user id in paymentId
-  // (Postiz's add-subscription). Only a `cus_…` id is a Stripe customer; any
+  // (upstream's add-subscription). Only a `cus_…` id is a Stripe customer; any
   // other value means the workspace has no customer yet.
   private stripeCustomerId(organization?: { paymentId?: string | null } | null) {
     return organization?.paymentId?.startsWith('cus_')
@@ -988,7 +988,7 @@ export class StripeService extends PaymentProviderAbstract {
     const trialDays = allowTrial
       ? await this.trialDaysFor(customer, body.billing)
       : 0;
-    // Checkout Elements (custom UI mode), as Postiz: Stripe's Payment Element
+    // Checkout Elements (custom UI mode), as upstream: Stripe's Payment Element
     // and the app's own confirm button. Card, Link and wallets confirm in the
     // page and the app waits for the webhook (GET /billing/check/:uniqueId);
     // a payment method that needs its own page comes back to return_url,
@@ -1923,7 +1923,7 @@ export class StripeService extends PaymentProviderAbstract {
       : 'renewal';
   }
 
-  // Tadween: the receipt, or "your plan has started" for the first payment
+  // Tidlly: the receipt, or "your plan has started" for the first payment
   // of a subscription (at checkout or when its trial converts)
   private async receiptEmail(
     invoice: Stripe.Invoice,
@@ -1947,7 +1947,7 @@ export class StripeService extends PaymentProviderAbstract {
     );
   }
 
-  // Tadween: Stripe tells us 3 days before any trial ends, with or without a
+  // Tidlly: Stripe tells us 3 days before any trial ends, with or without a
   // card (the card-less trial is a Stripe subscription too). Never throws.
   async trialWillEnd(event: Stripe.CustomerSubscriptionTrialWillEndEvent) {
     try {
@@ -1982,7 +1982,7 @@ export class StripeService extends PaymentProviderAbstract {
     }
   }
 
-  // Tadween: a billing email to the workspace's owners and admins, in their
+  // Tidlly: a billing email to the workspace's owners and admins, in their
   // language. Reached from webhooks: logs, never throws.
   private async billingEmail<T extends EmailTemplate>(
     customer: string | Stripe.Customer | Stripe.DeletedCustomer | null,
@@ -2011,7 +2011,7 @@ export class StripeService extends PaymentProviderAbstract {
     }
   }
 
-  // Tadween: a sales alert to the team's Telegram channel about the
+  // Tidlly: a sales alert to the team's Telegram channel about the
   // customer's workspace (SalesAlertService). Reached from webhooks: callers
   // don't wait for it, and it logs, never throws.
   private async salesAlert<E extends SalesAlertEvent>(
@@ -2061,7 +2061,7 @@ export class StripeService extends PaymentProviderAbstract {
     };
   }
 
-  // Tadween: what this service's subscriptions took since `from` (the month
+  // Tidlly: what this service's subscriptions took since `from` (the month
   // to date in the sales alerts), from paid invoices: the Events API only
   // keeps 30 days. Invoices are listed from a week earlier and counted by
   // when they were paid, so a renewal created just before `from` and paid
@@ -2096,7 +2096,7 @@ export class StripeService extends PaymentProviderAbstract {
     return revenue;
   }
 
-  // Tadween: the daily sales summary's billing numbers, from this service's
+  // Tidlly: the daily sales summary's billing numbers, from this service's
   // subscription and invoice events (Stripe keeps 30 days of events; other
   // services sharing the account are skipped)
   async getPaymentActivity(from: Date, to: Date): Promise<PaymentActivity | null> {

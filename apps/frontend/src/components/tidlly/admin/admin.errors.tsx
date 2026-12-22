@@ -1,8 +1,8 @@
 'use client';
 
-// Post errors: Postiz's GET /admin/errors (server-side paged, filtered by
+// Post errors: upstream's GET /admin/errors (server-side paged, filtered by
 // platform, user email and "unknown first") in the console's DataTable, with
-// the provider's response in a drawer. Same data as Postiz's errors screen.
+// the provider's response in a drawer. Same data as upstream's errors screen.
 import React, { FC, useMemo } from 'react';
 import copy from 'copy-to-clipboard';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -108,7 +108,7 @@ export const AdminErrorsPage = () => {
   const t = useT();
   const { query, setQuery } = useTableQuery({ filters: ['platform', 'unknownFirst'] });
   const { data: platforms } = useAdminErrorPlatforms();
-  // Postiz's endpoint names: limit, email (the search box), platform, unknownFirst.
+  // Upstream's endpoint names: limit, email (the search box), platform, unknownFirst.
   const qs = useMemo(() => {
     const p = new URLSearchParams();
     p.set('page', String(query.page));

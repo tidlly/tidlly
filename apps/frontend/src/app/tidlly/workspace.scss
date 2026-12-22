@@ -1,9 +1,9 @@
-// Tadween calendar workspace (/launches). Loaded from global.scss.
+// Tidlly calendar workspace (/launches). Loaded from global.scss.
 //
 // Components: components/tidlly/workspace/*. The calendar itself is still
-// Postiz's (launches/calendar.tsx); it only gained tdw-ws-* class hooks, and
+// upstream's (launches/calendar.tsx); it only gained tdw-ws-* class hooks, and
 // everything below restyles it from here. Rules that override Tailwind
-// utilities on Postiz markup use `.tdw-ws` + one or two classes so they win
+// utilities on upstream markup use `.tdw-ws` + one or two classes so they win
 // without !important; the few !important are against arbitrary utilities.
 //
 //   1. Layout          5. Day / list views     9. Channels sheet
@@ -82,7 +82,7 @@ $tdw-ws-side: '(max-width: 1099px)';
 
 // ── 2. Toolbar: one floating bar of translucent material ───────────────────
 // The material lives on ::before: backdrop-filter on the bar itself would make
-// it the containing block of Postiz's position:fixed menus inside it.
+// it the containing block of upstream's position:fixed menus inside it.
 .tdw-ws-bar {
   position: relative;
   z-index: var(--tdw-z-sticky);
@@ -243,7 +243,7 @@ html[dir='rtl'] .tdw-ws-flip svg {
   }
 }
 
-// Create: Postiz's <NewPost /> and AI generator, as Tadween buttons
+// Create: upstream's <NewPost /> and AI generator, as Tidlly buttons
 .tdw-ws-create {
   display: flex;
   align-items: center;
@@ -391,7 +391,7 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
   cursor: pointer;
 }
 
-// Postiz's channel menu trigger, shrunk to a corner badge on hover/focus
+// Upstream's channel menu trigger, shrunk to a corner badge on hover/focus
 .tdw-ws-chip-menu {
   position: absolute;
   bottom: -3px;
@@ -483,7 +483,7 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
 }
 
 // ── 4. Week and month views ─────────────────────────────────────────────────
-// Postiz's week grid becomes soft day columns on one card: hour lines, a
+// upstream's week grid becomes soft day columns on one card: hour lines, a
 // tinted today column, quiet past hours and a red now line.
 .tdw-ws {
   .tdw-ws-week,
@@ -566,7 +566,7 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
       color: var(--tdw-foreground);
       font-variant-numeric: tabular-nums;
 
-      // Postiz's "today" dot: the filled date circle says it instead
+      // Upstream's "today" dot: the filled date circle says it instead
       > div {
         display: none;
       }
@@ -668,8 +668,8 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
     color: #fff;
   }
 
-  // Postiz's slot cell: no inner border. Past hours are disabled the way
-  // Postiz shows them (no "+", no drop): hairline stripes on a muted fill.
+  // Upstream's slot cell: no inner border. Past hours are disabled the way
+  // upstream shows them (no "+", no drop): hairline stripes on a muted fill.
   // The cell stretches its column; min-h-full (a % of an auto-height grid
   // item) would otherwise stop tall content from growing the row.
   .tdw-ws-cell {
@@ -707,7 +707,7 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
     min-height: auto;
   }
 
-  // Hovering an empty hour offers "+" (Postiz's create-on-slot)
+  // Hovering an empty hour offers "+" (upstream's create-on-slot)
   .tdw-ws-add {
     color: var(--tdw-primary) !important;
 
@@ -1749,7 +1749,7 @@ html[dir='rtl'] .tdw-ws-draft {
   pointer-events: auto;
   isolation: isolate;
 
-  // Material on ::before, so Postiz's fixed channel menus inside still
+  // Material on ::before, so upstream's fixed channel menus inside still
   // position against the viewport (backdrop-filter would capture them)
   &::before {
     content: '';
@@ -1825,7 +1825,7 @@ html[dir='rtl'] .tdw-ws-sheet-head {
   }
 }
 
-// Postiz's purple hover bar on channel rows
+// Upstream's purple hover bar on channel rows
 .tdw-ws-sheet-list svg[viewBox='0 0 5 52'] {
   display: none;
 }
@@ -1851,7 +1851,7 @@ html[dir='rtl'] .tdw-ws-sheet-head {
 }
 
 
-// Postiz's channel list inside the sheet
+// Upstream's channel list inside the sheet
 .tdw-ws-sheet-list > div {
   background: transparent;
 }
@@ -1866,7 +1866,7 @@ html[dir='rtl'] .tdw-ws-sheet-head {
   }
 }
 
-// Tablets: Postiz's own `mobile` shell (the page scrolls), desktop workspace
+// Tablets: upstream's own `mobile` shell (the page scrolls), desktop workspace
 @media (min-width: 769px) and (max-width: 1025px) {
   .tdw-ws-cal {
     min-height: calc(100dvh - 190px - var(--tdw-dock-space));

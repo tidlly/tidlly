@@ -15,7 +15,7 @@ import UtmSaver from '@gitroom/helpers/utils/utm.saver';
 
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  // Tadween: Stripe keys and the payments switch in /admin
+  // Tidlly: Stripe keys and the payments switch in /admin
   const billingEnabled = await paymentsEnabledServerSide();
   return (
     <html>
@@ -41,8 +41,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           frontEndUrl={process.env.FRONTEND_URL!}
           isGeneral={!!process.env.IS_GENERAL}
           genericOauth={isGenericOauth()}
-          oauthLogoUrl={process.env.NEXT_PUBLIC_POSTIZ_OAUTH_LOGO_URL!}
-          oauthDisplayName={process.env.NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME!}
+          oauthLogoUrl={process.env.NEXT_PUBLIC_TIDLLY_OAUTH_LOGO_URL!}
+          oauthDisplayName={process.env.NEXT_PUBLIC_TIDLLY_OAUTH_DISPLAY_NAME!}
           uploadDirectory={process.env.NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY!}
           cloudflareUrl={process.env.CLOUDFLARE_BUCKET_URL || ''}
           mainUrl={process.env.MAIN_URL || ''}

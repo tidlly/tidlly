@@ -161,7 +161,7 @@ export class PostActivity {
 
   @ActivityMethod()
   async getPost(orgId: string, postId: string) {
-    // Tadween: free-plan and early-access workspaces publish without a plan
+    // Tidlly: free-plan and early-access workspaces publish without a plan
     if (!(await this._access.canPublish(orgId))) {
       return false;
     }

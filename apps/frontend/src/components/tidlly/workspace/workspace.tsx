@@ -1,13 +1,13 @@
 'use client';
 
-// Tadween calendar workspace (/launches). The calendar is the canvas; chrome
+// Tidlly calendar workspace (/launches). The calendar is the canvas; chrome
 // floats around it:
 //   · WorkspaceToolbar — date, navigation, channel chips, view switch, Create
-//   · the canvas — Postiz's own <Calendar /> (drag & drop, slots, previews,
+//   · the canvas — upstream's own <Calendar /> (drag & drop, slots, previews,
 //     statistics…), restyled in app/tidlly/workspace.scss; or, for
 //     display=list, the board (components/tidlly/board)
 //   · WorkspaceSidePanel — Up next, mini month, Drafts (≥ 1100px)
-//   · ChannelsSheet — every channel feature from Postiz's old channel column
+//   · ChannelsSheet — every channel feature from upstream's old channel column
 //   · phones: a week-day strip, swipe between days, a floating Create button
 import React, { FC, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import clsx from 'clsx';
@@ -197,7 +197,7 @@ export const CalendarWorkspace: FC<{
   hasChannels: boolean;
   showGenerator: boolean;
   onChannelAdded: () => void;
-  // Postiz's channel list (Add Channel + invite, groups, rows with menus)
+  // Upstream's channel list (Add Channel + invite, groups, rows with menus)
   channelsList: ReactNode;
 }> = ({ handlers, hasChannels, showGenerator, onChannelAdded, channelsList }) => {
   const t = useT();

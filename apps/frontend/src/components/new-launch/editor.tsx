@@ -431,7 +431,7 @@ export const EditorWrapper: FC<{
     [current, global, internal, t]
   );
 
-  // Tadween: "Use the shared post" lives in the scope note above the posts
+  // Tidlly: "Use the shared post" lives in the scope note above the posts
   const postButtons = (index: number) => (
     <div className="flex items-center mobile:flex-row-reverse mobile:gap-[8px]">
       <div className="flex-1 mobile:flex-none mobile:empty:hidden">
@@ -1107,7 +1107,7 @@ export const Editor: FC<{
                               'post-toolbar mobile:fixed mobile:bottom-0 mobile:inset-x-0 mobile:items-center mobile:px-[16px] mobile:py-[12px] mobile:bg-newBgColorInner',
                               // the picker opens from the bar and has to cover the top bar
                               emojiPickerOpen ? 'mobile:z-[500]' : 'mobile:z-[440]',
-                              // Tadween: above the keyboard the bar drops its safe-area inset
+                              // Tidlly: above the keyboard the bar drops its safe-area inset
                               !!keyboard && 'is-keyboard'
                             )
                           : 'mobile:hidden'
@@ -1118,7 +1118,7 @@ export const Editor: FC<{
                     }
                     toolBarEnd={
                       flat && active ? (
-                        // Tadween: the counter ring and the checks chip end the bar
+                        // Tidlly: the counter ring and the checks chip end the bar
                         <div className="tdw-cm-acc-end hidden mobile:flex">
                           <ComposerCounter text={valueWithoutHtml}>
                             {information}

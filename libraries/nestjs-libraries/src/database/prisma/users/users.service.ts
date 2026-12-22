@@ -210,7 +210,7 @@ export class UsersService {
     return this._usersRepository.fillProfile(userId, profile);
   }
 
-  // Tadween: the mobile app's push token for this phone
+  // Tidlly: the mobile app's push token for this phone
   saveDevice(userId: string, body: DeviceDto) {
     return this._usersRepository.saveDevice(userId, body);
   }
@@ -249,13 +249,13 @@ export class UsersService {
     return this._usersRepository.updateTimezone(userId, body);
   }
 
-  // Asked on the hosted Postiz only (billing on), never on a self-hosted
+  // Asked on the hosted upstream only (billing on), never on a self-hosted
   // install. Every user is asked on the same schedule, whatever their posts
   // did: review platforms don't allow asking only the customers who are happy
   private reviewAskSettings() {
     return {
-      // Tadween: off. Postiz asks for reviews of postiz.com on its hosted
-      // instance (any server with Stripe keys); a Tadween review page goes here
+      // Tidlly: off. Upstream asks for reviews of postiz.com on its hosted
+      // instance (any server with Stripe keys); a Tidlly review page goes here
       // once there is one, an empty url keeps the banner, the email block and
       // the links off
       url: '',
@@ -383,7 +383,7 @@ export class UsersService {
 
       return `
       <div style="margin-top: 32px; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
-        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is tidlly working for you?</div>
+        <div style="font-size: 16px; font-weight: 600; color: #1f2937; margin-bottom: 4px;">How is Tidlly working for you?</div>
         <div style="font-size: 14px; color: #4b5563; margin-bottom: 16px;">We'd love an honest review on ${platform}. It takes about 2 minutes.</div>
         <a href="${this.reviewAskLink(
           userId,

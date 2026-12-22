@@ -1,4 +1,4 @@
-// Tadween sign-in / sign-up. Loaded from global.scss.
+// Tidlly sign-in / sign-up. Loaded from global.scss.
 //
 //   · Shell: app/(app)/auth/layout.tsx — form pane (lockup, language/theme
 //     controls, card) beside the brand pane; one column on phones, where the form
@@ -379,7 +379,7 @@ body {
   }
 
 
-  // Postiz's Farcaster QR modal and the wallet modal keep their own look.
+  // Upstream's Farcaster QR modal and the wallet modal keep their own look.
 
   // Google button, per Google's sign-in branding guidelines (light / dark theme)
   .tdw-auth-provider.is-google { background: #ffffff; border-color: #747775; color: #1f1f1f; }
@@ -389,7 +389,7 @@ body {
 
   // ── Brand pane ──────────────────────────────────────────────────────────
   // components/tidlly/auth/auth.brand.tsx: two columns of example posts (each
-  // network's own feed look, with the Tadween status above) drifting slowly,
+  // network's own feed look, with the Tidlly status above) drifting slowly,
   // then the channel row and the bilingual tagline.
   .tdw-auth-brand {
     --tdw-auth-brand-bg: var(--tdw-primary-soft);

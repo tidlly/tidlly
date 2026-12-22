@@ -112,7 +112,7 @@ export class EmailService {
     }
   }
 
-  // Tadween: the recipient's language, then the instance default
+  // Tidlly: the recipient's language, then the instance default
   // (Admin → Branding), then English
   async languageFor(language?: string | null): Promise<EmailLanguage> {
     const branding = await this._platformSettings
@@ -141,7 +141,7 @@ export class EmailService {
       .catch(() => ({} as { instanceName?: string }));
     const appUrl = process.env.FRONTEND_URL || '';
     return {
-      name: branding.instanceName || process.env.EMAIL_FROM_NAME || 'tidlly',
+      name: branding.instanceName || process.env.EMAIL_FROM_NAME || 'Tidlly',
       appUrl,
       logoUrl: process.env.EMAIL_LOGO_URL || `${appUrl}/favicon.png`,
       wordmarkUrl:
@@ -237,7 +237,7 @@ export class EmailService {
       return;
     }
 
-    // Tadween: sender name from /admin → Branding once saved; replies go to
+    // Tidlly: sender name from /admin → Branding once saved; replies go to
     // EMAIL_REPLY_TO, else the support email from Branding (never no-reply)
     const branding = await this._platformSettings
       .getSavedBranding()

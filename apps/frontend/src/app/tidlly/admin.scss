@@ -1,6 +1,6 @@
-// Tadween super-admin console (components/tidlly/admin/admin.shell.tsx) and
+// Tidlly super-admin console (components/tidlly/admin/admin.shell.tsx) and
 // the UI kit pieces it introduced: DataTable (ui/data.table.tsx) and Drawer
-// (ui/drawer.tsx). Loaded from global.scss after the other Tadween sheets.
+// (ui/drawer.tsx). Loaded from global.scss after the other Tidlly sheets.
 //
 // Full-screen frame, separate from the customer shell: sidebar (full / icon
 // rail via `.is-collapsed`, slide-in drawer below 1026px) + main column with a
@@ -556,7 +556,7 @@ html[dir='rtl'] .adm-back .pz-icon {
   gap: 8px;
 }
 
-// Postiz screens shown inside the console (usage stats)
+// Upstream screens shown inside the console (usage stats)
 .adm-legacy {
   min-width: 0;
   overflow-x: auto;

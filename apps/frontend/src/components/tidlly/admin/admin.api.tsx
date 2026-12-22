@@ -87,7 +87,7 @@ export interface AdminProvider {
   saved: boolean;
   // In the focus list (FOCUS_PROVIDERS or TIDLLY_ENABLED_PROVIDERS)
   focus: boolean;
-  // Position when no order is saved: the focus networks first, then Postiz's order
+  // Position when no order is saved: the focus networks first, then upstream's order
   defaultPosition: number;
   hiddenByEnv: boolean;
   credentials: {
@@ -300,7 +300,7 @@ export interface AdminOrganizationDetail
   };
 }
 
-// Postiz's own GET /admin/errors (already server-side paged and filtered).
+// Upstream's own GET /admin/errors (already server-side paged and filtered).
 export interface AdminErrorRow {
   id: string;
   message: string;
@@ -357,7 +357,7 @@ export interface AdminPlansData {
   yearlyDiscountPercent: number;
   // Live subscriptions per tier
   subscribers: Record<string, number>;
-  postizPricing: PricingInterface;
+  stripePricing: PricingInterface;
   founderWindow: { cap: number; startsAt: string | null; endsAt: string | null };
   founder: { open: boolean; cap: number; spotsLeft: number; endsAt: string | null };
 }

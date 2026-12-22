@@ -28,7 +28,7 @@ import {
 } from '@gitroom/frontend/components/tidlly/ui';
 
 // Consent screen of OAuth / MCP clients (ChatGPT, Claude, Cursor, …).
-// Flow, unchanged from Postiz: GET /oauth/authorize validates the request
+// Flow, unchanged from upstream: GET /oauth/authorize validates the request
 // (client, redirect_uri, PKCE), POST /oauth/authorize approves or denies for
 // the current user and workspace (showorg cookie) and answers with the URL to
 // send the browser to. Signed-out visitors sign in and come back here.
@@ -191,7 +191,7 @@ const Card: FC<{ children: ReactNode; busy?: boolean; label?: string }> = ({
   </section>
 );
 
-/* The client's mark and Tadween's, joined by a quiet connector */
+/* The client's mark and Tidlly's, joined by a quiet connector */
 const LogoPair: FC<{ client: ReactNode }> = ({ client }) => (
   <div className="tdw-consent-logos" aria-hidden="true">
     <span className="tdw-consent-logo is-client">{client}</span>

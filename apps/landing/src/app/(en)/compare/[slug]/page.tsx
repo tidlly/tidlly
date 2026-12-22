@@ -4,7 +4,7 @@ import { COMPETITORS } from '@/lib/compare';
 import { comparePath } from '@/lib/routes';
 import { pageMetadata } from '@/lib/seo';
 
-// One page per tool in lib/compare.ts; anything else is a 404. tidlly's prices follow
+// One page per tool in lib/compare.ts; anything else is a 404. Tidlly's prices follow
 // Admin → Plans like the pricing page.
 export const dynamicParams = false;
 export const revalidate = 60;

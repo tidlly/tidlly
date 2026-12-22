@@ -51,7 +51,7 @@ interface SuccessState {
   message: string;
 }
 
-// Tadween: connecting, connected or failed, on the continue step's page card
+// Tidlly: connecting, connected or failed, on the continue step's page card
 // (app/tidlly/continue.scss) with the kit's empty-state layout
 const ConnectState: FC<{
   icon: string;
@@ -404,7 +404,7 @@ export const ContinueIntegration: FC<{
     );
   }
 
-  // Show the two-step selection UI (Tadween: the same step as the app's
+  // Show the two-step selection UI (Tidlly: the same step as the app's
   // continue dialog, on a page card; styles in app/tidlly/continue.scss)
   if (twoStepState && Provider) {
     return (

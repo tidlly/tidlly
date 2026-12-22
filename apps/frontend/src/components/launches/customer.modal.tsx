@@ -51,7 +51,7 @@ export const CustomerModal: FC<{
     [customer]
   );
   const { data } = useSWR('/customers', loadCustomers);
-  // Tadween: the kit's field and actions; the names come from a datalist
+  // Tidlly: the kit's field and actions; the names come from a datalist
   return (
     <TidllyScope>
       <form

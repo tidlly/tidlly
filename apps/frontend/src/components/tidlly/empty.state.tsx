@@ -3,7 +3,7 @@
 import { FC, ReactNode } from 'react';
 import clsx from 'clsx';
 
-// Tadween empty state: a tinted icon tile with soft halo rings that draw in,
+// Tidlly empty state: a tinted icon tile with soft halo rings that draw in,
 // one line saying what's missing, and the one next step. Styles: tidlly/ui-kit.scss.
 const paths: Record<string, ReactNode> = {
   calendar: (

@@ -424,7 +424,7 @@ export const AddOrEditWebhook: FC<{
                 isMain={true}
               />
             )}
-            {/* Tadween: the test (it checks the feed) first, Save last */}
+            {/* Tidlly: the test (it checks the feed) first, Save last */}
             <div className="tdw-modal-foot mt-[24px]">
               <Button
                 type="button"

@@ -51,7 +51,7 @@ export class BillingController {
     private _salesAlerts: SalesAlertService
   ) {}
 
-  // Tadween: nothing is sold while payments are off in /admin
+  // Tidlly: nothing is sold while payments are off in /admin
   private async assertPaymentsEnabled() {
     if (!(await this._access.paymentsEnabled())) {
       throw new HttpException('Payments are not available yet.', 400);
@@ -333,7 +333,7 @@ export class BillingController {
           })
           .catch((err) => {});
       }
-      // Tadween: to the team's inbox (never no-reply); replies reach the customer
+      // Tidlly: to the team's inbox (never no-reply); replies reach the customer
       await this._notificationService.sendSupportTemplate(
         'subscriptionCancelled',
         { workspace: org.name, email: user.email, feedback: body.feedback },

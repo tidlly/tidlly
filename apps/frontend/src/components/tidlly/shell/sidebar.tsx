@@ -135,7 +135,7 @@ const ChevronsUpDown: FC = () => (
   </svg>
 );
 
-// The workspaces, the current one and the switch. Switching is Postiz's own:
+// The workspaces, the current one and the switch. Switching is upstream's own:
 // POST /user/change-org, then reload, as OrganizationSelector does.
 const useWorkspaces = () => {
   const t = useT();
@@ -232,7 +232,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
     move: glideTo,
     menu: glideMenu,
   } = useGlide('[role="menuitemradio"]');
-  const name = current?.name || 'tidlly';
+  const name = current?.name || 'Tidlly';
 
   // expanded, the menu hangs under the header; on the rail it opens beside the tile
   const place = useCallback(() => {
@@ -455,7 +455,7 @@ export const SidebarHeader: FC<{
 
   return (
     <div className="tdw-side-head">
-      {/* the tidlly app icon heads the menu; the wordmark stays in headers and
+      {/* the Tidlly app icon heads the menu; the wordmark stays in headers and
           sign-in, so the two never show together (new-layout/logo.tsx) */}
       <div className="tdw-side-logo">
         <Logo />

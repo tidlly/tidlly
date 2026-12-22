@@ -44,8 +44,8 @@ import {
   useCopy,
 } from '@gitroom/frontend/components/tidlly/settings/settings.nav';
 
-// Tadween settings, Developers group: API & MCP and Approved apps. Same
-// endpoints as Postiz's PublicComponent and ApprovedAppsComponent (the key
+// Tidlly settings, Developers group: API & MCP and Approved apps. Same
+// endpoints as upstream's PublicComponent and ApprovedAppsComponent (the key
 // comes from /user/self, rotation is POST /user/api-key/rotate, approved apps
 // are /user/approved-apps), laid out as one page that explains each way in:
 // the MCP server (API key or OAuth sign-in), the CLI, and the public API.
@@ -1114,7 +1114,7 @@ const ConnectGallery: FC<{ context: ConnectContext }> = ({ context }) => {
 };
 
 // Onboarding's Agents step: the same guides as the gallery above, picked from
-// a row of chips (like Postiz's onboarding) and shown inline, not in a drawer
+// a row of chips (like upstream's onboarding) and shown inline, not in a drawer
 export const AgentConnect: FC = () => {
   const t = useT();
   const context = useConnectContext();
@@ -1543,7 +1543,7 @@ export const ApiSettings: FC = () => {
 };
 
 // ── Approved apps ───────────────────────────────────────────────────────────
-// Same SWR key and endpoints as Postiz's ApprovedAppsComponent.
+// Same SWR key and endpoints as upstream's ApprovedAppsComponent.
 const useApprovedApps = () => {
   const fetch = useFetch();
   const load = useCallback(async () => {

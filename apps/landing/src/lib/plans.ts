@@ -163,7 +163,7 @@ interface ApiPlan {
 }
 
 /** The parts of the settings body an older API needs to build the list: the instance's
-    feature switches and the tier entitlements (Postiz's pricing map with plans overlaid). */
+    feature switches and the tier entitlements (upstream's pricing map with plans overlaid). */
 interface TierValues {
   ai?: boolean;
   image_generator?: boolean;

@@ -50,9 +50,9 @@ import {
 } from './analytics.hooks';
 import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
 
-// Tadween analytics: pick "All channels" or one channel, a date range, and see
+// Tidlly analytics: pick "All channels" or one channel, a date range, and see
 // the network's own numbers (when its API has them) next to what the workspace
-// published from Tadween. Styles: app/tidlly/analytics.scss.
+// published from Tidlly. Styles: app/tidlly/analytics.scss.
 //
 // A network's endpoint only answers "the last N days up to today", so for a
 // FROM–TO range the page asks for N = days from FROM to today and crops every
@@ -187,7 +187,7 @@ export const TidllyAnalytics: FC = () => {
   const presets = networkData ? ranges : DEFAULT_PRESETS;
   const maxDays = networkData ? Math.max(...ranges) : OWN_DATA_MAX_DAYS;
   const today = todayYmd();
-  // a network keeps its last `maxDays` days; Tadween's posts go back as far as needed
+  // a network keeps its last `maxDays` days; Tidlly's posts go back as far as needed
   const min = networkData ? lastDays(maxDays, today).from : undefined;
   // the range shown: the one asked for, inside what this view can load
   const range = useMemo(
@@ -339,8 +339,8 @@ export const TidllyAnalytics: FC = () => {
   const subtitle = channel
     ? networkData
       ? t('tdw_an_sub_channel', "The network's numbers and what you published.")
-      : t('tdw_an_sub_posts', 'What you published from tidlly.')
-    : t('tdw_an_sub_all', 'Everything you published from tidlly, across channels.');
+      : t('tdw_an_sub_posts', 'What you published from Tidlly.')
+    : t('tdw_an_sub_all', 'Everything you published from Tidlly, across channels.');
 
   if (!channelsLoading && !channels.length) {
     return (
@@ -350,7 +350,7 @@ export const TidllyAnalytics: FC = () => {
           title={t('can_t_show_analytics_yet', "Can't show analytics yet")}
           body={t(
             'tdw_an_no_channels_body',
-            'Connect a channel and publish from tidlly, and your numbers will show here.'
+            'Connect a channel and publish from Tidlly, and your numbers will show here.'
           )}
           action={
             <Button variant="primary" icon="plus" onClick={() => addChannel()}>
@@ -426,7 +426,7 @@ export const TidllyAnalytics: FC = () => {
           >
             {t(
               'tdw_an_no_network_analytics',
-              "It doesn't share numbers with apps like tidlly. You still see everything you published from here."
+              "It doesn't share numbers with apps like Tidlly. You still see everything you published from here."
             )}
           </Banner>
         ) : null}
@@ -444,7 +444,7 @@ export const TidllyAnalytics: FC = () => {
               }
               body={
                 status === 'reconnect'
-                  ? t('tdw_an_reconnect_body', "The network signed tidlly out. Reconnect once and its analytics come back; your posts below are unaffected.")
+                  ? t('tdw_an_reconnect_body', "The network signed Tidlly out. Reconnect once and its analytics come back; your posts below are unaffected.")
                   : status === 'setup'
                   ? t('tdw_an_setup_body', 'This channel still needs a step in the calendar before it can post or report.')
                   : t('tdw_an_disabled_body', 'Enable it from the calendar to load its analytics again.')
@@ -700,7 +700,7 @@ export const TidllyAnalytics: FC = () => {
                 size="sm"
                 icon="drafts"
                 title={t('tdw_an_no_posts_title', 'Nothing published in this period')}
-                body={t('tdw_an_no_posts_body', 'Posts you publish from tidlly show up here with a link to the live post.')}
+                body={t('tdw_an_no_posts_body', 'Posts you publish from Tidlly show up here with a link to the live post.')}
               />
             )}
           </section>

@@ -13,7 +13,7 @@ import {
 //   before the early-access cutoff, or nothing is enforced on this server)
 // - free:  the free plan's limits (no plan, created after the cutoff)
 // - plan:  its subscription tier's limits (paid or granted from /admin)
-// - none:  no plan and no free plan: Postiz's FREE tier (the paywall)
+// - none:  no plan and no free plan: upstream's FREE tier (the paywall)
 export type AccessMode = 'early' | 'free' | 'plan' | 'none';
 
 export interface AccessOrganization {
@@ -131,7 +131,7 @@ export class AccessService implements OnModuleInit {
   }
 
   // Whether the workspace may publish: anything but a waitlisted workspace or
-  // one without any plan once Stripe is set up (Postiz's rule)
+  // one without any plan once Stripe is set up (upstream's rule)
   async canPublish(organizationId: string) {
     const access = await this.forOrganizationId(organizationId);
     if (!access) {
@@ -141,7 +141,7 @@ export class AccessService implements OnModuleInit {
   }
 
   // A trial only exists while payments are on, and only for a workspace with
-  // a plan (or Postiz's FREE): the free plan and early access never count as
+  // a plan (or upstream's FREE): the free plan and early access never count as
   // a trial, whatever Organization.isTrailing holds
   async trialApplies(access: OrganizationAccess) {
     return (

@@ -5,20 +5,20 @@ import type { ChannelsDict } from './types';
 // @Rules in plain words. Nothing here promises more than the provider code does.
 export const channelsEn: ChannelsDict = {
   meta: {
-    title: 'Schedule Facebook, Instagram, LinkedIn, Threads, YouTube | tidlly',
+    title: 'Schedule Facebook, Instagram, LinkedIn, Threads, YouTube | Tidlly',
     description:
       'Schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube, with the real limits for each, plus 25+ more networks from the same calendar.',
   },
   index: {
     title: 'Schedule posts to Facebook, Instagram, LinkedIn, Threads and YouTube',
-    sub: 'tidlly is built around five networks. Each has a page with what you can schedule there and the limits tidlly checks before it publishes.',
+    sub: 'Tidlly is built around five networks. Each has a page with what you can schedule there and the limits Tidlly checks before it publishes.',
     focus: {
       title: 'Focus networks',
       sub: 'Facebook, Instagram, LinkedIn profiles and company pages, Threads and YouTube.',
     },
     more: {
       title: 'Also supported',
-      sub: 'tidlly publishes to these too, from the same calendar.',
+      sub: 'Tidlly publishes to these too, from the same calendar.',
     },
   },
   page: {
@@ -31,14 +31,14 @@ export const channelsEn: ChannelsDict = {
     commentsValue: { yes: 'Yes', text: 'Text only', no: 'Single post' },
     formatsTitle: 'What you can schedule',
     mediaTitle: 'Media rules',
-    featuresTitle: 'Why schedule it with tidlly',
+    featuresTitle: 'Why schedule it with Tidlly',
     shared: [
       { icon: 'calendar-days', title: 'One calendar', body: 'Day, week and month views and a board, with every channel side by side. Drag a post to move it.' },
-      { icon: 'circle-check', title: 'Checked before it goes', body: 'tidlly counts characters for each channel and lists anything the network would refuse before the post is due.' },
+      { icon: 'circle-check', title: 'Checked before it goes', body: 'Tidlly counts characters for each channel and lists anything the network would refuse before the post is due.' },
       { icon: 'users', title: 'Your team and clients', body: 'Invite teammates, keep each client under their own customer and share a preview link for feedback.' },
       { icon: 'sparkles', title: 'An agent that can post', body: 'Ask the {agent}, {claude} or {chatgpt} to draft and schedule it for you.' },
     ],
-    agentName: 'tidlly agent',
+    agentName: 'Tidlly agent',
     previewTitle: 'Your {name} post, in the composer',
     previewSub: 'Write once for every channel, then open {name} to give it its own text and media and see the preview.',
     faqTitle: 'Questions',
@@ -46,17 +46,17 @@ export const channelsEn: ChannelsDict = {
     ctaTitle: 'Schedule your next {name} post today.',
     ctaBody: 'Start free, no card needed. Connect {name} in a couple of clicks and plan your week.',
     limitQ: 'What is the character limit for a post on {name}?',
-    limitA: 'Up to {limit} characters. tidlly counts as you type and stops you scheduling a post that {name} would reject.',
+    limitA: 'Up to {limit} characters. Tidlly counts as you type and stops you scheduling a post that {name} would reject.',
     scheduleQ: 'Can I schedule {name} posts with other channels?',
     scheduleA: 'Yes. Write once, pick {name} and any other connected channels, adjust the text per channel if you want, and schedule them all for the same time or different times.',
   },
   items: {
     linkedin: {
-      title: 'Schedule LinkedIn posts for your profile | tidlly',
+      title: 'Schedule LinkedIn posts for your profile | Tidlly',
       description:
         'Schedule LinkedIn posts for your personal profile: 3,000 characters, images, video and document carousels, a first comment and an exact preview.',
       h1: 'Schedule LinkedIn posts for your profile',
-      intro: 'LinkedIn is one of the five networks tidlly is built around. Write in any language, see the post the way the feed will show it, and publish at the hour you choose.',
+      intro: 'LinkedIn is one of the five networks Tidlly is built around. Write in any language, see the post the way the feed will show it, and publish at the hour you choose.',
       formats: ['Text posts', 'Single image or several images', 'One video', 'Images as a swipeable document carousel, with a title', 'A first comment, posted right after'],
       media: 'A video must be the only attachment. A carousel needs two or more pictures and no video.',
       features: [
@@ -66,12 +66,12 @@ export const channelsEn: ChannelsDict = {
       ],
       faq: [
         { title: 'Can I post a PDF-style carousel?', content: 'Yes. Add two or more images and switch on “Post as images carousel”. LinkedIn shows them as one swipeable document with the title you give it.' },
-        { title: 'Do you store my LinkedIn password?', content: 'No. You connect through LinkedIn’s own sign-in, and tidlly keeps only the access LinkedIn grants. You can disconnect any time.' },
+        { title: 'Do you store my LinkedIn password?', content: 'No. You connect through LinkedIn’s own sign-in, and Tidlly keeps only the access LinkedIn grants. You can disconnect any time.' },
       ],
       sample: 'We hired our first 10 engineers in Cairo in 90 days.\n\nThree things made it work, and none of them was a recruiter.',
     },
     'linkedin-page': {
-      title: 'Schedule LinkedIn company page posts | tidlly',
+      title: 'Schedule LinkedIn company page posts | Tidlly',
       description:
         'Schedule posts to every LinkedIn company page you admin: 3,000 characters, images, video and carousels, first comments, and auto-repost when a post takes off.',
       h1: 'Schedule posts to your LinkedIn company pages',
@@ -87,12 +87,12 @@ export const channelsEn: ChannelsDict = {
       ],
       faq: [
         { title: 'Which pages can I connect?', content: 'Any LinkedIn page where your account is an admin. You choose which ones to add after you sign in with LinkedIn.' },
-        { title: 'What are plugs?', content: 'Small automations attached to a channel. On LinkedIn pages, tidlly can repost a post or add a comment once it passes the number of likes you choose.' },
+        { title: 'What are plugs?', content: 'Small automations attached to a channel. On LinkedIn pages, Tidlly can repost a post or add a comment once it passes the number of likes you choose.' },
       ],
       sample: 'Studio Nile is hiring two product designers in Cairo.\n\nRemote-friendly, Arabic and English. Details in the first comment.',
     },
     instagram: {
-      title: 'Schedule Instagram posts, reels and stories | tidlly',
+      title: 'Schedule Instagram posts, reels and stories | Tidlly',
       description:
         'Schedule Instagram posts, carousels, reels and stories for business and creator accounts: 2,200-character captions, collaborators and a first comment.',
       h1: 'Schedule Instagram posts, reels and stories',
@@ -101,7 +101,7 @@ export const channelsEn: ChannelsDict = {
       media: 'Every Instagram post needs at least one picture or video. A story takes one picture or video.',
       features: [
         { title: 'Business or standalone', body: 'Connect through a Facebook page, or connect an Instagram professional account directly.' },
-        { title: 'Captions that fit', body: 'tidlly counts the 2,200-character caption as you type, hashtags included.' },
+        { title: 'Captions that fit', body: 'Tidlly counts the 2,200-character caption as you type, hashtags included.' },
         { title: 'Same post, other networks', body: 'Reuse the media for Facebook, LinkedIn or Threads and adjust the caption for each.' },
       ],
       faq: [
@@ -111,7 +111,7 @@ export const channelsEn: ChannelsDict = {
       sample: 'Behind the scenes at Studio Nile: hiring week.',
     },
     facebook: {
-      title: 'Schedule Facebook posts and reels to your pages | tidlly',
+      title: 'Schedule Facebook posts and reels to your pages | Tidlly',
       description:
         'Schedule Facebook posts, reels and stories to the pages you manage: long text, photos or a video with a title, and follow-up comments, from one calendar.',
       h1: 'Schedule Facebook posts and reels to your pages',
@@ -124,14 +124,14 @@ export const channelsEn: ChannelsDict = {
         { title: 'Pairs with Instagram', body: 'Schedule the same media to the page and its Instagram account in one go.' },
       ],
       faq: [
-        { title: 'Can I post to a personal Facebook profile?', content: 'No. Facebook only allows scheduling to pages through its API, so tidlly posts to pages you manage.' },
+        { title: 'Can I post to a personal Facebook profile?', content: 'No. Facebook only allows scheduling to pages through its API, so Tidlly posts to pages you manage.' },
         { title: 'Can I schedule Facebook stories?', content: 'Yes. Set the post type to story and add at least one picture or video.' },
-        { title: 'Can I schedule Facebook reels?', content: 'Yes. Add one video to a post and tidlly publishes it to your page. Facebook now shares page videos as reels.' },
+        { title: 'Can I schedule Facebook reels?', content: 'Yes. Add one video to a post and Tidlly publishes it to your page. Facebook now shares page videos as reels.' },
       ],
       sample: 'We’re hiring in Cairo. Two product designers, Arabic and English. Apply by the end of the month.',
     },
     threads: {
-      title: 'Threads scheduler: schedule posts and threads | tidlly',
+      title: 'Threads scheduler: schedule posts and threads | Tidlly',
       description:
         'Schedule Threads posts and multi-post threads: 500 characters per post, text, pictures, video or carousels, with each reply published under the part before it.',
       h1: 'Schedule posts and threads on Threads',
@@ -139,21 +139,21 @@ export const channelsEn: ChannelsDict = {
       formats: ['Text posts', 'One picture or one video', 'Carousels of two or more pictures or videos', 'Replies under the post, published in order as a thread', 'Auto plug: a reply added once a post passes the likes you set'],
       media: 'A Threads post can be text only, carry one picture or one MP4 video, or several of them as a carousel.',
       features: [
-        { title: 'A thread from one draft', body: 'Add the next part under the first and tidlly publishes each one as a reply to the one before.' },
-        { title: '500 characters, counted', body: 'tidlly counts every part as you type, so nothing gets cut off when it goes out.' },
+        { title: 'A thread from one draft', body: 'Add the next part under the first and Tidlly publishes each one as a reply to the one before.' },
+        { title: '500 characters, counted', body: 'Tidlly counts every part as you type, so nothing gets cut off when it goes out.' },
         { title: 'Same media, other networks', body: 'Reuse the pictures for Facebook, Instagram or LinkedIn and adjust the text for each.' },
       ],
       faq: [
-        { title: 'Can I schedule a thread of several posts?', content: 'Yes. Write the first post, then add the next parts under it. tidlly posts the first one and publishes each part as a reply in order.' },
-        { title: 'What is the auto plug?', content: 'A small automation on the Threads channel. When a post passes the number of likes you choose, tidlly adds the reply you wrote under it, so your followers see it again.' },
+        { title: 'Can I schedule a thread of several posts?', content: 'Yes. Write the first post, then add the next parts under it. Tidlly posts the first one and publishes each part as a reply in order.' },
+        { title: 'What is the auto plug?', content: 'A small automation on the Threads channel. When a post passes the number of likes you choose, Tidlly adds the reply you wrote under it, so your followers see it again.' },
       ],
     },
     youtube: {
-      title: 'Schedule YouTube videos and Shorts | tidlly',
+      title: 'Schedule YouTube videos and Shorts | Tidlly',
       description:
         'Schedule YouTube videos and Shorts with a title, a 5,000-character description, tags, a custom thumbnail and public, private or unlisted visibility.',
       h1: 'Schedule YouTube videos and Shorts',
-      intro: 'Upload the video once, give it a title, tags and a thumbnail, choose who can see it, and tidlly publishes it at the hour you pick, on the same calendar as your other posts.',
+      intro: 'Upload the video once, give it a title, tags and a thumbnail, choose who can see it, and Tidlly publishes it at the hour you pick, on the same calendar as your other posts.',
       formats: ['One video per post', 'A title, up to 100 characters', 'Public, private or unlisted', 'Tags, up to 500 characters in total', 'A custom thumbnail (JPEG or PNG)', 'Made for kids: yes or no'],
       media: 'Every YouTube post is exactly one MP4 video. Text-only posts and pictures can’t be posted to YouTube.',
       limitNote: 'The 5,000 characters are the video description. The title is set separately and can be up to 100 characters.',
@@ -161,11 +161,11 @@ export const channelsEn: ChannelsDict = {
       ctaTitle: 'Schedule your next YouTube video today.',
       features: [
         { title: 'Everything YouTube asks for', body: 'Title, visibility, tags, thumbnail and the made-for-kids choice are part of the post, so the upload doesn’t stop halfway.' },
-        { title: 'Uploads that don’t double', body: 'If an upload is interrupted, tidlly asks YouTube how far it got before trying again, so the same video isn’t uploaded twice.' },
+        { title: 'Uploads that don’t double', body: 'If an upload is interrupted, Tidlly asks YouTube how far it got before trying again, so the same video isn’t uploaded twice.' },
         { title: 'One idea, every channel', body: 'Schedule the video on YouTube and an Instagram or LinkedIn post about it in the same go.' },
       ],
       faq: [
-        { title: 'Why wasn’t my thumbnail set?', content: 'YouTube only allows custom thumbnails on verified accounts, in JPEG or PNG. If yours isn’t verified, the video is still uploaded and tidlly tells you the thumbnail couldn’t be set.' },
+        { title: 'Why wasn’t my thumbnail set?', content: 'YouTube only allows custom thumbnails on verified accounts, in JPEG or PNG. If yours isn’t verified, the video is still uploaded and Tidlly tells you the thumbnail couldn’t be set.' },
         { title: 'Can I upload a video as private or unlisted?', content: 'Yes. Choose public, private or unlisted in the YouTube settings of the post before you schedule it.' },
         { title: 'Can I schedule YouTube Shorts?', content: 'Yes. Upload a vertical or square video of up to three minutes and YouTube publishes it as a Short. You schedule it like any other video.' },
       ],

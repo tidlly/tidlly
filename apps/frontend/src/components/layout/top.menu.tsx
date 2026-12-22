@@ -16,15 +16,15 @@ interface MenuItemInterface {
   name: string;
   icon: ReactNode;
   path: string;
-  // Tadween: one line under the page title in the top bar
+  // Tidlly: one line under the page title in the top bar
   description?: string;
   role?: string[];
   hide?: boolean;
   requireBilling?: boolean;
   onClick?: () => void;
-  // Tadween: an extra class on the sidebar item
+  // Tidlly: an extra class on the sidebar item
   className?: string;
-  // Tadween: false keeps the entry out of the top bar's page title
+  // Tidlly: false keeps the entry out of the top bar's page title
   pageTitle?: boolean;
 }
 
@@ -32,7 +32,7 @@ export const useMenuItem = () => {
   const { isGeneral } = useVariables();
   const t = useT();
   const { openModal } = useModals();
-  // Tadween: features the super admin switched off are hidden from the menu
+  // Tidlly: features the super admin switched off are hidden from the menu
   const isOn = useFeatures();
   const user = useUser();
   const upgrade = useUpgradeOffer();
@@ -48,7 +48,7 @@ export const useMenuItem = () => {
 
   const firstMenu = [
     {
-      // Tadween: the home page (components/tidlly/today)
+      // Tidlly: the home page (components/tidlly/today)
       name: t('today', 'Today'),
       icon: (
         <svg
@@ -310,7 +310,7 @@ export const useMenuItem = () => {
       onClick: handleAgentMediaClick,
     },
     {
-      // Tadween: tidlly/billing/upgrade.link.tsx decides when it shows; the
+      // Tidlly: tidlly/billing/upgrade.link.tsx decides when it shows; the
       // trial's days left sit on the trial line under it
       name: t('tdw_upgrade', 'Upgrade'),
       icon: <Icon name="sparkles" size={20} />,
@@ -320,7 +320,7 @@ export const useMenuItem = () => {
       pageTitle: false,
     },
     {
-      // Tadween partners program (tidlly/referral), behind its switch. It
+      // Tidlly partners program (tidlly/referral), behind its switch. It
       // shows while payments are off too: invites skip the waitlist then.
       name: t('tdw_invite_earn', 'Invite & earn'),
       description: user?.paymentsEnabled
@@ -381,7 +381,7 @@ export const useMenuItem = () => {
   };
 };
 
-// Tadween: the menu entries this user sees (the sidebar and the phone dock)
+// Tidlly: the menu entries this user sees (the sidebar and the phone dock)
 export const useVisibleMenu = () => {
   const user = useUser();
   const { firstMenu, secondMenu } = useMenuItem();
@@ -413,7 +413,7 @@ export const useVisibleMenu = () => {
   };
 };
 
-// Tadween: `children` (the sidebar's channels) sit between the two lists
+// Tidlly: `children` (the sidebar's channels) sit between the two lists
 export const TopMenu: FC<{ children?: ReactNode }> = ({ children }) => {
   const { firstMenu, secondMenu } = useVisibleMenu();
   return (

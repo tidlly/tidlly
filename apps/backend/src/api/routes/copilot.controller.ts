@@ -51,7 +51,7 @@ const copilotCors = () => ({
   credentials: !process.env.NOT_SECURED,
 });
 
-// Tadween: without an OpenAI key, answer instead of leaving the request open
+// Tidlly: without an OpenAI key, answer instead of leaving the request open
 // (CopilotKit asks for runtime info on every page load). The info call gets
 // the shape the real runtime returns with one placeholder agent, because
 // CopilotKit throws during render when the agent a component uses is missing
@@ -160,7 +160,7 @@ export class CopilotController {
       process.env.OPENAI_API_KEY === ''
     ) {
       Logger.warn('OpenAI API key not set, chat functionality will not work');
-      return aiNotConfigured(req, res, 'postiz');
+      return aiNotConfigured(req, res, 'tidlly');
     }
 
     await this.meterMessage(req, res, organization, user, 'agent_message');
@@ -217,7 +217,7 @@ export class CopilotController {
     @Param('thread') threadId: string
   ): Promise<any> {
     const mastra = await this._mastraService.mastra();
-    const memory = await mastra.getAgent('postiz').getMemory();
+    const memory = await mastra.getAgent('tidlly').getMemory();
     try {
       return await memory.recall({
         resourceId: organization.id,
@@ -233,7 +233,7 @@ export class CopilotController {
   @CheckPolicies([AuthorizationActions.Create, Sections.AI])
   async getList(@GetOrgFromRequest() organization: Organization) {
     const mastra = await this._mastraService.mastra();
-    const memory = await mastra.getAgent('postiz').getMemory();
+    const memory = await mastra.getAgent('tidlly').getMemory();
     const list = await memory.listThreads({
       filter: { resourceId: organization.id },
       perPage: 100000,

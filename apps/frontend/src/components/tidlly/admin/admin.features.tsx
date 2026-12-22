@@ -103,7 +103,7 @@ export const AdminFeaturesPage = () => {
   return (
     <AdminPage
       title="Features"
-      description="Turn parts of tidlly on or off for every workspace. Changes apply right away."
+      description="Turn parts of Tidlly on or off for every workspace. Changes apply right away."
     >
       {error ? (
         <Banner tone="error" title="Couldn’t load settings.">

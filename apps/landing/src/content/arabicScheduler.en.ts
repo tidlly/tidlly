@@ -1,18 +1,18 @@
 import type { ArabicSchedulerCopy } from './types';
 
 // The English page for people looking for an Arabic social media scheduler. It goes deeper than
-// the home page's Arabic section; every claim about tidlly is one the site already makes (the
+// the home page's Arabic section; every claim about Tidlly is one the site already makes (the
 // composer FAQ, the Arabic section, the signatures FAQ, the agent FAQ). English only: Arabic
 // speakers search for a scheduler in Arabic, which is what /ar is for.
 export const arabicSchedulerEn: ArabicSchedulerCopy = {
   meta: {
-    title: 'Arabic social media scheduler with RTL previews | tidlly',
+    title: 'Arabic social media scheduler with RTL previews | Tidlly',
     description: 'Write Arabic posts right to left, see them as Facebook, Instagram, LinkedIn and YouTube will show them, and schedule Arabic and English from one calendar.',
   },
   crumb: 'Arabic scheduler',
   faqTitle: 'Questions',
   h1: 'Schedule social media posts in Arabic, right to left',
-  intro: 'tidlly is a social media scheduler built for Arabic as well as English. The editor and the previews turn right to left as soon as you write Arabic, and the whole app can run in Arabic.',
+  intro: 'Tidlly is a social media scheduler built for Arabic as well as English. The editor and the previews turn right to left as soon as you write Arabic, and the whole app can run in Arabic.',
   problems: {
     title: 'Where Arabic posts break',
     sub: 'An editor built for left-to-right text gets a few things wrong with Arabic, and you often find out only after the post is live.',
@@ -23,7 +23,7 @@ export const arabicSchedulerEn: ArabicSchedulerCopy = {
     ],
   },
   how: {
-    title: 'How tidlly handles Arabic',
+    title: 'How Tidlly handles Arabic',
     sub: 'Built right to left from the start, not translated afterwards.',
     points: [
       'The editor and the previews switch to right to left on their own when you write Arabic.',
@@ -37,12 +37,12 @@ export const arabicSchedulerEn: ArabicSchedulerCopy = {
   },
   next: {
     title: 'Read next',
-    sub: 'More on how tidlly works, and how it compares.',
+    sub: 'More on how Tidlly works, and how it compares.',
     links: [
       { href: '/features#composer', label: 'The composer and previews', body: 'Write once, adjust the post for each network and preview every version.' },
-      { href: '/channels', label: 'Channels', body: 'The networks tidlly publishes to, with each one’s limits.' },
-      { href: '/compare/buffer', label: 'tidlly vs Buffer', body: 'Prices at 5, 15 and 40 channels, and Arabic writing in tidlly.' },
-      { href: '/ar', label: 'tidlly بالعربية', body: 'The tidlly site in Arabic.', lang: 'ar' },
+      { href: '/channels', label: 'Channels', body: 'The networks Tidlly publishes to, with each one’s limits.' },
+      { href: '/compare/buffer', label: 'Tidlly vs Buffer', body: 'Prices at 5, 15 and 40 channels, and Arabic writing in Tidlly.' },
+      { href: '/ar', label: 'Tidlly بالعربية', body: 'The Tidlly site in Arabic.', lang: 'ar' },
     ],
   },
   faq: [

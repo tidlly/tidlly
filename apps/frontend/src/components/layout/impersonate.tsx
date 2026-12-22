@@ -1031,7 +1031,7 @@ const SwitchUser = () => {
 };
 
 
-// Tadween: the super-admin tools sit behind one small "Admin" pill in the top
+// Tidlly: the super-admin tools sit behind one small "Admin" pill in the top
 // bar; picking a tool closes the menu, typing in the search keeps it open
 const AdminBarMenu: FC<{ children: ReactNode }> = ({ children }) => {
   const t = useT();

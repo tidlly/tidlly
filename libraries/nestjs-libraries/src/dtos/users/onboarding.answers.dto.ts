@@ -1,7 +1,7 @@
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { Transform } from 'class-transformer';
 
-// Tadween: the "About you" onboarding questions. The admin console reports on
+// Tidlly: the "About you" onboarding questions. The admin console reports on
 // these values, so adding one means a label there too.
 export const ONBOARDING_SOURCES = [
   'tiktok',

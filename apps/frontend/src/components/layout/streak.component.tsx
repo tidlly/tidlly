@@ -15,7 +15,7 @@ import {
   usePhoneLayout,
 } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 
-// Tadween: the flame opens the workspace's posting days (a popover, a sheet on
+// Tidlly: the flame opens the workspace's posting days (a popover, a sheet on
 // phones): the current streak, the best one in the last 12 months, and the
 // last five weeks with the days something was published. The streak itself is
 // the streak workflow's (orchestrator streak.workflow.ts): it starts with a

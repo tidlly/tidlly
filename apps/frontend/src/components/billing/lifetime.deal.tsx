@@ -108,7 +108,7 @@ export const LifetimeDeal = () => {
     router.replace('/billing');
     return null;
   }
-  // Tadween: design-system cards; the claim logic above is unchanged
+  // Tidlly: design-system cards; the claim logic above is unchanged
   const next =
     user?.tier?.current === 'PRO'
       ? 'EXTRA'

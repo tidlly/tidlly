@@ -50,7 +50,7 @@ export const getListPeriod = (
   newDayjs(endDate).diff(newDayjs(startDate), 'day') > 7 ? 'month' : 'week';
 
 // Calendar navigation (date range, view, customer, board period), shared by
-// <Filters /> and the Tadween workspace toolbar.
+// <Filters /> and the Tidlly workspace toolbar.
 export const useCalendarNavigation = () => {
   const calendar = useCalendar();
   const t = useT();

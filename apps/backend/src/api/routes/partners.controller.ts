@@ -10,7 +10,7 @@ import {
   PartnerPayoutSettingsDto,
 } from '@gitroom/nestjs-libraries/dtos/partners/partners.dto';
 
-// Tadween partners program for the current workspace (one program for every
+// Tidlly partners program for the current workspace (one program for every
 // workspace): Invite & earn and the partner dashboard (/partners). 404 while
 // the `affiliate` feature switch is off.
 @ApiTags('Partners')

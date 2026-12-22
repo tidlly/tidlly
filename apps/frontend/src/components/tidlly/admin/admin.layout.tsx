@@ -2,7 +2,7 @@
 
 // Client frame of the admin console. Provides what the customer LayoutComponent
 // provides to its pages and the console uses (signed-in user, Mantine modals for
-// Postiz's language/logout dialogs, toasts, tooltips), then the admin shell.
+// upstream's language/logout dialogs, toasts, tooltips), then the admin shell.
 // No workspace chrome, billing gate or CopilotKit.
 import React, { FC, ReactNode, useCallback } from 'react';
 import useSWR from 'swr';

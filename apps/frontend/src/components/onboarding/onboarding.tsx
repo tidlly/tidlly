@@ -15,7 +15,7 @@ export const Onboarding: FC = () => {
 
   const handleClose = useCallback(() => {
     modal.closeAll();
-    // Tadween: Today is home (Postiz's is the calendar, /launches)
+    // Tidlly: Today is home (upstream's is the calendar, /launches)
     router.push('/today');
   }, [modal, router]);
 
@@ -33,7 +33,7 @@ export const Onboarding: FC = () => {
     }
     modalOpen.current = true;
     modal.openModal({
-      // title: t('onboarding', 'Welcome to Postiz'),
+      // title: t('onboarding', 'Welcome to Tidlly'),
       withCloseButton: true,
       closeOnEscape: false,
       removeLayout: true,

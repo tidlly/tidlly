@@ -4,7 +4,7 @@
 // numbers in GET /partners/me (rate and tiers, months, hold, balance value,
 // cash minimum, the friend's credits and trial), with the rules of
 // docs/tidlly/partners.md (what counts, self-referral, refunds, ads). One
-// question opens at a time. Resources: the Tadween logo files
+// question opens at a time. Resources: the Tidlly logo files
 // (public/tidlly/brand) to download. Styles: app/tidlly/referral.scss.
 import React, { FC, useState } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
@@ -44,7 +44,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
       q: t('tdw_ref_faq_how_q', 'How does Invite & earn work?'),
       a: t(
         'tdw_ref_faq_how_a',
-        'Share your link. When someone signs up with it and pays for tidlly, you earn {{rate}}% of what they pay for {{months}} months, counted from their first payment.',
+        'Share your link. When someone signs up with it and pays for Tidlly, you earn {{rate}}% of what they pay for {{months}} months, counted from their first payment.',
         { rate: terms.tiers[0]?.rate ?? terms.rate, months: terms.months }
       ),
     },
@@ -93,7 +93,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
         terms.multiplier && terms.minimum
           ? t(
               'tdw_ref_faq_paid_a',
-              'Each commission is held for {{days}} days after the payment. Then it goes to your tidlly balance at {{x}}×, and we take it off your next invoices automatically. If you choose cash instead, we send it once a month when you have at least {{min}} ready.',
+              'Each commission is held for {{days}} days after the payment. Then it goes to your Tidlly balance at {{x}}×, and we take it off your next invoices automatically. If you choose cash instead, we send it once a month when you have at least {{min}} ready.',
               { days: terms.holdDays, x: terms.multiplier, min: terms.minimum }
             )
           : t('tdw_ref_faq_paid_a_short', 'Each commission is held for {{days}} days after the payment.', {
@@ -129,7 +129,7 @@ export const InviteFaq: FC<{ data: PartnerMe; prelaunch: boolean }> = ({ data, p
       q: t('tdw_ref_faq_ads_q', 'Can I promote my link with ads?'),
       a: t(
         'tdw_ref_faq_ads_a',
-        "Yes. Start paid or sponsored posts with \"Ad\" (إعلان), and don't bid on the tidlly name in search ads. Coupon and deal sites aren't allowed.",
+        "Yes. Start paid or sponsored posts with \"Ad\" (إعلان), and don't bid on the Tidlly name in search ads. Coupon and deal sites aren't allowed.",
         { interpolation: { escapeValue: false } }
       ),
     },
@@ -196,7 +196,7 @@ export const InviteResources: FC = () => {
           {t('tdw_ref_res_title', 'Brand logos')}
         </h3>
         <p className="tdw-ref-panel-desc">
-          {t('tdw_ref_res_desc', 'Use these when you post or write about tidlly.')}
+          {t('tdw_ref_res_desc', 'Use these when you post or write about Tidlly.')}
         </p>
         {support ? (
           <p className="tdw-ref-panel-desc">

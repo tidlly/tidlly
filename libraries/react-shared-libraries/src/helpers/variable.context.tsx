@@ -29,7 +29,7 @@ interface VariableContextInterface {
   disableXAnalytics: boolean;
   language: string;
   dub: boolean;
-  // Tadween: off unless configured, so nothing points at Postiz's accounts
+  // Tidlly: off unless configured, so nothing points at upstream's accounts
   dubReferDomain?: string;
   mcpOfficialConnectors?: boolean;
   chromeExtensionUrl?: string;
@@ -42,7 +42,7 @@ interface VariableContextInterface {
   recaptchaSiteKey?: string;
   termsUrl?: string;
   privacyUrl?: string;
-  // Tadween: the visitor is in the EEA, the UK or Switzerland, where ads
+  // Tidlly: the visitor is in the EEA, the UK or Switzerland, where ads
   // measurement and analytics wait for the cookie banner's answer
   consentRegion?: boolean;
   // ads measurement and analytics may run (tdw_consent and the region)

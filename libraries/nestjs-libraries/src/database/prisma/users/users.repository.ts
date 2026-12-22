@@ -470,7 +470,7 @@ export class UsersRepository {
     });
   }
 
-  // Tadween: the app language, for emails (select: nothing returned)
+  // Tidlly: the app language, for emails (select: nothing returned)
   async setLanguage(userId: string, language: string) {
     await this._user.model.user.update({
       where: { id: userId },
@@ -507,7 +507,7 @@ export class UsersRepository {
     });
   }
 
-  // Tadween: the phone the app runs on, for push. A token belongs to one
+  // Tidlly: the phone the app runs on, for push. A token belongs to one
   // account at a time: signing in as someone else on that phone moves it.
   async saveDevice(userId: string, body: DeviceDto) {
     await this._userDevice.model.userDevice.upsert({
@@ -524,7 +524,7 @@ export class UsersRepository {
     });
   }
 
-  // Tadween: the "About you" onboarding answers (select: nothing returned)
+  // Tidlly: the "About you" onboarding answers (select: nothing returned)
   async saveOnboardingAnswers(
     userId: string,
     answers: Pick<OnboardingAnswersDto, 'source' | 'role' | 'goal'> & {

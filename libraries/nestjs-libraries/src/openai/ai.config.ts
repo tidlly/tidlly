@@ -1,4 +1,4 @@
-// Tadween: which OpenAI models the app calls, and what each AI action costs in
+// Tidlly: which OpenAI models the app calls, and what each AI action costs in
 // credits. Everything is read from the environment so the owner can trade cost
 // for quality without a release; see docs/tidlly/ai-credits.md.
 

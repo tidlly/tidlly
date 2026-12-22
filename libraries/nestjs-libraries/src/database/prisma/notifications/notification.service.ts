@@ -367,7 +367,7 @@ export class NotificationService {
       digest,
       type
     );
-    // Tadween: last, so a slow push never holds up the record or the email
+    // Tidlly: last, so a slow push never holds up the record or the email
     await this.sendPush(orgId, subject, message, type);
   }
 
@@ -418,7 +418,7 @@ export class NotificationService {
     await this.sendEmailsToOrg(orgId, subject, message, type);
   }
 
-  // Tadween: the same notification on the members' phones, each in their
+  // Tidlly: the same notification on the members' phones, each in their
   // language. Runs inside the post workflows' activity, so it never throws.
   // The same preferences as the emails decide who gets one.
   private async sendPush(
@@ -548,7 +548,7 @@ export class NotificationService {
     }
   }
 
-  // Tadween: the email for a notification sentence, from what it is about
+  // Tidlly: the email for a notification sentence, from what it is about
   // (the same reading the in-app list does). The channel's name is in the
   // workflows' subject ("… for <channel>"); unknown sentences keep their text.
   private notificationEmail(
@@ -593,7 +593,7 @@ export class NotificationService {
     await this._emailService.sendEmail(to, subject, html, 'top', replyTo);
   }
 
-  // Tadween: a branded email in the recipient's language
+  // Tidlly: a branded email in the recipient's language
   sendTemplate<T extends EmailTemplate>(
     to: EmailRecipient,
     template: T,
@@ -603,7 +603,7 @@ export class NotificationService {
     return this._emailService.sendTemplate(to, template, data, options);
   }
 
-  // Tadween: internal messages for the team, to TIDLLY_SUPPORT_EMAIL (else
+  // Tidlly: internal messages for the team, to TIDLLY_SUPPORT_EMAIL (else
   // the support email from Admin → Branding), in the instance's language
   async sendSupportTemplate<T extends EmailTemplate>(
     template: T,
@@ -623,7 +623,7 @@ export class NotificationService {
     );
   }
 
-  // Tadween: billing and lifecycle emails go to the workspace's owners and
+  // Tidlly: billing and lifecycle emails go to the workspace's owners and
   // admins. Reached from payment webhooks: logs, never throws.
   async sendTemplateToManagers<T extends EmailTemplate>(
     orgId: string,

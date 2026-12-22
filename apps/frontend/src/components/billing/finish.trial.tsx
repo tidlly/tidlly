@@ -34,7 +34,7 @@ export const FinishTrial: FC<{ close: () => void }> = (props) => {
     finishSubscription();
   }, []);
 
-  // Tadween: a design-system dialog; the polling above is unchanged
+  // Tidlly: a design-system dialog; the polling above is unchanged
   return (
     <Dialog
       open={true}

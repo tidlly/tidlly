@@ -1,6 +1,6 @@
 import { cx } from './Icon';
 
-/* The tidlly logo, inline from the brand's own SVGs (tidlly-brand/svg): the wordmark (the
+/* The Tidlly logo, inline from the brand's own SVGs (tidlly-brand/svg): the wordmark (the
    horizontal lockup's word, cropped to viewBox 663.48 10.39 1789.45 782.62), the t icon and the
    app icon (a deep-teal tile with the sand icon, viewBox 0 0 148.49 148.48). Paths are copied as
    they are: never stretched, rotated, recoloured outside the palette or given effects.
@@ -46,7 +46,7 @@ export function LogoMark({ size = 30 }: { size?: number }) {
 
 /** The wordmark alone at a given height, with no 160px floor, for spots that draw the name at
     text size (a table row, a cover card). It takes the colour of the text around it. */
-export function Wordmark({ height = 28, label = 'tidlly', className }: { height?: number; label?: string; className?: string }) {
+export function Wordmark({ height = 28, label = 'Tidlly', className }: { height?: number; label?: string; className?: string }) {
   return (
     <svg className={cx('pz-wordmark', className)} height={height} width={Math.round((height * W_W) / W_H)} viewBox={`${W_X} ${W_Y} ${W_W} ${W_H}`} role="img" aria-label={label} fill="currentColor">
       {WORD.map((d, i) => (
@@ -56,11 +56,11 @@ export function Wordmark({ height = 28, label = 'tidlly', className }: { height?
   );
 }
 
-/** The tidlly wordmark in the brand colour of the theme: deep teal in light, sand in dark
+/** The Tidlly wordmark in the brand colour of the theme: deep teal in light, sand in dark
     (landing.css, "Logo"). It is never drawn narrower than 112px; `size` is kept for callers and
     only makes it larger (size 30 gives the 112px minimum). Where the bar has no room for it
     (small phones), landing.css swaps in the t icon alone; the two never show together. `arabic` is still
-    accepted: the name is written tidlly in Latin letters on both sites, so there is no second,
+    accepted: the name is written Tidlly in Latin letters on both sites, so there is no second,
     Arabic word any more. */
 export function Logo({ size = 30, href, label, className }: { size?: number; href?: string; label?: string; arabic?: boolean; className?: string }) {
   const width = Math.max(MIN_W, Math.round((size * MIN_W) / 30));
@@ -69,14 +69,14 @@ export function Logo({ size = 30, href, label, className }: { size?: number; hre
   const iconH = Math.round((width * 609.8) / 2452.93);
   const inner = (
     <>
-      <svg className="pz-logo-full" width={width} height={height} viewBox={`${W_X} ${W_Y} ${W_W} ${W_H}`} role="img" aria-label="tidlly" fill="currentColor">
+      <svg className="pz-logo-full" width={width} height={height} viewBox={`${W_X} ${W_Y} ${W_W} ${W_H}`} role="img" aria-label="Tidlly" fill="currentColor">
         <g className="pz-logo-word">
           {WORD.map((d, i) => (
             <path key={i} d={d} />
           ))}
         </g>
       </svg>
-      <svg className="pz-logo-compact" width={Math.round((iconH * 486.17) / 609.8)} height={iconH} viewBox="0 0 486.17 609.8" role="img" aria-label="tidlly" fill="currentColor">
+      <svg className="pz-logo-compact" width={Math.round((iconH * 486.17) / 609.8)} height={iconH} viewBox="0 0 486.17 609.8" role="img" aria-label="Tidlly" fill="currentColor">
         <path d={ICON} fillRule="evenodd" />
       </svg>
     </>

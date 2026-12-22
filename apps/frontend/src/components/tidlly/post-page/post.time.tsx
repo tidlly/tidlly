@@ -6,7 +6,7 @@
 import { FC, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-// Arabic keeps Latin digits, like the rest of Tadween (see Today).
+// Arabic keeps Latin digits, like the rest of Tidlly (see Today).
 export const useLocale = () => {
   const { i18n } = useTranslation();
   const lang = (i18n.resolvedLanguage || 'en').replace('_', '-');

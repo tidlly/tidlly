@@ -17,7 +17,7 @@ const MAX_CUSTOMERS = 50;
 
 /** The partners page's estimate: a plan and a number of paying customers give 12 months of
     their monthly payments at the rate for that many customers (the rate tiers), and what that
-    commission is worth as tidlly balance. Under the slider, one zone per tier, sized to the
+    commission is worth as Tidlly balance. Under the slider, one zone per tier, sized to the
     slider's scale so each starts where the slider reaches it; pressing one jumps to its first
     customer. Beside the result, `limit` as a fact; then the sum written out. Amounts and rates
     stay left to right in Arabic. */

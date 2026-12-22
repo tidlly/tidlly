@@ -25,7 +25,7 @@ type Inputs = {
   providerToken: '';
   provider: 'LOCAL';
 };
-// Tadween: how the account with the email signs in, when the API refuses a
+// Tidlly: how the account with the email signs in, when the API refuses a
 // sign-up or a password sign-in because of it (the sign-in-methods header,
 // sent with its English message). Also read by register.tsx.
 export const readSignInMethods = (response: Response): SignInMethods | null => {
@@ -52,7 +52,7 @@ export function Login() {
   const [loginError, setLoginError] = useState('');
   // the account signs in with Google or Apple and has no password yet
   const [noPassword, setNoPassword] = useState<SignInMethods | null>(null);
-  // Tadween: registration mode set in /admin (env DISABLE_REGISTRATION until
+  // Tidlly: registration mode set in /admin (env DISABLE_REGISTRATION until
   // saved). Closed hides the sign-up link; invite-only explains how to join.
   const registrationMode = useInstanceSettings().data?.registration?.mode;
   const resolver = useMemo(() => {
@@ -86,7 +86,7 @@ export function Login() {
       } else if (errorMessage === 'User is not activated') {
         setNotActivated(true);
       } else {
-        // Tadween: about the email and password together, under the form,
+        // Tidlly: about the email and password together, under the form,
         // in the reader's language
         setLoginError(
           errorMessage === 'Invalid user name or password'
@@ -157,7 +157,7 @@ export function Login() {
           </p>
         ) : registrationMode === 'closed' ? null : (
           <AuthSwitch
-            prompt={t('tdw_auth_new_here', 'New to tidlly?')}
+            prompt={t('tdw_auth_new_here', 'New to Tidlly?')}
             href="/auth"
             action={t('tdw_auth_create_account', 'Create an account')}
           />

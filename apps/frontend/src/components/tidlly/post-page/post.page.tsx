@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween public post page (/p/:id): the permalink of one post, laid out like
+// Tidlly public post page (/p/:id): the permalink of one post, laid out like
 // a post page on a social network. The post is the hero card; the side column
 // holds its details and how it will look on the network. Comments are the
 // existing preview comments (same endpoints, same permissions).
@@ -69,7 +69,7 @@ export interface PublicPost {
   parts: PublicPostPart[];
 }
 
-// The theme and language controls are Postiz's own components; the pill
+// The theme and language controls are upstream's own components; the pill
 // forwards its clicks to them (same pattern as the account menu).
 const clickHost = (e: MouseEvent<HTMLDivElement>) => {
   const host = e.currentTarget.firstElementChild as HTMLElement | null;
@@ -106,8 +106,8 @@ export const PostTopBar: FC<{ share: boolean }> = ({ share }) => {
   const t = useT();
   const user = useUser();
   const { data: settings } = useInstanceSettings();
-  const brand = settings?.branding?.instanceName || 'tidlly';
-  // tidlly's own name is drawn as the wordmark, never as the icon plus text.
+  const brand = settings?.branding?.instanceName || 'Tidlly';
+  // Tidlly's own name is drawn as the wordmark, never as the icon plus text.
   const ownBrand = brand.trim().toLowerCase() === 'tidlly';
   const { i18n } = useTranslation();
   // The server shares one i18next instance, so the language is read after mount.

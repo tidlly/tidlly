@@ -124,7 +124,7 @@ export const PaywallModal: FC = () => {
 
   const close = () => setReason(null);
 
-  // Tadween free launch: with payments off there is nothing to buy, so the
+  // Tidlly free launch: with payments off there is nothing to buy, so the
   // dialog only says which limit of the plan was reached
   if (!billingEnabled) {
     const free = user?.freePlan;

@@ -141,7 +141,7 @@ const mask = (value?: string | null) => {
     : `•••• ${value.replace(/\s+/g, '').slice(-4)}`;
 };
 
-// Tadween partners program, one program for every workspace: attribution at
+// Tidlly partners program, one program for every workspace: attribution at
 // sign-up, the friend's bonus and commission from paid invoices (webhooks),
 // clawback on refunds, payouts, link clicks and the leaderboard.
 // docs/tidlly/partners.md has the rules. Everything reached from a payment
@@ -1002,7 +1002,7 @@ export class PartnersService {
     }
   }
 
-  // Partners who chose Tadween balance: available commission × 1.5. One
+  // Partners who chose Tidlly balance: available commission × 1.5. One
   // balance payout at a time; its id is the grant's idempotency key, so a
   // payout whose grant had an unknown outcome is retried with the same id.
   private async payCommissionAsBalance(partner: PartnerRow) {
@@ -1043,7 +1043,7 @@ export class PartnersService {
         ? await this._payments.grantAccountCredit(
             partner.organizationId,
             Math.round(amount * PARTNERS.balanceMultiplier),
-            'Partner commission as tidlly balance',
+            'Partner commission as Tidlly balance',
             payoutId!
           )
         : { granted: false, reason: 'nothing_to_pay' };

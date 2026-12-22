@@ -1,10 +1,10 @@
 'use client';
 
-// Billing history on Billing, as Postiz's BillingHistory
+// Billing history on Billing, as upstream's BillingHistory
 // (components/billing/billing.history.component.tsx): every invoice from
 // GET /billing/invoices with its plan, amount, dates and status, a search, a
 // status filter, CSV export and a link to view or download each invoice.
-// Drawn with the Tadween kit.
+// Drawn with the Tidlly kit.
 import React, { FC, useCallback, useMemo, useState } from 'react';
 import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';

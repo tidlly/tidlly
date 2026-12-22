@@ -104,7 +104,7 @@ export const hours = Array.from(
   (_, i) => i
 );
 
-// Which per-post actions apply; shared by the calendar chip and the Tadween board card
+// Which per-post actions apply; shared by the calendar chip and the Tidlly board card
 export const canOpenPost = (post: Post) =>
   (post.state === 'PUBLISHED' || post.state === 'ERROR') &&
   !post.intervalInDays &&
@@ -249,7 +249,7 @@ export const usePostActions = (onMutate?: () => void) => {
         'success'
       );
 
-      // Tadween: the post's chips and cards crumble to dust, then the
+      // Tidlly: the post's chips and cards crumble to dust, then the
       // calendar reloads once their space has closed
       await dustAway(
         document.querySelectorAll(
@@ -359,7 +359,7 @@ export const usePostActions = (onMutate?: () => void) => {
   return { editPost, deletePost, copyDebugJson, openStatistics, openMissingRelease, openPost };
 };
 
-// Tadween: the clock the views mark "now" with (header, now-line, hour label)
+// Tidlly: the clock the views mark "now" with (header, now-line, hour label)
 const useNow = (everyMs = 60000) => {
   const [now, setNow] = useState(() => newDayjs());
   useEffect(() => {
@@ -369,7 +369,7 @@ const useNow = (everyMs = 60000) => {
   return now;
 };
 
-// Tadween: the current time across today's column, at the exact minute
+// Tidlly: the current time across today's column, at the exact minute
 const NowLine: FC<{ now: dayjs.Dayjs }> = ({ now }) => (
   <span
     className="tdw-ws-now"
@@ -422,7 +422,7 @@ export const DayView = () => {
     );
   }, [integrations, posts]);
 
-  // Tadween: the current-time marker sits before the first slot still ahead
+  // Tidlly: the current-time marker sits before the first slot still ahead
   const now = useNow();
   const nowSlot = currentDay.format('YYYY-MM-DD') === now.format('YYYY-MM-DD')
     ? options.find((option) => currentDay.startOf('day').add(option[0].time, 'minute').local().isAfter(now))?.[0]?.time
@@ -469,7 +469,7 @@ export const DayView = () => {
 export const WeekView = () => {
   const { startDate, endDate, posts, loading } = useCalendar();
   const t = useT();
-  // Tadween: once per week shown, scroll to now (this week) or to the first
+  // Tidlly: once per week shown, scroll to now (this week) or to the first
   // post of the week (7:00 when it has none), so no post sits above the fold
   const weekScrollRef = React.useRef<HTMLDivElement>(null);
   const scrolledWeek = React.useRef('');
@@ -672,7 +672,7 @@ export const Calendar = () => {
   const { display } = useCalendar();
   return (
     <>
-      {/* display=list is the Tadween board, rendered by the workspace */}
+      {/* display=list is the Tidlly board, rendered by the workspace */}
       {display === 'list' ? null : display === 'day' ? (
         <DayView />
       ) : display === 'week' ? (
@@ -1144,7 +1144,7 @@ const CalendarItem: FC<{
     }),
     []
   );
-  // Tadween chip: status tint + channel + time/tag + title; actions float in on hover.
+  // Tidlly chip: status tint + channel + time/tag + title; actions float in on hover.
   const stateKey =
     state === 'ERROR' ? 'failed' : state === 'DRAFT' ? 'draft' : state === 'PUBLISHED' ? 'published' : 'scheduled';
   const tagColor = post?.tags?.[0]?.tag?.color;
@@ -1197,7 +1197,7 @@ const CalendarItem: FC<{
     onClick: () => void;
     danger?: boolean;
   }[];
-  // Tadween: the chip element, for the hover card
+  // Tidlly: the chip element, for the hover card
   const chipRef = React.useRef<HTMLDivElement>(null);
   const setChipRef = useCallback(
     (el: HTMLDivElement | null) => {
@@ -1487,7 +1487,7 @@ export const SetSelectionModal: FC<{
 }> = ({ sets, onSelect, onContinueWithoutSet }) => {
   const t = useT();
 
-  // Tadween: each set is an option row; "without a set" is the quiet way out
+  // Tidlly: each set is an option row; "without a set" is the quiet way out
   return (
     <TidllyScope className="tdw-modal-form">
       <p className="tdw-modal-lead">

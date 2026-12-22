@@ -177,8 +177,8 @@ type PlanLimits = Pick<
   'monthlyPriceUsd' | 'yearlyPriceUsd' | 'channels' | 'teamMembers' | 'postsPerMonth' | 'aiCredits'
 > & { webhooks?: number | null };
 
-// Overlay one DB plan onto the static Postiz entry for its tier. Fields the plan
-// does not model (videos, clipping…) keep Postiz's values. Every Tadween plan
+// Overlay one DB plan onto the static upstream entry for its tier. Fields the plan
+// does not model (videos, clipping…) keep upstream's values. Every Tidlly plan
 // has RSS auto-post, and AI images whenever it has AI credits.
 const overlay = (
   base: PricingInnerInterface,
@@ -313,7 +313,7 @@ export class PlansService {
     try {
       return await this._repository.list(true);
     } catch (e) {
-      // Table not pushed yet: Postiz's static pricing.
+      // Table not pushed yet: upstream's static pricing.
       return null;
     }
   }
@@ -478,7 +478,7 @@ export class PlansService {
     return (plans.find((p) => p.mostPopular) || plans[0])?.tier;
   }
 
-  // Free trial length for a tier's checkout: the plan's, else Postiz's 7 days.
+  // Free trial length for a tier's checkout: the plan's, else upstream's 7 days.
   async getTrialDays(tier: string) {
     const plan = (await this.activePlans()).find((p) => p.tier === tier);
     return plan ? plan.trialDays : 7;
@@ -596,7 +596,7 @@ export class PlansService {
     );
   }
 
-  // Checkout is keyed by Postiz tier, so only one active plan may sell a tier.
+  // Checkout is keyed by upstream tier, so only one active plan may sell a tier.
   private async assertTierFree(body: PlanDto, id?: string) {
     if (!body.active) {
       return;
@@ -643,7 +643,7 @@ export class PlansService {
     await this.assertKeyFree(body.key, id);
     await this.assertTierFree(body, id);
     // Hiding the plan or moving it to another tier hands its old tier back to
-    // Postiz's static limits
+    // upstream's static limits
     if (existing.active && (!body.active || existing.tier !== body.tier)) {
       await this.assertNoLowerLimits(existing.tier, pricing[existing.tier]);
     }

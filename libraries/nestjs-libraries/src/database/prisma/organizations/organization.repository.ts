@@ -64,7 +64,7 @@ export class OrganizationRepository {
       where: {
         apiKey: api,
         deletedAt: null,
-        // Tadween: a waitlisted workspace's key works once it is let in
+        // Tidlly: a waitlisted workspace's key works once it is let in
         waitlistedAt: null,
       },
       include: {
@@ -676,7 +676,7 @@ export class OrganizationRepository {
               select: {
                 email: true,
                 id: true,
-                // Tadween: the team list shows the profile name and photo
+                // Tidlly: the team list shows the profile name and photo
                 name: true,
                 picture: {
                   select: {
@@ -703,7 +703,7 @@ export class OrganizationRepository {
       select: {
         users: {
           select: {
-            // Tadween: billing emails go to owners and admins only
+            // Tidlly: billing emails go to owners and admins only
             role: true,
             disabled: true,
             user: {

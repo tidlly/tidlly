@@ -1,7 +1,7 @@
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 export const ChromeExtensionComponent = () => {
-  // Tadween: the store listing of our own extension (CHROME_EXTENSION_URL);
-  // Postiz's listing only talks to postiz.com, so nothing is shown without it.
+  // Tidlly: the store listing of our own extension (CHROME_EXTENSION_URL);
+  // upstream's listing only talks to postiz.com, so nothing is shown without it.
   const { chromeExtensionUrl } = useVariables();
   if (!chromeExtensionUrl) {
     return null;

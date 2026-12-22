@@ -75,7 +75,7 @@ export function Register() {
     <RegisterAfter token={code} provider={provider?.toUpperCase() || 'LOCAL'} />
   );
 }
-// Tadween partners program: a referral code from ?ref= on this page or the
+// Tidlly partners program: a referral code from ?ref= on this page or the
 // `tdw_ref` cookie the website (or this page) set; the newest one wins, and
 // the cookie survives the round trip through a social sign-in
 const REF_PATTERN = /^[A-Za-z0-9_-]{3,32}$/;
@@ -188,7 +188,7 @@ export function RegisterAfter({
           const message = await response.text();
           if (isAfterProvider) {
             setExisting(methods);
-            // Tadween: the provider said the email isn't verified, in the
+            // Tidlly: the provider said the email isn't verified, in the
             // reader's language
             setProviderError(
               message ===
@@ -218,7 +218,7 @@ export function RegisterAfter({
         form.setError('email', { message });
       });
   };
-  // Tadween: sign-up asks only for the account. After Google, Apple and the
+  // Tidlly: sign-up asks only for the account. After Google, Apple and the
   // other providers there is nothing left to fill in, so the account is
   // created right away (once, even when React runs the effect twice) and the
   // workspace takes the person's name, renamed later in onboarding.

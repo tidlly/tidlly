@@ -234,7 +234,7 @@ export const AdminStatsComponent: FC = () => {
         <div className="text-red-400">Failed to load stats.</div>
       ) : (
         <div className="overflow-x-auto pb-[8px] scrollbar scrollbar-thumb-fifth scrollbar-track-newBgColor flex flex-col gap-[16px]">
-          {/* Tadween: the cards wrap onto more rows instead of running off
+          {/* Tidlly: the cards wrap onto more rows instead of running off
               the side of the page */}
           <div className="grid gap-[12px] [grid-template-columns:repeat(auto-fill,minmax(220px,1fr))]">
             <div className="flex-1 min-w-[220px] shrink-0">

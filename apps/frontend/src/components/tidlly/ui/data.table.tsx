@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: DataTable — the one list component of the super-admin console.
+// Tidlly UI kit: DataTable — the one list component of the super-admin console.
 //
 // Two modes, same props and look:
 //   · server — pass `query` + `onQueryChange` (from useTableQuery) and the page

@@ -61,7 +61,7 @@ import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.manageme
 import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 
 
-// Tadween super-admin console. Every route is behind AuthMiddleware (listed in
+// Tidlly super-admin console. Every route is behind AuthMiddleware (listed in
 // api.module's authenticated controllers) and PlatformAdminGuard (403 otherwise).
 @ApiTags('Admin console')
 @Controller('/admin/console')
@@ -175,7 +175,7 @@ export class AdminConsoleController {
     return { alerts: await this._settings.getSalesAlerts() };
   }
 
-  // "tidlly alerts are connected" to the saved chat: { ok } or { ok: false,
+  // "Tidlly alerts are connected" to the saved chat: { ok } or { ok: false,
   // error } with Telegram's answer, never an error status
   @Post('/settings/alerts/test')
   testSalesAlerts() {
@@ -214,7 +214,7 @@ export class AdminConsoleController {
     return {
       ...(await this._plans.listForAdmin()),
       // What Stripe charges per tier today when no plan overrides it.
-      postizPricing: pricing,
+      stripePricing: pricing,
     };
   }
 
@@ -312,7 +312,7 @@ export class AdminConsoleController {
   }
 
   // Subscribers page: every workspace with its subscription. Nothing here
-  // calls Stripe; the ids are the ones Postiz stored.
+  // calls Stripe; the ids are the ones upstream stored.
   @Get('/organizations')
   organizations(@Query() query: AdminOrganizationsQueryDto) {
     return this._console.listOrganizations(query);

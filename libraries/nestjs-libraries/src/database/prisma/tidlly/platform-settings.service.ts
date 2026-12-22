@@ -74,7 +74,7 @@ export class PlatformSettingsService {
         {} as Record<string, any>
       );
     } catch (e) {
-      // Table not pushed yet (fresh deploy before `prisma db push`): behave like Postiz.
+      // Table not pushed yet (fresh deploy before `prisma db push`): behave like upstream.
       return null;
     }
   }

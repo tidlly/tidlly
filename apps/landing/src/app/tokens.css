@@ -1,4 +1,4 @@
-/* tidlly tokens: the design system's tokens.json (light and dark) in the tidlly palette:
+/* Tidlly tokens: the design system's tokens.json (light and dark) in the Tidlly palette:
    deep teal #0E3B3F and sand #F2E3C6 lead, ink #082527 for text, light sand #FAF4E8 for
    backgrounds. The smart (AI) amber, success, warning and destructive are unchanged.
    The inline theme script in each root layout always sets data-theme on <html> before

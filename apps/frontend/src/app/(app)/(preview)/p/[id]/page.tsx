@@ -75,7 +75,7 @@ const loadBrand = cache(async () => {
   }
 });
 
-const fallbackBrand = () => (isGeneralServerSide() ? 'tidlly' : 'Gitroom');
+const fallbackBrand = () => (isGeneralServerSide() ? 'Tidlly' : 'Gitroom');
 
 // One line per paragraph of the first part, as plain text.
 const textLines = (html: string) =>

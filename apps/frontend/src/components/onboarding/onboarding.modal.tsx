@@ -1,7 +1,7 @@
 'use client';
 
-// Tadween: Postiz's onboarding modal (Connect Channels → Connect Agents), one
-// question per screen. Tadween asks "About you" first, once per user: the
+// Tidlly: upstream's onboarding modal (Connect Channels → Connect Agents), one
+// question per screen. Tidlly asks "About you" first, once per user: the
 // workspace's name (owners and admins), then role, goal and where they heard
 // of us, each on its own screen (OnboardingAboutStep below), with a screen
 // of its own for a business's name and website; "Other" opens a field under
@@ -423,7 +423,7 @@ const OnboardingPreview: FC<{
   );
 };
 
-// Tadween: whether this user answered the "About you" questions
+// Tidlly: whether this user answered the "About you" questions
 export const useOnboardingAnswered = () => {
   const fetch = useFetch();
   const load = useCallback(async (path: string) => {
@@ -494,7 +494,7 @@ const PICK_ICONS: Record<string, IconName> = {
   other: 'ellipsis',
 };
 
-// Tadween: the "About you" answers while they are given, held above the
+// Tidlly: the "About you" answers while they are given, held above the
 // screens so Back finds them as they were and the preview shows the name as
 // it is typed. Sign-up no longer asks for a workspace name, so an owner or
 // admin can rename the workspace here (prefilled with the name it got at
@@ -703,7 +703,7 @@ const useAboutAnswers = () => {
 
 type AboutAnswers = ReturnType<typeof useAboutAnswers>;
 
-// Tadween: "About you" on its own, one question per screen (the workspace's
+// Tidlly: "About you" on its own, one question per screen (the workspace's
 // name first for an owner or admin). Answering the last saves the answers
 // once. Exported for any other screen that asks them (it only needs a
 // TidllyScope around it); the onboarding modal shows the same screens under
@@ -971,7 +971,7 @@ const OnboardingAboutStep: FC<{
   const subs: Record<OnboardingQuestion, string> = {
     role: t('tdw_ob_role_sub', 'We use this to fit the app to how you work.'),
     goal: t('tdw_ob_goal_sub', 'Pick the one that matters most right now.'),
-    source: t('tdw_ob_source_sub', 'So we know where people find tidlly.'),
+    source: t('tdw_ob_source_sub', 'So we know where people find Tidlly.'),
   };
   const picked = about.picked[key];
 
@@ -1225,7 +1225,7 @@ const OnboardingStep2: FC<{
   const mcpBase = mcpUrl || backendUrl;
   const apiKey = user?.publicApi || '';
   const available = !!apiKey && !!user?.tier?.public_api;
-  // Tadween: the assistants' tidlly pages (mcpConnectorUrls), opt-in only
+  // Tidlly: the assistants' Tidlly pages (mcpConnectorUrls), opt-in only
   const officialConnectors = !!mcpOfficialConnectors;
   const cliCommands = fillCliSteps(backendUrl, apiKey).map((step) => step.code);
 
@@ -1244,8 +1244,8 @@ const OnboardingStep2: FC<{
           '*'.repeat(apiKey.length)
         );
 
-  // tidlly's own listings in the assistants' directories (an empty URL hides
-  // the action), then the assistants' tidlly pages (mcpConnectorUrls)
+  // Tidlly's own listings in the assistants' directories (an empty URL hides
+  // the action), then the assistants' Tidlly pages (mcpConnectorUrls)
   const listings: Record<string, { href: string; label: string }> = {
     Claude: { href: CLAUDE_APP_URL, label: t('add_to_claude', 'Add to Claude') },
     'Grok Bot': {
@@ -1271,8 +1271,8 @@ const OnboardingStep2: FC<{
       label: t('add_to_grok_bot', 'Add to Grok Bot'),
     },
   };
-  // The agent's one-click action, first match wins: the listing (tidlly's
-  // cloud only), the tidlly page (opt-in), or none
+  // The agent's one-click action, first match wins: the listing (Tidlly's
+  // cloud only), the Tidlly page (opt-in), or none
   const listing = isSelfHosted ? undefined : listings[agent];
   const connector = officialConnectors ? connectors[agent] : undefined;
   const quick = listing?.href
@@ -1280,7 +1280,7 @@ const OnboardingStep2: FC<{
         ...listing,
         line: t(
           'tdw_ob_agent_listing',
-          'Add tidlly from the directory. You sign in once, with no API key.'
+          'Add Tidlly from the directory. You sign in once, with no API key.'
         ),
       }
     : connector

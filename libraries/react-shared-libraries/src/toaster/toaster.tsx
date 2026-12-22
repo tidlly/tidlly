@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import EventEmitter from 'events';
 const toaster = new EventEmitter();
 
-// Tadween toasts: neutral material surface, only the icon carries colour.
+// Tidlly toasts: neutral material surface, only the icon carries colour.
 // Stacked at the bottom centre, each with its own timer (paused on hover),
 // and an optional action such as Undo. `show(text, type)` is unchanged.
 type ToastType = 'success' | 'warning';

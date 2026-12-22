@@ -3,7 +3,7 @@
 // Invite & earn (ادعُ واكسب): every workspace's referral page, one program
 // for everyone (docs/tidlly/partners.md). On top, the referral link card
 // (the link with Copy, what the partner earns and what the friend gets, the
-// minimum payout and the hold, a Tadween tile on the end side), then the
+// minimum payout and the hold, a Tidlly tile on the end side), then the
 // link's activity beside the earnings so far (upcoming and paid). Below,
 // tabs: Quickstart, Earnings, Leaderboard, FAQ, Resources and Settings
 // (payout method, and "Who invited you?" in the first days). The tab lives
@@ -65,7 +65,7 @@ const usd = (cents: number) => formatUsd(cents / 100);
 
 // The referral link card: the link first, with Copy and Share (the top
 // bar's Gift a friend dialog), then the code on its own for friends who sign
-// up without the link, a Tadween tile on the end side (hidden in narrow
+// up without the link, a Tidlly tile on the end side (hidden in narrow
 // containers), and the program's terms as one light row of facts
 const ReferralCard: FC<{ data: PartnerMe; link: string; prelaunch: boolean }> = ({
   data,

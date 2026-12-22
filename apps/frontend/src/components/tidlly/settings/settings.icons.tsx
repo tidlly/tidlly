@@ -2,7 +2,7 @@
 
 import { FC, ReactNode } from 'react';
 
-// Line icons for the Tadween settings screens (24px grid, 1.75 stroke), drawn
+// Line icons for the Tidlly settings screens (24px grid, 1.75 stroke), drawn
 // inline like tidlly/empty.state.tsx so no icon package is needed.
 const paths: Record<string, ReactNode> = {
   settings: (

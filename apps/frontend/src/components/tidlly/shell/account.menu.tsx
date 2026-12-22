@@ -39,7 +39,7 @@ const ModeComponent = dynamic(
 
 // Account menu at the foot of the sidebar: settings, billing, appearance, language,
 // feedback (with Sentry) and log out. Appearance, language, feedback and log out
-// are Postiz's own components; each row forwards its clicks to that component,
+// are upstream's own components; each row forwards its clicks to that component,
 // so their logic is untouched. The panel stays mounted while closed because
 // ModeComponent is what applies the saved theme to <body>. It is portalled to
 // <body> so the page content (painted after the fixed #left-menu) can't cover it.
@@ -86,7 +86,7 @@ const initials = (value: string) =>
     .map((p) => p[0]?.toUpperCase())
     .join('');
 
-// Host rows forward clicks on the row (and Enter / Space) to the wrapped Postiz
+// Host rows forward clicks on the row (and Enter / Space) to the wrapped upstream
 // component, which is the row's first child.
 const clickHost = (e: ReactMouseEvent<HTMLDivElement>) => {
   const host = e.currentTarget.firstElementChild as HTMLElement | null;
@@ -322,7 +322,7 @@ export const AccountMenu: FC = () => {
 };
 
 // Phones: the same account entries as rows of the dock's More sheet
-// (tidlly/shell/dock.tsx), with the same forwarding to Postiz's components.
+// (tidlly/shell/dock.tsx), with the same forwarding to upstream's components.
 // The sheet stays mounted, so ModeComponent keeps applying the saved theme.
 export const AccountSheetGroup: FC<{ onNavigate: () => void }> = ({
   onNavigate,

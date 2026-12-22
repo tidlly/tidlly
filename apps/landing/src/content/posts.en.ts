@@ -1,16 +1,16 @@
 import type { PostsDict } from './types';
 
-// English posts under /blog. A post says what tidlly does on the day it was published (the
+// English posts under /blog. A post says what Tidlly does on the day it was published (the
 // app and its live plans); facts about another product need a source in lib/posts.ts. No stats
 // or claims without one.
 export const postsEn: PostsDict = {
   meta: {
-    title: 'Blog: news and articles on social media scheduling | tidlly',
-    description: 'What’s new in tidlly, and articles on planning and scheduling social media posts in English and Arabic.',
+    title: 'Blog: news and articles on social media scheduling | Tidlly',
+    description: 'What’s new in Tidlly, and articles on planning and scheduling social media posts in English and Arabic.',
   },
   index: {
-    title: 'The tidlly blog',
-    sub: 'What’s new in tidlly, and what we learn building a social media scheduler for English and Arabic.',
+    title: 'The Tidlly blog',
+    sub: 'What’s new in Tidlly, and what we learn building a social media scheduler for English and Arabic.',
     latest: 'Latest post',
     all: 'All posts',
     guides: {
@@ -40,17 +40,17 @@ export const postsEn: PostsDict = {
   },
   items: {
     'whats-new-in-tidlly-december-2026': {
-      title: 'What’s new in tidlly, December 2026',
+      title: 'What’s new in Tidlly, December 2026',
       description: 'December in tidlly: founder prices to the cent, 30 posts a month on the free plan, TikTok settings that follow TikTok’s rules, and 14 schedulers compared.',
       h1: 'What’s new in tidlly: December 2026',
-      intro: 'This month we changed how plans are priced, gave the free plan a monthly post count, reworked the TikTok post settings and compared tidlly with 14 other schedulers. All of it is live as of 12 December 2026.',
+      intro: 'This month we changed how plans are priced, gave the free plan a monthly post count, reworked the TikTok post settings and compared Tidlly with 14 other schedulers. All of it is live as of 12 December 2026.',
       excerpt: 'Founder prices to the cent, 30 posts a month on the free plan, TikTok settings that follow TikTok’s rules, and 14 schedulers compared.',
       cover: 'New in December',
       takeaways: [
         'Founder prices start at $9.99 a month for Creator, or $7.99 a month billed yearly, for the first 1,000 customers.',
         'The free plan includes 30 posts a month, counted the same way however you post. Drafts don’t count.',
         'TikTok posts show the labels TikTok asks for, and can’t go out until the required settings are filled in.',
-        'tidlly.com now compares tidlly with 14 other schedulers, with the source and date of every fact.',
+        'tidlly.com now compares Tidlly with 14 other schedulers, with the source and date of every fact.',
       ],
       sections: [
         {
@@ -98,8 +98,8 @@ export const postsEn: PostsDict = {
           id: 'compare',
           title: 'Comparisons and guides',
           body: [
-            'The site now compares tidlly with 14 other schedulers, among them Buffer, Hootsuite, Sprout Social, Metricool, Post Araby and Postilik, in English and Arabic. Every fact about another tool comes from that tool’s own pages, with the date we read them.',
-            'New guides cover choosing a scheduler for Arabic content, scheduling posts from Claude and ChatGPT, and tools for teams and agencies. tidlly’s MCP server is also listed on mcpservers.org.',
+            'The site now compares Tidlly with 14 other schedulers, among them Buffer, Hootsuite, Sprout Social, Metricool, Post Araby and Postilik, in English and Arabic. Every fact about another tool comes from that tool’s own pages, with the date we read them.',
+            'New guides cover choosing a scheduler for Arabic content, scheduling posts from Claude and ChatGPT, and tools for teams and agencies. Tidlly’s MCP server is also listed on mcpservers.org.',
           ],
         },
       ],

@@ -170,7 +170,7 @@ export const Menu: FC<{
     },
     [show]
   );
-  // Tadween: the menu by keyboard. The trigger is a button (Enter or Space
+  // Tidlly: the menu by keyboard. The trigger is a button (Enter or Space
   // opens the menu on its first item), the arrows move between items, Enter
   // picks one and Escape closes it.
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -349,7 +349,7 @@ export const Menu: FC<{
       (integration) => integration.id === id
     );
     modal.openModal({
-      // Tadween: a titled dialog of the usual width (the body drew its own)
+      // Tidlly: a titled dialog of the usual width (the body drew its own)
       title: t('change_bot_picture_title', 'Change Bot Picture'),
       withCloseButton: true,
       closeOnEscape: true,
@@ -501,7 +501,7 @@ export const Menu: FC<{
           onKeyDown={menuKeys}
           role="menu"
           style={{ left: show.x, top: show.y }}
-          // Tadween: styles in app/tidlly/modals.scss (a bottom sheet on phones)
+          // Tidlly: styles in app/tidlly/modals.scss (a bottom sheet on phones)
           className="tdw-chmenu fixed text-nowrap"
         >
           {canDisable && !findIntegration?.refreshNeeded && (
