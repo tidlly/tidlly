@@ -629,6 +629,13 @@ html[dir='rtl'] .adm-back .pz-icon {
   }
 }
 
+// IDs typed in a field (the Telegram chat ID) read left to right in Arabic
+// too; a dir="ltr" attribute is flipped back by global.scss.
+.adm-ltr-field input {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 // ── UI kit: DataTable ───────────────────────────────────────────────────────
 .tdw-ui {
   .pz-dt {
