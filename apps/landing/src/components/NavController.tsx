@@ -58,11 +58,15 @@ export function NavController() {
       on(item, 'focusout', (e: FocusEvent) => {
         if (!item.contains(e.relatedTarget as Node | null)) leave();
       });
+      // A touch tap on a trigger opens its panel first; any other click (the second tap, a
+      // mouse, Enter) follows the link.
       on(link, 'pointerdown', (e: PointerEvent) => {
         touch = e.pointerType === 'touch';
       });
       on(link, 'click', (e: MouseEvent) => {
-        if (!touch || item.classList.contains('is-open')) return;
+        const first = touch && !item.classList.contains('is-open');
+        touch = false;
+        if (!first) return;
         e.preventDefault();
         items.forEach((other) => other.classList.toggle('is-open', other === item));
         show(true);
