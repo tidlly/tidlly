@@ -25,7 +25,8 @@
   --ease-pop: linear(0, 0.0252, 0.0945, 0.1979, 0.3251, 0.4665, 0.6129, 0.7563, 0.8903, 1.0096, 1.1105, 1.191, 1.25, 1.2879, 1.306, 1.3063, 1.2916, 1.2648, 1.229, 1.1873, 1.1426, 1.0977, 1.0546, 1.0154, 0.9812, 0.9531, 0.9315, 0.9165, 0.9078, 0.905, 0.9073, 0.9137, 0.9235, 0.9355, 0.9489, 0.9628, 0.9764, 0.9892, 1.0006, 1.0102, 1.0179, 1.0236, 1.0273, 1.029, 1.0291, 1.0278, 1.0252, 1.0219, 1.0179, 1.0137, 1.0094, 1.0053, 1.0016, 0.9983, 0.9956, 0.9935, 0.9921, 0.9913, 0.991, 0.9912, 0.9918, 0.9927, 0.9938, 0.9951, 0.9964, 0.9977, 0.9989, 1, 1.0009, 1.0017, 1.0022, 1.0026, 1);
   --ease-soft: linear(0, 0.0124, 0.0457, 0.0946, 0.1545, 0.2216, 0.2927, 0.3653, 0.4373, 0.5071, 0.5735, 0.6358, 0.6932, 0.7455, 0.7925, 0.8343, 0.871, 0.9028, 0.93, 0.953, 0.9721, 0.9878, 1.0003, 1.0101, 1.0176, 1.023, 1.0267, 1.0289, 1.03, 1.0301, 1.0295, 1.0283, 1.0267, 1.0248, 1.0227, 1.0206, 1.0184, 1.0162, 1.0141, 1.0122, 1.0104, 1.0087, 1.0072, 1.0058, 1.0046, 1.0035, 1.0026, 1.0018, 1.0012, 1.0007, 1.0002, 0.9999, 0.9996, 1);
   --ease-fade: linear(0, 0.0197, 0.0705, 0.1418, 0.2252, 0.3143, 0.4041, 0.4911, 0.5728, 0.6476, 0.7148, 0.7738, 0.8248, 0.8681, 0.9042, 0.9339, 0.9577, 0.9764, 0.9908, 1.0016, 1.0092, 1.0144, 1.0176, 1.0193, 1.0197, 1.0193, 1.0183, 1.0169, 1.0153, 1.0135, 1.0117, 1.01, 1.0084, 1.0069, 1.0056, 1.0045, 1.0034, 1.0026, 1.0019, 1.0013, 1.0008, 1.0005, 1.0002, 1);
-  --nav-h: 68px;
+  /* The site bar, at every width */
+  --nav-h: 56px;
   /* Layout: content sits in 1200px, full-bleed visuals in 1360px, reading text in 760px.
      The gutter keeps 16px on phones and grows to 40px on wide screens. */
   --container: 1200px;
@@ -257,33 +258,53 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-fine { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
 
 /* ── Navigation ──────────────────────────────────────── */
-.pz-nav { position: sticky; top: 0; z-index: 40; background: color-mix(in oklab, var(--background) 82%, transparent); -webkit-backdrop-filter: blur(var(--blur-regular)) saturate(180%); backdrop-filter: blur(var(--blur-regular)) saturate(180%); border-bottom: 1px solid transparent; transition: border-color var(--duration-base) ease; }
-.pz-nav.is-scrolled, .pz-nav.is-open { border-bottom-color: var(--border); }
+/* The bar is teal and neutrals only (.pz-cool). At the top of the page its translucent fill sits
+   over the same page colour, so it reads as transparent with no script; once the page scrolls
+   (is-scrolled, NavController) a hairline shows and the content blurs behind it. */
+.pz-nav { position: sticky; top: 0; z-index: 40; background: color-mix(in oklab, var(--background) 60%, transparent); -webkit-backdrop-filter: blur(var(--blur-regular)) saturate(180%); backdrop-filter: blur(var(--blur-regular)) saturate(180%); border-bottom: 1px solid transparent; transition: border-color var(--duration-base) ease; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-nav { background: color-mix(in oklab, var(--background) 95%, transparent); } }
+.pz-nav.is-scrolled, .pz-nav.is-open { border-bottom-color: var(--pp-line); }
+/* Scrolled, the bar passes over dark panels (the partners calculator): mostly opaque keeps its links readable. */
+.pz-nav.is-scrolled { background: color-mix(in oklab, var(--background) 90%, transparent); }
+.pz-nav.is-open { background: var(--card); }
 .pz-nav-bar { display: flex; align-items: center; gap: 8px; height: var(--nav-h); }
-.pz-nav-links { display: flex; align-items: center; gap: 2px; margin: 0 0 0 20px; padding: 0; list-style: none; }
-[dir='rtl'] .pz-nav-links { margin: 0 20px 0 0; }
-.pz-nav-link { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border: 0; border-radius: var(--radius-md); background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; cursor: pointer; transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease; }
-.pz-nav-link:hover, .pz-nav-link[aria-current] { color: var(--foreground); background: var(--accent); }
-.pz-lang, .pz-theme { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; border: 0; border-radius: var(--radius-md); background: none; color: var(--foreground); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
-.pz-lang:hover, .pz-theme:hover { background: var(--accent); }
+.pz-nav-links { position: relative; display: flex; align-items: center; gap: 2px; margin: 0; margin-inline-start: 24px; padding: 0; list-style: none; }
+.pz-nav-link { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; cursor: pointer; transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease; }
+.pz-nav-link:hover, .pz-nav-dd:hover > .pz-nav-link, .pz-nav-dd:focus-within > .pz-nav-link, .pz-nav-link[aria-current] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+/* the bar's two buttons (not the phone menu's large ones, which are inside the header too) */
+.pz-nav-bar > .pz-btn { height: 36px; padding: 0 14px; }
+.pz-lang, .pz-theme { display: inline-grid; place-items: center; min-width: 34px; height: 34px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--foreground); font: inherit; font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer; }
+.pz-lang:hover, .pz-theme:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
 .pz-lang[lang='ar'] { font-family: var(--font-arabic); font-size: 17px; }
 .pz-theme { padding: 0; }
 .pz-theme .is-sun { display: none; }
 [data-theme='dark'] .pz-theme .is-sun { display: block; }
 [data-theme='dark'] .pz-theme .is-moon { display: none; }
-.pz-burger { display: none; }
-.pz-burger .is-close, .pz-burger[aria-expanded='true'] .is-menu { display: none; }
-.pz-burger[aria-expanded='true'] .is-close { display: block; }
+/* The menu button: an outlined icon button; the menu and close icons cross-fade with a quarter turn */
+.pz-burger { display: none; position: relative; width: 36px; height: 36px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); }
+.pz-burger .pz-icon { position: absolute; inset: 0; margin: auto; transition: opacity 180ms ease, transform 180ms var(--ease-out); }
+.pz-burger .is-close { opacity: 0; transform: rotate(-90deg); }
+.pz-burger[aria-expanded='true'] .is-menu { opacity: 0; transform: rotate(90deg); }
+.pz-burger[aria-expanded='true'] .is-close { opacity: 1; transform: none; }
 .pz-sheet[hidden] { display: none; }
 
-/* Phone menu: a sheet under the bar */
-/* absolute, not fixed: the bar's backdrop-filter makes it the containing block */
-.pz-sheet { position: absolute; top: 100%; inset-inline: 0; height: calc(100dvh - var(--nav-h)); z-index: 39; overflow-y: auto; padding: 8px var(--gutter) 32px; background: var(--background); animation: pz-sheet-in var(--duration-base) var(--ease-out) both; }
-@keyframes pz-sheet-in { from { opacity: 0; transform: translateY(-6px); } }
-.pz-sheet > a, .pz-sheet-group > a { display: block; padding: 16px 4px; border-bottom: 1px solid var(--border); color: var(--foreground); font-size: 17px; font-weight: 600; text-decoration: none; }
-.pz-sheet-cta { display: grid; gap: 10px; margin-top: 24px; }
+/* Phone menu: fills the screen under the bar, the links grouped under small labels, the two
+   buttons pinned at the bottom. Absolute, not fixed: the bar's backdrop-filter makes it the
+   containing block. Opaque, because a blur inside the bar's own backdrop filter does not render
+   reliably; the bar turns opaque with it (.pz-nav.is-open). */
+.pz-sheet { position: absolute; top: 100%; inset-inline: 0; height: calc(100dvh - var(--nav-h)); z-index: 39; overflow-y: auto; overscroll-behavior: contain; padding: 8px var(--gutter) 0; background: var(--card); animation: pz-sheet-in 200ms var(--ease-out) both; transform-origin: 50% 0; }
+@keyframes pz-sheet-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+.pz-sheet-label { margin: 18px 4px 6px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; font-weight: 600; }
+.pz-sheet-rows, .pz-sheet-grid { display: grid; margin: 0; padding: 0; list-style: none; }
+.pz-sheet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.pz-sheet-grid > .is-wide { grid-column: 1 / -1; }
+.pz-sheet .pz-nav-row { grid-template-columns: 40px minmax(0, 1fr); padding: 8px 4px; }
+.pz-sheet .pz-nav-tile { width: 40px; height: 40px; }
+.pz-sheet .pz-nav-item { min-height: 44px; padding: 10px 4px; }
+.pz-sheet .pz-nav-item.is-more > .pz-icon { color: var(--foreground); }
+.pz-sheet-theme { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-inline: 4px; font-size: 15px; font-weight: 500; }
+.pz-sheet-cta { position: sticky; bottom: 0; display: grid; gap: 8px; margin-top: 20px; margin-inline: calc(-1 * var(--gutter)); padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--card); box-shadow: 0 -1px 0 var(--pp-line); }
 .pz-sheet-cta .pz-btn { width: 100%; }
-.pz-sheet-theme { display: none; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 15px; font-weight: 500; }
 
 /* ── Product screenshots ─────────────────────────────── */
 /* Each shot exists in light and dark; the one that matches the page theme shows. Both
@@ -459,109 +480,419 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-steps strong { font-size: 18px; line-height: 24px; }
 .pz-steps p { margin: 0; color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
 
-/* Partners ladder (--n rungs): rungs rise toward the reading end (a grid, so RTL mirrors it); on
-   narrow screens they stack, each set in a little further */
-.pz-ladder { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); align-items: end; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.pz-ladder li { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; min-height: calc(156px + var(--i) * 34px); padding: 20px; border-radius: var(--radius-xl); border-block-start: 3px solid var(--primary); background: var(--card); box-shadow: var(--shadow-sm); }
-.pz-ladder-n { display: grid; gap: 2px; }
-.pz-ladder-n strong { color: var(--primary); font-family: var(--font-mono); font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.02em; }
-.is-ar .pz-ladder-n strong { font-family: var(--font-arabic); }
-.pz-ladder-n span { color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
-.pz-ladder-reward { font-size: 16px; line-height: 22px; font-weight: 600; }
-.pz-ladder li.is-top { border-block-start-color: var(--smart); background: var(--primary); color: var(--primary-foreground); box-shadow: var(--shadow-md); }
-.pz-ladder li.is-top .pz-ladder-n strong, .pz-ladder li.is-top .pz-ladder-n span { color: inherit; }
-.pz-ladder li.is-top .pz-ladder-n span { opacity: 0.8; }
-.pz-ladder-friend { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin: 28px auto 0; padding: 10px 16px; border-radius: var(--radius-full); background: var(--smart-soft); font-size: 15px; line-height: 21px; font-weight: 500; }
-.pz-ladder-friend .pz-icon { flex: none; color: var(--smart); }
-.pz-sec.is-band .pz-ladder li:not(.is-top) { background: var(--background); box-shadow: none; }
-@media (max-width: 960px) {
-  .pz-ladder { grid-template-columns: minmax(0, 1fr); max-width: 560px; margin-inline: auto; gap: 10px; }
-  .pz-ladder li { flex-direction: row; align-items: center; gap: 16px; min-height: 0; margin-inline-start: calc(var(--i) * 12px); padding: 16px 18px; border-block-start: 0; border-inline-start: 3px solid var(--primary); }
-  .pz-ladder li.is-top { border-inline-start-color: var(--smart); }
-  .pz-ladder-n { flex: none; min-width: 92px; }
-  .pz-ladder-n strong { font-size: 28px; line-height: 32px; }
+/* Cool scope: the partners page, the home partners section and the site bar use teal, white and
+   neutral greys only (the owner's direction). Sand and amber tokens are remapped here, so the
+   components inside need no edits. .pz-cool = neutrals; .pz-pp adds the brand accents. */
+.pz-cool {
+  --pp-line: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --pp-tint: color-mix(in oklab, var(--foreground) 5%, var(--card));
+  --border: var(--pp-line);
+  --muted: var(--pp-tint); --accent: var(--pp-tint); --secondary: var(--pp-tint);
+  --primary-soft: color-mix(in oklab, #0E3B3F 9%, var(--card));
+  --smart: var(--primary); --smart-soft: var(--primary-soft);
 }
-
-/* Partners page. The hero's example card (a chat card, so its rows play in with data-step):
-   the link, the friend's gifts, the plan and the monthly commission on a primary panel. */
-.pz-hero-cta-stack { display: grid; gap: 14px; }
-.pz-pflow { width: 100%; max-width: 500px; margin-inline: auto; gap: 18px; }
-.pz-pflow-row { display: grid; gap: 8px; }
-.pz-pflow-label { margin: 0; color: var(--muted-foreground); font-size: 14px; line-height: 20px; font-weight: 500; }
-.pz-pflow-label strong { color: var(--foreground); }
-.pz-pflow-link { display: flex; align-items: center; gap: 10px; padding-block: 6px; padding-inline: 14px 6px; border: 1px solid var(--border); border-radius: 12px; background: var(--background); }
-.pz-pflow-link code { flex: 1; min-width: 0; overflow: hidden; font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: nowrap; text-overflow: ellipsis; text-align: start; }
-.pz-pflow-link .pz-tile-ic { width: 32px; height: 32px; border-radius: 9px; background: var(--primary); color: var(--primary-foreground); }
-.pz-pflow-gets { display: flex; flex-wrap: wrap; gap: 8px; }
-.pz-pflow-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); background: var(--smart-soft); font-size: 13px; line-height: 18px; font-weight: 500; }
-.pz-pflow-chip .pz-icon { color: var(--smart); }
-.pz-pflow-earn { display: grid; gap: 2px; justify-items: start; padding: 20px 22px; border-radius: 16px; background: var(--primary); color: var(--primary-foreground); }
-.pz-pflow-earn > span:first-child, .pz-pflow-bal { font-size: 13px; line-height: 18px; opacity: 0.85; }
-.pz-pflow-earn strong { font-size: 44px; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
-.pz-pflow-bal { margin-top: 8px; }
-
-/* What each side gets: the partner on primary, the friend on the gift colour */
-.pz-offer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-.pz-offer-card { display: grid; gap: 22px; align-content: start; padding: clamp(28px, 3.5vw, 40px); border-radius: 24px; }
-.pz-offer-card.is-you { background: var(--primary); color: var(--primary-foreground); }
-.pz-offer-card.is-friend { background: var(--smart-soft); }
-.pz-offer-card h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; }
-.pz-offer-card.is-you .pz-tile-ic { background: color-mix(in oklab, var(--primary-foreground) 16%, transparent); color: inherit; }
-.pz-offer-card.is-friend .pz-tile-ic { background: var(--background); color: var(--smart); }
-.pz-offer-card ul { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.pz-offer-card li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 24px; }
-.pz-offer-card li .pz-icon { flex: none; margin-top: 4px; }
-.pz-offer-card.is-friend li .pz-icon { color: var(--smart); }
-
-/* Who it suits: four cards on the band */
-.pz-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.pz-who li { display: grid; gap: 10px; align-content: start; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--background); }
-.pz-who li > .pz-tile-ic { margin-bottom: 6px; }
-.pz-who strong { font-size: 17px; line-height: 23px; }
-.pz-who p { margin: 0; color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
-
-/* The rate ladder's heading under the estimate */
-.pz-ladder-head { display: grid; gap: 10px; justify-items: center; max-width: var(--container-narrow); margin: clamp(56px, 7vw, 88px) auto 32px; text-align: center; }
-.pz-ladder-head.is-first { margin-top: 0; }
-.pz-ladder-head h3, .pz-ladder-head p { margin: 0; }
-.pz-ladder-head p { color: var(--muted-foreground); font-size: 16px; line-height: 25px; }
-
-@media (max-width: 960px) {
-  .pz-who { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-theme='dark'] .pz-cool { --pp-line: rgba(255, 255, 255, 0.1); --pp-tint: color-mix(in oklab, #ffffff 5%, var(--card)); --primary-soft: color-mix(in oklab, #8FD0CB 12%, var(--card)); }
+.pz-pp {
+  --primary: #0E3B3F; --primary-foreground: #ffffff; --ring: var(--primary);
+  --pp-band: linear-gradient(140deg, #0E3B3F 0%, #082527 100%);
+  --pp-on: #ffffff; --pp-on-muted: rgba(255, 255, 255, 0.8);
 }
-@media (max-width: 760px) {
-  .pz-offer { grid-template-columns: minmax(0, 1fr); }
+[data-theme='dark'] .pz-pp { --primary: #8FD0CB; --primary-foreground: #082527; --ring: var(--primary); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .pz-cool { --pp-line: rgba(255, 255, 255, 0.1); --pp-tint: color-mix(in oklab, #ffffff 5%, var(--card)); --primary-soft: color-mix(in oklab, #8FD0CB 12%, var(--card)); }
+  :root:not([data-theme]) .pz-pp { --primary: #8FD0CB; --primary-foreground: #082527; --ring: var(--primary); }
 }
+/* The partners page sits on a neutral page colour instead of the site's cream (light theme only).
+   One rule; delete it to get the cream back. The home page is not affected: its partners section
+   is also .pz-pp, so the page wrapper is told apart by not being a section. */
+:root:not([data-theme='dark']) .pz-landing:has(> main > .pz-pp:not(.pz-sec)) { --background: color-mix(in oklab, #082527 4%, #ffffff); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .pz-landing:has(> main > .pz-pp:not(.pz-sec)) { --background: #061A1C; } }
+
+/* Partners slabs: each section is a rounded sheet on the page */
+.pz-pp > .pz-sec { padding-block: clamp(8px, 1.2vw, 14px); }   /* the page wrapper's sections; the home section is itself .pz-pp and keeps the site spacing */
+.pz-pp > .pz-sec:first-child .pz-slab { margin-top: 8px; }
+.pz-pp > .pz-sec:last-child { padding-bottom: var(--sec-y); }
+.pz-sec.pz-pp { padding-block: var(--sec-y); }
+.pz-slab { position: relative; padding: clamp(32px, 5.5vw, 80px); border-radius: 32px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); overflow: hidden; isolation: isolate; }
+.pz-slab.is-band { background: var(--pp-band); color: var(--pp-on); box-shadow: none;
+  --foreground: #ffffff; --muted-foreground: rgba(255, 255, 255, 0.8); --border: rgba(255, 255, 255, 0.2); --muted: rgba(255, 255, 255, 0.14); --accent: rgba(255, 255, 255, 0.14);
+  --primary: #ffffff; --primary-foreground: #0E3B3F; --ring: #ffffff; --background: #0E3B3F; --popover: #ffffff; }
+:where(.pz-slab) > * { max-width: var(--container); margin-inline: auto; }
+.pz-slab-glow { position: absolute; z-index: -1; width: 46%; aspect-ratio: 1 / 1; border-radius: 50%; filter: blur(90px); pointer-events: none; }
+.pz-slab-glow.is-a { top: -18%; inset-inline-end: -8%; background: var(--primary); opacity: 0.14; }
+.pz-slab-glow.is-b { bottom: -30%; inset-inline-start: 4%; background: var(--success); opacity: 0.1; }
+[data-theme='dark'] .pz-slab-glow.is-a { opacity: 0.18; }
 @media (max-width: 640px) {
-  .pz-who { grid-template-columns: minmax(0, 1fr); }
+  .pz-pp .pz-container.is-wide { padding-inline: 8px; }
+  .pz-slab { padding: 32px 16px; border-radius: 24px; }
 }
 
-/* The earnings estimate: the controls on the reading start, the result beside them; stacked on
-   narrow screens. The range track fills up to --fill from the reading start. */
-.pz-estimate { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 40px; max-width: 920px; margin: 0 auto; padding: clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--background); border: 1px solid var(--border); }
-.pz-estimate-controls { display: grid; gap: 28px; align-content: center; min-width: 0; }
+/* Partners mockups: static rebuilds of the app's Invite & earn screen with example data */
+.pz-mockwrap { position: relative; width: 100%; }
+.pz-mock { position: relative; margin: 0; padding: 14px; border-radius: 22px; background: var(--pp-tint); box-shadow: 0 0 0 1px var(--pp-line), 0 30px 60px -30px rgba(8, 37, 39, 0.35); font-size: 13px; line-height: 18px; color: var(--foreground); text-align: start; }
+[data-theme='dark'] .pz-mock { box-shadow: 0 0 0 1px var(--pp-line), 0 30px 60px -24px rgba(0, 0, 0, 0.8); }
+.pz-mock > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.pz-mock-tag { position: absolute; top: -10px; inset-inline-end: 18px; z-index: 1; padding: 2px 10px; border-radius: var(--radius-full); background: var(--primary); color: var(--primary-foreground); font-size: 11px; line-height: 16px; font-weight: 600; }
+.pz-mk-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; padding: 16px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); }
+.pz-mk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pz-mk-head.is-start { justify-content: flex-start; }
+.pz-mk-title { font-size: 14px; line-height: 20px; font-weight: 600; }
+.pz-mk-muted { color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+.pz-mk-dim { color: var(--muted-foreground); }
+.pz-mk-num { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.pz-mk-with-ic { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pz-mk-stack { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.pz-mk-strong { font-weight: 600; }
+.pz-mk-small { font-size: 11px; line-height: 14px; }
+.pz-mk-btn { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); font-size: 12px; font-weight: 500; white-space: nowrap; }
+.pz-mk-btn.is-primary { background: var(--primary); color: var(--primary-foreground); box-shadow: none; }
+.pz-mk-btn.is-block { justify-content: center; width: 100%; height: 36px; }
+.pz-mk-pill { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--radius-full); background: var(--pp-tint); color: var(--muted-foreground); font-size: 11px; line-height: 16px; font-weight: 600; white-space: nowrap; }
+.pz-mk-pill.is-ok { background: var(--success-soft); color: var(--success); }
+.pz-mk-pill.is-brand { background: var(--primary-soft); color: var(--primary); }
+.pz-mk-avatar { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; --tone: var(--primary); background: color-mix(in oklab, var(--tone) 16%, var(--card)); color: var(--tone); font-size: 11px; font-weight: 600; }
+.pz-mk-avatar.is-1 { --tone: var(--success); }
+.pz-mk-avatar.is-2 { --tone: var(--muted-foreground); }
+.pz-mk-sq { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--primary-soft); color: var(--primary); }
+.pz-mk-sq.is-lg { width: 36px; height: 36px; border-radius: 10px; }
+.pz-mk-sq.is-plain { background: var(--pp-tint); color: var(--foreground); }
+.pz-mk-kv { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+/* a table drawn as a grid: --cols is set per table */
+.pz-mk-rows { display: grid; }
+.pz-mk-row { display: grid; grid-template-columns: var(--cols); align-items: center; gap: 10px; min-height: 40px; padding-block: 6px; border-top: 1px solid var(--pp-line); }
+.pz-mk-row.is-head { min-height: 28px; border-top: 0; color: var(--muted-foreground); font-size: 11px; line-height: 16px; font-weight: 500; }
+.pz-mk-row > .is-end { justify-self: end; text-align: end; }
+.pz-mk-board { --cols: 64px minmax(0, 1fr) auto; }
+.pz-mk-friends { --cols: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto; }
+.pz-mk-ledger { --cols: minmax(0, 1fr) minmax(0, 1fr) auto auto; }
+/* the referral link card */
+.pz-mk-terms { display: inline-flex; align-items: center; gap: 4px; }
+.pz-mk-linkrow { display: flex; align-items: center; gap: 8px; }
+.pz-mk-field { display: flex; align-items: center; flex: 1; min-width: 0; height: 36px; padding-inline: 12px; border-radius: 10px; background: var(--pp-tint); }
+.pz-mk-field > span { overflow: hidden; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.pz-mk-coderow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pz-mk-code { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+.pz-mk-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding-top: 12px; border-top: 1px solid var(--pp-line); }
+.pz-mk-facts > div { display: grid; gap: 2px; align-content: start; min-width: 0; padding-inline: 12px; border-inline-start: 1px solid var(--pp-line); }
+.pz-mk-facts > div:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.pz-mk-facts .pz-mk-muted { font-size: 11px; line-height: 15px; }
+.pz-mk-fact { font-size: 13px; line-height: 18px; font-weight: 600; }
+/* the activity card; the chart runs left to right in both languages, as in the app */
+.pz-mk-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.pz-mk-metric { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; }
+.pz-mk-metric .pz-mk-muted { font-size: 11px; line-height: 15px; }
+.pz-mk-metric.is-on { background: var(--primary-soft); box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary) 35%, transparent); }
+.pz-mk-metric-v { font-size: 16px; line-height: 20px; font-weight: 600; }
+.pz-mk-chart { position: relative; height: 96px; direction: ltr; color: var(--primary); }
+.pz-mk-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.pz-mk-chart-max { position: absolute; top: 0; left: 0; font-size: 11px; line-height: 14px; }
+.pz-mk-grid { stroke: var(--pp-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.pz-mk-line { fill: none; stroke: var(--primary); stroke-width: 1.75; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.pz-mk-axis { display: flex; justify-content: space-between; direction: ltr; font-size: 11px; line-height: 14px; }
+/* the earnings card */
+.pz-mk-big { font-size: 20px; line-height: 26px; font-weight: 600; }
+.pz-mk-rate { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--pp-line); }
+.pz-mk-rate strong { font-size: 14px; line-height: 20px; font-weight: 600; }
+.pz-mk-bar { display: block; height: 6px; border-radius: 9999px; background: var(--pp-tint); }
+.pz-mk-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
+/* the tabs: a card whose row of labels fades out at the end when it is cut */
+.pz-mk-tabs { padding: 4px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); overflow: hidden; }
+.pz-mk-tabs > div { display: flex; gap: 4px; overflow: hidden; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+[dir='rtl'] .pz-mk-tabs > div { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+.pz-mk-tabs span { flex: none; padding: 6px 12px; border-radius: 8px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+.pz-mk-tabs span.is-on { background: var(--pp-tint); color: var(--foreground); }
+/* the leaderboard */
+.pz-mk-rank { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.pz-mk-crown { color: var(--primary); }
+.pz-mk-crown.is-1 { opacity: 0.7; }
+.pz-mk-crown.is-2 { opacity: 0.45; }
+.pz-mk-who { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.pz-mk-name { min-width: 0; overflow: hidden; font-weight: 500; white-space: nowrap; text-overflow: ellipsis; }
+.pz-mk-row.is-you { margin-inline: -8px; padding-inline: 8px; border-radius: 8px; border-top-color: transparent; background: var(--primary-soft); }
+/* the Earnings tab's stat tiles */
+.pz-mk-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.pz-mk-panel.pz-mk-tile { gap: 2px; align-content: start; padding: 12px; }
+.pz-mk-tile .pz-mk-muted { font-size: 11px; line-height: 15px; }
+.pz-mk-tile-v { font-size: 17px; line-height: 22px; font-weight: 600; }
+/* the Gift a friend dialog */
+.pz-mk-panel.pz-mk-share { gap: 14px; }
+.pz-mk-share .pz-mk-kv strong { font-weight: 600; }
+.pz-mk-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 3px; border-radius: 10px; background: var(--pp-tint); }
+.pz-mk-seg > span { padding: 5px 4px; border-radius: 8px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; font-weight: 500; text-align: center; white-space: nowrap; }
+.pz-mk-seg > span { display: flex; align-items: center; justify-content: center; gap: 5px; }
+.pz-mk-seg > span :is(img, .pz-icon) { flex: none; border-radius: 3px; }
+.pz-mk-avatar.is-face { display: block; padding: 0; background: none; }
+.pz-mk-seg > span.is-on { background: var(--card); box-shadow: var(--shadow-sm); color: var(--foreground); }
+.pz-mk-msg { padding: 12px; border-radius: 10px; background: var(--pp-tint); font-size: 13px; line-height: 20px; }
+.pz-mk-msg > span { white-space: nowrap; }
+/* the payout method card */
+.pz-mk-method { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 12px; border-radius: 12px; box-shadow: 0 0 0 1px var(--pp-line); }
+.pz-mk-method.is-current { box-shadow: 0 0 0 1.5px var(--primary); }
+.pz-mk-method strong { font-weight: 600; }
+.pz-mk-current { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 12px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 640px) {
+  .pz-mk-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .pz-mk-facts > div:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+}
+@media (max-width: 480px) {
+  .pz-mk-btn.is-share { justify-content: center; width: 30px; padding: 0; }
+  .pz-mk-btn.is-share > span { display: none; }
+  .pz-mk-friends { --cols: minmax(0, 1.3fr) minmax(0, 1fr) auto; }
+  .pz-mk-friends .is-joined, .pz-mk-ledger .is-type, .pz-mk-tile .pz-mk-hint { display: none; }
+  .pz-mk-ledger { --cols: minmax(0, 1fr) auto auto; }
+  .pz-mk-method { grid-template-columns: 36px minmax(0, 1fr); }
+  .pz-mk-method > :last-child { grid-column: 2; justify-self: start; }
+}
+
+/* Callouts (.pz-mk-note; .pz-note is the channel pages' note): notes pinned to a mockup's top
+   or bottom edge with a leader; a plain list under the mockup on small screens. Every desktop
+   position lives inside the min-width query, so nothing has to be undone below it. The edge
+   offset is a `translate`, so the mockup's rise-in (a `transform`, [data-step]) adds to it. */
+.pz-mk-notes { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.pz-mk-note { position: relative; padding-inline-start: 18px; color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
+.pz-mk-note::after { content: ''; position: absolute; top: 8px; inset-inline-start: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+@media (min-width: 961px) {
+  .pz-mk-notes { display: block; margin: 0; }
+  .pz-mk-note { position: absolute; z-index: 2; max-width: 250px; padding: 8px 14px; border-radius: 14px; background: var(--popover); box-shadow: var(--shadow-lg); color: var(--foreground); font-size: 13px; line-height: 18px; font-weight: 500; }
+  .pz-mk-note::before { content: ''; position: absolute; inset-inline-start: 28px; width: 1.5px; height: var(--lead, 40px); background: var(--primary); }   /* the leader */
+  .pz-mk-note::after { top: auto; inset-inline-start: 24px; width: 9px; height: 9px; box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 22%, transparent); }   /* its dot */
+  /* top edge: the note sits mostly above the mockup, the leader drops into it */
+  .pz-mk-note.is-top { top: 0; translate: 0 -60%; }
+  .pz-mk-note.is-top::before { top: 100%; }
+  .pz-mk-note.is-top::after { top: calc(100% + var(--lead, 40px) - 4px); }
+  /* bottom edge: mostly below, the leader rises into it */
+  .pz-mk-note.is-bottom { bottom: 0; translate: 0 60%; }
+  .pz-mk-note.is-bottom::before { bottom: 100%; }
+  .pz-mk-note.is-bottom::after { bottom: calc(100% + var(--lead, 40px) - 4px); }
+  /* the leader on the note's reading-end side instead of its start */
+  .pz-mk-note.is-endtail::before { inset-inline-start: auto; inset-inline-end: 28px; }
+  .pz-mk-note.is-endtail::after { inset-inline-start: auto; inset-inline-end: 24px; }
+}
+
+/* Partners hero: centred copy over a wide mockup of Invite & earn */
+.pz-phero { padding-top: clamp(32px, 4.5vw, 64px); }
+.pz-phero-copy { display: grid; gap: 20px; justify-items: center; max-width: 860px; text-align: center; }
+.pz-phero-copy .t-lead { max-width: 640px; }
+.pz-phero-copy .pz-cta-row { justify-content: center; }
+.pz-phero-mock { max-width: 940px; margin-top: clamp(48px, 6vw, 80px); }
+/* The hero's mockup starts above the fold, under the engine's scroll-in line: it shows with the
+   page instead of waiting for a first scroll */
+.motion-ready .pz-phero .pz-phero-mock:not(.is-in) [data-step] { opacity: 1; transform: none; }
+.pz-mk-pair { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 10px; }
+@media (min-width: 961px) {
+  .pz-mk-note.is-h1 { inset-inline-start: 36%; --lead: 62px; }     /* dot on the link field, past the link; the leader passes between the card's title and "View terms" */
+  .pz-mk-note.is-h2 { inset-inline-end: 5%; --lead: 85px; }        /* dot on the rate's progress bar in the Earnings card; the leader passes the empty end of the tabs row */
+}
+@media (max-width: 640px) { .pz-mk-pair { grid-template-columns: minmax(0, 1fr); } }
+
+/* Who it suits: four cards on the neutral tint */
+.pz-who { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.pz-who li { display: grid; gap: 10px; align-content: start; padding: 24px; border-radius: 20px; background: var(--pp-tint); }
+.pz-who li > .pz-tile-ic { margin-bottom: 8px; background: var(--card); color: var(--primary); box-shadow: 0 0 0 1px var(--pp-line); }
+.pz-who strong { font-size: 18px; line-height: 24px; font-weight: 600; }
+.pz-who p { margin: 0; color: var(--muted-foreground); font-size: 16px; line-height: 25px; }
+@media (max-width: 960px) { .pz-who { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pz-who { grid-template-columns: minmax(0, 1fr); } }
+
+/* Partners rate track: one column per tier, a bar over the rate; the tier in use is marked */
+.pz-rates { display: grid; gap: 12px; }
+.pz-rates-label { margin: 0; color: var(--muted-foreground); font-size: 13px; line-height: 18px; font-weight: 500; }
+.pz-rates ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pz-rates li { display: grid; gap: 2px; align-content: start; padding-top: 12px; border-top: 4px solid var(--muted); color: var(--muted-foreground); }
+.pz-rates li.is-reached { border-top-color: color-mix(in oklab, var(--primary) 35%, var(--muted)); }
+.pz-rates li.is-on { border-top-color: var(--primary); color: var(--foreground); }
+.pz-rates strong { font-size: 28px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.pz-rates span { font-size: 13px; line-height: 18px; }
+.pz-rates li.is-on span { color: var(--muted-foreground); }
+/* No tier marked (no paid plans): the three read as equals */
+.pz-rates:not(:has(.is-on)) li { border-top-color: var(--primary); color: var(--foreground); }
+.pz-rates:not(:has(.is-on)) li span { color: var(--muted-foreground); }
+.pz-rates-solo { max-width: 720px; margin-inline: auto; }
+@media (max-width: 640px) { .pz-rates strong { font-size: 24px; line-height: 28px; } }
+
+/* The partners sum: four terms with a × between them (and on the home page "=" and the total);
+   wraps between terms on narrow screens */
+.pz-sum { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pz-sum li { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pz-sum li + li::before { content: '×'; color: var(--muted-foreground); font-size: 15px; line-height: 20px; }
+.pz-sum li.is-total::before { content: '='; }
+.pz-sum li > span { padding: 6px 12px; border-radius: var(--radius-md); background: var(--muted); font-size: 14px; line-height: 20px; font-weight: 500; }
+.pz-sum li.is-total strong { font-size: 20px; line-height: 28px; font-weight: 600; }
+.pz-sum .pz-usd { font-weight: inherit; }
+
+/* The earnings estimate on the deep teal slab: controls and the rate zones on the reading start,
+   the result (a white card) and the no-limit fact beside them, then the sum written out. The
+   zones' columns follow the slider's scale (set inline), so each tier starts where the slider
+   reaches it. Stacked on narrow screens. The band's remapped tokens turn labels, bars, the
+   segmented track and the focus ring white. */
+.pz-estimate { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px 48px; max-width: none; margin: 0 auto; }
+.pz-estimate-controls { display: grid; gap: 32px; align-content: center; min-width: 0; }
 .pz-estimate-field { display: grid; gap: 10px; justify-items: start; min-width: 0; }
-.pz-estimate-label { color: var(--muted-foreground); font-size: 13px; line-height: 18px; font-weight: 500; }
-.pz-estimate-count { font-size: 18px; line-height: 24px; font-weight: 600; }
-.pz-estimate-result { display: grid; gap: 8px; align-content: center; justify-items: center; padding: 32px 24px; border-radius: var(--radius-xl); background: var(--primary); color: var(--primary-foreground); text-align: center; }
+.pz-estimate-field.is-count { justify-items: stretch; }
+.pz-estimate-label { color: var(--muted-foreground); font-size: 14px; line-height: 20px; font-weight: 500; }
+.pz-estimate-count { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.pz-estimate-hint { margin: 6px 0 0; color: var(--muted-foreground); font-size: 14px; line-height: 21px; }
+.pz-estimate-side { display: grid; gap: 14px; align-content: center; min-width: 0; }
+/* a white card on the band in both themes: the light theme's ink and muted text as values */
+.pz-estimate-result { display: grid; gap: 8px; align-content: center; justify-items: start; padding: clamp(24px, 3.5vw, 40px); border-radius: var(--radius-xl); background: #ffffff; color: #082527; text-align: start; }
+.pz-estimate-earn { color: #4D6567; font-size: 15px; line-height: 22px; }
 /* Partners amounts in the Latin face in both languages: a monospace comma takes a whole cell,
    and the Arabic face's comma reads as a point */
-.pz-estimate-total { font-size: clamp(44px, 6vw, 64px); line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-:is(.pz-estimate, .pz-pflow) .pz-usd { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
-:is(.pz-estimate-result, .pz-pflow-earn) .pz-usd { color: inherit; font-weight: inherit; }
-.pz-estimate-balance { font-size: 14px; line-height: 20px; opacity: 0.85; }
-.pz-estimate-note { grid-column: 1 / -1; text-align: center; }
+.pz-estimate-total { font-size: clamp(52px, 7vw, 80px); line-height: 1; font-weight: 600; letter-spacing: -0.03em; }
+:is(.pz-estimate, .pz-invite) .pz-usd { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.pz-estimate-result .pz-usd { color: inherit; font-weight: inherit; }
+.pz-estimate-result > span:not([class]) { font-size: 16px; line-height: 24px; }
+.pz-estimate-balance { margin-top: 8px; padding-top: 12px; border-top: 1px solid rgba(8, 37, 39, 0.12); width: 100%; color: #4D6567; font-size: 15px; line-height: 22px; }
+.pz-fact { margin: 0; padding: 18px 20px; border-radius: 16px; box-shadow: 0 0 0 1px var(--border); color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
+.pz-fact strong { display: block; margin-bottom: 2px; color: var(--foreground); font-size: 20px; line-height: 26px; font-weight: 600; }
+.pz-estimate-sum { grid-column: 1 / -1; display: grid; gap: 12px; padding-top: 24px; border-top: 1px solid var(--border); }
+.pz-estimate .pz-sum li > span { background: var(--muted); box-shadow: none; color: var(--pp-on); }
+.pz-estimate-note { text-align: start; }
+.is-ar :is(.pz-pstep-copy h3, .pz-estimate-count, .pz-payway-fig) { letter-spacing: 0; }
+.pz-slab.is-band .pz-seg-item[aria-pressed='true'] { color: #0E3B3F; }
+/* Rate zones under the slider. Inset by half the thumb so zone edges meet the thumb's centre. */
+.pz-zones { display: grid; gap: 2px; margin-inline: 11px; }
+.pz-zone { display: grid; gap: 0; justify-items: start; justify-self: stretch; width: 100%; min-width: 0; padding: 10px 0 4px; border: 0; border-top: 4px solid var(--muted); border-radius: 0; background: none; color: var(--muted-foreground); font: inherit; text-align: start; cursor: pointer; transition: border-color var(--duration-fast) ease, color var(--duration-fast) ease; }
+.pz-zone strong { font-size: 20px; line-height: 26px; font-weight: 600; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+.pz-zone span { font-size: 12px; line-height: 16px; white-space: nowrap; }
+.pz-zone.is-reached { border-top-color: color-mix(in oklab, var(--primary) 35%, var(--muted)); }
+.pz-zone.is-on { border-top-color: var(--primary); color: var(--foreground); }
+.pz-zone.is-on span { color: var(--muted-foreground); }
+.pz-zone:hover { color: var(--foreground); border-top-color: color-mix(in oklab, var(--primary) 60%, var(--muted)); }
+.pz-zone.is-on:hover { border-top-color: var(--primary); }
+.pz-zone:active strong { transform: translateY(1px); }
+.pz-zone:focus-visible { outline-offset: 4px; border-radius: 4px; }
 .pz-range { width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.pz-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--primary) var(--fill), var(--muted) var(--fill)); }
-[dir='rtl'] .pz-range::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--primary) var(--fill), var(--muted) var(--fill)); }
+.pz-range::-webkit-slider-runnable-track { height: 6px; border-radius: var(--radius-full); background: linear-gradient(to right, var(--primary) var(--fill), color-mix(in oklab, var(--foreground) 14%, transparent) var(--fill)); }
+[dir='rtl'] .pz-range::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--primary) var(--fill), color-mix(in oklab, var(--foreground) 14%, transparent) var(--fill)); }
 .pz-range::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; border: 2px solid var(--primary); border-radius: 50%; background: var(--background); box-shadow: var(--shadow-sm); -webkit-appearance: none; appearance: none; }
-.pz-range::-moz-range-track { height: 6px; border-radius: var(--radius-full); background: var(--muted); }
+.pz-range::-moz-range-track { height: 6px; border-radius: var(--radius-full); background: color-mix(in oklab, var(--foreground) 14%, transparent); }
 .pz-range::-moz-range-progress { height: 6px; border-radius: var(--radius-full); background: var(--primary); }
 .pz-range::-moz-range-thumb { width: 18px; height: 18px; border: 2px solid var(--primary); border-radius: 50%; background: var(--background); box-shadow: var(--shadow-sm); }
+.pz-range:hover::-webkit-slider-thumb { box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 14%, transparent); }
+.pz-range:active::-webkit-slider-thumb { box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 20%, transparent); }
+.pz-range:hover::-moz-range-thumb { box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 14%, transparent); }
+.pz-range:active::-moz-range-thumb { box-shadow: 0 0 0 8px color-mix(in oklab, var(--primary) 20%, transparent); }
+/* On the teal slab: a teal thumb ringed in white, and a 22% white unfilled track */
+.pz-slab.is-band .pz-range::-webkit-slider-thumb { background: #0E3B3F; border-color: #ffffff; }
+.pz-slab.is-band .pz-range::-moz-range-thumb { background: #0E3B3F; border-color: #ffffff; }
+.pz-slab.is-band .pz-range::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--primary) var(--fill), rgba(255, 255, 255, 0.22) var(--fill)); }
+[dir='rtl'] .pz-slab.is-band .pz-range::-webkit-slider-runnable-track { background: linear-gradient(to left, var(--primary) var(--fill), rgba(255, 255, 255, 0.22) var(--fill)); }
+.pz-slab.is-band .pz-range::-moz-range-track { background: rgba(255, 255, 255, 0.22); }
 @media (max-width: 760px) {
-  .pz-estimate { grid-template-columns: minmax(0, 1fr); }
+  .pz-estimate { grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .pz-estimate-field .pz-seg { width: 100%; }
 }
+
+/* Partners: how it works. Each step beside the part of the app where it happens; sides alternate */
+.pz-psteps { display: grid; gap: clamp(48px, 7vw, 96px); margin: 0; padding: 0; list-style: none; }
+.pz-psteps > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.pz-psteps > li.is-flip > .pz-pstep-copy { order: 2; }
+.pz-psteps > li.is-flip { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.pz-pstep-copy { display: grid; gap: 12px; justify-items: start; }
+.pz-pstep-copy .pz-panel-n { width: 36px; height: 36px; margin-bottom: 6px; background: var(--primary); color: var(--primary-foreground); }
+.pz-pstep-copy h3 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); font-weight: 600; letter-spacing: -0.02em; }
+.pz-pstep-copy > p { margin: 0; color: var(--muted-foreground); font-size: 17px; line-height: 27px; max-width: 46ch; }
+.pz-pstep-copy > .pz-ptool { display: flex; align-items: flex-start; gap: 12px; margin-top: 6px; font-size: 15px; line-height: 23px; }
+.pz-ptool .pz-icon { margin-top: 3px; color: var(--primary); }
+.pz-ptool strong { color: var(--foreground); font-weight: 600; }
+.pz-psteps .pz-mockwrap { max-width: 520px; justify-self: center; }
+/* the way in under the steps */
+.pz-psteps + .pz-center-text { margin-top: clamp(48px, 7vw, 96px); }
+.pz-psteps + .pz-center-text .pz-cta-row { justify-content: center; }
+@media (min-width: 961px) {
+  .pz-mk-note.is-s2 { inset-inline-end: 82px; --lead: 38px; max-width: 340px; }   /* dot just over the value of the "They get" line; the note ends before the Example tag, the leader passes the dialog's empty title row */
+  .pz-mk-note.is-s3 { inset-inline-start: 24%; --lead: 31px; max-width: 210px; }  /* dot on the Pending tile, beside its amount; narrow enough to end before the Example tag at 961px */
+}
+@media (max-width: 960px) {
+  .pz-psteps > li, .pz-psteps > li.is-flip { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .pz-psteps > li.is-flip > .pz-pstep-copy { order: 0; }
+}
+
+/* Partners: the tracking tools. A leaderboard mockup with three feature columns under it */
+.pz-pinside-mock { max-width: 760px; }
+@media (min-width: 961px) { .pz-mk-note.is-b1 { inset-inline-start: 50%; --lead: 112px; } }   /* dot on the "You" row, in the gap between the name and the amount; the leader passes the end of the note line */
+.pz-pcols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; list-style: none; }
+.pz-pcols li { display: grid; gap: 8px; align-content: start; padding-inline: 28px; border-inline-start: 1px solid var(--pp-line); }
+.pz-pcols li:first-child { padding-inline-start: 0; border-inline-start: 0; }
+.pz-pcols .pz-icon { margin-bottom: 6px; color: var(--primary); }
+.pz-pcols strong { font-size: 18px; line-height: 24px; font-weight: 600; }
+.pz-pcols p { margin: 0; color: var(--muted-foreground); font-size: 16px; line-height: 25px; }
+@media (max-width: 760px) {
+  .pz-pcols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .pz-pcols li { padding-inline: 0; border-inline-start: 0; }
+}
+
+/* Partners: how you get paid. The head and a commission's three stages on a vertical line (the
+   hold is dashed) beside the app's payout card, the two ways to take it, then the main rules as
+   labelled pairs */
+.pz-ppay { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 96px); align-items: center; margin-bottom: clamp(40px, 5vw, 64px); }
+.pz-ppay-mock { max-width: 520px; justify-self: center; }
+.pz-payline { display: grid; margin: 0; padding: 0; list-style: none; }
+.pz-payline li { position: relative; display: grid; gap: 6px; align-content: start; padding-block: 0 28px; padding-inline: 28px 0; border-inline-start: 2px solid var(--primary); }
+.pz-payline li.is-hold { border-inline-start-style: dashed; border-inline-start-color: var(--input); }
+.pz-payline li:last-child { padding-bottom: 0; border-inline-start-color: transparent; }
+.pz-payline li::before { content: ''; position: absolute; top: 0; inset-inline-start: -7px; width: 12px; height: 12px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 4px var(--card); }
+.pz-payline strong { font-size: 18px; line-height: 24px; font-weight: 600; }
+.pz-payline p { margin: 0; color: var(--muted-foreground); font-size: 16px; line-height: 25px; max-width: 34ch; }
+.pz-payways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pz-payway { display: grid; gap: 12px; align-content: start; padding: clamp(24px, 3vw, 36px); border-radius: 24px; background: var(--pp-tint); }
+.pz-payway.is-balance { box-shadow: 0 0 0 1.5px var(--primary); }
+.pz-payway h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; }
+.pz-payway h3 .pz-icon { color: var(--primary); }
+.pz-payway-fig { font-size: clamp(36px, 4vw, 48px); line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+/* The Arabic cash figure is words and a number, so a little smaller */
+.is-ar .pz-payway-fig { font-family: var(--font-arabic); font-size: clamp(30px, 3.4vw, 40px); }
+.pz-payway p { margin: 0; color: var(--muted-foreground); font-size: 16px; line-height: 25px; }
+.pz-ptag { padding: 2px 10px; border-radius: var(--radius-full); background: var(--primary); color: var(--primary-foreground); font-size: 12px; line-height: 18px; font-weight: 600; }
+.pz-paychoose { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0 0; color: var(--muted-foreground); font-size: 15px; line-height: 23px; }
+.pz-paychoose .pz-icon { margin-top: 3px; color: var(--primary); }
+.pz-prules-wrap { display: grid; gap: 24px; justify-items: start; margin-top: clamp(48px, 6vw, 80px); padding-top: clamp(32px, 4vw, 48px); border-top: 1px solid var(--border); }
+.pz-prules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 56px; width: 100%; margin: 0; }
+.pz-prules > div { display: grid; gap: 6px; align-content: start; }
+.pz-prules dt { font-size: 17px; line-height: 24px; font-weight: 600; }
+.pz-prules dd { margin: 0; color: var(--muted-foreground); font-size: 16px; line-height: 26px; }
+@media (max-width: 960px) {
+  .pz-ppay { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .pz-payways { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .pz-prules { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+
+/* Partners FAQ: the heading beside the accordion, in a slab */
+.pz-pfaq .pz-container { max-width: calc(var(--container-wide) + 2 * var(--gutter)); }
+.pz-pfaq .pz-faq.is-wide { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 72px); align-items: start; padding: clamp(32px, 5.5vw, 80px); border-radius: 32px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); }
+.pz-pfaq .pz-faq.is-wide > h2 { margin: 0; }
+.pz-pfaq .pz-acc { box-shadow: 0 0 0 1px var(--pp-line); }
+@media (max-width: 960px) { .pz-pfaq .pz-faq.is-wide { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .pz-pfaq .pz-container { padding-inline: 8px; } .pz-pfaq .pz-faq.is-wide { padding: 32px 16px; border-radius: 24px; } }
+
+/* Partners CTA: the deep teal fill in both themes, a white button */
+.pz-pp .pz-cta { --primary: #0E3B3F; --primary-foreground: #ffffff; background: var(--pp-band); color: #ffffff; }
+
+/* Home: tidlly Partners, one slab. Copy and the worked sum on the reading start, a mockup of the
+   app's earnings and invited friends beside it */
+.pz-invite { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.pz-invite > :not(.pz-slab-glow) { margin-inline: 0; }
+.pz-invite-copy { display: grid; gap: 20px; justify-items: start; }
+.pz-invite-copy .t-lead { max-width: 520px; }
+.pz-invite-cap { margin: 4px 0 -8px; color: var(--muted-foreground); font-size: 14px; line-height: 20px; font-weight: 500; }
+.pz-invite-cap strong { color: var(--foreground); font-weight: 600; }
+.pz-invite-facts { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; font-size: 16px; line-height: 24px; }
+.pz-invite-facts li { display: flex; align-items: flex-start; gap: 12px; }
+.pz-invite-facts .pz-icon { margin-top: 3px; color: var(--primary); }
+.pz-invite-copy .pz-btn { margin-top: 8px; }
+.pz-invite-mock { max-width: 480px; justify-self: end; }
+@media (min-width: 961px) { .pz-mk-note.is-i1 { inset-inline-end: calc(40% - 28px); --lead: 62px; max-width: 220px; } }   /* dot on the "Upcoming" row, in the gap between the label and the amount; the note ends before the Example tag */
+@media (max-width: 960px) {
+  .pz-invite { grid-template-columns: minmax(0, 1fr); }
+  .pz-invite-mock { justify-self: center; }
+}
+@media (max-width: 640px) {
+  .pz-invite-copy .pz-btn { width: 100%; }
+}
+
 
 /* Check grid: small facts in two or three columns */
 .pz-checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; margin: 0; padding: 0; list-style: none; }
@@ -706,8 +1037,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-flow-node.is-tool .pz-tile-ic { background: var(--primary-soft); color: var(--primary); }
 .pz-flow > .pz-chat-tool { justify-self: start; background: var(--card); box-shadow: var(--win-shadow); }
 /* The windows play like the chat: their steps come in once on screen (.is-in). */
-:is(.pz-pw-win, .pz-flow) [data-step] { transition: opacity var(--duration-base) ease, transform var(--duration-spring) var(--ease-spring); transition-delay: var(--d, 0ms); }
-.motion-ready :is(.pz-pw-win, .pz-flow):not(.is-in) [data-step] { opacity: 0; transform: translateY(8px); }
+:is(.pz-pw-win, .pz-flow, .pz-mockwrap) [data-step] { transition: opacity var(--duration-base) ease, transform var(--duration-spring) var(--ease-spring); transition-delay: var(--d, 0ms); }
+.motion-ready :is(.pz-pw-win, .pz-flow, .pz-mockwrap):not(.is-in) [data-step] { opacity: 0; transform: translateY(8px); }
 /* Under the grid: the clients without a card, and the way to the agent's page. */
 .pz-power-foot { display: grid; gap: 22px; justify-items: center; margin-top: 44px; text-align: center; }
 .pz-power-foot .pz-works { justify-items: center; }
@@ -1405,7 +1736,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .is-ar .display { line-height: 1.3; }
 .is-ar .t-h2 { line-height: 1.35; }
 .is-ar .t-h3 { line-height: 1.4; }
-.is-ar :is(.t-lead, .t-body, .pz-acc-body, .pz-card-body p, .pz-pw h3 + p, .pz-steps p, .pz-checks p, .pz-plan-list, .pz-who p, .pz-offer-card li, .pz-ladder-head p) { line-height: 1.75; }
+.is-ar :is(.t-lead, .t-body, .pz-acc-body, .pz-card-body p, .pz-pw h3 + p, .pz-steps p, .pz-checks p, .pz-plan-list, .pz-who p, .pz-pstep-copy > p, .pz-ptool, .pz-pcols p, .pz-payline p, .pz-payway p, .pz-paychoose, .pz-prules dd, .pz-invite-facts, .pz-estimate-hint, .pz-fact, .pz-mk-note) { line-height: 1.75; }
 .is-ar .t-lead { font-size: calc(var(--fs-lead) + 1px); }
 .is-ar .pz-tier-flag, .is-ar .pz-btn, .is-ar .pz-save { font-family: var(--font-arabic); }
 .is-ar .pz-tier-row, .is-ar .pz-includes-list { line-height: 1.6; }
@@ -1425,20 +1756,21 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-consent.is-bitten .pz-consent-cookie, .pz-consent.is-bitten .pz-consent-crumb, .pz-consent.is-bitten .pz-consent-crumb circle { animation: none; }
   .pz-consent.is-gone, .pz-consent.is-declined { transform: none; }
   .cd-chip, .cd-cell, .cd-pill, .cd-card { transition-duration: 1ms !important; }
-  .pz-chat [data-step], .pz-pw-win [data-step], .pz-flow [data-step], .pz-shot-zoom img, .pz-card, .pz-pw, .pz-chcard, .pz-post-card { transition: none !important; }
+  .pz-chat [data-step], .pz-pw-win [data-step], .pz-flow [data-step], .pz-mockwrap [data-step], .pz-shot-zoom img, .pz-card, .pz-pw, .pz-chcard, .pz-post-card, .pz-zone { transition: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .pz-nav { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  .pz-tier, .pz-card, .pz-pw, .pz-acc, .pz-chcard, .pz-post-card, .pz-ladder li { box-shadow: 0 0 0 1px var(--input); }
+  .pz-tier, .pz-card, .pz-pw, .pz-acc, .pz-chcard, .pz-post-card, .pz-payway, .pz-slab, .pz-mock, .pz-mk-panel { box-shadow: 0 0 0 1px var(--input); }
 }
 
 /* ── Responsive ──────────────────────────────────────── */
 @media (max-width: 1100px) {
   .pz-foot-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pz-foot-brand { grid-column: 1 / -1; }
-  .pz-nav-link { padding: 0 9px; }
+  .pz-nav-links { margin-inline-start: 14px; }
+  .pz-nav-link { padding: 0 8px; }
   .pz-showcase .pz-callout.is-a { inset-inline-start: 12px; }
   .pz-showcase .pz-callout.is-b { inset-inline-end: 12px; }
 }
@@ -1451,7 +1783,6 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 @media (max-width: 960px) {
   .pz-tiers, .pz-tiers.has-free { grid-template-columns: minmax(0, 1fr); max-width: 520px; width: 100%; margin-inline: auto; }
   .pz-tier.is-popular { order: -1; }
-  :root { --nav-h: 60px; }
   .pz-nav-links, .pz-nav .pz-signin { display: none; }
   .pz-burger { display: inline-grid; }
   .pz-hero-grid, .pz-row, .pz-row.is-flip, .pz-ar-band, .pz-formats { grid-template-columns: minmax(0, 1fr); }
@@ -1492,39 +1823,44 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-sheet-theme { display: flex; }
 }
 
-/* AI agent menu in the site bar: hover or keyboard focus opens the list of AI tool pages */
-.pz-nav-dd { position: relative; }
-.pz-nav-menu {
-  position: absolute; top: calc(100% + 6px); inset-inline-start: 0; z-index: 60;
-  min-width: 220px; margin: 0; padding: 6px; list-style: none;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover, var(--card));
-  box-shadow: var(--shadow-md, 0 12px 32px rgba(0, 0, 0, .12));
-  opacity: 0; visibility: hidden; transform: translateY(4px);
-  transition: opacity var(--duration-fast) ease, transform var(--duration-fast) ease, visibility 0s linear var(--duration-fast);
-}
-.pz-nav-dd:hover .pz-nav-menu, .pz-nav-dd:focus-within .pz-nav-menu {
-  opacity: 1; visibility: visible; transform: none; transition-delay: 0s;
-}
-.pz-nav-dd::after { content: ''; position: absolute; inset-inline: 0; top: 100%; height: 8px; } /* hover bridge */
-.pz-nav-menu a {
-  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius-md);
-  font-size: 14px; font-weight: 500; color: var(--foreground); text-decoration: none;
-}
-.pz-nav-menu a:hover, .pz-nav-menu a:focus-visible, .pz-nav-menu a[aria-current='page'] { background: var(--accent); outline: none; }
-/* The agent's own entry, an app icon like the tools after it: the sparkles on the brand colour */
-.pz-nav-menu-ic { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 25%; background: var(--primary); color: var(--primary-foreground); flex: none; }
-/* Channels and AI agent: the same menu as a three-column grid (every network, every AI tool), with a
-   link to the overview; it scrolls on a short screen */
-.pz-nav-menu.is-mega { width: min(640px, calc(100vw - 48px)); padding: 10px; }
-.pz-nav-menu.is-mega ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0; padding: 0; list-style: none; max-height: calc(100dvh - var(--nav-h) - 96px); overflow-y: auto; }
-.pz-nav-menu.is-mega img { flex: none; border-radius: 6px; }
-.pz-nav-menu.is-mega ul a { padding: 7px 10px; line-height: 18px; }
-.pz-nav-menu .pz-nav-mega-all { justify-content: center; gap: 6px; margin-top: 8px; padding: 10px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-md) var(--radius-md); color: var(--primary); }
+/* Menu panels in the site bar: open on hover or keyboard focus (no script needed). The menu box is
+   a transparent bridge under the bar; the visible popover is inside it. All panels start at the
+   links' start edge (.pz-nav-links is their containing block), so none leaves the viewport. */
+.pz-nav-dd { position: static; }
+.pz-nav-dd::after { content: none; }
+.pz-nav-menu { position: absolute; top: 100%; inset-inline-start: 0; z-index: 60; padding-top: 10px; opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity var(--duration-fast) ease, transform var(--duration-fast) ease, visibility 0s linear var(--duration-fast); }
+.pz-nav-dd:hover > .pz-nav-menu, .pz-nav-dd:focus-within > .pz-nav-menu, .pz-nav-dd.is-open > .pz-nav-menu { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.pz-nav-dd[data-shut] > .pz-nav-menu { opacity: 0; visibility: hidden; }
+.pz-nav-pop { padding: 8px; border-radius: 18px; background: var(--pp-tint); box-shadow: 0 0 0 1px var(--pp-line), var(--shadow-lg); }
+.pz-nav-card { margin: 0; padding: 6px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line), var(--shadow-sm); list-style: none; }
+/* a rich row: icon tile, title, one-line description */
+.pz-nav-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px; border-radius: 10px; color: var(--foreground); text-decoration: none; }
+.pz-nav-row:hover, .pz-nav-row:focus-visible, .pz-nav-row[aria-current='page'] { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.pz-nav-tile { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); color: var(--foreground); }
+.pz-nav-row > span:last-child { min-width: 0; }
+.pz-nav-row strong { display: block; font-size: 14px; line-height: 20px; font-weight: 500; }
+.pz-nav-row span span { display: block; overflow: hidden; color: var(--muted-foreground); font-size: 12px; line-height: 16px; white-space: nowrap; text-overflow: ellipsis; }
+/* a compact row: a small icon or app icon and a label */
+.pz-nav-item { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--foreground); text-decoration: none; }
+.pz-nav-item:hover, .pz-nav-item:focus-visible, .pz-nav-item[aria-current='page'] { background: color-mix(in oklab, var(--foreground) 6%, transparent); }
+.pz-nav-item > .pz-icon { color: var(--muted-foreground); }
+.pz-nav-item > img { flex: none; border-radius: 6px; }
+.pz-nav-list { display: grid; align-content: start; gap: 2px; margin: 0; padding: 6px; list-style: none; }
+.pz-nav-foot { margin: 0; padding: 10px 10px 4px; color: var(--muted-foreground); font-size: 13px; line-height: 18px; }
+.pz-nav-foot a { color: var(--foreground); font-weight: 500; text-underline-offset: 3px; }
+.pz-nav-more { display: inline-flex; align-items: center; gap: 6px; }
+/* Features: eight tools in two columns. Channels and AI agent: three columns, scrolling on a
+   short screen. Resources: three rich rows beside a list of compact links. */
+.pz-nav-pop.is-features { width: 600px; }
+.pz-nav-pop.is-features .pz-nav-card { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+.pz-nav-pop:is(.is-channels, .is-agent) { width: 640px; }
+.pz-nav-pop:is(.is-channels, .is-agent) .pz-nav-card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; max-height: calc(100dvh - var(--nav-h) - 120px); overflow-y: auto; }
+.pz-nav-pop.is-resources { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 8px; width: 620px; }
+/* The agent's own entry, a small tile like the app icons after it */
+.pz-nav-menu-ic { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--card); box-shadow: 0 0 0 1px var(--pp-line); color: var(--foreground); }
 .pz-nav-dd .pz-nav-link svg { transition: transform var(--duration-fast) ease; }
-.pz-nav-dd:hover .pz-nav-link svg, .pz-nav-dd:focus-within .pz-nav-link svg { transform: rotate(180deg); }
-.pz-sheet-sub { display: flex !important; align-items: center; gap: 10px; padding-inline-start: 28px !important; font-size: 15px !important; color: var(--muted-foreground) !important; }
-.pz-sheet-sub.is-all { color: var(--primary) !important; }
-.pz-sheet-group { display: contents; }
+.pz-nav-dd:hover .pz-nav-link svg, .pz-nav-dd:focus-within .pz-nav-link svg, .pz-nav-dd.is-open .pz-nav-link svg { transform: rotate(180deg); }
+.pz-nav-dd[data-shut] .pz-nav-link svg { transform: none; }
 /* product marks sit on a white tile so dark marks (Cursor) stay visible in dark mode */
 .pz-tile-ic.is-logo, .pz-aichip-ic.is-logo { background: #fff; border: 1px solid var(--border); }
 .pz-tile-ic.is-logo img, .pz-aichip-ic.is-logo img { display: block; }
@@ -1533,4 +1869,4 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* An AI tool's app icon (ClientIcon), rounded like the network icons beside it */
 .pz-app-ic { display: block; flex: none; border-radius: 25%; }
 .pz-app-ic.is-plate { background: #fff; padding: 3px; }
-@media (prefers-reduced-motion: reduce) { .pz-nav-menu, .pz-nav-dd .pz-nav-link svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pz-nav-menu, .pz-nav-dd .pz-nav-link svg, .pz-burger .pz-icon { transition: none; } }

@@ -20,8 +20,9 @@ import { HomeIntro } from './HomeIntro';
 import { LandingMotion } from './LandingMotion';
 import { LandingNav } from './LandingNav';
 import { LogoMark, Wordmark } from './Logo';
+import { Mock, MockActivity, MockEarnings, MockLedger, MockLeaderboard, MockLink, MockPayout, MockShare, MockTabs, partnerDemo } from './PartnerMocks';
 import { PricingTable } from './PricingTable';
-import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PowerSection, ProductShot, ReferralLadder, ReferralSection, SectionHead, Steps, TrialButtons } from './sections';
+import { AgentChat, AllFeatures, ArabicSection, CheckList, ClientMark, CTA, Eyebrow, FaqSection, FeatureRow, Footer, Hero, NetStrip, PageHead, PartnerRates, PowerSection, ProductShot, ReferralSection, SectionHead, Steps, TrialButtons } from './sections';
 import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
@@ -90,6 +91,10 @@ export async function LandingPage({ t }: { t: Dict }) {
   const [pricing, active] = await Promise.all([loadPricing(), loadActiveProviders()]);
   // "{networks}": the networks beyond the five that customers can connect now (Admin → Providers)
   const faq = t.homeFaq.items.map((f) => ({ ...f, content: f.content.replace('{networks}', otherNetworks(t, active)) }));
+  // The partners example: the popular paid plan (else the first), as on /partners
+  const paid = pricing.plans.filter((plan) => plan.usd.monthly > 0).map((plan) => ({ name: plan.name, monthly: plan.usd.monthly, popular: plan.popular }));
+  const example = paid.find((plan) => plan.popular) ?? paid[0];
+  const demo = partnerDemo(t, example);
   return (
     <Shell t={t} path={PATHS.home} jsonLd={[softwareApplication(t), faqPage(faq)]} intro>
       <Hero t={t} />
@@ -102,7 +107,7 @@ export async function LandingPage({ t }: { t: Dict }) {
       <PricingSection t={t}>
         <PricingTable p={t.pricing} numberLocale={t.numberLocale} pricing={pricing} agree={legalText(t, t.legal.pricingAgree)} compact moreHref={localePath(t.lang, PATHS.pricing)} />
       </PricingSection>
-      {REFERRAL_PROGRAM ? <ReferralSection t={t} /> : null}
+      {REFERRAL_PROGRAM ? <ReferralSection t={t} plan={example} demo={demo} /> : null}
       <FaqSection id="faq" title={t.homeFaq.title} items={faq} />
       <CTA t={t} />
     </Shell>
@@ -135,205 +140,238 @@ export async function PricingPage({ t }: { t: Dict }) {
   );
 }
 
-/** The partners hero's example card: the loop from a link to a monthly commission, for one
-    friend on `plan` (the popular plan at today's monthly price) at the first rung's rate. Its
-    rows play in when it scrolls in (the chat card's data-step sequence). */
-function PartnerFlow({ t, plan }: { t: Dict; plan?: { name: string; monthly: number } }) {
-  const f = t.referral.page.flow;
-  const fmt = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const usd = (n: number) => (
-    <bdi dir="ltr" className="pz-usd">
-      ${fmt.format(n)}
-    </bdi>
-  );
-  const cents = (n: number) => Math.round(n * 100) / 100;
-  const commission = plan ? cents((plan.monthly * t.referral.rungs[0].percent) / 100) : 0;
-  const delay = (i: number) => ({ ['--d' as string]: `${250 + i * 450}ms` });
-  return (
-    <div className="pz-chat pz-pflow" data-art>
-      <div className="pz-chat-top">
-        <span className="pz-tile-ic is-smart">
-          <Icon name="gift" size={16} />
-        </span>
-        {f.title}
-        <span>{f.example}</span>
-      </div>
-      <div className="pz-pflow-row" data-step style={delay(0)}>
-        <span className="pz-pflow-label">{f.link}</span>
-        <div className="pz-pflow-link">
-          <code dir="ltr">tidlly.com/?ref={f.code}</code>
-          <span className="pz-tile-ic" aria-hidden="true">
-            <Icon name="copy" size={14} />
-          </span>
-        </div>
-      </div>
-      <div className="pz-pflow-row" data-step style={delay(1)}>
-        <span className="pz-pflow-label">{f.friend}</span>
-        <div className="pz-pflow-gets">
-          {f.friendGets.map((g) => (
-            <span key={g} className="pz-pflow-chip">
-              <Icon name="gift" size={14} />
-              {g}
-            </span>
-          ))}
-        </div>
-      </div>
-      {plan ? (
-        <>
-          <p className="pz-pflow-label" data-step style={delay(2)}>
-            {fillAll(f.subscribes, { plan: <strong>{plan.name}</strong>, price: usd(plan.monthly) })}
-          </p>
-          <div className="pz-pflow-earn" data-step style={delay(3)}>
-            <span>{f.earn}</span>
-            <strong>{usd(commission)}</strong>
-            <span>{f.every}</span>
-            <span className="pz-pflow-bal">{fillAll(f.balance, { amount: usd(cents(commission * REFERRAL_BALANCE_TIMES)) })}</span>
-          </div>
-        </>
-      ) : null}
-    </div>
-  );
-}
-
 /** /partners, tidlly Partners (only when REFERRAL_PROGRAM is on; the routes 404 otherwise).
-    Each section has one job: the hero shows the loop on an example (PartnerFlow), then what each
-    side gets, how it works, the estimate with the rate ladder, what Invite & earn gives you, who
-    it suits, the main rules (the rest are in the Terms), questions (FAQPage data) and the way in.
-    Every button goes to Invite & earn in the app, through sign-up for a new visitor
-    (PARTNER_START_URL). */
+    Each section is a slab beside or around a mockup of the app's Invite & earn screen with one
+    set of example data (PartnerMocks): the hero over the link, activity and earnings cards, who
+    it suits, the estimate on the deep teal slab, how it works (each step beside where it
+    happens), following your link (the leaderboard and the tracking tools), how you get paid with
+    the main rules (the rest are in the Terms), questions (FAQPage data) and the way in. The page
+    is teal and neutrals only (.pz-pp .pz-cool). Every button goes to Invite & earn in the app,
+    through sign-up for a new visitor (PARTNER_START_URL). */
 export async function PartnersPage({ t }: { t: Dict }) {
   const r = t.referral;
   const p = r.page;
+  const d = r.demo;
   const pricing = await loadPricing();
   const plans = pricing.plans.filter((plan) => plan.usd.monthly > 0).map((plan) => ({ key: plan.key, name: plan.name, monthly: plan.usd.monthly, popular: plan.popular }));
-  const example = plans.find((plan) => plan.popular) ?? plans[0];
+  const demo = partnerDemo(t, plans.find((plan) => plan.popular) ?? plans[0]);
   const terms = `${localePath(t.lang, PATHS.terms)}#referral`;
   const crumbs = trail(t, { name: r.name, href: localePath(t.lang, PATHS.partners) });
+  const fmt = new Intl.NumberFormat(t.numberLocale);
   return (
     <Shell t={t} path={PATHS.partners} jsonLd={[trailLd(crumbs), faqPage(p.faq)]}>
-      <section className="pz-hero" aria-labelledby="partners-title">
-        <div className="pz-container pz-hero-grid">
-          <div className="pz-hero-copy">
-            <nav className="pz-crumbs is-start" aria-label={t.nav.breadcrumb}>
-              <ol>
-                {crumbs.map((c, i) => (
-                  <li key={c.href}>{i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
-                ))}
-              </ol>
-            </nav>
-            <span data-hero-in>
-              <Eyebrow icon="gift" smart>
-                {r.name}
-              </Eyebrow>
-            </span>
-            <h1 id="partners-title" className="t-hero" data-hero-in="rise">
-              {p.title}
-            </h1>
-            <p className="t-lead" data-hero-in="rise">
-              {p.sub}
-            </p>
-            <div className="pz-hero-cta-stack" data-hero-in>
-              {plans.length ? <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} secondaryHref="#estimate" secondary={p.estimateLink} /> : <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} />}
-              <p className="pz-fine">{p.startNote}</p>
+      <div className="pz-pp pz-cool">
+        <section className="pz-sec" aria-labelledby="partners-title">
+          <div className="pz-container is-wide">
+            <div className="pz-slab pz-phero">
+              <span className="pz-slab-glow is-a" aria-hidden="true" />
+              <span className="pz-slab-glow is-b" aria-hidden="true" />
+              <div className="pz-phero-copy">
+                <nav className="pz-crumbs" aria-label={t.nav.breadcrumb}>
+                  <ol>
+                    {crumbs.map((c, i) => (
+                      <li key={c.href}>{i < crumbs.length - 1 ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>
+                    ))}
+                  </ol>
+                </nav>
+                <span data-hero-in>
+                  <Eyebrow icon="gift">{r.name}</Eyebrow>
+                </span>
+                <h1 id="partners-title" className="t-hero" data-hero-in="rise">
+                  {p.title}
+                </h1>
+                <p className="t-lead" data-hero-in="rise">
+                  {p.sub}
+                </p>
+                <div data-hero-in>{plans.length ? <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} secondaryHref="#estimate" secondary={p.estimateLink} /> : <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} />}</div>
+                <p className="pz-fine" data-hero-in>
+                  {p.startNote}
+                </p>
+              </div>
+              <Mock
+                className="pz-phero-mock"
+                alt={d.alt.hero}
+                tag={d.example}
+                notes={[
+                  { text: p.heroNotes[0], at: 'is-top is-h1' },
+                  { text: p.heroNotes[1], at: 'is-bottom is-endtail is-h2' },
+                ]}
+              >
+                <MockLink t={t} demo={demo} />
+                <div className="pz-mk-pair">
+                  <MockActivity t={t} demo={demo} chartId="pz-mk-area-hero" />
+                  <MockEarnings t={t} demo={demo} />
+                </div>
+                <MockTabs t={t} active="quickstart" />
+              </Mock>
             </div>
           </div>
-          <div data-hero-in>
-            <PartnerFlow t={t} plan={example} />
+        </section>
+        <section className="pz-sec" aria-labelledby="who-title">
+          <div className="pz-container is-wide">
+            <div className="pz-slab">
+              <SectionHead id="who-title" title={p.whoTitle} sub={p.whoSub} />
+              <ul className="pz-who" data-stagger>
+                {p.who.map((w) => (
+                  <li key={w.title}>
+                    <span className="pz-tile-ic">
+                      <Icon name={w.icon} size={20} />
+                    </span>
+                    <strong>{w.title}</strong>
+                    <p>{w.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
-      </section>
-      <section className="pz-sec is-tight" aria-labelledby="offer-title">
-        <div className="pz-container">
-          <SectionHead id="offer-title" title={p.offerTitle} sub={p.offerSub} />
-          <div className="pz-offer" data-stagger>
-            {(['you', 'friend'] as const).map((side) => (
-              <div key={side} className={cx('pz-offer-card', `is-${side}`)}>
-                <h3>
-                  <span className="pz-tile-ic">
-                    <Icon name={side === 'you' ? 'wallet' : 'gift'} size={20} />
-                  </span>
-                  {p.offer[side].title}
-                </h3>
-                <ul>
-                  {p.offer[side].items.map((item) => (
-                    <li key={item}>
-                      <Icon name="check" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+        </section>
+        {/* The estimate needs the plans; without them, the rate track alone. */}
+        <section className="pz-sec" id="estimate" aria-labelledby="estimate-title">
+          <div className="pz-container is-wide">
+            <div className="pz-slab is-band">
+              {plans.length ? (
+                <>
+                  <SectionHead id="estimate-title" title={p.estimate.title} sub={p.estimate.sub} start />
+                  <EarningsEstimate copy={p.estimate} hint={p.ladderSub} zonesLabel={r.ladderLabel} sumLabel={r.sumLabel} limit={p.estimate.limit} plans={plans} rungs={r.rungs} numberLocale={t.numberLocale} balanceTimes={REFERRAL_BALANCE_TIMES} />
+                </>
+              ) : (
+                <>
+                  <SectionHead id="estimate-title" title={p.ladderTitle} sub={p.ladderSub} start />
+                  <div className="pz-rates-solo" data-reveal>
+                    <PartnerRates t={t} />
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+        <section className="pz-sec" id="how" aria-labelledby="how-title">
+          <div className="pz-container is-wide">
+            <div className="pz-slab">
+              <SectionHead id="how-title" title={p.stepsTitle} sub={p.stepsSub} />
+              <ol className="pz-psteps">
+                {p.steps.map((s, i) => (
+                  <li key={s.title} className={cx(i % 2 === 1 && 'is-flip')}>
+                    <div className="pz-pstep-copy" data-reveal>
+                      <span className="pz-panel-n" aria-hidden="true">
+                        {fmt.format(i + 1)}
+                      </span>
+                      <h3>{s.title}</h3>
+                      <p>{s.body}</p>
+                      {p.tools
+                        .filter((tool) => tool.step === i + 1)
+                        .map((tool) => (
+                          <p key={tool.title} className="pz-ptool">
+                            <Icon name={tool.icon} size={18} />
+                            <span>
+                              <strong>{tool.title}.</strong> {tool.body}
+                            </span>
+                          </p>
+                        ))}
+                    </div>
+                    {i === 0 ? (
+                      <Mock alt={d.alt.link} tag={d.example}>
+                        <MockLink t={t} demo={demo} compact />
+                      </Mock>
+                    ) : i === 1 ? (
+                      <Mock alt={d.alt.share} tag={d.example} notes={[{ text: p.friendPerk, at: 'is-top is-endtail is-s2' }]}>
+                        <MockShare t={t} demo={demo} />
+                      </Mock>
+                    ) : (
+                      <Mock alt={d.alt.ledger} tag={d.example} notes={[{ text: p.holdNote, at: 'is-top is-s3' }]}>
+                        <MockLedger t={t} demo={demo} />
+                      </Mock>
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <div className="pz-center-text">
+                <TrialButtons t={t} primary={p.start} primaryHref={PARTNER_START_URL} />
               </div>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
-      <Steps t={t} id="how" title={p.stepsTitle} items={p.steps} />
-      {/* The estimate needs the plans; the ladder shows either way. */}
-      <section className="pz-sec is-band" id="estimate" aria-labelledby={plans.length ? 'estimate-title' : 'ladder-title'}>
-        <div className="pz-container">
-          {plans.length ? (
-            <>
-              <SectionHead id="estimate-title" title={p.estimate.title} sub={p.estimate.sub} />
-              <EarningsEstimate copy={p.estimate} plans={plans} rungs={r.rungs} numberLocale={t.numberLocale} balanceTimes={REFERRAL_BALANCE_TIMES} />
-            </>
-          ) : null}
-          <div className={cx('pz-ladder-head', !plans.length && 'is-first')} data-reveal>
-            <h3 id="ladder-title" className="t-h3">
-              {p.ladderTitle}
-            </h3>
-            <p>{p.ladderSub}</p>
+        </section>
+        <section className="pz-sec" id="inside" aria-labelledby="inside-title">
+          <div className="pz-container is-wide">
+            <div className="pz-slab pz-pinside">
+              <SectionHead id="inside-title" title={p.inside.title} sub={p.inside.sub} />
+              <Mock className="pz-pinside-mock" alt={d.alt.board} tag={d.example} notes={[{ text: p.inside.note, at: 'is-bottom is-b1' }]}>
+                <MockTabs t={t} active="leaderboard" />
+                <MockLeaderboard t={t} demo={demo} />
+              </Mock>
+              <ul className="pz-pcols" data-stagger>
+                {p.inside.items.map((c) => (
+                  <li key={c.title}>
+                    <Icon name={c.icon} size={20} />
+                    <strong>{c.title}</strong>
+                    <p>{c.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-          <ReferralLadder t={t} />
-        </div>
-      </section>
-      <section className="pz-sec" aria-labelledby="tools-title">
-        <div className="pz-container">
-          <SectionHead id="tools-title" title={p.toolsTitle} sub={p.toolsSub} />
-          <ul className="pz-checks" data-stagger>
-            {p.tools.map((c) => (
-              <li key={c.title}>
-                <span className="pz-tile-ic">
-                  <Icon name={c.icon} size={20} />
-                </span>
-                <strong>{c.title}</strong>
-                <p>{c.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      <section className="pz-sec is-band" aria-labelledby="who-title">
-        <div className="pz-container">
-          <SectionHead id="who-title" title={p.whoTitle} sub={p.whoSub} />
-          <ul className="pz-who" data-stagger>
-            {p.who.map((w) => (
-              <li key={w.title}>
-                <span className="pz-tile-ic">
-                  <Icon name={w.icon} size={20} />
-                </span>
-                <strong>{w.title}</strong>
-                <p>{w.body}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      <section className="pz-sec" aria-labelledby="rules-title">
-        <div className="pz-container is-narrow">
-          <SectionHead id="rules-title" title={p.rulesTitle} />
-          <div data-reveal>
-            <CheckList items={p.rules} />
+        </section>
+        <section className="pz-sec" id="payout" aria-labelledby="payout-title">
+          <div className="pz-container is-wide">
+            <div className="pz-slab">
+              <div className="pz-ppay">
+                <div className="pz-ppay-copy">
+                  <SectionHead id="payout-title" title={p.pay.title} sub={p.pay.sub} start />
+                  <ol className="pz-payline" data-stagger>
+                    {p.pay.stages.map((s, i) => (
+                      <li key={s.title} className={cx(i === 1 && 'is-hold')}>
+                        <strong>{s.title}</strong>
+                        <p>{s.body}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <Mock className="pz-ppay-mock" alt={d.alt.payout} tag={d.example}>
+                  <MockPayout t={t} demo={demo} />
+                </Mock>
+              </div>
+              <div className="pz-payways" data-stagger>
+                {(['balance', 'cash'] as const).map((way) => (
+                  <div key={way} className={cx('pz-payway', `is-${way}`)}>
+                    <h3>
+                      <Icon name={way === 'balance' ? 'wallet' : 'send'} size={20} />
+                      {p.pay[way].title}
+                      {way === 'balance' ? <span className="pz-ptag">{p.pay.defaultTag}</span> : null}
+                    </h3>
+                    <strong className="pz-payway-fig">
+                      <bdi dir="ltr">{p.pay[way].figure}</bdi>
+                    </strong>
+                    <p>{p.pay[way].body}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="pz-paychoose">
+                <Icon name="shield-check" size={18} />
+                {p.pay.choose}
+              </p>
+              <div className="pz-prules-wrap" data-reveal>
+                <h3 id="rules-title" className="t-h3">
+                  {p.rulesTitle}
+                </h3>
+                <dl className="pz-prules">
+                  {p.rules.map((rule) => (
+                    <div key={rule.title}>
+                      <dt>{rule.title}</dt>
+                      <dd>{rule.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <a className="pz-more-link" href={terms}>
+                  {p.rulesMore}
+                  <Icon name="arrow-right" className="pz-flip-rtl" />
+                </a>
+              </div>
+            </div>
           </div>
-          <p className="pz-center-text">
-            <a className="pz-more-link" href={terms}>
-              {p.rulesMore}
-              <Icon name="arrow-right" className="pz-flip-rtl" />
-            </a>
-          </p>
-        </div>
-      </section>
-      <FaqSection id="faq" title={p.faqTitle} items={p.faq} className="is-tight" />
-      <CTA t={t} title={p.ctaTitle} body={p.ctaBody} primary={p.start} primaryHref={PARTNER_START_URL} secondary={{ href: terms, label: p.ctaTerms }} />
+        </section>
+        <FaqSection id="faq" title={p.faqTitle} items={p.faq} wide className="pz-pfaq" />
+        <CTA t={t} title={p.ctaTitle} body={p.ctaBody} primary={p.start} primaryHref={PARTNER_START_URL} secondary={{ href: terms, label: p.ctaTerms }} />
+      </div>
     </Shell>
   );
 }

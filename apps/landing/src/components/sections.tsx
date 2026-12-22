@@ -2,18 +2,19 @@ import type { ReactNode } from 'react';
 import type { ChatDemo, Dict, Faq, PowerCard as PowerCopy, PowerNode } from '@/content/types';
 import { ALL_AI_CLIENTS, API_POST_REQUEST, CLAUDE_CODE_ADD, POWER_CLIENTS, listedClient, type AiClientListing } from '@/lib/aiClients';
 import { CHANNELS, FOCUS_NETS, networkBySlug, networkName } from '@/lib/channels';
-import { BRAND_PROFILES, DOCS_API_URL, DOCS_PUBLIC_API_URL, LEGAL, LEGAL_PHONE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { BRAND_PROFILES, DOCS_API_URL, DOCS_PUBLIC_API_URL, LEGAL, LEGAL_PHONE, REFERRAL_EXAMPLE_CUSTOMERS, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURE_MENU, featureRefIcon, featureRefPath, type FeatureRef } from '@/lib/features';
 import { PATHS, channelPath, clientHref, localePath } from '@/lib/routes';
 import type { ShotId } from '@/lib/shots';
 import { Accordion } from './Accordion';
 import { CalendarDemo } from './CalendarDemo';
-import { fillAll } from './fill';
+import { fill, fillAll } from './fill';
 import { Icon, cx } from './Icon';
 import type { IconName } from './icons';
 import { Logo, LogoMark as BrandMark } from './Logo';
 import { LogoCycle, type LogoMark } from './LogoCycle';
 import { Mascot } from './Mascot';
+import { Mock, MockEarnings, MockFriends, type PartnerDemo } from './PartnerMocks';
 import { PostShowcase } from './PostShowcase';
 import { Shot } from './Shot';
 
@@ -616,46 +617,109 @@ export function CheckList({ items }: { items: string[] }) {
   );
 }
 
-/** Invite & earn's ladder: one rung per milestone of paying friends, rising toward the reading
-    end, the last one highlighted; then what the invited friend gets. */
-export function ReferralLadder({ t }: { t: Dict }) {
+/** The commission tiers as a flat track: the rate large, from how many paying customers under it.
+    `on` is the paying-customer count to mark (the example's), if any. */
+export function PartnerRates({ t, on }: { t: Dict; on?: number }) {
   const r = t.referral;
   const fmt = new Intl.NumberFormat(t.numberLocale);
+  const current = on === undefined ? -1 : r.rungs.filter((rung) => on >= rung.n).length - 1;
   return (
-    <div className="pz-ladder-wrap" data-reveal>
-      <ol className="pz-ladder" aria-label={r.ladderLabel} style={{ ['--n' as string]: r.rungs.length }}>
+    <div className="pz-rates">
+      <p id="rates-label" className="pz-rates-label">
+        {r.ladderLabel}
+      </p>
+      <ol aria-labelledby="rates-label">
         {r.rungs.map((rung, i) => (
-          <li key={rung.n} className={cx(i === r.rungs.length - 1 && 'is-top')} style={{ ['--i' as string]: i }}>
-            <span className="pz-ladder-n">
-              <strong>{fmt.format(rung.n)}</strong>
-              <span>{rung.unit}</span>
-            </span>
-            <span className="pz-ladder-reward">{rung.reward}</span>
+          <li key={rung.n} className={cx(i < current && 'is-reached', i === current && 'is-on')} aria-current={i === current ? 'true' : undefined}>
+            <strong>
+              <bdi dir="ltr">{fmt.format(rung.percent)}%</bdi>
+            </strong>
+            <span>{rung.from}</span>
           </li>
         ))}
       </ol>
-      <p className="pz-ladder-friend">
-        <Icon name="sparkles" size={16} />
-        {r.friend}
-      </p>
     </div>
   );
 }
 
-/** The home page's tidlly Partners section: the ladder and a link to /partners. */
-export function ReferralSection({ t }: { t: Dict }) {
+/** The home page's tidlly Partners section, one slab: the program in a few lines with a worked
+    example on `plan` (the popular paid plan; without paid plans no example) and a link to
+    /partners, beside a mockup of the app's earnings and invited friends (`demo`, PartnerMocks).
+    The example follows the calculator's rule (EarningsEstimate). */
+export function ReferralSection({ t, plan, demo }: { t: Dict; plan?: { name: string; monthly: number }; demo: PartnerDemo }) {
   const r = t.referral;
+  const p = r.page;
+  const count = REFERRAL_EXAMPLE_CUSTOMERS;
+  const whole = new Intl.NumberFormat(t.numberLocale, { maximumFractionDigits: 0 });
+  const cents = new Intl.NumberFormat(t.numberLocale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const plural = new Intl.PluralRules(t.numberLocale);
+  const usd = (n: number) => (
+    <bdi dir="ltr" className="pz-usd">
+      ${whole.format(Math.round(n))}
+    </bdi>
+  );
+  const price = plan ? (
+    <bdi dir="ltr" className="pz-usd">
+      ${cents.format(plan.monthly)}
+    </bdi>
+  ) : null;
+  const customers = (p.estimate.customers[plural.select(count)] ?? p.estimate.customers.other).replace('{n}', whole.format(count));
+  // The calculator's rule (EarningsEstimate): the rate of the highest tier reached, for 12 months
+  const percent = r.rungs.filter((rung) => count >= rung.n).at(-1)?.percent ?? r.rungs[0].percent;
+  const commission = plan ? (count * plan.monthly * 12 * percent) / 100 : 0;
   return (
-    <section className="pz-sec" id="invite" aria-labelledby="invite-title">
-      <div className="pz-container">
-        <SectionHead id="invite-title" title={r.title} sub={r.sub} eyebrow={<Eyebrow icon="users">{r.name}</Eyebrow>} />
-        <ReferralLadder t={t} />
-        <p className="pz-center-text">
-          <a className="pz-more-link" href={localePath(t.lang, PATHS.partners)}>
-            {r.more}
-            <Icon name="arrow-right" className="pz-flip-rtl" />
-          </a>
-        </p>
+    <section className="pz-sec pz-pp pz-cool" id="invite" aria-labelledby="invite-title">
+      <div className="pz-container is-wide">
+        <div className="pz-slab pz-invite">
+          <span className="pz-slab-glow is-a" aria-hidden="true" />
+          <div className="pz-invite-copy" data-reveal>
+            <Eyebrow icon="gift">{r.name}</Eyebrow>
+            <h2 id="invite-title" className="t-h2">
+              {r.title}
+            </h2>
+            <p className="t-lead">{r.sub}</p>
+            {plan ? (
+              <>
+                <p className="pz-invite-cap">{fill(r.exampleTitle, 'plan', <strong>{plan.name}</strong>)}</p>
+                <ul className="pz-sum" aria-label={r.sumLabel}>
+                  <li>
+                    <span>{customers}</span>
+                  </li>
+                  <li>
+                    <span>{fill(p.estimate.priceTerm, 'price', price)}</span>
+                  </li>
+                  <li>
+                    <span>{p.estimate.monthsTerm}</span>
+                  </li>
+                  <li>
+                    <span>{fill(p.estimate.rateTerm, 'percent', <bdi dir="ltr">{whole.format(percent)}%</bdi>)}</span>
+                  </li>
+                  <li className="is-total">
+                    <strong>{usd(commission)}</strong>
+                  </li>
+                </ul>
+              </>
+            ) : null}
+            <ul className="pz-invite-facts">
+              <li>
+                <Icon name="gift" size={18} />
+                {r.friend}
+              </li>
+              <li>
+                <Icon name="wallet" size={18} />
+                {r.payout}
+              </li>
+            </ul>
+            <a className="pz-btn pz-btn-secondary pz-btn-lg" href={localePath(t.lang, PATHS.partners)}>
+              {r.more}
+              <Icon name="arrow-right" className="pz-flip-rtl" />
+            </a>
+          </div>
+          <Mock className="pz-invite-mock" alt={r.demo.alt.home} tag={r.demo.example} notes={[{ text: r.homeNote, at: 'is-top is-endtail is-i1' }]}>
+            <MockEarnings t={t} demo={demo} />
+            <MockFriends t={t} demo={demo} rows={3} />
+          </Mock>
+        </div>
       </div>
     </section>
   );
