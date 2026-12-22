@@ -7,6 +7,6 @@ export class TiktokBusinessPostForMeProvider
   implements SocialProvider
 {
   identifier = 'tiktok-business-postforme';
-  name = 'TikTok Business';
+  name = 'TikTok\n(Business)';
   protected platform = 'tiktok_business' as const;
 }
