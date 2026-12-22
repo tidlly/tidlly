@@ -14,7 +14,7 @@ import {
   TidllyScope,
 } from '@gitroom/frontend/components/tidlly/ui';
 
-// Tadween: the risks of connecting through the browser extension, in the
+// Tidlly: the risks of connecting through the browser extension, in the
 // app modal (a bottom sheet on phones). The modal's own title row is hidden,
 // the notice draws its header (app/tidlly/extension.scss)
 export const ChromeExtensionWarning: FC<{

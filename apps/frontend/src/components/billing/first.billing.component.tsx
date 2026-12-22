@@ -1,16 +1,16 @@
 'use client';
 
-// Postiz's first billing screen: what a new workspace sees right after
+// Upstream's first billing screen: what a new workspace sees right after
 // sign-up, in place of the app, before the onboarding modal. In the
 // onboarding's frame (onboarding.frame.tsx): a title, then one box with the
 // plan picker (tier, Monthly/Yearly, features) next to Stripe's payment form,
-// which follows the picked plan in place. Tadween differences:
+// which follows the picked plan in place. Tidlly differences:
 //   · the free trial already started at sign-up (no card). While it runs,
 //     paying saves a card for that same trial (/billing/trial/plan keeps its
 //     end) and a button under the form goes on without one, naming the plan.
 //   · a workspace that can still try but has no trial yet can start it
 //     without a card (that button → POST /billing/trial).
-//   · once the trial has ended there is no way around a plan, as Postiz.
+//   · once the trial has ended there is no way around a plan, as upstream.
 import React, {
   FC,
   ReactNode,
@@ -77,8 +77,8 @@ const readDismissed = () => {
   }
 };
 
-/* Whether the first billing screen takes the place of the app, as Postiz's
-   LayoutComponent decides it (a workspace without a plan), plus tidlly's
+/* Whether the first billing screen takes the place of the app, as upstream's
+   LayoutComponent decides it (a workspace without a plan), plus Tidlly's
    sign-up cases: after sign-up (`?onboarding=true`) an admin whose free trial
    runs without a card sees it first, until they pay or choose "Maybe later";
    with the free plan on, an admin whose workspace starts on Free (and never
@@ -180,7 +180,7 @@ interface FreeOffer {
 // The Free card's pick (no paid plan has this tier)
 const FREE_TIER = 'FREE';
 
-/* Step one of the page: which plan. Postiz's tier cards (name and price),
+/* Step one of the page: which plan. Upstream's tier cards (name and price),
    one tap each, as a radio group; with the free plan on, Free comes first */
 const TierPicker: FC<{
   plans: PublicPlan[];

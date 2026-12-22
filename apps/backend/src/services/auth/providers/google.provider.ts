@@ -10,7 +10,7 @@ const defaultRedirect = () =>
 
 // Sign-in can use its own Google OAuth client (GOOGLE_LOGIN_CLIENT_ID /
 // GOOGLE_LOGIN_CLIENT_SECRET) and falls back to the YouTube channel client,
-// which is what Postiz always used.
+// which is what upstream always used.
 const credentials = () =>
   process.env.GOOGLE_LOGIN_CLIENT_ID && process.env.GOOGLE_LOGIN_CLIENT_SECRET
     ? {
@@ -28,7 +28,7 @@ const makeClient = (redirectUri: string) =>
     redirectUri,
   });
 
-// Tadween: the mobile app's native Google sign-in sends the ID token from
+// Tidlly: the mobile app's native Google sign-in sends the ID token from
 // authenticate(). Google access tokens are opaque, so a JWT here is an ID token.
 const isIdToken = (token: string) =>
   /^[\w-]+\.[\w-]+\.[\w-]+$/.test(token);
@@ -88,7 +88,7 @@ export class GoogleProvider extends AuthProviderAbstract {
   }
 
   async getToken(code: string, redirectUri?: string) {
-    // Tadween: the mobile app's native Google sign-in sends redirect_uri
+    // Tidlly: the mobile app's native Google sign-in sends redirect_uri
     // "native" with either an ID token (one account prompt), which getUser
     // verifies, or, from older builds, a server auth code that Google only
     // accepts exchanged with an empty redirect_uri

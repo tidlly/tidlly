@@ -430,7 +430,7 @@ const PartnerDrawer: FC<{
                 <Detail label={t('tdw_admin_payout_preference', 'Preference')}>
                   {partner.payoutPreference === 'CASH'
                     ? t('tdw_admin_payout_cash', 'Cash, monthly')
-                    : t('tdw_admin_payout_balance', 'tidlly balance')}
+                    : t('tdw_admin_payout_balance', 'Tidlly balance')}
                 </Detail>
                 <Detail label={t('tdw_admin_col_method', 'Method')}>{partner.payoutMethod || '—'}</Detail>
                 <Detail label={t('tdw_admin_col_country', 'Country')}>{partner.country || '—'}</Detail>

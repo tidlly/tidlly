@@ -26,7 +26,7 @@ export const PageNotFound: FC = () => {
           )}
           action={
             <Link href="/" className="pz-btn pz-btn-primary pz-btn-md no-underline">
-              {t('tdw_404_home', 'Go to tidlly')}
+              {t('tdw_404_home', 'Go to Tidlly')}
             </Link>
           }
         />

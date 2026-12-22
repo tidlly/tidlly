@@ -1,5 +1,5 @@
 // Sidebar icon for the super-admin console (Lucide shield-check, sized like the
-// other Postiz menu icons).
+// other upstream menu icons).
 export const AdminMenuIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

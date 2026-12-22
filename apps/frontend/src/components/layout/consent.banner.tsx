@@ -252,7 +252,7 @@ export const ConsentBanner: FC = () => {
             <p className="tdw-cookie-banner-text">
               {t(
                 'tdw_consent_text',
-                'We use cookies to measure our ads and see how tidlly is used. You can accept or reject them.'
+                'We use cookies to measure our ads and see how Tidlly is used. You can accept or reject them.'
               )}{' '}
               <a
                 href={privacyUrl || 'https://tidlly.com/privacy'}

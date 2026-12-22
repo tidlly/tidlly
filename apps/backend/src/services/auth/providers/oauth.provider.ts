@@ -6,7 +6,7 @@ import {
 @AuthProvider({ provider: 'GENERIC' })
 export class OauthProvider extends AuthProviderAbstract {
   // the name on the sign-in button (frontend oauth.provider.tsx)
-  displayName = process.env.NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME || 'OAuth';
+  displayName = process.env.NEXT_PUBLIC_TIDLLY_OAUTH_DISPLAY_NAME || 'OAuth';
 
   override isConfigured() {
     try {
@@ -18,31 +18,31 @@ export class OauthProvider extends AuthProviderAbstract {
 
   private getConfig() {
     const {
-      POSTIZ_OAUTH_AUTH_URL,
-      POSTIZ_OAUTH_CLIENT_ID,
-      POSTIZ_OAUTH_CLIENT_SECRET,
-      POSTIZ_OAUTH_TOKEN_URL,
-      POSTIZ_OAUTH_USERINFO_URL,
+      TIDLLY_OAUTH_AUTH_URL,
+      TIDLLY_OAUTH_CLIENT_ID,
+      TIDLLY_OAUTH_CLIENT_SECRET,
+      TIDLLY_OAUTH_TOKEN_URL,
+      TIDLLY_OAUTH_USERINFO_URL,
       FRONTEND_URL,
     } = process.env;
 
     if (
-      !POSTIZ_OAUTH_USERINFO_URL ||
-      !POSTIZ_OAUTH_TOKEN_URL ||
-      !POSTIZ_OAUTH_CLIENT_ID ||
-      !POSTIZ_OAUTH_CLIENT_SECRET ||
-      !POSTIZ_OAUTH_AUTH_URL ||
+      !TIDLLY_OAUTH_USERINFO_URL ||
+      !TIDLLY_OAUTH_TOKEN_URL ||
+      !TIDLLY_OAUTH_CLIENT_ID ||
+      !TIDLLY_OAUTH_CLIENT_SECRET ||
+      !TIDLLY_OAUTH_AUTH_URL ||
       !FRONTEND_URL
     ) {
-      throw new Error('POSTIZ_OAUTH environment variables are not set');
+      throw new Error('TIDLLY_OAUTH environment variables are not set');
     }
 
     return {
-      authUrl: POSTIZ_OAUTH_AUTH_URL,
-      clientId: POSTIZ_OAUTH_CLIENT_ID,
-      clientSecret: POSTIZ_OAUTH_CLIENT_SECRET,
-      tokenUrl: POSTIZ_OAUTH_TOKEN_URL,
-      userInfoUrl: POSTIZ_OAUTH_USERINFO_URL,
+      authUrl: TIDLLY_OAUTH_AUTH_URL,
+      clientId: TIDLLY_OAUTH_CLIENT_ID,
+      clientSecret: TIDLLY_OAUTH_CLIENT_SECRET,
+      tokenUrl: TIDLLY_OAUTH_TOKEN_URL,
+      userInfoUrl: TIDLLY_OAUTH_USERINFO_URL,
       frontendUrl: FRONTEND_URL,
     };
   }

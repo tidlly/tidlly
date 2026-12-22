@@ -1,6 +1,6 @@
 'use client';
 
-// Paying for a plan in the page, the way Postiz's first billing screen does
+// Paying for a plan in the page, the way upstream's first billing screen does
 // it: a Checkout Session in Stripe's `custom` UI mode, rendered with Checkout
 // Elements. Stripe's Payment Element collects the card (or Link, or a wallet)
 // and our own button confirms it; with a trial nothing is charged today and
@@ -136,7 +136,7 @@ const useLightMode = () => {
 const GEIST =
   'https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap';
 
-// Stripe's fields in Tadween's colours: the tokens of the current mode
+// Stripe's fields in Tidlly's colours: the tokens of the current mode
 const tidllyAppearance = (light: boolean): Appearance => {
   const css = getComputedStyle(document.body);
   const token = (name: string) =>

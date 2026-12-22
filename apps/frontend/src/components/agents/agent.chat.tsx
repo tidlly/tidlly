@@ -89,7 +89,7 @@ const AgentChatRuntime: FC = () => {
       useSingleEndpoint={true}
       showDevConsole={false}
       enableInspector={false}
-      agent="postiz"
+      agent="tidlly"
       properties={{
         integrations: properties,
       }}
@@ -110,7 +110,7 @@ const AgentChatRuntime: FC = () => {
             className="w-full h-full"
             labels={{
               title: t('your_assistant', 'Your Assistant'),
-              initial: t('agent_welcome_message', `Hello, I am your tidlly agent 🙌🏻.
+              initial: t('agent_welcome_message', `Hello, I am your Tidlly agent 🙌🏻.
               
 I can schedule a post or multiple posts to multiple channels and generate pictures and videos.
 

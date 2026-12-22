@@ -13,7 +13,7 @@ import type { IconName } from '@/components/icons';
 //               URL with a header): the full page, with the steps;
 //   vague       the vendor says custom servers are supported but not how, exactly: a status
 //               page that says so and gives the nearest documented route;
-//   none        only apps in the vendor's own catalog, where tidlly isn't listed: a status
+//   none        only apps in the vendor's own catalog, where Tidlly isn't listed: a status
 //               page that says so.
 // AI_CLIENTS have a page; MORE_AI_CLIENTS are named in the menu, the footer and on /ai-agent
 // until their copy is written. docs/tidlly/ai-client-pages-notes.md has the doc checks.
@@ -23,7 +23,7 @@ import type { IconName } from '@/components/icons';
 
 export type ClientKind = 'assistant' | 'coding' | 'agent';
 export type ClientTier = 'documented' | 'vague' | 'none';
-/** `api` is tidlly's public REST API, for tools whose documented route is an HTTP request. */
+/** `api` is Tidlly's public REST API, for tools whose documented route is an HTTP request. */
 export type ClientAuth = 'oauth' | 'key' | 'api';
 
 /** A snippet a step shows under its text, with the label on its window. */
@@ -121,7 +121,7 @@ export type McpTool = (typeof MCP_TOOLS)[number];
     clients that take one. */
 export const MCP_ENDPOINTS: Record<Exclude<ClientAuth, 'api'>, string> = { oauth: OAUTH_URL, key: MCP_URL };
 
-/** The command that adds tidlly to Claude Code: on its page, and in the power grid's terminal. */
+/** The command that adds Tidlly to Claude Code: on its page, and in the power grid's terminal. */
 export const CLAUDE_CODE_ADD = `claude mcp add --transport http tidlly ${OAUTH_URL}`;
 
 /** The clients with a page, each with its copy in both languages (lib/clientRoutes.ts fails the
@@ -549,7 +549,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
   },
   {
     // Self-hosted. Hermes offers a CIMD client ID first and falls back to DCR, which is what
-    // tidlly serves. A URL entry with no transport uses Streamable HTTP.
+    // Tidlly serves. A URL entry with no transport uses Streamable HTTP.
     slug: 'hermes-agent',
     icon: { src: '/ai-icons/hermes-agent.png' },
     name: 'Hermes Agent',
@@ -744,7 +744,7 @@ export const AI_CLIENTS: AiClientFacts[] = [
           null,
           {
             label: 'Custom API',
-            code: `Name: tidlly\nSecret name: TIDLLY_API_KEY\nValue: ${KEY}\nNote: tidlly's public API is at ${PUBLIC_API_URL}.\nSend the key as the Authorization header with no "Bearer" prefix.\nStart with GET /integrations to list my channels.`,
+            code: `Name: Tidlly\nSecret name: TIDLLY_API_KEY\nValue: ${KEY}\nNote: Tidlly's public API is at ${PUBLIC_API_URL}.\nSend the key as the Authorization header with no "Bearer" prefix.\nStart with GET /integrations to list my channels.`,
           },
           null,
         ],

@@ -75,7 +75,7 @@ export const RepeatComponent: FC<{
     return list.find((p) => p.value === repeat)?.label;
   }, [repeat, list]);
 
-  // Tadween: "Repeat Post" until one is set, it fits the composer footer
+  // Tidlly: "Repeat Post" until one is set, it fits the composer footer
   const repeatLabel = repeat
     ? `${t('repeat_post_every_label', 'Repeat Post Every')} ${everyLabel}`
     : t('repeat_post', 'Repeat Post');

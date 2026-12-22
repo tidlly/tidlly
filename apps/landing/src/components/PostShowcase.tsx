@@ -4,12 +4,12 @@ import { Icon, cx } from './Icon';
 import type { IconName } from './icons';
 
 // The hero showcase: example posts the way each network's feed shows them, each with the
-// tidlly status it would have, drifting slowly in two columns. Ported from the app's
+// Tidlly status it would have, drifting slowly in two columns. Ported from the app's
 // sign-in page (apps/frontend/src/components/tidlly/auth/auth.brand.tsx) so the site and
 // the app tell the same story. The brands are made up and the photos are Unsplash
 // (public/showcase/README.md). Post bodies stay in their own language; only the feed
 // chrome and the status chips follow the page. Motion is CSS and stops under
-// prefers-reduced-motion. The site shows only tidlly's focus networks here (Facebook,
+// prefers-reduced-motion. The site shows only Tidlly's focus networks here (Facebook,
 // Instagram, LinkedIn, Threads, YouTube), so it no longer matches the sign-in page card for card.
 
 type Network = 'facebook' | 'instagram' | 'linkedin' | 'threads' | 'youtube';
@@ -205,7 +205,7 @@ function Card({ post, t }: { post: ShowcasePost; t: Dict }) {
       break;
   }
 
-  // The status chip is tidlly UI (page language); the card is the network's feed in the
+  // The status chip is Tidlly UI (page language); the card is the network's feed in the
   // post's own language and direction.
   return (
     <div className="sc-item">

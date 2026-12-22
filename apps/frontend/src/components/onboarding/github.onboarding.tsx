@@ -29,7 +29,7 @@ export const GithubOnboarding: FC = () => {
     load
   );
   if (!loadAll) {
-    // Tadween: a skeleton instead of an empty gap while settings load
+    // Tidlly: a skeleton instead of an empty gap while settings load
     return isLoadingSettings ? (
       <TidllyScope className="grid gap-[8px]">
         <Skeleton height={44} radius={10} />

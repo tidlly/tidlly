@@ -1,5 +1,5 @@
 // Lucide icons (ISC), lucide-static@0.460.0: the subset the marketing site uses,
-// copied from the tidlly design system (components/src/icons.ts). The second group
+// copied from the Tidlly design system (components/src/icons.ts). The second group
 // (image … hard-drive) is from lucide@0.525.0, the version the workspace installs, and so is
 // the third (message-circle … arrow-up-right), added for the product showcase and menus, and
 // the fourth (copy, circle-alert), for the calendar demo, and the fifth (lock), for the

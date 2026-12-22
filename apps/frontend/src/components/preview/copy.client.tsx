@@ -17,7 +17,7 @@ export const CopyClient = () => {
   }, []);
   return (
     <Button onClick={copyToClipboard}>
-      {/* Tadween: phones get the short label, so the post page's top bar
+      {/* Tidlly: phones get the short label, so the post page's top bar
           fits (app/tidlly/post-page.scss) */}
       <span className="tdw-pp-cta-long">
         {t('share_with_a_client', 'Share with a client')}

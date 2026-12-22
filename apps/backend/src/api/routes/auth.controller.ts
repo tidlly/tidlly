@@ -69,7 +69,7 @@ export class AuthController {
         ip,
         userAgent,
         getOrgFromCookie,
-        // Tadween: the app language (i18next cookie, or the browser's) for emails
+        // Tidlly: the app language (i18next cookie, or the browser's) for emails
         req?.cookies?.i18next ||
           req?.headers?.['accept-language']?.split(',')[0] ||
           undefined,
@@ -241,7 +241,7 @@ export class AuthController {
     @Query('state') state: string,
     @Res({ passthrough: false }) response: Response
   ) {
-    const scheme = process.env.MOBILE_APP_SCHEME || 'postiz://auth/callback';
+    const scheme = process.env.MOBILE_APP_SCHEME || 'tidlly://auth/callback';
     const params = new URLSearchParams();
     if (code) params.set('code', code);
     if (state) params.set('state', state);

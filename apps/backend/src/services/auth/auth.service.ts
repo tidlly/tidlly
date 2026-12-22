@@ -39,7 +39,7 @@ export class AuthService {
     private _salesAlerts: SalesAlertService
   ) {}
 
-  // Tadween: the mode comes from the super-admin console, falling back to
+  // Tidlly: the mode comes from the super-admin console, falling back to
   // DISABLE_REGISTRATION (closed) and INVITE_ONLY_REGISTRATION (invite).
   // Invite-only lets a valid signed invite through; closed still allows the
   // very first account so a fresh instance can be bootstrapped.
@@ -171,7 +171,7 @@ export class AuthService {
       }
 
       // Existing user logging in with a valid team invite: join the inviting
-      // org. Tadween: only an activated account joins here. A password alone
+      // org. Tidlly: only an activated account joins here. A password alone
       // doesn't prove the email, and a provider sign-in by the email's owner
       // can claim a never-activated account at any moment
       // (claimUnactivatedUser), so a seat its password added (even in a
@@ -218,7 +218,7 @@ export class AuthService {
     return { addedOrg, jwt: await this.jwt(user) };
   }
 
-  // Tadween: the same email can exist twice, once with a password and once
+  // Tidlly: the same email can exist twice, once with a password and once
   // through Google. A correct password proves the email, so when this account
   // has no workspace of its own the sign-in continues in the one that does,
   // instead of logging in and being refused on the first request.
@@ -236,7 +236,7 @@ export class AuthService {
     );
   }
 
-  // Tadween: how the accounts with an email sign in, as a refusal that sends
+  // Tidlly: how the accounts with an email sign in, as a refusal that sends
   // the person to the right button (SignInMethodsException). The same words
   // as the web app's copy (AuthSignInMethods).
   private signInMethods(
@@ -279,7 +279,7 @@ export class AuthService {
     );
   }
 
-  // Tadween: among the accounts with one email (the few made before one
+  // Tidlly: among the accounts with one email (the few made before one
   // email was one account), the one a password sign-in takes: an activated
   // one with a password, else any with a password
   private passwordAccount<T extends Pick<User, 'password' | 'activated'>>(
@@ -291,7 +291,7 @@ export class AuthService {
     );
   }
 
-  // Tadween: the account a provider sign-in opens. The one made with this
+  // Tidlly: the account a provider sign-in opens. The one made with this
   // provider identity first (of two with the same email, that one). Else,
   // since one email is one account, the account that already has the email,
   // only when the provider confirmed the person owns it. Nothing is stored
@@ -342,7 +342,7 @@ export class AuthService {
     return claimed;
   }
 
-  // Tadween: how a new workspace gets in. A team invite (the teammate's own
+  // Tidlly: how a new workspace gets in. A team invite (the teammate's own
   // workspace) or a partner's referral code skips the line and doesn't
   // count toward the free plan's cap; a normal sign-up counts and waits on
   // the waitlist when the free plan is full. Never throws.
@@ -359,7 +359,7 @@ export class AuthService {
     return { waitlisted: await this._access.shouldWaitlist(), via: 'signup' };
   }
 
-  // Tadween: the team's sales channel (Telegram alerts) hears about the new
+  // Tidlly: the team's sales channel (Telegram alerts) hears about the new
   // account, and a new workspace gets its "stuck after sign-up" check. An
   // internal alert, not ad tracking: not behind the consent gate. Runs in the
   // background and never throws.
@@ -423,7 +423,7 @@ export class AuthService {
     }
   }
 
-  // Tadween: sign-up asks only for the account, so the first workspace takes
+  // Tidlly: sign-up asks only for the account, so the first workspace takes
   // the name the client sent (older clients still ask for it), else the
   // person's name from the sign-in provider, else the email's local part
   // ("sara.ali@…" → "Sara.ali"; the whole address when that is under 3
@@ -440,7 +440,7 @@ export class AuthService {
     ).slice(0, 128);
   }
 
-  // Tadween: the app language at sign-up (the i18next cookie), for emails
+  // Tidlly: the app language at sign-up (the i18next cookie), for emails
   private async saveLanguage(userId: string, language?: string) {
     // a cookie or header: only a language code ("ar", "en-US") is kept
     if (!language || !/^[a-z]{2}([-_][A-Za-z]{2,4})?$/.test(language)) {

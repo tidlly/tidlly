@@ -1,4 +1,4 @@
-// The tidlly faces (brand guide): Bodoni Moda for the logo and English headlines, DM Sans for
+// The Tidlly faces (brand guide): Bodoni Moda for the logo and English headlines, DM Sans for
 // English body text, IBM Plex Sans Arabic for Arabic, and Geist Mono (as in the app) for times
 // and numbers. Self-hosted by next/font at build time, swapped in with font-display: swap, and
 // exposed as CSS variables (tokens.css maps them to --font-sans, --font-arabic, --font-display

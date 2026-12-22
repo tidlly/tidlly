@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween: a saved list of a settings page (webhooks, feeds, signatures, sets)
+// Tidlly: a saved list of a settings page (webhooks, feeds, signatures, sets)
 // and its row actions; used by workspace.settings.tsx and signatures.settings.tsx
 import React, { FC } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';

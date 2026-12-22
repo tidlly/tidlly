@@ -1,6 +1,6 @@
 import { IsIn, IsString, MaxLength, MinLength } from 'class-validator';
 
-// Tadween: the mobile app's FCM token for this phone
+// Tidlly: the mobile app's FCM token for this phone
 export class DeviceDto {
   @IsString()
   @MinLength(10)

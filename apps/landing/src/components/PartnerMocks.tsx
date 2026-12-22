@@ -452,7 +452,7 @@ export function MockShare({ t }: Part) {
   );
 }
 
-/** The payout method card: tidlly balance (recommended, in use) and cash. */
+/** The payout method card: Tidlly balance (recommended, in use) and cash. */
 export function MockPayout({ t }: Part) {
   const d = t.referral.demo.payout;
   return (

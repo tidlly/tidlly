@@ -10,12 +10,12 @@ import { LoginWithOidc } from '@gitroom/frontend/components/auth/login.with.oidc
 import { cookies } from 'next/headers';
 import { AuthHeading } from '@gitroom/frontend/components/tidlly/auth/auth.parts';
 export const metadata: Metadata = {
-  title: `${isGeneralServerSide() ? 'tidlly' : 'Gitroom'} Register`,
+  title: `${isGeneralServerSide() ? 'Tidlly' : 'Gitroom'} Register`,
   description: '',
 };
 export default async function Auth(params: {searchParams: Promise<{provider: string}>}) {
   const t = await getT();
-  // Tadween: registration mode comes from the super-admin console (env vars
+  // Tidlly: registration mode comes from the super-admin console (env vars
   // are the fallback), so always ask the backend instead of reading env here.
   // In invite-only mode a pending invite (the `org` cookie) may still register.
   const registration: { register: boolean; mode?: string } =

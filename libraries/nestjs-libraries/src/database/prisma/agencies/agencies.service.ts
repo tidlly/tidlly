@@ -84,8 +84,8 @@ export class AgenciesService {
 
   async createAgency(user: User, body: CreateAgencyDto) {
     const agency = await this._agenciesRepository.createAgency(user, body);
-    // Tadween: reviewed by this instance's operator, never mailed to Postiz.
-    // Postiz approved from links to postiz.com/agencies/action/*; this app has
+    // Tidlly: reviewed by this instance's operator, never mailed to upstream.
+    // upstream approved from links to postiz.com/agencies/action/*; this app has
     // no such route (and no controller reaches this service), so the email has
     // no approve/decline links.
     if (!process.env.EMAIL_FROM_ADDRESS) {

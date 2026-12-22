@@ -54,14 +54,14 @@ import {
 import { AgentChannel, useAgentThreads, useAgentWorkspace } from './agent.hooks';
 import { ChatBubble, SuggestedPrompts, ToolCard } from './agent.parts';
 
-// The Tadween agent conversation (/agents/new and /agents/[id]), the middle of
+// The Tidlly agent conversation (/agents/new and /agents/[id]), the middle of
 // the workspace (agent.workspace.tsx: channels, top bar, chats). Same runtime
-// as Postiz's agent page: CopilotKit on /copilot/agent with the "postiz" agent,
+// as upstream's agent page: CopilotKit on /copilot/agent with the "tidlly" agent,
 // the chat's history from /copilot/:id/list (LoadMessages) and the
-// "manualPosting" action (Hooks). Tadween adds the bubbles, tool cards,
+// "manualPosting" action (Hooks). Tidlly adds the bubbles, tool cards,
 // suggested prompts and the composer. Styles: app/tidlly/agent.scss.
 
-// What the agent reads with every message (unchanged from Postiz's agent page):
+// What the agent reads with every message (unchanged from upstream's agent page):
 // the text, the media as "Image:/Video: url" lines and the chosen channels.
 const composeMessage = (
   text: string,
@@ -330,7 +330,7 @@ const useReplyMotion = (
   }, [body, memory, id, hasContent]);
 };
 
-// Postiz's assistant message (markdown, tool UI, copy / regenerate) without
+// Upstream's assistant message (markdown, tool UI, copy / regenerate) without
 // the feedback buttons nothing listens to
 const AssistantMessage: FC<AssistantMessageProps> = (props) => {
   const t = useT();
@@ -775,7 +775,7 @@ const AgentChatRuntime: FC = () => {
       useSingleEndpoint={true}
       showDevConsole={false}
       enableInspector={false}
-      agent="postiz"
+      agent="tidlly"
       properties={{
         integrations: selected,
       }}
@@ -794,7 +794,7 @@ const AgentChatRuntime: FC = () => {
 const AiNotConfigured: FC = () => {
   const t = useT();
   const user = useUser();
-  // Tadween: the server has AI, the workspace's free plan doesn't
+  // Tidlly: the server has AI, the workspace's free plan doesn't
   const freePlan = user?.aiAvailable === false && !!user?.freePlan;
   const offPlaceholder = freePlan
     ? t('tdw_ai_free_plan_title', "AI isn't included in the free plan")
@@ -813,7 +813,7 @@ const AiNotConfigured: FC = () => {
             freePlan
               ? t(
                   'tdw_ai_free_plan_description',
-                  'You can still write and schedule posts yourself, or connect your own AI assistant to tidlly through MCP in Settings.'
+                  'You can still write and schedule posts yourself, or connect your own AI assistant to Tidlly through MCP in Settings.'
                 )
               : t(
                   'tdw_ai_not_configured_description',

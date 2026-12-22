@@ -11,10 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
   } catch {
     metadataBase = undefined;
   }
-  const image = { url: '/og-cover.png', width: 1200, height: 630, alt: 'tidlly' };
+  const image = { url: '/og-cover.png', width: 1200, height: 630, alt: 'Tidlly' };
   return {
     metadataBase,
-    openGraph: { type: 'website', siteName: 'tidlly', images: [image] },
+    openGraph: { type: 'website', siteName: 'Tidlly', images: [image] },
     twitter: { card: 'summary_large_image', images: [image.url] },
   };
 }
@@ -65,7 +65,7 @@ const datafastDomain = () => {
 };
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  // Tadween: Stripe keys and the payments switch in /admin
+  // Tidlly: Stripe keys and the payments switch in /admin
   const billingEnabled = await paymentsEnabledServerSide();
   const cookieStore = await cookies();
   const headerList = await headers();
@@ -74,16 +74,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     cookieStore.get(cookieName)?.value ||
     headerList.get(headerName) ||
     fallbackLng;
-  // Tadween: in the EEA, the UK and Switzerland, ads measurement and
+  // Tidlly: in the EEA, the UK and Switzerland, ads measurement and
   // analytics wait for the cookie banner's answer (tdw_consent)
   const consentRegion = isConsentRegion(
     countryFromHeaders((name) => headerList.get(name))
   );
-  // Tadween: analytics only report to accounts configured here, never to
-  // Postiz's (it used to send to the postiz.com Plausible site whenever Stripe
+  // Tidlly: analytics only report to accounts configured here, never to
+  // upstream's (it used to send to the postiz.com Plausible site whenever Stripe
   // was on).
   const plausibleDomain = process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN || '';
-  // Tadween: paint the saved theme on the first frame (the app used to start
+  // Tidlly: paint the saved theme on the first frame (the app used to start
   // dark and switch to light once the shell mounted: a black flash)
   const mode = cookieStore.get('mode')?.value === 'light' ? 'light' : 'dark';
   const Plausible = plausibleDomain ? PlausibleProvider : Fragment;
@@ -121,8 +121,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           frontEndUrl={process.env.FRONTEND_URL!}
           isGeneral={!!process.env.IS_GENERAL}
           genericOauth={isGenericOauth()}
-          oauthLogoUrl={process.env.NEXT_PUBLIC_POSTIZ_OAUTH_LOGO_URL!}
-          oauthDisplayName={process.env.NEXT_PUBLIC_POSTIZ_OAUTH_DISPLAY_NAME!}
+          oauthLogoUrl={process.env.NEXT_PUBLIC_TIDLLY_OAUTH_LOGO_URL!}
+          oauthDisplayName={process.env.NEXT_PUBLIC_TIDLLY_OAUTH_DISPLAY_NAME!}
           uploadDirectory={process.env.NEXT_PUBLIC_UPLOAD_STATIC_DIRECTORY!}
           cloudflareUrl={process.env.CLOUDFLARE_BUCKET_URL || ''}
           mainUrl={process.env.MAIN_URL || ''}

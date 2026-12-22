@@ -1,7 +1,7 @@
 'use client';
 
 // "All channels": a floating panel under the toolbar on desktop, a bottom
-// sheet on phones. It holds the chip filter and Postiz's own channel list
+// sheet on phones. It holds the chip filter and upstream's own channel list
 // (passed in as children: Add Channel + invite link, customer groups with
 // drag-to-regroup and rename, every row's menu). Portalled to <body> so the
 // modals the channel menu opens never blur or move it.
@@ -29,7 +29,7 @@ export const ChannelsSheet: FC<{
   useEffect(() => {
     if (!open) return;
     const key = (e: KeyboardEvent) => {
-      // While a Postiz modal is open (it locks the body) Escape belongs to it
+      // While an upstream modal is open (it locks the body) Escape belongs to it
       if (e.key === 'Escape' && !document.body.classList.contains('overflow-hidden')) onClose();
     };
     document.addEventListener('keydown', key);

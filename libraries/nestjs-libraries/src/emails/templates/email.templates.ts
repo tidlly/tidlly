@@ -5,7 +5,7 @@ import {
   emailStrings,
 } from '@gitroom/nestjs-libraries/emails/templates/email.strings';
 
-// Tadween: the branded email layout (Arabic RTL and English) and one builder
+// Tidlly: the branded email layout (Arabic RTL and English) and one builder
 // per email. Pure functions with no Nest or database imports, so the preview
 // script renders them without booting the app. Email-safe HTML only: tables,
 // inline styles, 600px, no flex or grid, no external CSS (the <style> block is
@@ -31,7 +31,7 @@ export interface EmailBrand {
   appUrl: string;
   // the square mark: the footer, and the header of an instance with another name
   logoUrl: string;
-  // tidlly's wordmark on the header band (an opaque PNG on the band's teal)
+  // Tidlly's wordmark on the header band (an opaque PNG on the band's teal)
   wordmarkUrl: string;
   supportEmail: string;
   company: string;
@@ -90,8 +90,8 @@ interface Format {
   plan: (name?: string) => string;
 }
 
-// tidlly's header carries its wordmark, and the brand never sets the square mark beside the
-// word "tidlly". An instance with another name shows its mark plus its name instead.
+// Tidlly's header carries its wordmark, and the brand never sets the square mark beside the
+// word "Tidlly". An instance with another name shows its mark plus its name instead.
 const ownBrand = (brand: EmailBrand) => brand.name.trim().toLowerCase() === 'tidlly';
 
 const formatFor = (t: EmailStrings, brand: EmailBrand): Format => ({
@@ -434,7 +434,7 @@ const templates = {
     d: { title: string; html: string }
   ): EmailContent => {
     const legacy = t.notification.legacy[d.title];
-    // The inbox preview line: without one, Gmail shows the header ("Tadween") instead
+    // The inbox preview line: without one, Gmail shows the header ("Tidlly") instead
     const preview = d.html
       .replace(/<[^>]+>/g, ' ')
       .replace(/&nbsp;/g, ' ')
@@ -830,7 +830,7 @@ export type EmailTemplateData<T extends EmailTemplate> = Parameters<
 export const EMAIL_TEMPLATES = Object.keys(templates) as EmailTemplate[];
 
 // ── The layout ────────────────────────────────────────────────────────────────
-// A letter on tidlly letterhead: a teal band with the wordmark and the email's
+// A letter on Tidlly letterhead: a teal band with the wordmark and the email's
 // kind, a white card, a footer on the cream page. Light values here; the dark
 // ones only in the <style> block.
 const C = {
@@ -964,9 +964,9 @@ const button = (label: string, url: string, x: Ctx) => {
 // The band: the wordmark (or another instance's mark and name) and the email's kind
 const header = (brand: EmailBrand, c: EmailContent, x: Ctx) => {
   const { t, font, start, end } = x;
-  // with images blocked, the alt text reads "tidlly" in sand on the band
+  // with images blocked, the alt text reads "Tidlly" in sand on the band
   const logo = ownBrand(brand)
-    ? `<a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.wordmarkUrl)}" width="110" height="48" alt="tidlly" class="wordmark" style="display:block;border:0;width:110px;height:48px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:48px;font-weight:700;color:${C.onBand};"></a>`
+    ? `<a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.wordmarkUrl)}" width="110" height="48" alt="Tidlly" class="wordmark" style="display:block;border:0;width:110px;height:48px;font-family:Georgia,'Times New Roman',serif;font-size:30px;line-height:48px;font-weight:700;color:${C.onBand};"></a>`
     : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr><td valign="middle"><a href="${esc(brand.appUrl)}" style="text-decoration:none;"><img src="${esc(brand.logoUrl)}" width="40" height="40" alt="" style="display:block;border:0;width:40px;height:40px;border-radius:9px;"></a></td><td valign="middle" style="padding:0 12px;font-family:${font};font-size:20px;line-height:26px;font-weight:700;color:${C.onBand};">${esc(brand.name)}</td></tr></table>`;
   return `<tr><td class="band" bgcolor="${C.band}" style="background:${C.band};border-radius:14px 14px 0 0;padding:26px 40px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="${t.dir}"><tr>
@@ -977,7 +977,7 @@ const header = (brand: EmailBrand, c: EmailContent, x: Ctx) => {
 };
 
 // On the page colour: why this email came, where to ask, then the mark and the
-// company. The mark stands alone: the word "tidlly" is never set beside it.
+// company. The mark stands alone: the word "Tidlly" is never set beside it.
 const footer = (brand: EmailBrand, c: EmailContent, x: Ctx) => {
   const { t, font, start, ar } = x;
   const line = (html: string, marginBottom: number) =>

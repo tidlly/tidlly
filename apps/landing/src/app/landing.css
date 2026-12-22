@@ -1,4 +1,4 @@
-/* tidlly marketing site styles. Colours, type, space and radii come from tokens.css; the
+/* Tidlly marketing site styles. Colours, type, space and radii come from tokens.css; the
    controls (buttons, segmented control, accordion, tooltip, pricing) are the design
    system's (components/bundle.css). The layout is one system: a centred container, one
    section rhythm and one type scale, so every page breathes the same way. */
@@ -108,7 +108,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .is-open > .pz-acc-h .pz-acc-chev { transform: rotate(180deg); }
 .pz-acc-body { padding: 0 24px 22px; font-size: 16px; line-height: 26px; color: var(--muted-foreground); }
 
-/* Logo (components/Logo.tsx): the tidlly wordmark in the theme's brand colour, deep teal in light
+/* Logo (components/Logo.tsx): the Tidlly wordmark in the theme's brand colour, deep teal in light
    and sand in dark (--brand-logo, tokens.css). The header draws it 112px wide; on small phones
    only the t icon shows (.pz-logo-compact, small phones). Never both at once. */
 .pz-logo { display: inline-flex; align-items: center; color: var(--brand-logo); text-decoration: none; }
@@ -871,7 +871,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* Partners CTA: the deep teal fill in both themes, a white button */
 .pz-pp .pz-cta { --primary: #0E3B3F; --primary-foreground: #ffffff; background: var(--pp-band); color: #ffffff; }
 
-/* Home: tidlly Partners, one slab. Copy and the worked sum on the reading start, a mockup of the
+/* Home: Tidlly Partners, one slab. Copy and the worked sum on the reading start, a mockup of the
    app's earnings and invited friends beside it */
 .pz-invite { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
 .pz-invite > :not(.pz-slab-glow) { margin-inline: 0; }
@@ -967,7 +967,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 /* ── Power grid (home) ───────────────────────────────── */
 /* A card per way to schedule from outside the app: the tool's mark, "Via <tool>" and its
    window. --brand is the tool's own colour (lib/aiClients.ts), the text colour when it has none
-   and tidlly's on its own card. It only ever shows as a soft tint behind the window and on
+   and Tidlly's on its own card. It only ever shows as a soft tint behind the window and on
    the mark, stronger in the dark theme so it still reads; text stays on the theme's colours. */
 .pz-power { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .pz-power > li { display: grid; min-width: 0; }
@@ -995,8 +995,8 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-power > li.is-wide .pz-pw { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto; }
 .pz-power > li.is-wide .pz-pw-head { align-content: start; padding: 32px; }
 .pz-power > li.is-wide .pz-pw-stage { align-items: center; margin: 10px; margin-inline-start: 0; }
-/* The tool's window. Inside a card the chat is the tool's, not tidlly's: its bubble and
-   send button are neutral, and tidlly's green stays on what tidlly did. */
+/* The tool's window. Inside a card the chat is the tool's, not Tidlly's: its bubble and
+   send button are neutral, and Tidlly's green stays on what Tidlly did. */
 .pz-pw .pz-chat { gap: 12px; padding: 18px; border-radius: 14px; box-shadow: var(--win-shadow); }
 .pz-pw .pz-chat-msg { background: var(--muted); color: var(--foreground); }
 .pz-pw .pz-chat-msg, .pz-pw .pz-chat-reply { font-size: 14px; line-height: 22px; }
@@ -1138,7 +1138,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-steps.is-flow li { gap: 4px; }
 .pz-steps.is-flow li::before { width: 28px; height: 28px; margin: 0; background: var(--primary-soft); color: var(--primary); font-size: 13px; }
 .pz-method-panel { margin-top: 32px; }
-/* Status pages (a tool whose vendor documents no way to add tidlly): the card in the hero,
+/* Status pages (a tool whose vendor documents no way to add Tidlly): the card in the hero,
    then the vendor's own lines, quoted left to right in both languages */
 .pz-status-card { justify-items: start; color: var(--foreground); }
 .pz-status-card > .pz-tile-ic { width: 56px; height: 56px; border-radius: 16px; }
@@ -1150,7 +1150,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-client-notes { margin: 4px 0 0; max-width: none; }
 .pz-compare-table.is-text th, .pz-compare-table.is-text td { text-align: start; vertical-align: top; line-height: 22px; }
 .pz-compare-table.is-text thead th { color: var(--muted-foreground); font-size: 13px; }
-/* /compare index: every tool in one table, tidlly's row tinted, the tool column pinned while
+/* /compare index: every tool in one table, Tidlly's row tinted, the tool column pinned while
    the table scrolls sideways, each tool's icon on a small white tile */
 .pz-compare-table.is-glance { min-width: 980px; font-size: 14px; }
 .pz-compare-table.is-glance th, .pz-compare-table.is-glance td { vertical-align: middle; }
@@ -1165,7 +1165,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-glance-tool .pz-tile-ic img { width: 16px; height: 16px; border-radius: 3px; }
 .pz-inline-code { font-family: var(--font-mono); font-size: 13px; overflow-wrap: anywhere; }
 
-/* The channel orbit: icons on two rings around tidlly's mark, placed by angle */
+/* The channel orbit: icons on two rings around Tidlly's mark, placed by angle */
 .pz-orbit-band { padding-block: clamp(64px, 8vw, 112px); background: var(--band); color: var(--on-band); overflow: hidden; }
 .pz-orbit-band .t-lead { color: var(--on-band-muted); }
 .pz-orbit { position: relative; width: min(100%, 580px); aspect-ratio: 1; margin: 0 auto; container-type: inline-size; }
@@ -1536,7 +1536,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-cover-week i:nth-child(4) { background: #f2b54a; }
 
 /* A post: the reading column (heading, author line, cover, key takeaways, sections) and, beside
-   it, a card about tidlly and the contents, which stay in view while you read. */
+   it, a card about Tidlly and the contents, which stay in view while you read. */
 .pz-post-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(40px, 6vw, 88px); align-items: start; padding-block: clamp(40px, 6vw, 72px) var(--sec-y); }
 .pz-post-main { max-width: 720px; }
 .pz-post-head { display: grid; gap: 18px; margin-bottom: 32px; }
@@ -1566,7 +1566,7 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-posts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pz-post-card.is-feature { grid-template-columns: minmax(0, 1fr); }
   .pz-post-card.is-feature > .pz-cover { aspect-ratio: 1200 / 630; min-height: 0; }
-  /* one column: the card about tidlly follows the post, and the contents aren't needed */
+  /* one column: the card about Tidlly follows the post, and the contents aren't needed */
   .pz-post-layout { grid-template-columns: minmax(0, 1fr); }
   .pz-post-main { max-width: none; }
   .pz-post-side { position: static; max-height: none; overflow: visible; }

@@ -21,7 +21,7 @@ type ResendStatus = 'idle' | 'sent' | 'already_activated';
 
 const COOLDOWN_SECONDS = 60;
 
-// Tadween: the address an email sign-up used (register.tsx sets it), kept in
+// Tidlly: the address an email sign-up used (register.tsx sets it), kept in
 // the tab's sessionStorage so it never lands in a URL or a log
 export const SIGNUP_EMAIL_KEY = 'tdw_signup_email';
 
@@ -32,7 +32,7 @@ export function Activate() {
   const [status, setStatus] = useState<ResendStatus>('idle');
   const [cooldown, setCooldown] = useState(0);
   const form = useForm<ResendInputs>();
-  // Tadween: the address the sign-up just used (register.tsx), when this tab
+  // Tidlly: the address the sign-up just used (register.tsx), when this tab
   // came from it; read after mount since sessionStorage is browser-only
   const [email, setEmail] = useState('');
   useEffect(() => {

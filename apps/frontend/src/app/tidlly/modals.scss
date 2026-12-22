@@ -1,4 +1,4 @@
-// Tadween: the bodies of Postiz's own modals, dialogs and popups, drawn in the
+// Tidlly: the bodies of upstream's own modals, dialogs and popups, drawn in the
 // app modal (components/layout/new-modal.tsx; its shell and the confirm are in
 // consistency.scss). Bodies that use the UI kit sit in a .tdw-ui scope, so the
 // kit's token names work there; the rest use the --tdw-* tokens. Loaded from
@@ -165,7 +165,7 @@ body {
   // outline (tidlly.scss) stays off them, as on the sign-in fields (auth.scss)
   .tdw-gen-form :is(.pz-input, .pz-listbox):focus-visible { outline: none !important; }
   // the checkbox's own input is visually hidden: its box carries the ring,
-  // which Postiz's `body * { outline: none !important }` would remove
+  // which upstream's `body * { outline: none !important }` would remove
   .tdw-gen-form input:focus-visible + .pz-check { outline: 2px solid var(--tdw-ring) !important; outline-offset: 2px; }
   // Phones: the step line takes its own row, so the full-width Generate button
   // starts at the edge whether or not a step is showing
@@ -221,7 +221,7 @@ body {
   .tdw-chmenu-item:focus-visible { background: var(--tdw-accent); }
   .tdw-chmenu-item:focus-visible { box-shadow: inset 0 0 0 2px var(--tdw-ring); }
   .tdw-chmenu-item > div { font-size: inherit !important; }
-  // Postiz's icons, toned as the kit's: muted, the delete one red
+  // Upstream's icons, toned as the kit's: muted, the delete one red
   .tdw-chmenu-item > div:first-child {
     display: grid;
     place-items: center;

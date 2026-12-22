@@ -12,7 +12,7 @@ export const useFireEvents = () => {
         return;
       }
 
-      // Tadween: the event name (never its props) also goes to the Google Tag
+      // Tidlly: the event name (never its props) also goes to the Google Tag
       // Manager dataLayer when GTM is loaded, so the Google Ads "Sign-up"
       // conversion can fire on "register".
       (window as { dataLayer?: unknown[] }).dataLayer?.push({ event: name });

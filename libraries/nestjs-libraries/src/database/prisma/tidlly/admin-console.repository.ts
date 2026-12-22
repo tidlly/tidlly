@@ -258,7 +258,7 @@ export class AdminConsoleRepository {
   }
 
   // ── Organizations (subscribers) ────────────────────────────────────────────
-  // Subscription status is derived from what Postiz stores, in this order:
+  // Subscription status is derived from what upstream stores, in this order:
   // no live row → none, isLifetime → lifetime, Stripe status past_due/unpaid
   // → past_due, cancelAt → cancelled, Organization.isTrailing → trialing,
   // otherwise active.  Keep in sync with subscriptionStatus() in the service.

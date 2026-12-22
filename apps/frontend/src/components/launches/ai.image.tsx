@@ -81,7 +81,7 @@ ${style}
     setLoading(false);
   }, [prompt, style, onChange]);
 
-  // Tadween: the kit's field, style chips and the smart (Papyrus) action
+  // Tidlly: the kit's field, style chips and the smart (Papyrus) action
   return (
     <TidllyScope className="tdw-modal-form">
       <div className="pz-field">

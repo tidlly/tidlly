@@ -1,4 +1,4 @@
-// The tools the /compare pages set tidlly against. Every number here was read on the tool's
+// The tools the /compare pages set Tidlly against. Every number here was read on the tool's
 // own pricing page on `source.checked`; re-read the page and update the date before changing
 // one. Only what the page states goes in: a fact we couldn't confirm stays out of the copy too.
 

@@ -280,7 +280,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
     await fetch(`/posts/${existingData.group}`, {
       method: 'DELETE',
     });
-    // Tadween: the composer closes first, so the post's chips on the calendar
+    // Tidlly: the composer closes first, so the post's chips on the calendar
     // can be seen crumbling to dust; the calendar reloads once their space
     // has closed
     modal.closeAll();
@@ -849,7 +849,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 id="social-content"
                 className="gap-[20px] mobile:gap-[16px] flex flex-col pe-[8px] pt-[16px] ps-[20px] mobile:px-[16px] mobile:pt-[12px] mobile:static mobile:flex-1 absolute top-0 left-0 w-full h-full mobile:h-auto overflow-x-hidden overflow-y-scroll mobile:overflow-y-visible scrollbar scrollbar-thumb-newColColor scrollbar-track-newBgColorInner"
               >
-                {/* Tadween phones: one scrolling row of channels, "+" opens the picker */}
+                {/* Tidlly phones: one scrolling row of channels, "+" opens the picker */}
                 <div className="tdw-cm-channels flex w-full">
                   <div className="flex flex-1 mobile:min-w-0">
                     <PicksSocialsComponent toolTip={true} />
@@ -1014,7 +1014,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
                 </div>
               </Scrollable>
             </div>
-            {/* Tadween: on phones the channel settings open as a sheet; on
+            {/* Tidlly: on phones the channel settings open as a sheet; on
                 desktop the inline sheet is the inspector's Settings tab. It
                 stays mounted: the providers render their settings into
                 #social-settings. */}
@@ -1207,7 +1207,7 @@ export const ManageModal: FC<AddEditModalProps> = (props) => {
           </div>
         </div>
       </div>
-      {/* Tadween phones: every composer sheet is a TidllySheet; what each one
+      {/* Tidlly phones: every composer sheet is a TidllySheet; what each one
           does (and the state behind it) is upstream's */}
       <TidllySheet
         open={mobileSheet === 'channels'}

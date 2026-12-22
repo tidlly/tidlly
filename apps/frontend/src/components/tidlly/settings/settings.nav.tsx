@@ -22,7 +22,7 @@ import {
   Spinner,
 } from '@gitroom/frontend/components/tidlly/ui';
 
-// Tadween settings shell: the grouped side nav with search (a list screen on
+// Tidlly settings shell: the grouped side nav with search (a list screen on
 // phones), the sticky page header, the section card, the row (label and help
 // left, control right), the list row and the inline save state. Styles:
 // app/tidlly/settings.scss. Documented in docs/tidlly/settings.md.

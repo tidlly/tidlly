@@ -2,7 +2,7 @@
 
 // Instance settings set by the super admin (/admin), read by the whole app from
 // the public GET /instance/settings. While loading, or if the request fails,
-// everything behaves like stock Postiz: every feature on and the static
+// everything behaves like stock upstream: every feature on and the static
 // pricing map.
 import {
   createContext,
@@ -73,7 +73,7 @@ export interface PublicPlan {
 }
 
 // Public links from /admin → Branding (env TIDLLY_*_URL until saved). An
-// empty value means "hide the link", never "use Postiz's".
+// empty value means "hide the link", never "use upstream's".
 export interface BrandLinks {
   websiteUrl: string;
   termsUrl: string;
@@ -183,7 +183,7 @@ export const AiRuntimeFailedContext = createContext(false);
 export const useAiAvailable = (): boolean | undefined => {
   const { data, error } = useInstanceSettings();
   const runtimeFailed = useContext(AiRuntimeFailedContext);
-  // Tadween: the workspace's plan has no AI (the free plan)
+  // Tidlly: the workspace's plan has no AI (the free plan)
   const user = useUser();
   if (error || runtimeFailed || user?.aiAvailable === false) {
     return false;
@@ -212,7 +212,7 @@ export const useBrandLinks = () => {
   return useMemo(() => {
     const branding = data?.branding;
     const docsUrl = (branding?.docsUrl || '').replace(/\/+$/, '');
-    const name = branding?.instanceName || 'tidlly';
+    const name = branding?.instanceName || 'Tidlly';
     return {
       name,
       // the name an MCP client lists this server under ("tidlly")
@@ -233,7 +233,7 @@ export const useBrandLinks = () => {
   }, [data]);
 };
 
-// Billing data: the static Postiz pricing map with the admin's plans overlaid
+// Billing data: the static upstream pricing map with the admin's plans overlaid
 // (computed by the backend), the plans to show in order, and display names.
 export const useTidllyPricing = () => {
   const { data } = useInstanceSettings();
@@ -248,7 +248,7 @@ export const useTidllyPricing = () => {
     );
     const pricing: PricingInterface = data?.pricing || staticPricing;
     const planFor = (tier: string) => plans.find((p) => p.tier === tier);
-    // Tiers to offer, in the admin's order; without plans, Postiz's own order
+    // Tiers to offer, in the admin's order; without plans, upstream's own order
     // (which already starts with FREE).
     const visible = (withFree: boolean) => {
       const tiers = plans.length

@@ -12,7 +12,7 @@ import { PROVIDER_CREDENTIALS } from '@gitroom/nestjs-libraries/database/prisma/
 // Provider app credentials (client id / secret…) that a super admin can set from
 // the console instead of the server's env vars.
 //
-// Every provider (upstream Postiz code, 28 files) reads its credentials from
+// Every provider (upstream upstream code, 28 files) reads its credentials from
 // `process.env.<NAME>` when it builds an auth URL, refreshes a token or posts.
 // Instead of rewriting those reads, this service is the one place that resolves
 // a credential: console value (decrypted) first, then the deployment's env var,

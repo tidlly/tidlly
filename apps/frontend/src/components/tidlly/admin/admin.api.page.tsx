@@ -36,7 +36,7 @@ const ENDPOINTS: Endpoint[] = [
   { method: 'POST', path: '/admin/console/plans', purpose: 'Add a plan' },
   { method: 'PUT', path: '/admin/console/plans/:id', purpose: 'Edit a plan' },
   { method: 'DELETE', path: '/admin/console/plans/:id', purpose: 'Delete a plan' },
-  { method: 'POST', path: '/admin/console/plans/defaults', purpose: 'Add the four tidlly plans' },
+  { method: 'POST', path: '/admin/console/plans/defaults', purpose: 'Add the four Tidlly plans' },
   { method: 'GET', path: '/admin/console/settings', purpose: 'Registration, features, branding' },
   { method: 'PUT', path: '/admin/console/settings/registration', purpose: 'Registration mode' },
   { method: 'PUT', path: '/admin/console/settings/features', purpose: 'Feature switches' },

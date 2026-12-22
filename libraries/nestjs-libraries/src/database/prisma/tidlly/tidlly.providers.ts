@@ -1,4 +1,4 @@
-// Tadween services registered in the global DatabaseModule (one spread there
+// Tidlly services registered in the global DatabaseModule (one spread there
 // keeps the upstream file diff to two lines).
 import { PlatformSettingsRepository } from '@gitroom/nestjs-libraries/database/prisma/tidlly/platform-settings.repository';
 import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/platform-settings.service';

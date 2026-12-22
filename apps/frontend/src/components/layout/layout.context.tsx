@@ -27,7 +27,7 @@ export function setCookie(cname: string, cvalue: string, exdays: number) {
 function LayoutContextInner(params: { children: ReactNode }) {
   const returnUrl = useReturnUrl();
   const { backendUrl, isGeneral, isSecured } = useVariables();
-  // Tadween: a request that never reached the server says so (once every few
+  // Tidlly: a request that never reached the server says so (once every few
   // seconds), instead of the click doing nothing
   const toaster = useToaster();
   const lastNetworkToast = useRef(0);
@@ -152,7 +152,7 @@ function LayoutContextInner(params: { children: ReactNode }) {
       }
 
       if (response.status === 402) {
-        // Tadween: a plan limit opens the upgrade paywall (section from the
+        // Tidlly: a plan limit opens the upgrade paywall (section from the
         // backend's SubscriptionExceptionFilter)
         const body = await response
           .clone()

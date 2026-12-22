@@ -11,7 +11,7 @@ export const revalidate = 60;
 export const metadata = pageMetadata(en, { path: PATHS.partners, title: en.referral.meta.title, description: en.referral.meta.description, og: 'partners' });
 
 export default function Partners() {
-  // tidlly Partners is built only with NEXT_PUBLIC_REFERRAL_PROGRAM=1.
+  // Tidlly Partners is built only with NEXT_PUBLIC_REFERRAL_PROGRAM=1.
   if (!REFERRAL_PROGRAM) notFound();
   return <PartnersPage t={en} />;
 }

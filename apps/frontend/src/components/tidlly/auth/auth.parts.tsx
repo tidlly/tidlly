@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween auth building blocks: the pieces every signed-out screen is made of
+// Tidlly auth building blocks: the pieces every signed-out screen is made of
 // (components/auth/*). Presentation only; forms, fetches and redirects stay in
 // those components. Styles live in app/tidlly/auth.scss and render inside the
 // `.tdw-ui` scope of the auth layout, so the kit's Field / Button classes apply.
@@ -419,7 +419,7 @@ export const AuthSignInMethods: FC<{
   );
 };
 
-/* "New to Tadween? Create an account" */
+/* "New to Tidlly? Create an account" */
 export const AuthSwitch: FC<{
   prompt?: ReactNode;
   href: string;

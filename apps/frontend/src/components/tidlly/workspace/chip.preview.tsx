@@ -84,7 +84,7 @@ export const ChipPreview: FC<{
     timer.current = setTimeout(fn, ms);
   }, []);
 
-  // Triggers live on the chip itself, so the chip's markup stays Postiz's
+  // Triggers live on the chip itself, so the chip's markup stays upstream's
   useEffect(() => {
     const el = anchor.current;
     if (!el) return;

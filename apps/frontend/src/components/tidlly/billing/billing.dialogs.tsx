@@ -1,9 +1,9 @@
 'use client';
 
-// Promise-based Tadween dialogs for the billing flow. Postiz opens its
+// Promise-based Tidlly dialogs for the billing flow. Upstream opens its
 // confirmations and the cancel flow with `deleteDialog(...)` and
 // `new Promise(res => modal.openModal(...))`; these openers keep the same
-// "await the answer" shape so the Postiz logic around them stays as it is.
+// "await the answer" shape so the upstream logic around them stays as it is.
 import React, { ReactNode, useCallback, useRef, useState } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -65,7 +65,7 @@ export const useBillingDialogs = () => {
     []
   );
 
-  // 50% for 3 months — Postiz's retention offer; applies the discount itself
+  // 50% for 3 months — upstream's retention offer; applies the discount itself
   const offerDiscount = useCallback(
     () =>
       new Promise<'applied' | 'cancel' | 'dismiss'>((resolve) =>

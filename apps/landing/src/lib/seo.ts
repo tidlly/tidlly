@@ -25,11 +25,11 @@ export function pageMetadata(t: Dict, { path, title, description, og, langs = LA
     metadataBase: new URL(SITE_URL),
     title,
     description,
-    applicationName: 'tidlly',
+    applicationName: 'Tidlly',
     alternates: { canonical: url, languages: { ...languages, 'x-default': languages.en ?? url } },
     openGraph: {
       ...(article ? { type: 'article' as const, publishedTime: article.published, modifiedTime: article.updated } : { type: 'website' as const }),
-      siteName: 'tidlly',
+      siteName: 'Tidlly',
       title,
       description,
       url,

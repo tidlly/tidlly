@@ -1,4 +1,4 @@
-// Tadween settings styles. Loaded from global.scss after ui-kit.scss.
+// Tidlly settings styles. Loaded from global.scss after ui-kit.scss.
 // Layout pieces are documented in docs/tidlly/settings.md.
 //
 // Settings shell (components/tidlly/settings/settings.nav.tsx): a full-width
@@ -7,7 +7,7 @@
 // Pages are inset grouped sections (label left, control right, hairlines
 // between rows). On phones the nav is an iOS-style list screen and a page
 // opens over it with a back button.
-// Postiz's own panels that still render here (API & MCP, approved apps) are
+// upstream's own panels that still render here (API & MCP, approved apps) are
 // re-skinned by selector inside .tdw-settings-page so their files stay
 // untouched, the same approach as tidlly.scss §3. `body` raises specificity
 // above Tailwind's utilities.
@@ -135,7 +135,7 @@ body {
     text-align: center;
   }
 
-  // Log out sits quietly under the nav (Postiz's LogoutComponent, unchanged).
+  // Log out sits quietly under the nav (upstream's LogoutComponent, unchanged).
   .tdw-settings-foot { padding: 12px 12px 0; border-top: 1px solid var(--tdw-border); }
   .tdw-settings-logout {
     font-size: 13px;
@@ -204,7 +204,7 @@ body {
   }
   .tdw-set-sec-body { display: grid; gap: 4px; padding: 0 20px 20px; }
 
-  // Postiz buttons inside settings: a little smaller and rounder
+  // Upstream buttons inside settings: a little smaller and rounder
   .tdw-settings-body button.bg-forth,
   .tdw-settings-body button.bg-third,
   .tdw-settings-body button.tdw-button,
@@ -224,7 +224,7 @@ body {
   }
   .tdw-btn-inner { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 
-  // ── Postiz panels re-skinned as grouped sections ───────────────────────────
+  // ── upstream panels re-skinned as grouped sections ───────────────────────────
   .tdw-settings-page {
     display: flex;
     flex-direction: column;
@@ -258,7 +258,7 @@ body {
       color: var(--tdw-muted-foreground);
     }
 
-    // Postiz's bordered panel (bg-sixth border-fifth)
+    // Upstream's bordered panel (bg-sixth border-fifth)
     .bg-sixth.border-fifth {
       margin: 0;
       padding: 6px 20px 10px;
@@ -306,7 +306,7 @@ body {
     }
     .animate-pulse { padding: 12px 0; color: var(--tdw-muted-foreground); font-size: 14px; }
 
-    // Delete account: a destructive button, not Postiz's dark red block
+    // Delete account: a destructive button, not upstream's dark red block
     .\!bg-red-800, .tdw-button-destructive {
       background: transparent !important;
       color: var(--tdw-destructive) !important;
@@ -314,7 +314,7 @@ body {
       &:hover { background: color-mix(in srgb, var(--tdw-destructive) 10%, transparent) !important; }
     }
 
-    // Lists Postiz draws as grids (Name · URL · Edit · Delete): header row
+    // Lists upstream draws as grids (Name · URL · Edit · Delete): header row
     // muted, hairline under it, compact buttons.
     .grid.w-full.gap-y-\[10px\] {
       row-gap: 0 !important;
@@ -473,7 +473,7 @@ body {
   }
   .tdw-role-card-h { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 14px; font-weight: 600; svg { color: var(--tdw-primary); } }
 
-  // ── Invite dialog (rendered in Postiz's modal) ───────────────────────────
+  // ── Invite dialog (rendered in upstream's modal) ───────────────────────────
   .tdw-invite {
     display: grid;
     gap: 16px;
@@ -672,7 +672,7 @@ body {
   .tdw-profile-photo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .tdw-profile-fields { display: grid; gap: 16px; max-width: 720px; }
 
-  // Danger zone: Postiz's delete link as an outlined destructive button
+  // Danger zone: upstream's delete link as an outlined destructive button
   .tdw-danger-btn > .text-red-400 {
     height: 34px;
     padding: 0 14px;

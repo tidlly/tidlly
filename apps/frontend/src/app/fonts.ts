@@ -1,4 +1,4 @@
-// tidlly typefaces (brand guide v1.0): DM Sans for the UI, IBM Plex Sans Arabic for Arabic,
+// Tidlly typefaces (brand guide v1.0): DM Sans for the UI, IBM Plex Sans Arabic for Arabic,
 // Geist Mono kept for times and numbers. Bodoni Moda is the logo and landing-headline face;
 // the logo is outlined SVG, so the app does not load it. Exposed as CSS variables;
 // tidlly.scss and the Tailwind config read them.

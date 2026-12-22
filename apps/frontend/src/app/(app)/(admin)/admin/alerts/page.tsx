@@ -4,7 +4,7 @@ import { AdminAlertsPage } from '@gitroom/frontend/components/tidlly/admin/admin
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: 'tidlly Admin Telegram Alerts',
+  title: 'Tidlly Admin Telegram Alerts',
   description: '',
 };
 

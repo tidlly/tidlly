@@ -267,7 +267,7 @@ export const AdminAlertsPage = () => {
                 <Banner tone="success" title={t('tdw_admin_alerts_test_sent', 'Test message sent.')}>
                   {t(
                     'tdw_admin_alerts_test_sent_body',
-                    'Check the channel for “⁧✅ تم ربط تنبيهات tidlly بهذه القناة⁩”.'
+                    'Check the channel for “⁧✅ تم ربط تنبيهات Tidlly بهذه القناة⁩”.'
                   )}
                 </Banner>
               ) : (

@@ -1,7 +1,7 @@
 'use client';
 
-// Tadween UI kit: Popover and Select (design system pickers.tsx). Never use a
-// native <select> in Tadween screens.
+// Tidlly UI kit: Popover and Select (design system pickers.tsx). Never use a
+// native <select> in Tidlly screens.
 import React, {
   FC,
   ReactNode,

@@ -82,7 +82,7 @@ const useModalStore = create<State>((set) => ({
   closeAll: () => set({ modalManager: [] }),
 }));
 
-// Tadween: whether any modal (dialog, drawer, the composer) is open; the
+// Tidlly: whether any modal (dialog, drawer, the composer) is open; the
 // phone dock (tidlly/shell/dock.tsx) steps aside for it
 export const useHasOpenModal = () =>
   useModalStore((state) => state.modalManager.length > 0);
@@ -569,7 +569,7 @@ export const ModalManagerEmitter: FC = () => {
   return null;
 };
 
-// Tadween: no exclamation marks in the product's voice; labels Postiz call
+// Tidlly: no exclamation marks in the product's voice; labels upstream call
 // sites pass ("Yes, delete it!") read as plain actions
 const plainLabel = (label: string) =>
   typeof label === 'string' ? label.replace(/\s*[!\uFF01]+$/u, '') : label;

@@ -16,7 +16,7 @@ export function organization(t: Dict) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: 'tidlly',
+    name: 'Tidlly',
     url: SITE_URL,
     logo: `${SITE_URL}/apple-icon.png`,
     description: t.meta.organization,
@@ -40,13 +40,13 @@ export function organization(t: Dict) {
   };
 }
 
-/** The site itself, so search engines tie the site's host to tidlly. */
+/** The site itself, so search engines tie the site's host to Tidlly. */
 export function website() {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
-    name: 'tidlly',
+    name: 'Tidlly',
     alternateName: new URL(SITE_URL).host,
     url: siteUrl('/'),
     inLanguage: ['en', 'ar'],
@@ -63,7 +63,7 @@ export function softwareApplication(t: Dict) {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#software`,
-    name: 'tidlly',
+    name: 'Tidlly',
     url: siteUrl('/'),
     description: t.meta.description,
     applicationCategory: 'BusinessApplication',
@@ -132,8 +132,8 @@ export function article({ path, headline, description, lang, published, updated,
     mainEntityOfPage: siteUrl(path),
     image: siteUrl(image),
     // The page's Organization node has the full details; these name it by @id.
-    author: author ? { '@type': 'Person', name: author.name, url: siteUrl(author.path) } : { '@type': 'Organization', '@id': ORG_ID, name: 'tidlly', url: SITE_URL },
-    publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'tidlly', url: SITE_URL },
+    author: author ? { '@type': 'Person', name: author.name, url: siteUrl(author.path) } : { '@type': 'Organization', '@id': ORG_ID, name: 'Tidlly', url: SITE_URL },
+    publisher: { '@type': 'Organization', '@id': ORG_ID, name: 'Tidlly', url: SITE_URL },
   };
 }
 

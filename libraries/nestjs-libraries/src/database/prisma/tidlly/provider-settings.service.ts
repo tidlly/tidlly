@@ -38,7 +38,7 @@ export class ProviderSettingsService {
       this._cache = { at: Date.now(), rows };
       return rows;
     } catch (e) {
-      // Table not pushed yet: the focus networks, Postiz order.
+      // Table not pushed yet: the focus networks, upstream order.
       return [];
     }
   }
@@ -51,7 +51,7 @@ export class ProviderSettingsService {
   }
 
   // Default position when the admin has not saved an order: the focus
-  // networks as equals in FOCUS_PROVIDERS order, then Postiz's own order.
+  // networks as equals in FOCUS_PROVIDERS order, then upstream's own order.
   // TIDLLY_ENABLED_PROVIDERS only decides which providers are on, never the
   // order, so a deployment's env string can't put one network first.
   private defaultPosition(identifier: string) {

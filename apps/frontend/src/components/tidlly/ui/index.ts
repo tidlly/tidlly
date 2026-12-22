@@ -1,4 +1,4 @@
-// Tadween UI kit — React ports of the Tadween design system components.
+// Tidlly UI kit — React ports of the Tidlly design system components.
 // Styles live in tidlly-ui.scss (loaded globally from app/tidlly.scss) and
 // only apply inside a `.tdw-ui` element: wrap screens in <TidllyScope>.
 export * from './primitives';

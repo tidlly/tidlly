@@ -22,7 +22,7 @@ import {
   useAgentWorkspace,
 } from './agent.hooks';
 
-// Pieces of the agent chat, reusable by any CopilotKit chat in Tadween
+// Pieces of the agent chat, reusable by any CopilotKit chat in Tidlly
 // (docs/tidlly/analytics-agent.md). Styles: app/tidlly/agent.scss.
 
 type T = ReturnType<typeof useT>;
@@ -284,7 +284,7 @@ export const ToolCard: FC<{
 };
 
 // ── Channels ────────────────────────────────────────────────────────────────
-// Like Postiz's agent page: every connected channel, multi-select, and the
+// Like upstream's agent page: every connected channel, multi-select, and the
 // ticked ones go to the agent with each message (agent.chat.tsx). The panel is
 // the only control that changes the selection.
 

@@ -138,7 +138,7 @@ export const TimeTable: FC<{
     modal.closeAll();
   }, [currentTimes]);
 
-  // Tadween: the kit's selects, rows and actions
+  // Tidlly: the kit's selects, rows and actions
   return (
     <TidllyScope className="tdw-modal-form tdw-slots">
       <p className="tdw-modal-lead">

@@ -108,7 +108,7 @@ export const TelegramProvider: FC<Web3ProviderInterface> = (props) => {
       clearTimeout(slowTimer.current);
     };
   }, []);
-  // Tadween: the dialog is built from the UI kit (app/tidlly/telegram.scss)
+  // Tidlly: the dialog is built from the UI kit (app/tidlly/telegram.scss)
   return (
     <TidllyScope>
       <div className="tdw-telegram">

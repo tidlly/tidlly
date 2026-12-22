@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: Drawer — a panel that slides in from the inline end (right in
+// Tidlly UI kit: Drawer — a panel that slides in from the inline end (right in
 // English, left in Arabic) for a row's details. Same scrim, Escape and
 // portal behaviour as Dialog; full width on phones.
 import React, { FC, ReactNode } from 'react';

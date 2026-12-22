@@ -40,7 +40,7 @@ const date = (iso: string | null) =>
       })
     : '—';
 
-// Tadween free launch: the payments switch, the free plan's limits, the cap
+// Tidlly free launch: the payments switch, the free plan's limits, the cap
 // on free workspaces and the waitlist behind it (AccessService).
 export const AdminAccessPage = () => {
   const { data, error, isLoading, mutate } = useAdminAccess();

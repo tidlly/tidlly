@@ -1,4 +1,4 @@
-// Tadween: every word the emails (and the app's push notifications) say, in English and Arabic. The backend has
+// Tidlly: every word the emails (and the app's push notifications) say, in English and Arabic. The backend has
 // no i18n setup (the app's i18next files are frontend-only), so the copy lives
 // in this typed dictionary next to the templates: `ar` must have every key of
 // `en` with the same arguments. Values passed in are already escaped.
@@ -19,12 +19,12 @@ const en = {
   },
   footer: {
     reason: {
-      transactional: 'You got this email because of an action on your tidlly account.',
-      notification: 'You got this email because notifications are on for your tidlly account.',
-      billing: 'You got this email because you manage billing for this tidlly workspace.',
-      partners: 'You got this email because your workspace is part of the tidlly partners program.',
-      invite: 'You got this email because someone invited this address to tidlly.',
-      internal: 'Internal message for the tidlly team.',
+      transactional: 'You got this email because of an action on your Tidlly account.',
+      notification: 'You got this email because notifications are on for your Tidlly account.',
+      billing: 'You got this email because you manage billing for this Tidlly workspace.',
+      partners: 'You got this email because your workspace is part of the Tidlly partners program.',
+      invite: 'You got this email because someone invited this address to Tidlly.',
+      internal: 'Internal message for the Tidlly team.',
     },
     manage: 'Manage notifications',
     help: (email: string) => `Questions? Reply to this email or write to ${email}.`,
@@ -32,15 +32,15 @@ const en = {
   },
 
   activateAccount: {
-    subject: 'Activate your tidlly account',
+    subject: 'Activate your Tidlly account',
     preheader: 'One click and your account is ready.',
     title: 'Activate your account',
     body: 'Thanks for signing up. Confirm this email address to start planning your posts.',
     button: 'Activate account',
-    note: 'If you didn’t create a tidlly account, you can ignore this email.',
+    note: 'If you didn’t create a Tidlly account, you can ignore this email.',
   },
   resetPassword: {
-    subject: 'Reset your tidlly password',
+    subject: 'Reset your Tidlly password',
     preheader: 'This link expires in 20 minutes.',
     title: 'Reset your password',
     body: 'We got a request to reset the password for your account. Choose a new one with the button below.',
@@ -49,11 +49,11 @@ const en = {
   },
   teamInvite: {
     subject: (inviter: string, workspace: string) =>
-      `${inviter} invited you to ${workspace} on tidlly`,
+      `${inviter} invited you to ${workspace} on Tidlly`,
     preheader: 'Join the team and plan posts together.',
     title: (workspace: string) => `Join ${workspace}`,
     body: (inviter: string, workspace: string) =>
-      `${inviter} invited you to the ${workspace} workspace on tidlly, where the team plans and schedules its posts.`,
+      `${inviter} invited you to the ${workspace} workspace on Tidlly, where the team plans and schedules its posts.`,
     button: 'Accept invitation',
     note: 'The invitation expires in 2 days.',
   },
@@ -87,14 +87,14 @@ const en = {
   push: {
     published: (network: string) => `Posted to ${network}`,
     publishedBody: 'Your post is live. Tap to see it.',
-    other: 'tidlly',
+    other: 'Tidlly',
   },
   digest: {
     subject: 'Your latest notifications',
     preheader: 'What happened on your channels.',
     title: 'Your latest notifications',
     body: 'Here’s what happened since the last update.',
-    button: 'Open tidlly',
+    button: 'Open Tidlly',
     link: 'View post',
     // a line of the digest (a post published or failed reads like the push and the failure email)
     failedComments: (network: string) => `We couldn’t post the comments on ${network}`,
@@ -119,7 +119,7 @@ const en = {
   },
   partnerApplication: {
     subject: (workspace: string) => `Partner application: ${workspace}`,
-    preheader: 'A workspace applied to become a tidlly partner.',
+    preheader: 'A workspace applied to become a Tidlly partner.',
     title: 'A new partner application',
     body: (workspace: string, email: string) =>
       `${workspace} (${email}) applied to the partners program.`,
@@ -130,7 +130,7 @@ const en = {
     next: 'To approve, add them in Admin → Growth → Partners with this email. Reply to this email to answer them.',
   },
   notification: {
-    button: 'Open tidlly',
+    button: 'Open Tidlly',
     // Emails whose English title and HTML come from workflows that can't
     // change (streak): looked up by that title so they read in the user's language
     legacy: {
@@ -146,10 +146,10 @@ const en = {
   },
 
   welcome: {
-    subject: 'Welcome to tidlly',
+    subject: 'Welcome to Tidlly',
     preheader: 'Connect a channel and schedule your first post.',
-    title: (name: string) => (name ? `Welcome, ${name}` : 'Welcome to tidlly'),
-    body: 'tidlly helps you plan a week of posts in one sitting and publish them on time.',
+    title: (name: string) => (name ? `Welcome, ${name}` : 'Welcome to Tidlly'),
+    body: 'Tidlly helps you plan a week of posts in one sitting and publish them on time.',
     steps: [
       'Connect a channel: Facebook, Instagram, LinkedIn, Threads or YouTube.',
       'Write a post, or let the assistant draft one with you.',
@@ -160,19 +160,19 @@ const en = {
       `You joined with an invite: your free trial is ${days} days, and we add ${credits} AI credits to your workspace on your first payment.`,
   },
   waitlisted: {
-    subject: 'You’re on the tidlly waitlist',
+    subject: 'You’re on the Tidlly waitlist',
     preheader: (position: string) => `You’re number ${position} in line.`,
     title: (name: string) => (name ? `Thanks for signing up, ${name}` : 'Thanks for signing up'),
-    body: 'tidlly is free during early access, and the free spots are taken for now. Your workspace is saved and waiting.',
+    body: 'Tidlly is free during early access, and the free spots are taken for now. Your workspace is saved and waiting.',
     position: (position: string) => `You’re number ${position} in line.`,
     next: 'We let people in from the waitlist in the order they signed up. When it’s your turn, we’ll email you and you can start right away.',
     button: 'Check your place',
   },
   waitlistAdmitted: {
-    subject: 'You’re in: welcome to tidlly',
+    subject: 'You’re in: welcome to Tidlly',
     preheader: 'Your workspace is ready. Connect a channel and schedule your first post.',
     title: (name: string) => (name ? `You’re in, ${name}` : 'You’re in'),
-    body: 'A spot opened up and your workspace is ready. tidlly helps you plan a week of posts in one sitting and publish them on time.',
+    body: 'A spot opened up and your workspace is ready. Tidlly helps you plan a week of posts in one sitting and publish them on time.',
     button: 'Schedule your first post',
   },
   trialEnding: {
@@ -198,7 +198,7 @@ const en = {
     preheader: 'Update your card to keep your plan.',
     title: 'Your payment didn’t go through',
     body: (amount: string) =>
-      `We couldn’t charge ${amount} for your tidlly plan. Update your card so your posts keep going out.`,
+      `We couldn’t charge ${amount} for your Tidlly plan. Update your card so your posts keep going out.`,
     retry: 'We’ll retry the payment automatically.',
     button: 'Update card',
   },
@@ -217,11 +217,11 @@ const en = {
   },
 
   referralSignedUp: {
-    subject: 'A friend joined tidlly with your link',
+    subject: 'A friend joined Tidlly with your link',
     preheader: 'You earn commission when they pay.',
     title: 'A friend joined with your link',
     body: (credits: string, days: string, months: string) =>
-      `Someone signed up for tidlly with your invite. They get a ${days}-day free trial and ${credits} AI credits on their first payment. Each time they pay in their first ${months} months, you earn a commission.`,
+      `Someone signed up for Tidlly with your invite. They get a ${days}-day free trial and ${credits} AI credits on their first payment. Each time they pay in their first ${months} months, you earn a commission.`,
     button: 'See your invites',
   },
   referralFirstPayment: {
@@ -229,18 +229,18 @@ const en = {
     preheader: (date: string) => `It counts toward your rewards from ${date}.`,
     title: 'Your friend made their first payment',
     body: (date: string) =>
-      `A friend you invited just paid for tidlly. To protect against refunds there’s a 30-day hold: the invite counts toward your rewards from ${date}.`,
+      `A friend you invited just paid for Tidlly. To protect against refunds there’s a 30-day hold: the invite counts toward your rewards from ${date}.`,
     button: 'See your invites',
   },
   referralRewardEarned: {
     subject: 'You earned a reward',
-    preheader: 'Thanks for bringing friends to tidlly.',
+    preheader: 'Thanks for bringing friends to Tidlly.',
     title: 'You earned a reward',
     body: (count: string) =>
       `${count} friends you invited are now paying customers. Here’s your reward:`,
     credits: (credits: string) => `${credits} AI credits, added to your workspace.`,
     freeMonth: 'One free month of your plan, applied to your next invoice.',
-    ambassador: 'You’re now a tidlly Ambassador. The badge shows on your Invite & earn page.',
+    ambassador: 'You’re now a Tidlly Ambassador. The badge shows on your Invite & earn page.',
     nextPlan: 'Your next plan free for 12 months. We’ll apply it to your subscription and let you know.',
     founder: 'Founder pricing for life. We’ll apply it to your subscription and let you know.',
     note: 'Credit rewards are capped at 10 a month. Anything over that is added next month.',
@@ -256,7 +256,7 @@ const en = {
     button: 'See your invites',
   },
   referralWelcome: {
-    subject: 'You joined tidlly with an invite',
+    subject: 'You joined Tidlly with an invite',
     preheader: 'Your bonus credits arrive with your first payment.',
     title: 'You joined with an invite',
     body: (credits: string) =>
@@ -271,7 +271,7 @@ const en = {
     body: (rate: string) =>
       `You’re in. You earn ${rate} of every paid invoice from the customers you bring, for 12 months. The rate goes to 35% at 10 active customers and 40% at 30.`,
     audience: 'Your audience gets a 14-day trial and 300 AI credits on their first payment.',
-    payout: 'Commission clears after a 30-day hold. Take it as tidlly balance (worth 1.5×) or as cash, paid by Wise once a month.',
+    payout: 'Commission clears after a 30-day hold. Take it as Tidlly balance (worth 1.5×) or as cash, paid by Wise once a month.',
     button: 'Get your link',
   },
   affiliateCommissionPending: {
@@ -296,7 +296,7 @@ const en = {
     preheader: 'Your commission is on its way.',
     title: 'Your payout is on its way',
     balance: (amount: string, credit: string) =>
-      `We added ${credit} of tidlly balance for ${amount} in commission (balance is worth 1.5×). It’s used on your next invoices.`,
+      `We added ${credit} of Tidlly balance for ${amount} in commission (balance is worth 1.5×). It’s used on your next invoices.`,
     cash: (amount: string) =>
       `We sent ${amount} to your payout account. It usually arrives in 1–3 business days.`,
     reference: 'Reference',
@@ -304,7 +304,7 @@ const en = {
   },
   affiliateTierUp: {
     subject: (rate: string) => `Your commission is now ${rate}`,
-    preheader: 'Thanks for growing with tidlly.',
+    preheader: 'Thanks for growing with Tidlly.',
     title: (rate: string) => `Your commission is now ${rate}`,
     body: (count: string, rate: string) =>
       `You have ${count} paying customers, so new invoices earn you ${rate}.`,
@@ -343,12 +343,12 @@ const ar: EmailStrings = {
   },
   footer: {
     reason: {
-      transactional: 'وصلتك هذه الرسالة بسبب إجراء على حسابك في tidlly.',
-      notification: 'وصلتك هذه الرسالة لأن الإشعارات مفعّلة في حسابك على tidlly.',
-      billing: 'وصلتك هذه الرسالة لأنك تدير الفوترة لمساحة العمل هذه على tidlly.',
-      partners: 'وصلتك هذه الرسالة لأن مساحة عملك مشتركة في برنامج شركاء tidlly.',
-      invite: 'وصلتك هذه الرسالة لأن أحدهم دعا هذا البريد إلى tidlly.',
-      internal: 'رسالة داخلية لفريق tidlly.',
+      transactional: 'وصلتك هذه الرسالة بسبب إجراء على حسابك في Tidlly.',
+      notification: 'وصلتك هذه الرسالة لأن الإشعارات مفعّلة في حسابك على Tidlly.',
+      billing: 'وصلتك هذه الرسالة لأنك تدير الفوترة لمساحة العمل هذه على Tidlly.',
+      partners: 'وصلتك هذه الرسالة لأن مساحة عملك مشتركة في برنامج شركاء Tidlly.',
+      invite: 'وصلتك هذه الرسالة لأن أحدهم دعا هذا البريد إلى Tidlly.',
+      internal: 'رسالة داخلية لفريق Tidlly.',
     },
     manage: 'إدارة الإشعارات',
     help: (email: string) => `لديك سؤال؟ ردّ على هذه الرسالة أو راسلنا على ${email}.`,
@@ -356,15 +356,15 @@ const ar: EmailStrings = {
   },
 
   activateAccount: {
-    subject: 'فعّل حسابك في tidlly',
+    subject: 'فعّل حسابك في Tidlly',
     preheader: 'نقرة واحدة ويصبح حسابك جاهزًا.',
     title: 'فعّل حسابك',
     body: 'شكرًا لتسجيلك. أكّد عنوان بريدك الإلكتروني لتبدأ في تخطيط منشوراتك.',
     button: 'فعّل الحساب',
-    note: 'إذا لم تنشئ حسابًا في tidlly، تجاهل هذه الرسالة.',
+    note: 'إذا لم تنشئ حسابًا في Tidlly، تجاهل هذه الرسالة.',
   },
   resetPassword: {
-    subject: 'إعادة تعيين كلمة المرور في tidlly',
+    subject: 'إعادة تعيين كلمة المرور في Tidlly',
     preheader: 'تنتهي صلاحية الرابط خلال 20 دقيقة.',
     title: 'أعد تعيين كلمة المرور',
     body: 'وصلنا طلب لإعادة تعيين كلمة مرور حسابك. اختر كلمة مرور جديدة من الزر أدناه.',
@@ -373,11 +373,11 @@ const ar: EmailStrings = {
   },
   teamInvite: {
     subject: (inviter: string, workspace: string) =>
-      `${inviter} يدعوك إلى ${workspace} على tidlly`,
+      `${inviter} يدعوك إلى ${workspace} على Tidlly`,
     preheader: 'انضم إلى الفريق وخططوا لمنشوراتكم معًا.',
     title: (workspace: string) => `انضم إلى ${workspace}`,
     body: (inviter: string, workspace: string) =>
-      `دعاك ${inviter} إلى مساحة العمل ${workspace} على tidlly، حيث يخطط الفريق لمنشوراته ويجدولها.`,
+      `دعاك ${inviter} إلى مساحة العمل ${workspace} على Tidlly، حيث يخطط الفريق لمنشوراته ويجدولها.`,
     button: 'اقبل الدعوة',
     note: 'تنتهي صلاحية الدعوة بعد يومين.',
   },
@@ -410,14 +410,14 @@ const ar: EmailStrings = {
   push: {
     published: (network: string) => `تم النشر على ${network}`,
     publishedBody: 'منشورك ظاهر الآن. اضغط لتراه.',
-    other: 'tidlly',
+    other: 'Tidlly',
   },
   digest: {
     subject: 'آخر إشعاراتك',
     preheader: 'ما حدث على قنواتك.',
     title: 'آخر إشعاراتك',
     body: 'هذا ما حدث منذ آخر تحديث.',
-    button: 'افتح tidlly',
+    button: 'افتح Tidlly',
     link: 'اعرض المنشور',
     failedComments: (network: string) => `تعذّر نشر التعليقات على ${network}`,
   },
@@ -441,7 +441,7 @@ const ar: EmailStrings = {
   },
   partnerApplication: {
     subject: (workspace: string) => `طلب شراكة: ${workspace}`,
-    preheader: 'تقدّمت مساحة عمل للانضمام إلى شركاء tidlly.',
+    preheader: 'تقدّمت مساحة عمل للانضمام إلى شركاء Tidlly.',
     title: 'طلب شراكة جديد',
     body: (workspace: string, email: string) =>
       `تقدّمت ${workspace} (${email}) للانضمام إلى برنامج الشركاء.`,
@@ -452,7 +452,7 @@ const ar: EmailStrings = {
     next: 'للموافقة، أضفهم من الإدارة ← النمو ← الشركاء بهذا البريد. ردّ على هذه الرسالة لتراسلهم.',
   },
   notification: {
-    button: 'افتح tidlly',
+    button: 'افتح Tidlly',
     legacy: {
       'Streak Ended': {
         subject: 'انتهت سلسلة نشرك',
@@ -466,10 +466,10 @@ const ar: EmailStrings = {
   },
 
   welcome: {
-    subject: 'أهلًا بك في tidlly',
+    subject: 'أهلًا بك في Tidlly',
     preheader: 'اربط قناة وجدول أول منشور لك.',
-    title: (name: string) => (name ? `أهلًا بك يا ${name}` : 'أهلًا بك في tidlly'),
-    body: 'يساعدك tidlly على تخطيط منشورات أسبوع كامل في جلسة واحدة ونشرها في موعدها.',
+    title: (name: string) => (name ? `أهلًا بك يا ${name}` : 'أهلًا بك في Tidlly'),
+    body: 'يساعدك Tidlly على تخطيط منشورات أسبوع كامل في جلسة واحدة ونشرها في موعدها.',
     steps: [
       'اربط قناة: فيسبوك أو إنستغرام أو لينكدإن أو ثريدز أو يوتيوب.',
       'اكتب منشورًا، أو دع المساعد يكتب معك مسودة.',
@@ -480,19 +480,19 @@ const ar: EmailStrings = {
       `انضممت بدعوة: فترتك التجريبية ${days} يومًا، ونضيف ${credits} رصيد ذكاء اصطناعي إلى مساحة عملك عند أول دفعة.`,
   },
   waitlisted: {
-    subject: 'أنت على قائمة انتظار tidlly',
+    subject: 'أنت على قائمة انتظار Tidlly',
     preheader: (position: string) => `ترتيبك ${position} في القائمة.`,
     title: (name: string) => (name ? `شكرًا لتسجيلك يا ${name}` : 'شكرًا لتسجيلك'),
-    body: 'tidlly مجاني خلال فترة الوصول المبكر، والأماكن المجانية ممتلئة الآن. مساحة عملك محفوظة وتنتظر دورها.',
+    body: 'Tidlly مجاني خلال فترة الوصول المبكر، والأماكن المجانية ممتلئة الآن. مساحة عملك محفوظة وتنتظر دورها.',
     position: (position: string) => `ترتيبك ${position} في القائمة.`,
     next: 'ندخل المسجلين من قائمة الانتظار بترتيب تسجيلهم. عندما يأتي دورك نرسل لك رسالة وتبدأ فورًا.',
     button: 'اعرف ترتيبك',
   },
   waitlistAdmitted: {
-    subject: 'دورك جاء: أهلًا بك في tidlly',
+    subject: 'دورك جاء: أهلًا بك في Tidlly',
     preheader: 'مساحة عملك جاهزة. اربط قناة وجدول أول منشور لك.',
     title: (name: string) => (name ? `دورك جاء يا ${name}` : 'دورك جاء'),
-    body: 'توفر مكان ومساحة عملك جاهزة الآن. يساعدك tidlly على تخطيط منشورات أسبوع كامل في جلسة واحدة ونشرها في موعدها.',
+    body: 'توفر مكان ومساحة عملك جاهزة الآن. يساعدك Tidlly على تخطيط منشورات أسبوع كامل في جلسة واحدة ونشرها في موعدها.',
     button: 'جدول أول منشور',
   },
   trialEnding: {
@@ -518,7 +518,7 @@ const ar: EmailStrings = {
     preheader: 'حدّث بطاقتك لتحتفظ بخطتك.',
     title: 'لم تنجح عملية الدفع',
     body: (amount: string) =>
-      `لم نتمكن من خصم ${amount} لخطتك في tidlly. حدّث بطاقتك لتستمر منشوراتك في الصدور.`,
+      `لم نتمكن من خصم ${amount} لخطتك في Tidlly. حدّث بطاقتك لتستمر منشوراتك في الصدور.`,
     retry: 'سنعيد محاولة الدفع تلقائيًا.',
     button: 'حدّث البطاقة',
   },
@@ -537,11 +537,11 @@ const ar: EmailStrings = {
   },
 
   referralSignedUp: {
-    subject: 'انضم صديق إلى tidlly عبر رابطك',
+    subject: 'انضم صديق إلى Tidlly عبر رابطك',
     preheader: 'تكسب عمولة عندما يدفع.',
     title: 'انضم صديق عبر رابطك',
     body: (credits: string, days: string, months: string) =>
-      `سجّل شخص في tidlly بدعوتك. يحصل على تجربة مجانية لمدة ${days} يومًا و${credits} رصيد ذكاء اصطناعي عند أول دفعة. وتكسب عمولة عن كل دفعة له خلال أول ${months} شهرًا.`,
+      `سجّل شخص في Tidlly بدعوتك. يحصل على تجربة مجانية لمدة ${days} يومًا و${credits} رصيد ذكاء اصطناعي عند أول دفعة. وتكسب عمولة عن كل دفعة له خلال أول ${months} شهرًا.`,
     button: 'اعرض دعواتك',
   },
   referralFirstPayment: {
@@ -549,18 +549,18 @@ const ar: EmailStrings = {
     preheader: (date: string) => `تُحتسب نحو مكافآتك ابتداءً من ${date}.`,
     title: 'دفع صديقك أول دفعة له',
     body: (date: string) =>
-      `دفع صديق دعوته اشتراكه في tidlly. ولحماية البرنامج من الاستردادات هناك فترة انتظار 30 يومًا: تُحتسب الدعوة نحو مكافآتك ابتداءً من ${date}.`,
+      `دفع صديق دعوته اشتراكه في Tidlly. ولحماية البرنامج من الاستردادات هناك فترة انتظار 30 يومًا: تُحتسب الدعوة نحو مكافآتك ابتداءً من ${date}.`,
     button: 'اعرض دعواتك',
   },
   referralRewardEarned: {
     subject: 'حصلت على مكافأة',
-    preheader: 'شكرًا لدعوتك أصدقاءك إلى tidlly.',
+    preheader: 'شكرًا لدعوتك أصدقاءك إلى Tidlly.',
     title: 'حصلت على مكافأة',
     body: (count: string) =>
       `أصبح ${count} من الأصدقاء الذين دعوتهم عملاء مشتركين. هذه مكافأتك:`,
     credits: (credits: string) => `${credits} رصيد ذكاء اصطناعي، أُضيف إلى مساحة عملك.`,
     freeMonth: 'شهر مجاني من خطتك، يُخصم من فاتورتك القادمة.',
-    ambassador: 'أصبحت سفيرًا لـ tidlly، وتظهر الشارة في صفحة «ادعُ واكسب».',
+    ambassador: 'أصبحت سفيرًا لـ Tidlly، وتظهر الشارة في صفحة «ادعُ واكسب».',
     nextPlan: 'الخطة الأعلى مجانًا لمدة 12 شهرًا. سنطبقها على اشتراكك ونبلغك.',
     founder: 'سعر المؤسسين مدى الحياة. سنطبقه على اشتراكك ونبلغك.',
     note: 'الحد الأقصى 10 مكافآت رصيد في الشهر، وما يزيد يُضاف في الشهر التالي.',
@@ -576,7 +576,7 @@ const ar: EmailStrings = {
     button: 'اعرض دعواتك',
   },
   referralWelcome: {
-    subject: 'انضممت إلى tidlly بدعوة',
+    subject: 'انضممت إلى Tidlly بدعوة',
     preheader: 'يصلك الرصيد الإضافي مع أول دفعة.',
     title: 'انضممت بدعوة',
     body: (credits: string) =>
@@ -591,7 +591,7 @@ const ar: EmailStrings = {
     body: (rate: string) =>
       `تم قبولك. تحصل على ${rate} من كل فاتورة مدفوعة للعملاء الذين تجلبهم، لمدة 12 شهرًا. ترتفع النسبة إلى 35% عند 10 عملاء نشطين، وإلى 40% عند 30.`,
     audience: 'يحصل جمهورك على تجربة مجانية لمدة 14 يومًا و300 رصيد ذكاء اصطناعي عند أول دفعة.',
-    payout: 'تُتاح العمولة بعد فترة انتظار 30 يومًا. استلمها رصيدًا في tidlly (بقيمة 1.5 ضعف) أو نقدًا عبر Wise مرة كل شهر.',
+    payout: 'تُتاح العمولة بعد فترة انتظار 30 يومًا. استلمها رصيدًا في Tidlly (بقيمة 1.5 ضعف) أو نقدًا عبر Wise مرة كل شهر.',
     button: 'احصل على رابطك',
   },
   affiliateCommissionPending: {
@@ -616,7 +616,7 @@ const ar: EmailStrings = {
     preheader: 'عمولتك في الطريق إليك.',
     title: 'دفعتك في الطريق إليك',
     balance: (amount: string, credit: string) =>
-      `أضفنا ${credit} رصيدًا في tidlly مقابل عمولة بقيمة ${amount} (الرصيد بقيمة 1.5 ضعف)، ويُستخدم في فواتيرك القادمة.`,
+      `أضفنا ${credit} رصيدًا في Tidlly مقابل عمولة بقيمة ${amount} (الرصيد بقيمة 1.5 ضعف)، ويُستخدم في فواتيرك القادمة.`,
     cash: (amount: string) =>
       `أرسلنا ${amount} إلى حساب الاستلام الخاص بك، وعادة تصل خلال 1 إلى 3 أيام عمل.`,
     reference: 'المرجع',
@@ -624,7 +624,7 @@ const ar: EmailStrings = {
   },
   affiliateTierUp: {
     subject: (rate: string) => `أصبحت عمولتك ${rate}`,
-    preheader: 'شكرًا لنموك مع tidlly.',
+    preheader: 'شكرًا لنموك مع Tidlly.',
     title: (rate: string) => `أصبحت عمولتك ${rate}`,
     body: (count: string, rate: string) =>
       `لديك ${count} من العملاء المشتركين، لذا تكسب ${rate} من الفواتير الجديدة.`,

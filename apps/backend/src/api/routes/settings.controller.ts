@@ -109,7 +109,7 @@ export class SettingsController {
     );
   }
 
-  // Tadween: rename the current workspace (onboarding and settings)
+  // Tidlly: rename the current workspace (onboarding and settings)
   @Put('/name')
   @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
   async updateName(

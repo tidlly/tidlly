@@ -3,7 +3,7 @@
 // on X, Chinese, Japanese, Korean, Thai and full-width letters stay out: their
 // text runs on right after a link without a space. These patterns need the u flag
 const otherLetter = `(?![\\x00-\\x7F\\uFF00-\\uFFEF\\p{sc=Common}\\p{sc=Han}\\p{sc=Hiragana}\\p{sc=Katakana}\\p{sc=Hangul}\\p{sc=Thai}\\p{sc=Lao}\\p{sc=Khmer}\\p{sc=Myanmar}\\p{sc=Arabic}])[\\p{L}\\p{M}\\p{N}]`;
-// Tadween: Arabic letters too, but never straight after a Latin letter or a
+// Tidlly: Arabic letters too, but never straight after a Latin letter or a
 // digit. Arabic posts often run a word on right after a link
 // ("tadween.app/ar/pricingللمزيد"), while an Arabic path segment starts after
 // a / or another Arabic letter (ar.wikipedia.org/wiki/مصر)
@@ -14,20 +14,20 @@ const urlLetter = `(?:${otherLetter}|${arabicLetter})`;
 // and a stored &amp;, but it stops before any other entity (&nbsp;) and never
 // ends with the period or the comma of the sentence around it. Parentheses only
 // count in pairs (Wikipedia's Foo_(bar)), so "(see https://a.com/x)" keeps its ).
-// A possessive 's ("postiz-app's repo") and a , or ; that starts the next link
+// A possessive 's ("acme-app's repo") and a , or ; that starts the next link
 // ("a.com/1,https://b.com/2") are not part of it
 const urlChar = `(?:&amp;|(?!&[a-zA-Z0-9#]+;)[-a-zA-Z0-9@:%_+.~#?&/=!$*]|[,;](?!https?:\\/\\/)|'(?!s\\b)|${urlLetter})`;
 const urlParens = `\\((?:${urlChar})*\\)`;
 const urlPath = `(?:${urlChar}|${urlParens})*(?:[-a-zA-Z0-9@%_+~#/=]|${urlLetter}|${urlParens})`;
 
 // Scheme'd URLs - the short linking service uses the same detection. The path
-// starts with / ? # or a port, so "postiz.com's" or "a.com,b.com" stay apart
+// starts with / ? # or a port, so "acme.com's" or "a.com,b.com" stay apart
 export const schemeUrl = new RegExp(
   `https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b(?:(?=[/?#:])${urlPath})?`,
   'u'
 );
 
-// Scheme-less domains (postiz.com, bit.ly/abc): X linkifies these into t.co
+// Scheme-less domains (acme.com, bit.ly/abc): X linkifies these into t.co
 // links exactly like full URLs, so they count as link posts too. The TLD list
 // is the common subset of what X linkifies - intentionally NOT synced with the
 // short linking service, which must only rewrite real scheme'd URLs.

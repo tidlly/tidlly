@@ -1,4 +1,4 @@
-// Tadween public post page (/p/:id). Loaded from global.scss.
+// Tidlly public post page (/p/:id). Loaded from global.scss.
 //
 // components/tidlly/post-page: a post's permalink, designed like a post page
 // on a calm social network. The post is the hero card; the side column holds
@@ -43,7 +43,7 @@
     color: var(--foreground); text-decoration: none;
     svg { width: 32px; height: 32px; min-width: 32px; min-height: 32px; margin: 0; }
   }
-  // tidlly's wordmark on wide screens, the t icon alone on phones; never both.
+  // Tidlly's wordmark on wide screens, the t icon alone on phones; never both.
   .tdw-pp-brand-icon { display: none; }
   .tdw-pp-brand svg.tdw-pp-brand-word { width: 128px; height: 56px; min-width: 0; min-height: 0; }
   .tdw-pp-brand-name { font-size: 17px; line-height: 22px; font-weight: 650; letter-spacing: -0.015em; }

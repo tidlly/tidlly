@@ -9,7 +9,7 @@ import { Checkbox } from '@gitroom/react/form/checkbox';
 import { FilterIcon } from '@gitroom/frontend/components/ui/icons';
 
 // Which channels the calendar shows (null = all of the current customer's).
-// Shared by <SelectChannels /> and the Tadween workspace channel chips.
+// Shared by <SelectChannels /> and the Tidlly workspace channel chips.
 export const useChannelSelection = () => {
   const { integrations, customer, selectedChannels, setSelectedChannels } =
     useCalendar();

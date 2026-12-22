@@ -32,7 +32,7 @@ const PAGES: Record<string, { eyebrow: string; title: string }> = {
   partners: { eyebrow: en.referral.name, title: en.referral.title },
   compare: { eyebrow: en.compare.page.crumb, title: en.compare.index.title },
   resources: { eyebrow: 'Guides', title: 'Step-by-step guides to scheduling social media posts' },
-  blog: { eyebrow: 'Blog', title: 'News and articles from the tidlly team' },
+  blog: { eyebrow: 'Blog', title: 'News and articles from the Tidlly team' },
   'arabic-social-media-scheduler': { eyebrow: 'Arabic', title: arabicSchedulerEn.h1 },
 };
 
@@ -70,7 +70,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ card: s
           : post
             ? post.og
             : PAGES[card];
-  // the tidlly wordmark in deep teal (public/logo-wordmark.svg, viewBox 1789.45 × 782.62)
+  // the Tidlly wordmark in deep teal (public/logo-wordmark.svg, viewBox 1789.45 × 782.62)
   const logo = await asset('logo-wordmark.svg', 'image/svg+xml');
   const icon = channel ? await asset(channel.icon.replace(/^\//, ''), 'image/png') : null;
 

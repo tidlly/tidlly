@@ -39,17 +39,17 @@ export const legalEn: LegalCopy = {
   pricingAgree: 'By starting a trial or subscribing, you agree to the {terms} and the {refund}.',
 
   terms: {
-    metaTitle: 'Terms of Service | tidlly',
-    metaDescription: 'The terms that apply when you use tidlly: accounts, subscriptions and billing, trials, cancellation, acceptable use, connected social platforms and liability.',
-    title: 'tidlly Terms of Service',
-    sub: 'The agreement between you and {company} for using tidlly. Please read it before you sign up.',
+    metaTitle: 'Terms of Service | Tidlly',
+    metaDescription: 'The terms that apply when you use Tidlly: accounts, subscriptions and billing, trials, cancellation, acceptable use, connected social platforms and liability.',
+    title: 'Tidlly Terms of Service',
+    sub: 'The agreement between you and {company} for using Tidlly. Please read it before you sign up.',
     sections: [
       {
         id: 'agreement',
         title: '1. About these terms',
         body: [
-          'tidlly (the “Service”) is a software-as-a-service product operated by {company}, a company organised under the laws of {state}, with its address at {address} (“we”, “us”, “our”).',
-          'These Terms of Service (the “Terms”) apply to our website and to the tidlly web application. By creating an account, starting a trial, subscribing or otherwise using the Service, you agree to these Terms and to our {privacy}. If you use the Service on behalf of a company or other organisation, you confirm that you are authorised to accept these Terms for it, and “you” includes that organisation.',
+          'Tidlly (the “Service”) is a software-as-a-service product operated by {company}, a company organised under the laws of {state}, with its address at {address} (“we”, “us”, “our”).',
+          'These Terms of Service (the “Terms”) apply to our website and to the Tidlly web application. By creating an account, starting a trial, subscribing or otherwise using the Service, you agree to these Terms and to our {privacy}. If you use the Service on behalf of a company or other organisation, you confirm that you are authorised to accept these Terms for it, and “you” includes that organisation.',
           'If you do not agree to these Terms, do not use the Service.',
         ],
       },
@@ -57,8 +57,8 @@ export const legalEn: LegalCopy = {
         id: 'service',
         title: '2. The Service',
         body: [
-          'tidlly is a social media scheduling tool. It lets you connect social media accounts, write and preview posts, schedule them on a calendar, publish them at the time you choose, work with your team, store media for your posts and see analytics where the social platform provides them.',
-          'tidlly publishes to social platforms such as LinkedIn, Instagram, Facebook, Threads and YouTube through their official APIs, using access you grant through each platform’s own sign-in (OAuth) screen. We do not ask for or store your social media passwords.',
+          'Tidlly is a social media scheduling tool. It lets you connect social media accounts, write and preview posts, schedule them on a calendar, publish them at the time you choose, work with your team, store media for your posts and see analytics where the social platform provides them.',
+          'Tidlly publishes to social platforms such as LinkedIn, Instagram, Facebook, Threads and YouTube through their official APIs, using access you grant through each platform’s own sign-in (OAuth) screen. We do not ask for or store your social media passwords.',
           'The Service is delivered online: you get access in your browser right after you sign up or pay, and nothing is shipped.',
           'We keep improving the Service, so features may be added, changed or removed over time. If we remove a feature that is a material part of a paid plan, we will tell you in advance where reasonably possible.',
         ],
@@ -127,8 +127,8 @@ export const legalEn: LegalCopy = {
         id: 'our-rights',
         title: '8. Our intellectual property and open source',
         body: [
-          'The tidlly name, logo, website and the parts of the Service we created are owned by us or our licensors. Except for the rights given in these Terms, no rights are granted to you.',
-          'tidlly is open-source software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0); its source code is available at {source}. Your rights to the open-source code under that licence are not limited by these Terms. These Terms govern your use of the hosted Service that we operate.',
+          'The Tidlly name, logo, website and the parts of the Service we created are owned by us or our licensors. Except for the rights given in these Terms, no rights are granted to you.',
+          'Tidlly is open-source software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0); its source code is available at {source}. Your rights to the open-source code under that licence are not limited by these Terms. These Terms govern your use of the hosted Service that we operate.',
           'If you send us feedback or suggestions, we may use them without any obligation to you.',
         ],
       },
@@ -137,9 +137,9 @@ export const legalEn: LegalCopy = {
         title: '9. Social platforms and other third-party services',
         body: [
           'The Service connects to third-party platforms that we do not control, including LinkedIn, Meta (Facebook, Instagram and Threads), Google (YouTube) and others you choose to connect. Your use of each platform is governed by that platform’s own terms and policies, for example the {linkedinTerms} and the {metaTerms}. You are responsible for following them.',
-          'YouTube. tidlly uses YouTube API Services to upload and manage videos on YouTube channels you connect. By connecting a YouTube channel or using tidlly’s YouTube features, you agree to be bound by the {youtubeTerms}. Google’s handling of your data is described in the {googlePrivacy}.',
+          'YouTube. Tidlly uses YouTube API Services to upload and manage videos on YouTube channels you connect. By connecting a YouTube channel or using Tidlly’s YouTube features, you agree to be bound by the {youtubeTerms}. Google’s handling of your data is described in the {googlePrivacy}.',
           'Platforms can change or limit their APIs, rate limits, features or approval of apps like ours at any time. When that happens, some features may stop working or a post may fail to publish. We will try to tell you when a post fails, but we are not responsible for actions taken by a platform, including removing content or restricting your account there.',
-          'Trademarks. LinkedIn, Facebook, Instagram, Threads, YouTube and other platform names, and Claude and Claude Code (Anthropic), ChatGPT (OpenAI), Cursor (Anysphere), GitHub Copilot (GitHub), VS Code (Microsoft), Gemini (Google), Hermes Agent (Nous Research), Windsurf and n8n, are trademarks of their respective owners. We use these names and logos only to describe what tidlly works with; tidlly is not affiliated with, sponsored by or endorsed by them.',
+          'Trademarks. LinkedIn, Facebook, Instagram, Threads, YouTube and other platform names, and Claude and Claude Code (Anthropic), ChatGPT (OpenAI), Cursor (Anysphere), GitHub Copilot (GitHub), VS Code (Microsoft), Gemini (Google), Hermes Agent (Nous Research), Windsurf and n8n, are trademarks of their respective owners. We use these names and logos only to describe what Tidlly works with; Tidlly is not affiliated with, sponsored by or endorsed by them.',
         ],
       },
       {
@@ -159,7 +159,7 @@ export const legalEn: LegalCopy = {
             list: [
               'You earn 30% of each subscription payment a workspace you referred makes to us, excluding taxes, for 12 months from its first payment. Purchases of extra AI credits don’t earn commission. Your rate is 35% while 10 or more workspaces you referred are paying, and 40% at 30 or more, so it can go back down if fewer of them pay. We may agree a different rate with you in writing.',
               'We hold each commission for 30 days after the payment that earned it before it becomes available to you.',
-              'By default, we pay commission as tidlly account balance worth 1.5 times its amount, used on your next invoices. You can choose cash instead, paid once a month when at least $20 is available. Cash payouts require your W-8BEN confirmation, your country and your payout details, and, in Saudi Arabia, your Mawthooq licence number. We may ask for the signed form.',
+              'By default, we pay commission as Tidlly account balance worth 1.5 times its amount, used on your next invoices. You can choose cash instead, paid once a month when at least $20 is available. Cash payouts require your W-8BEN confirmation, your country and your payout details, and, in Saudi Arabia, your Mawthooq licence number. We may ask for the signed form.',
               'A workspace that signs up with your link or code gets a free trial of at least 14 days on plans that offer one, and 300 AI credits on its first payment.',
               'You may not refer yourself, your own other accounts or workspaces you control or belong to, or create fake or duplicate accounts to earn commission or credits.',
               'If a payment is refunded or charged back, we cancel or reduce the commission it earned, and we deduct commission already paid out from your next payouts. We may also withhold, reverse or cancel commission and rewards, including ones already granted, if we reasonably believe there has been fraud or abuse of the program.',
@@ -235,17 +235,17 @@ export const legalEn: LegalCopy = {
   },
 
   privacy: {
-    metaTitle: 'Privacy Policy | tidlly',
-    metaDescription: 'What personal data tidlly collects, why, who processes it, how long we keep it, how connected social accounts and YouTube data are handled, and your rights.',
-    title: 'tidlly Privacy Policy',
-    sub: 'How {company} collects, uses and protects personal data when you use tidlly.',
+    metaTitle: 'Privacy Policy | Tidlly',
+    metaDescription: 'What personal data Tidlly collects, why, who processes it, how long we keep it, how connected social accounts and YouTube data are handled, and your rights.',
+    title: 'Tidlly Privacy Policy',
+    sub: 'How {company} collects, uses and protects personal data when you use Tidlly.',
     sections: [
       {
         id: 'who-we-are',
         title: '1. Who we are',
         body: [
-          'tidlly is operated by {company}, {address} (“we”, “us”). We are responsible for the personal data described in this policy. For any privacy question or request, contact us at {email}.',
-          'This policy covers our website and the tidlly web application (together, the “Service”). It does not cover the social platforms you connect, which have their own privacy policies.',
+          'Tidlly is operated by {company}, {address} (“we”, “us”). We are responsible for the personal data described in this policy. For any privacy question or request, contact us at {email}.',
+          'This policy covers our website and the Tidlly web application (together, the “Service”). It does not cover the social platforms you connect, which have their own privacy policies.',
         ],
       },
       {
@@ -290,17 +290,17 @@ export const legalEn: LegalCopy = {
         title: '4. Connected social accounts',
         body: [
           'You connect each social account yourself, through that platform’s own sign-in and consent screen. We use the tokens and data we receive only to do what you ask in the Service: publish and schedule your posts, add first comments, read the information needed to show your accounts and previews, and fetch analytics. We do not use them for any other purpose, and we do not share them except with the service providers that host and run the Service for us (section 6).',
-          'You can disconnect a channel in the app at any time. You can also remove tidlly’s access in the security or connected-apps settings of the platform itself. After you disconnect or remove access, we stop accessing that platform on your behalf. Disconnecting does not by itself erase the tokens and account data we stored for that channel; to have them deleted, delete your account or contact us at {email}.',
+          'You can disconnect a channel in the app at any time. You can also remove Tidlly’s access in the security or connected-apps settings of the platform itself. After you disconnect or remove access, we stop accessing that platform on your behalf. Disconnecting does not by itself erase the tokens and account data we stored for that channel; to have them deleted, delete your account or contact us at {email}.',
         ],
       },
       {
         id: 'google-youtube',
         title: '5. YouTube and Google user data',
         body: [
-          'tidlly uses YouTube API Services. When you connect a YouTube channel, you authorise tidlly through Google to access your Google account name, email address and profile picture, and to manage your YouTube channel, so that we can upload the videos you schedule, set their titles, descriptions, thumbnails and privacy settings, read your channel and video details, and show statistics from YouTube Analytics reports in the app. We store the access and refresh tokens Google issues and the channel and video information needed for those features until you delete the channel or your account, or ask us to delete them.',
-          'By using tidlly’s YouTube features, you agree to the {youtubeTerms}. Google’s use of data is described in the {googlePrivacy}.',
-          'tidlly’s use and transfer to any other app of information received from Google APIs will adhere to the {googleUserData}, including the Limited Use requirements. In particular, we use Google user data only to provide and improve the user-facing features described above; we do not transfer it to others except as needed to provide those features, for security, to comply with law, or as part of a merger or acquisition with your prior consent; we do not use it for advertising; and our staff do not read it unless you ask us to (for example for support), it is needed for security, or the law requires it. We do not use Google user data to develop, improve or train generalised artificial intelligence or machine-learning models, and we do not transfer it to AI providers for that purpose.',
-          'In addition to disconnecting the channel in tidlly, you can revoke tidlly’s access to your Google data at any time in the {googlePermissions}. When access is revoked, we delete the YouTube data we stored under that permission within 7 days of learning about it. The tidlly app also stores and reads cookies on your device, as described in section 7. For questions or complaints about how we handle Google user data, contact us at {email}.',
+          'Tidlly uses YouTube API Services. When you connect a YouTube channel, you authorise Tidlly through Google to access your Google account name, email address and profile picture, and to manage your YouTube channel, so that we can upload the videos you schedule, set their titles, descriptions, thumbnails and privacy settings, read your channel and video details, and show statistics from YouTube Analytics reports in the app. We store the access and refresh tokens Google issues and the channel and video information needed for those features until you delete the channel or your account, or ask us to delete them.',
+          'By using Tidlly’s YouTube features, you agree to the {youtubeTerms}. Google’s use of data is described in the {googlePrivacy}.',
+          'Tidlly’s use and transfer to any other app of information received from Google APIs will adhere to the {googleUserData}, including the Limited Use requirements. In particular, we use Google user data only to provide and improve the user-facing features described above; we do not transfer it to others except as needed to provide those features, for security, to comply with law, or as part of a merger or acquisition with your prior consent; we do not use it for advertising; and our staff do not read it unless you ask us to (for example for support), it is needed for security, or the law requires it. We do not use Google user data to develop, improve or train generalised artificial intelligence or machine-learning models, and we do not transfer it to AI providers for that purpose.',
+          'In addition to disconnecting the channel in Tidlly, you can revoke Tidlly’s access to your Google data at any time in the {googlePermissions}. When access is revoked, we delete the YouTube data we stored under that permission within 7 days of learning about it. The Tidlly app also stores and reads cookies on your device, as described in section 7. For questions or complaints about how we handle Google user data, contact us at {email}.',
         ],
       },
       {
@@ -327,7 +327,7 @@ export const legalEn: LegalCopy = {
         id: 'cookies',
         title: '7. Cookies and local storage',
         body: [
-          'The tidlly app uses cookies that are necessary to keep you signed in and to keep the Service secure. Our website stores your light or dark theme choice in your browser’s local storage. When you open our website through a referral link, it sets a cookie that holds the referral code for a limited period, so that the app can credit the person who invited you if you sign up. The analytics, error-monitoring and support chat tools listed in section 6, and the advertising-measurement services described there, may set their own cookies or similar identifiers. Google Ads cookies (set through Google Tag Manager on our website and in the app), the Meta pixel (on our website and in the app) and the TikTok pixel (through Google Tag Manager on our website and in the app) record which of our ads brought you to us, so we can measure our advertising. Google Analytics cookies (also set through Google Tag Manager on our website and in the app) count visits and the pages people use, so we can see how people find and use tidlly. You can turn off personalised ads in your Google, Meta and TikTok ad settings. You can block or delete cookies in your browser settings, but the app will not work without the cookies needed to sign in.',
+          'The Tidlly app uses cookies that are necessary to keep you signed in and to keep the Service secure. Our website stores your light or dark theme choice in your browser’s local storage. When you open our website through a referral link, it sets a cookie that holds the referral code for a limited period, so that the app can credit the person who invited you if you sign up. The analytics, error-monitoring and support chat tools listed in section 6, and the advertising-measurement services described there, may set their own cookies or similar identifiers. Google Ads cookies (set through Google Tag Manager on our website and in the app), the Meta pixel (on our website and in the app) and the TikTok pixel (through Google Tag Manager on our website and in the app) record which of our ads brought you to us, so we can measure our advertising. Google Analytics cookies (also set through Google Tag Manager on our website and in the app) count visits and the pages people use, so we can see how people find and use Tidlly. You can turn off personalised ads in your Google, Meta and TikTok ad settings. You can block or delete cookies in your browser settings, but the app will not work without the cookies needed to sign in.',
           'If you are in the European Economic Area, the United Kingdom or Switzerland, we ask before using cookies for advertising measurement and analytics. Until you accept, Google tags run without cookies, and the Meta pixel, the TikTok pixel and PostHog don’t load. Your choice is stored in a cookie called tdw_consent for 180 days. Your choice applies on our website and in the app, and you can change it at any time from Cookie settings at the bottom of our website.',
         ],
       },
@@ -394,10 +394,10 @@ export const legalEn: LegalCopy = {
   },
 
   refund: {
-    metaTitle: 'Refund and Cancellation Policy | tidlly',
-    metaDescription: 'How to cancel a tidlly subscription, what happens to your access, how the free trial works and when you can get a refund.',
+    metaTitle: 'Refund and Cancellation Policy | Tidlly',
+    metaDescription: 'How to cancel a Tidlly subscription, what happens to your access, how the free trial works and when you can get a refund.',
     title: 'Refund and Cancellation Policy',
-    sub: 'How cancelling, trials and refunds work for tidlly subscriptions.',
+    sub: 'How cancelling, trials and refunds work for Tidlly subscriptions.',
     sections: [
       {
         id: 'overview',
@@ -409,7 +409,7 @@ export const legalEn: LegalCopy = {
               'If you cancel during the free trial, you are not charged.',
             ],
           },
-          { when: 'window', list: ['If tidlly is not right for you, you can ask for a full refund within {refundDays} days of your first payment for a new subscription.'] },
+          { when: 'window', list: ['If Tidlly is not right for you, you can ask for a full refund within {refundDays} days of your first payment for a new subscription.'] },
           { when: 'none', list: ['Payments are not refundable, except where the law requires a refund.'] },
         ],
       },
@@ -417,7 +417,7 @@ export const legalEn: LegalCopy = {
         id: 'cancel',
         title: '2. How to cancel',
         body: [
-          'You can cancel your subscription at any time in the tidlly app under Settings → Billing, where you can also open the billing portal provided by Stripe. You can also email {email} from the address on your account and we will cancel it for you.',
+          'You can cancel your subscription at any time in the Tidlly app under Settings → Billing, where you can also open the billing portal provided by Stripe. You can also email {email} from the address on your account and we will cancel it for you.',
           'When you cancel, your subscription will not renew. You keep access to your paid plan until the end of the current billing period (monthly or yearly) that you have already paid for. After that, paid features stop and you will not be charged again.',
         ],
       },
@@ -471,8 +471,8 @@ export const legalEn: LegalCopy = {
   },
 
   contact: {
-    metaTitle: 'Contact | tidlly',
-    metaDescription: 'How to reach the tidlly team for support, billing, refunds and privacy requests.',
+    metaTitle: 'Contact | Tidlly',
+    metaDescription: 'How to reach the Tidlly team for support, billing, refunds and privacy requests.',
     title: 'Contact us',
     sub: 'Questions about your account, billing, refunds or privacy? Write to us and a person will reply.',
     sections: [
@@ -484,7 +484,7 @@ export const legalEn: LegalCopy = {
       {
         id: 'company',
         title: 'Company',
-        body: ['tidlly is operated by {company}.', '{address}'],
+        body: ['Tidlly is operated by {company}.', '{address}'],
       },
       {
         id: 'policies',
@@ -494,16 +494,16 @@ export const legalEn: LegalCopy = {
     ],
   },
   deleteAccount: {
-    metaTitle: 'Delete your account | tidlly',
-    metaDescription: 'How to delete your tidlly account and its data, what is removed and what we keep.',
-    title: 'Delete your tidlly account',
+    metaTitle: 'Delete your account | Tidlly',
+    metaDescription: 'How to delete your Tidlly account and its data, what is removed and what we keep.',
+    title: 'Delete your Tidlly account',
     sub: 'You can delete your account yourself, in the app or on the web, or ask us to do it for you.',
     sections: [
       {
         id: 'in-the-app',
         title: '1. Delete it yourself',
         body: [
-          'In the tidlly app for Android or iPhone:',
+          'In the Tidlly app for Android or iPhone:',
           { list: ['Sign in and open Settings.', 'Tap Delete account.', 'Confirm with Delete my account. Your account is deleted right away and you are signed out.'] },
           'On the web:',
           { list: ['Sign in at app.tidlly.com and open Settings.', 'In the Danger zone section, choose Delete account.', 'Confirm. Your account is deleted right away and you are signed out.'] },

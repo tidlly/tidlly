@@ -557,7 +557,7 @@ export class SalesAlertService {
       const { chatId } = await this._settings.getSalesAlerts();
       const result = await this.send(
         chatId,
-        '✅ <b>تم ربط تنبيهات tidlly بهذه القناة</b>',
+        '✅ <b>تم ربط تنبيهات Tidlly بهذه القناة</b>',
         adminButtonUrl(adminUrl('/admin/alerts'))
       );
       return result.ok ? { ok: true } : { ok: false, error: result.error };

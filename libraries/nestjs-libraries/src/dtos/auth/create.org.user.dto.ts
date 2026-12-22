@@ -34,7 +34,7 @@ export class CreateOrgUserDto {
   @ValidateIf((o) => o.provider === 'LOCAL' || !o.providerToken)
   email: string;
 
-  // Tadween: sign-up asks only for the account; without it the workspace is
+  // Tidlly: sign-up asks only for the account; without it the workspace is
   // named after the person (AuthService.workspaceName) and renamed later
   @IsOptional()
   @IsString()
@@ -44,7 +44,7 @@ export class CreateOrgUserDto {
 
   datafast_visitor_id: string;
 
-  // Tadween partners program: the referral code from the landing cookie or
+  // Tidlly partners program: the referral code from the landing cookie or
   // the ?ref= link (ignored when unknown)
   @IsOptional()
   @IsString()

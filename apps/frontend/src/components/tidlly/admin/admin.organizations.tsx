@@ -110,7 +110,7 @@ const OrganizationDrawer: FC<{
   const [planFor, setPlanFor] = useState<PlanTarget | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
-  // Postiz's impersonation: POST /user/impersonate with the membership id.
+  // Upstream's impersonation: POST /user/impersonate with the membership id.
   const impersonate = async (membershipId: string) => {
     setBusy(membershipId);
     try {
@@ -210,7 +210,7 @@ const OrganizationDrawer: FC<{
               <p className="caption pz-muted mt-[8px]">
                 {t(
                   'tdw_admin_period_note',
-                  'The current period end and invoice history live in Stripe; tidlly only stores the cancel date. Refunds, coupons and cancelling are in the Admin menu of the app while you impersonate this workspace.'
+                  'The current period end and invoice history live in Stripe; Tidlly only stores the cancel date. Refunds, coupons and cancelling are in the Admin menu of the app while you impersonate this workspace.'
                 )}
               </p>
             </Section>

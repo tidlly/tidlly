@@ -41,7 +41,7 @@ import {
 
 dayjs.extend(isoWeek);
 
-// Tadween "Today": the home page that answers "what's next?". Greeting and a live
+// Tidlly "Today": the home page that answers "what's next?". Greeting and a live
 // countdown, a quick-compose bar, the next scheduled post, this week at a glance,
 // what needs attention, drafts, and when the user usually posts (derived from
 // their own published posts). Styles: app/tidlly/home.scss.
@@ -272,7 +272,7 @@ const FirstRun: FC<{
     {
       done: hasScheduled,
       title: t('today_first_schedule', 'Schedule it'),
-      body: t('today_first_schedule_body', 'Pick a time and tidlly posts it for you.'),
+      body: t('today_first_schedule_body', 'Pick a time and Tidlly posts it for you.'),
       action: t('today_create_post', 'Create post'),
       onClick: onCreate,
     },

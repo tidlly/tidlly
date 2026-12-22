@@ -1,12 +1,12 @@
-// Tadween shell styles (phase 4). Loaded from global.scss after ui-kit.scss.
+// Tidlly shell styles (phase 4). Loaded from global.scss after ui-kit.scss.
 //
 // The left menu (new-layout/layout.component.tsx) in two widths:
 //   · full panel  — logo + workspace, a label beside every icon, account menu
 //   · icon rail   — `.is-collapsed`, labels float out via the `tdw-rail` tooltip
-// Components: components/tidlly/shell/*. Postiz's menu markup only gained
+// Components: components/tidlly/shell/*. Upstream's menu markup only gained
 // tdw-* class names; the overrides below use two classes so they win over
 // single Tailwind utilities without !important.
-// Below Postiz's `mobile` breakpoint (1025px) the sidebar isn't rendered: the
+// Below upstream's `mobile` breakpoint (1025px) the sidebar isn't rendered: the
 // floating bottom dock and its More sheet take its place (tidlly/shell/dock.tsx,
 // "Phone dock" below). Collapsed rules are scoped to wider screens.
 
@@ -115,7 +115,7 @@ $tdw-mobile: '(max-width: 1025px)';
 }
 
 // The sticky menu is a stacking context of its own: lift it above the page,
-// so Postiz's channel menu (fixed, inside it) isn't painted over by the
+// so upstream's channel menu (fixed, inside it) isn't painted over by the
 // calendar next to it.
 @media not #{$tdw-mobile} {
   .tdw-side {
@@ -149,7 +149,7 @@ $tdw-mobile: '(max-width: 1025px)';
 }
 
 // the channel menu keeps its quick hover fade and never slides: it holds
-// Postiz's fixed dropdown, which a moved ancestor would trap
+// upstream's fixed dropdown, which a moved ancestor would trap
 .tdw-side .tdw-side-chmenu.tdw-side-label {
   transition: opacity 150ms ease;
 }
@@ -179,7 +179,7 @@ $tdw-mobile: '(max-width: 1025px)';
   }
 }
 
-// ── Brand: the tidlly app icon above the workspace ─────────────────────────
+// ── Brand: the Tidlly app icon above the workspace ─────────────────────────
 // 28px, centred on the workspace tile below it (8px in, 36px wide), so it
 // stays put when the menu collapses to the rail.
 .tdw-side-head {
@@ -780,7 +780,7 @@ html[dir='rtl'] .tdw-side-heading-btn {
   }
 }
 
-// Postiz's channel menu: shown on hover / focus
+// Upstream's channel menu: shown on hover / focus
 .tdw-side-chmenu {
   flex: none;
   display: flex;
@@ -1083,7 +1083,7 @@ html[dir='rtl'] .tdw-acct-menu {
   }
 }
 
-// Icon slot: our own icons and the wrapped Postiz components share one size.
+// Icon slot: our own icons and the wrapped upstream components share one size.
 .tdw-acct-ico,
 .tdw-acct-host > :first-child {
   flex: none;
@@ -1106,11 +1106,11 @@ html[dir='rtl'] .tdw-acct-host.is-danger svg {
 .tdw-acct-host > :first-child svg {
   width: 18px;
   height: 18px;
-  // the logout icon carries Postiz's global tooltip; the row is the target here
+  // the logout icon carries upstream's global tooltip; the row is the target here
   pointer-events: none;
 }
 
-// Postiz's language flag is a 22px circle.
+// Upstream's language flag is a 22px circle.
 .tdw-acct-host > .rounded-full:first-child {
   width: 18px;
   height: 18px;
@@ -1376,7 +1376,7 @@ body:has(
     }
   }
 
-  // Postiz's appearance / language / log out components as the row's icon
+  // Upstream's appearance / language / log out components as the row's icon
   .tdw-sheet-host > :first-child {
     flex: none;
     display: grid;

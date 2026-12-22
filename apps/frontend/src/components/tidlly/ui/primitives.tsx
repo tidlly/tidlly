@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: primitives. Ported from the design system's primitives.tsx;
+// Tidlly UI kit: primitives. Ported from the design system's primitives.tsx;
 // class names match components/bundle.css (see tidlly-ui.scss). Render inside
 // a `.tdw-ui` element (TidllyScope) so the styles apply.
 import React, {

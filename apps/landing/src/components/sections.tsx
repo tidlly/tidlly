@@ -82,11 +82,11 @@ export function TrialButtons({ t, primary, primaryHref = SIGN_UP_URL, secondaryH
   );
 }
 
-/** tidlly's focus networks, for the hero's row of marks and the calendar demo's filters. */
+/** Tidlly's focus networks, for the hero's row of marks and the calendar demo's filters. */
 const HERO_NETS = FOCUS_NETS;
 
 /** The logo tiles in the hero title ("{ai}" and "{net}" in t.hero.titleMarks): AI tools that
-    connect to tidlly, and the networks it posts to, each as its app icon looks. */
+    connect to Tidlly, and the networks it posts to, each as its app icon looks. */
 const AI_MARKS: LogoMark[] = [
   { name: 'ChatGPT', logo: '/logos/chatgpt.svg', bg: '#ffffff', fg: '#0d0d0d' },
   { name: 'Claude', logo: '/logos/claude.svg', bg: '#f5f2ea', fg: '#d97757' },
@@ -256,7 +256,7 @@ export function ArabicSection({ t }: { t: Dict }) {
 /** One conversation with the agent: the request, the tool calls lighting up one by one,
     the reply and a card of the posts it scheduled. Built from the app's chat; the calls
     play when the card scrolls in (CSS, keyed on .is-in from the motion engine). `frame` draws
-    it inside another AI client instead: its name and mark, and the tidlly tool calls it makes. */
+    it inside another AI client instead: its name and mark, and the Tidlly tool calls it makes. */
 export function AgentChat({ t, demo, compact, frame }: { t: Dict; demo: ChatDemo; compact?: boolean; frame?: { title: string; online: string; icon: IconName; logo?: string; input: string } }) {
   const c = frame ?? { ...t.agentPage.chat, icon: 'bot' as IconName };
   const steps = demo.tools.length;
@@ -344,7 +344,7 @@ function WorksMark({ c }: { c: AiClientListing }) {
 /** One card of the power grid: the tool's mark, "Via <tool>", a line of copy and the tool's
     window on a soft tint of its brand colour. `client` is the slug of a tool in
     lib/aiClients.ts, which gives the mark, the colour and where the card links: the tool's
-    own page, or the agent page's list until it has one. Without one it is tidlly's own
+    own page, or the agent page's list until it has one. Without one it is Tidlly's own
     card and links nowhere. */
 function PowerCard({ t, copy, client, wide, children }: { t: Dict; copy: PowerCopy; client?: string; wide?: boolean; children: ReactNode }) {
   const w = client ? listedClient(client) : undefined;
@@ -445,7 +445,7 @@ export function PowerSection({ t }: { t: Dict }) {
               </p>
               {c.claudeCode.calls.map((call, i) => (
                 <p key={call.tool} className="is-call" data-step style={delay(2 + i)}>
-                  <b>●</b> tidlly · {call.tool} <i>(MCP)</i>
+                  <b>●</b> Tidlly · {call.tool} <i>(MCP)</i>
                   <span lang={t.lang} dir={t.dir}>
                     {call.label}
                   </span>
@@ -642,7 +642,7 @@ export function PartnerRates({ t, on }: { t: Dict; on?: number }) {
   );
 }
 
-/** The home page's tidlly Partners section, one slab: the program in a few lines with a worked
+/** The home page's Tidlly Partners section, one slab: the program in a few lines with a worked
     example on `plan` (the popular paid plan; without paid plans no example) and a link to
     /partners, beside a mockup of the app's earnings and invited friends (`demo`, PartnerMocks).
     The example follows the calculator's rule (EarningsEstimate). */
@@ -886,8 +886,8 @@ export function Footer({ t }: { t: Dict }) {
           ))}
         </div>
         <p className="pz-foot-legal">
-          <span>{t.footer.copyright.replaceAll('{company}', LEGAL.company || 'tidlly')}</span>
-          {/* AI Agents Directory keeps its free listing of tidlly live while this badge, as they
+          <span>{t.footer.copyright.replaceAll('{company}', LEGAL.company || 'Tidlly')}</span>
+          {/* AI Agents Directory keeps its free listing of Tidlly live while this badge, as they
               supply it, links back to them from the site. */}
           <a className="pz-foot-badge" href="https://aiagentsdirectory.com" target="_blank" rel="noopener" title="Discover AI Agents Directory" lang="en">
             <img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Featured on AI Agents Directory" width={200} height={50} loading="lazy" />

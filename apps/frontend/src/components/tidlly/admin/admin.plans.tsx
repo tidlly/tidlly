@@ -169,7 +169,7 @@ const PlanDialog: FC<{
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => set(k)(e.target.value as never),
     error: shownErrors[k],
   });
-  const postiz = stripePrice(form.tier);
+  const fallback = stripePrice(form.tier);
   const monthly = int(form.monthlyPriceUsd);
   const yearly = isPrice(monthly) ? yearlyFrom(monthly, discount) : NaN;
   const founder = int(form.founderMonthlyPriceUsd);
@@ -264,8 +264,8 @@ const PlanDialog: FC<{
             />
           </div>
           <p className="pz-note">
-            {postiz
-              ? `Without this plan, Stripe charges ${formatUsd(postiz.month)}/month or ${formatUsd(postiz.year)}/year for the ${TIER_LABEL[form.tier]} tier. `
+            {fallback
+              ? `Without this plan, Stripe charges ${formatUsd(fallback.month)}/month or ${formatUsd(fallback.year)}/year for the ${TIER_LABEL[form.tier]} tier. `
               : null}
             New checkouts use these prices; people already subscribed keep what they pay.
           </p>
@@ -504,7 +504,7 @@ export const AdminPlansPage = () => {
 
   const stripePrice = useMemo(
     () => (tier: Tier) => {
-      const p = data?.postizPricing?.[tier];
+      const p = data?.stripePricing?.[tier];
       return p ? { month: p.month_price, year: p.year_price } : undefined;
     },
     [data]
@@ -552,7 +552,7 @@ export const AdminPlansPage = () => {
           <EmptyState
             icon="credit-card"
             title="Billing uses the built-in pricing"
-            body="Load the three tidlly plans, Creator, Business and Agency. They differ in limits; Business and Agency add webhooks. Prices are in US dollars, with founder prices for the first paying workspaces; yearly is the monthly price with the yearly discount."
+            body="Load the three Tidlly plans, Creator, Business and Agency. They differ in limits; Business and Agency add webhooks. Prices are in US dollars, with founder prices for the first paying workspaces; yearly is the monthly price with the yearly discount."
             action={
               <Button variant="primary" loading={seeding} loadingLabel="Adding…" onClick={seed}>
                 Add Creator, Business and Agency

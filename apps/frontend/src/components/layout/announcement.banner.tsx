@@ -19,7 +19,7 @@ interface Announcement {
   createdAt: string;
 }
 
-// Tadween: banners keep a neutral surface; only the icon carries the tone.
+// Tidlly: banners keep a neutral surface; only the icon carries the tone.
 const tones: Record<AnnouncementColor, 'info' | 'warning' | 'error'> = {
   INFO: 'info',
   WARNING: 'warning',

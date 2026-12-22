@@ -14,7 +14,7 @@ import {
 } from '@gitroom/react/translation/i18n.config';
 acceptLanguage.languages(languages);
 
-// Tadween: a first visit (no language cookie) opens in the visitor's country language when the
+// Tidlly: a first visit (no language cookie) opens in the visitor's country language when the
 // edge in front of the app reports the country (Cloudflare `cf-ipcountry`, Vercel
 // `x-vercel-ip-country`, or a reverse proxy setting `x-country-code`). Without that header the
 // browser's Accept-Language decides, as before. An explicit choice (the cookie) always wins.

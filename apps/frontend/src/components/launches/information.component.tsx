@@ -151,7 +151,7 @@ export const InformationComponent: FC<{
     return validLimit ?? limits[0];
   }, [isGlobal, selectedIntegrations, chars, isInternal, countFor]);
 
-  // Tadween counter: a ring filling toward the limit that matters (this
+  // Tidlly counter: a ring filling toward the limit that matters (this
   // channel's, or the tightest one still on the shared post), warning near
   // it, red past it. Hover or tap for every channel's count.
   const overInGlobal = !isGlobal

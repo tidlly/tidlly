@@ -242,7 +242,7 @@ export class PostsRepository {
     }
   }
 
-  // Tadween: which fixed text curatedError gave, so the app can show it in the
+  // Tidlly: which fixed text curatedError gave, so the app can show it in the
   // user's language. The English text stays for the public API and MCP.
   private errorCode(
     error?: string | null
@@ -497,7 +497,7 @@ export class PostsRepository {
     };
   }
 
-  // Tadween analytics: top-level published posts of the organisation between
+  // Tidlly analytics: top-level published posts of the organisation between
   // two dates, optionally for one channel (same filters as getPostsList)
   private publishedWhere(
     orgId: string,

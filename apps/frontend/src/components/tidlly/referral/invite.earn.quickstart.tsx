@@ -1,7 +1,7 @@
 'use client';
 
 // Invite & earn → Quickstart: three cards, each a small line drawing built
-// from kit icons, channel marks and the Tadween mark, a title, one line and
+// from kit icons, channel marks and the Tidlly mark, a title, one line and
 // the next step: copy the link, open the logo files, choose how to be paid.
 // The drawings are decoration (aria-hidden). Styles: app/tidlly/referral.scss.
 import React, { FC, ReactNode } from 'react';
@@ -63,7 +63,7 @@ const PayoutArt: FC<{ multiplier: string | null }> = ({ multiplier }) => {
         <span className="tdw-qs-card-label">{t('tdw_ref_qs_payouts', 'Payouts')}</span>
         <span className="tdw-qs-card-line">
           <Icon name="wallet" size={12} />
-          {t('tdw_partners_method_balance', 'tidlly balance')}
+          {t('tdw_partners_method_balance', 'Tidlly balance')}
         </span>
       </span>
       <span className="tdw-qs-link" />
@@ -108,7 +108,7 @@ export const InviteQuickstart: FC<{
       <Card
         art={<ResourcesArt />}
         title={t('tdw_ref_qs_res_title', 'Program resources')}
-        body={t('tdw_ref_qs_res_body', 'tidlly logos you can use in your posts and videos.')}
+        body={t('tdw_ref_qs_res_body', 'Tidlly logos you can use in your posts and videos.')}
         action={
           <Button variant="primary" onClick={() => onTab('resources')}>
             {t('tdw_ref_qs_res_cta', 'View resources')}
@@ -122,7 +122,7 @@ export const InviteQuickstart: FC<{
           multiplier
             ? t(
                 'tdw_ref_qs_payout_body',
-                'Commission goes to your tidlly balance at {{x}}× by default. You can switch to a monthly cash payout instead.',
+                'Commission goes to your Tidlly balance at {{x}}× by default. You can switch to a monthly cash payout instead.',
                 { x: multiplier }
               )
             : t('tdw_ref_qs_payout_body_short', 'Choose how you want to receive your commission.')

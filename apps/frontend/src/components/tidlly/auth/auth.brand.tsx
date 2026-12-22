@@ -2,7 +2,7 @@
 
 // Brand side of the auth layout: example posts the way each network's feed
 // shows them (X, LinkedIn, Instagram, Facebook, Threads, TikTok), each with the
-// Tadween status it would have (scheduled / published), drifting slowly in two
+// Tidlly status it would have (scheduled / published), drifting slowly in two
 // columns, plus the bilingual tagline. Presentation only: the brands are made
 // up, the photos are Unsplash (public/tidlly/auth/README.md), and the post
 // bodies are content in their own language, so only the feed chrome is
@@ -378,7 +378,7 @@ const Card: FC<{ post: ShowcasePost }> = ({ post }) => {
       break;
   }
 
-  // The status chip is Tadween UI (page language); the card is the network's
+  // The status chip is Tidlly UI (page language); the card is the network's
   // feed in the post's own language and direction.
   return (
     <div className="tdw-sc-item">

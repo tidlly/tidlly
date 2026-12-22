@@ -1,6 +1,6 @@
 'use client';
 
-// Tadween UI kit: data and layout (design system layout.tsx + the settings
+// Tidlly UI kit: data and layout (design system layout.tsx + the settings
 // Section/Row pieces from pages.tsx).
 import React, {
   FC,

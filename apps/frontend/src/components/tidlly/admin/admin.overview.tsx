@@ -154,7 +154,7 @@ export const AdminOverviewPage = () => {
   return (
     <AdminPage
       title="Overview"
-      description="How this tidlly instance is doing right now."
+      description="How this Tidlly instance is doing right now."
     >
       {error ? (
         <Banner tone="error" title="Couldn’t load the overview.">

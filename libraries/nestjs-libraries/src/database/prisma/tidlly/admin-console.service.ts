@@ -125,9 +125,9 @@ export class AdminConsoleService {
     return user;
   }
 
-  // Limits come from the Tadween plan selling the tier (Plan.channels /
+  // Limits come from the Tidlly plan selling the tier (Plan.channels /
   // teamMembers, -1 = unlimited); a subscription's own totalChannels wins for
-  // channels because that is what Postiz enforces.
+  // channels because that is what upstream enforces.
   private async limits() {
     const plans = await this._plans.getPublicPlans();
     return (tier: string | undefined, totalChannels: number | undefined) => {
@@ -215,7 +215,7 @@ export class AdminConsoleService {
     return this._repository.setActivated(userId, activated);
   }
 
-  // Grants a plan without a payment, the same way Postiz's admin "add
+  // Grants a plan without a payment, the same way upstream's admin "add
   // subscription" does. Workspaces paying through Stripe are refused: changing
   // only the database would leave Stripe charging the old plan.
   async setOrgTier(

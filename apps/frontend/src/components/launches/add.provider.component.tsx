@@ -33,7 +33,7 @@ export const useAddProvider = (update?: () => void, invite?: boolean) => {
   const user = useUser();
   const { billingEnabled } = useVariables();
   return useCallback(async () => {
-    // Tadween: at the plan's channel limit, show the upgrade paywall first
+    // Tidlly: at the plan's channel limit, show the upgrade paywall first
     // (the server refuses the connection anyway)
     if (billingEnabled && !invite && user && !user.billingExempt) {
       const { integrations = [] } = await (
@@ -299,7 +299,7 @@ export const CustomVariables: FC<{
 const ExtensionNotFound: FC = () => {
   const modals = useModals();
   const t = useT();
-  // Tadween: our own store listing (CHROME_EXTENSION_URL), never Postiz's
+  // Tidlly: our own store listing (CHROME_EXTENSION_URL), never upstream's
   const { chromeExtensionUrl } = useVariables();
   const brand = useBrandLinks();
   return (
@@ -429,14 +429,14 @@ export const AddProviderComponent: FC<{
         };
         const gotoIntegration = async (externalUrl?: string) => {
           // Mobile WebView: reuse the existing `externalUrl` param to
-          // carry the `postiz://` deep link so the backend redirects
+          // carry the `tidlly://` deep link so the backend redirects
           // back to the iOS/Android app after OAuth completes, instead
           // of the default web redirect.
           const params = [
             `externalUrl=${encodeURIComponent(externalUrl)}`,
             onboardingParam,
             isMobile
-              ? `redirectUrl=${encodeURIComponent('postiz://integrations')}`
+              ? `redirectUrl=${encodeURIComponent('tidlly://integrations')}`
               : '',
           ]
             .filter(Boolean)
@@ -477,7 +477,7 @@ export const AddProviderComponent: FC<{
             // `window.open`/`location.href` aren't reliable here because
             // RN WebView doesn't always route them through the native
             // navigation intercept. The backend redirects back to the
-            // app via `postiz://` once OAuth completes.
+            // app via `tidlly://` once OAuth completes.
             const rn = (window as any).ReactNativeWebView;
             if (rn && typeof rn.postMessage === 'function') {
               rn.postMessage(JSON.stringify({ type: 'open-external', url }));
