@@ -75,9 +75,15 @@ has `REGISTRY=ghcr.io/tidlly` and `/opt/tidlly/docker-compose.yml` uses the same
 
 ## Names (since 19 Dec 2026)
 Branch `main` (was `tadween`), workflow `.github/workflows/build-images.yml` ("Build Tidlly images"),
-images `ghcr.io/tidlly/tidlly-app` and `ghcr.io/tidlly/tidlly-landing` with labels `tidlly.sha` /
+images `ghcr.io/tidlly/tidlly-app`, `ghcr.io/tidlly/tidlly-landing` and `ghcr.io/tidlly/tidlly-docs` with labels `tidlly.sha` /
 `tidlly.version`, versions `<Postiz release>-tidlly.<n>` (older releases keep `-tadween.<n>`).
 On the server: `/opt/tidlly` (Compose project `tidlly`, containers `tidlly-*`, volumes `tidlly_*`),
-`tidlly-auto-deploy.timer`, `TIDLLY_TAG` / `TIDLLY_LANDING_TAG`, and the daily backup
+`tidlly-auto-deploy.timer`, `TIDLLY_TAG` / `TIDLLY_LANDING_TAG` / `TIDLLY_DOCS_TAG`, and the daily backup
 `/etc/cron.d/tidlly-backup`. The old `tadween_*` volumes were left in place after the copy as a
 rollback; remove them once the new stack has run cleanly for a while.
+
+## Docs site (since 22 Dec 2026)
+docs.tidlly.com is `apps/docs`: Compose service `docs` on `127.0.0.1:4400` (tag `TIDLLY_DOCS_TAG`), an nginx
+block in `/etc/nginx/sites-available/tidlly.com` with `client_max_body_size 12m` for the playground's uploads,
+and a proxied A record in Cloudflare. On a new server, add the Compose service before `auto-deploy.sh`: a
+deploy that fails is not tried again until a newer image (or remove `/opt/tidlly/.auto-deploy/docs`).
