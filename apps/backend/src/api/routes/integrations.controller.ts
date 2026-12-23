@@ -299,6 +299,26 @@ export class IntegrationsController {
 
       await ioRedis.set(`organization:${state}`, org.id, 'EX', 3600);
       await ioRedis.set(`login:${state}`, codeVerifier, 'EX', 3600);
+
+      // a platform that won't send our state back: the workspace's last
+      // connect of the provider, for a callback in a browser that kept
+      // nothing (the phone app opens the default browser), and a marker that
+      // one is waiting (NoAuthIntegrationsController.statelessCallback)
+      if (integrationProvider.statelessCallback) {
+        await ioRedis.set(
+          `stateless:${integrationProvider.identifier}:${org.id}`,
+          state,
+          'EX',
+          3600
+        );
+        await ioRedis.set(
+          `stateless-pending:${integrationProvider.identifier}`,
+          '1',
+          'EX',
+          3600
+        );
+      }
+
       await ioRedis.set(
         `browser:${state}`,
         connectBrowser(req, response),

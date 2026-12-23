@@ -155,6 +155,8 @@ export interface ISocialMediaIntegration {
   ): Promise<void>; // Removes a published post from the platform when the user deletes it (externalId is the internal post id sent on publish), throws RefreshToken / BadBody on failure
 
   channelDeleted?(integration: Integration): Promise<void>; // Runs after the user deleted the channel: releases what the platform keeps for it (a grant, a billed account). Best effort, a failure is only logged and never stops the delete
+
+  statelessOrganization?(code: string): Promise<string | undefined>; // statelessCallback: the workspace the callback's code (the accounts it connected) was connected for, asked from the platform, or undefined when none of them is this provider's. Lets a browser that kept nothing (the phone app opens the default browser) finish the connect
 }
 
 export type ProviderFeaturePage = 'calendar' | 'analytics' | 'automations';
@@ -303,8 +305,10 @@ export interface SocialProvider
   // (an app whose redirect URL is set on the platform's side): the browser
   // that starts the connect keeps its state, and the callback page reads the
   // code from `codeParam`. A callback is recognised as the platform's by any
-  // of `markerParams` (failures may carry no code). Such a connect can only
-  // finish in that browser.
+  // of `markerParams` (failures may carry no code). Another browser (the
+  // phone app opens the default one) finds the connect on the server when the
+  // provider has statelessOrganization; without it, only that browser can
+  // finish the connect.
   statelessCallback?: { codeParam: string; markerParams: string[] };
   scopes: string[];
   // Asked for at connect only when automations are on (see requestedScopes),

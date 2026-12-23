@@ -5,9 +5,13 @@ import {
   HttpException,
   Param,
   Post,
+  Query,
   Req,
   UseFilters,
+  UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
 import { Request } from 'express';
 import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
@@ -33,6 +37,10 @@ import {
 } from '@gitroom/nestjs-libraries/database/prisma/tidlly/provider-settings.service';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
 
+// Callbacks of connects that came back without our state, looked up on the
+// platform in a minute (statelessCallback)
+const STATELESS_LOOKUPS_PER_MINUTE = 20;
+
 @ApiTags('Integrations')
 @Controller('/integrations')
 export class NoAuthIntegrationsController {
@@ -51,6 +59,77 @@ export class NoAuthIntegrationsController {
     // Tidlly: only list providers customers can add (on, with app keys) and
     // apply the admin's order
     return { ...all, social: await this._providerSettings.apply(all.social) };
+  }
+
+  // A callback without our state (statelessCallback) in a browser that
+  // didn't keep the connect it answers: the phone app opens the connect in
+  // the default browser. The platform says which workspace the returned
+  // account was connected for, and that workspace's last connect of the
+  // provider is the one it answers. Returns what the starting browser would
+  // have kept (connect.callback.ts on the frontend); `stateless` alone when
+  // none is found. Public, so the platform (whose quota also publishes
+  // posts) is asked only while one of its connects is waiting, once per
+  // provider without a retry, at most STATELESS_LOOKUPS_PER_MINUTE times a
+  // minute in all, and each IP is capped too.
+  @UseGuards(ThrottlerRealIpGuard)
+  @Throttle({ default: { limit: 30, ttl: 3600000 } })
+  @Get('/social-callback/:integration')
+  async statelessCallback(
+    @Param('integration') integration: string,
+    @Query() query: Record<string, string>
+  ) {
+    if (
+      !this._integrationManager.getSocialIntegration(integration)
+        ?.statelessCallback
+    ) {
+      return {};
+    }
+
+    const lookups = await ioRedis.incr('stateless-lookups');
+    if (lookups === 1) {
+      await ioRedis.expire('stateless-lookups', 60);
+    }
+    if (lookups > STATELESS_LOOKUPS_PER_MINUTE) {
+      return { stateless: true };
+    }
+
+    for (const provider of this._integrationManager.getStatelessProviders()) {
+      const { codeParam, markerParams } = provider.statelessCallback!;
+      const code = query?.[codeParam];
+      if (
+        !code ||
+        !(await ioRedis.get(`stateless-pending:${provider.identifier}`))
+      ) {
+        continue;
+      }
+
+      const organization = await provider
+        .statelessOrganization!(String(code))
+        .catch((err) => {
+          console.log(
+            `Could not read the ${provider.identifier} callback's workspace:`,
+            err
+          );
+          return undefined;
+        });
+      const state = organization
+        ? await ioRedis.get(`stateless:${provider.identifier}:${organization}`)
+        : null;
+
+      // the connect is still open: not expired, not used yet
+      if (state && (await ioRedis.get(`login:${state}`))) {
+        return {
+          callback: {
+            identifier: provider.identifier,
+            state,
+            codeParam,
+            markerParams,
+          },
+        };
+      }
+    }
+
+    return { stateless: true };
   }
 
   @Post('/social-connect/:integration')
