@@ -271,6 +271,42 @@ export abstract class PostForMeProvider extends SocialAbstract {
     );
   }
 
+  // The account ids of a callback (comma separated)
+  private accountIds(code: string) {
+    return String(code || '')
+      .split(',')
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+
+  // The accounts of this platform among `ids`
+  private accountsPath(ids: string[]) {
+    return `/social-accounts?${ids
+      .map((id) => `id=${encodeURIComponent(id)}`)
+      .join('&')}&platform=${this.platform}`;
+  }
+
+  // The workspace a callback's accounts were connected for: Post for Me keeps
+  // our external_id (the workspace id) on each account. Only a connected
+  // account of this platform counts, so the other TikTok channel's callback
+  // is never taken for this one's. One read without a retry (read): the
+  // route that asks is public
+  async statelessOrganization(code: string) {
+    const ids = this.accountIds(code);
+    if (!ids.length) {
+      return undefined;
+    }
+
+    const data = (await this.read(this.accountsPath(ids)))?.data;
+    const account = (data || []).find(
+      (p: any) =>
+        ids.includes(p?.id) &&
+        !!p?.external_id &&
+        this.ownAccount(p, p.external_id)
+    );
+    return account?.external_id as string | undefined;
+  }
+
   // code holds the connected account ids from the callback, which the user
   // can edit: an id is only accepted when Post for Me lists it as this
   // workspace's account of this platform
@@ -284,18 +320,13 @@ export abstract class PostForMeProvider extends SocialAbstract {
       return `This connection link expired, please connect ${this.name} again`;
     }
 
-    const ids = String(params.code || '')
-      .split(',')
-      .map((p) => p.trim())
-      .filter(Boolean);
+    const ids = this.accountIds(params.code);
 
     if (ids.length) {
       const { data } = await this.postForMe(
-        `/social-accounts?${ids
-          .map((id) => `id=${encodeURIComponent(id)}`)
-          .join('&')}&platform=${
-          this.platform
-        }&external_id=${encodeURIComponent(params.codeVerifier)}`
+        `${this.accountsPath(ids)}&external_id=${encodeURIComponent(
+          params.codeVerifier
+        )}`
       );
       const account = (data || []).find(
         (p: any) =>

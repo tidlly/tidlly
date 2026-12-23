@@ -314,6 +314,14 @@ export class IntegrationManager {
     );
   }
 
+  // The providers whose connects come back without our state and that can
+  // tell the workspace from the callback (statelessOrganization)
+  getStatelessProviders(): SocialProvider[] {
+    return socialIntegrationList.filter(
+      (p) => !!p.statelessCallback && !!p.statelessOrganization
+    );
+  }
+
   getAllowedSocialsIntegrations() {
     return socialIntegrationList.map((p) => p.identifier);
   }

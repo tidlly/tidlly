@@ -19,7 +19,9 @@ import {
 } from '@gitroom/frontend/components/tidlly/ui';
 import { capturePostHog } from '@gitroom/react/helpers/posthog';
 import { useToaster } from '@gitroom/react/toaster/toaster';
+import useSWR from 'swr';
 import {
+  ConnectCallback,
   forgetConnectCallback,
   readConnectCallback,
   rememberConnectCallback,
@@ -53,6 +55,9 @@ interface TwoStepState {
 
 interface SuccessState {
   message: string;
+  // the app's own link the page sent the browser to (the phone app's), for
+  // when the browser stays on this page
+  returnTo?: string;
 }
 
 // This browser did not ask for the connection: where the channel goes
@@ -97,20 +102,109 @@ const ConnectState: FC<{
   </TidllyScope>
 );
 
-export const ContinueIntegration: FC<{
+// A link that opens an app (its own scheme), not a web page
+const isAppLink = (url: string) =>
+  /^[a-z][a-z0-9+.-]*:/i.test(url) && !/^https?:/i.test(url);
+
+interface ContinueIntegrationProps {
   provider: string;
   searchParams: any;
   logged: boolean;
-}> = (props) => {
-  const { logged } = props;
-  // A platform that sends the user back without our state, to one URL for
-  // all its channels: the connect this tab started names the channel, its
-  // state and the param the platform puts the result in (statelessCallback)
-  const [started] = useState(() =>
+}
+
+const ConnectingState: FC = () => {
+  const t = useT();
+  return (
+    <ConnectState
+      icon="loader-circle"
+      tone="busy"
+      title={t('tdw_connecting_channel', 'Connecting your channel')}
+      body={t('please_wait', 'Please wait while we connect your account...')}
+    />
+  );
+};
+
+// The connect a callback without our state answers, from the server: this
+// browser kept none because it didn't start the connect (the phone app opens
+// the platform in the default browser). `stateless` without a connect: the
+// provider's callback, but the server found no open connect for it (the
+// platform returned an error, or the link is old).
+const useStatelessCallback = (
+  provider: string,
+  searchParams: any,
+  enabled: boolean
+) => {
+  const fetch = useFetch();
+  return useSWR<{ callback?: ConnectCallback; stateless?: boolean }>(
+    enabled ? `stateless-callback-${provider}` : null,
+    async () => {
+      const query = new URLSearchParams(
+        Object.entries(searchParams || {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === 'string'
+        )
+      ).toString();
+      const response = await fetch(
+        `/integrations/social-callback/${provider}?${query}`
+      );
+      return response.ok ? response.json() : {};
+    },
+    {
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      revalidateIfStale: false,
+      shouldRetryOnError: false,
+    }
+  );
+};
+
+// A platform that sends the user back without our state, to one URL for all
+// its channels (statelessCallback): the connect this browser started names
+// the channel, its state and the param the platform puts the result in. A
+// browser that kept none asks the server before connecting.
+export const ContinueIntegration: FC<ContinueIntegrationProps> = (props) => {
+  const t = useT();
+  const [kept] = useState(() =>
     !props.searchParams?.state && typeof window !== 'undefined'
       ? readConnectCallback(props.searchParams)
       : undefined
   );
+  const ask = !props.searchParams?.state && !kept;
+  const { data, error } = useStatelessCallback(
+    props.provider,
+    props.searchParams,
+    ask
+  );
+
+  // until the server answers (also while rendering on the server, where
+  // nothing is asked): connecting starts only once the connect is known
+  if (ask && data === undefined && !error) {
+    return <ConnectingState />;
+  }
+
+  // nothing to connect with: said here, not as an expired link
+  if (ask && data?.stateless && !data.callback) {
+    return (
+      <ConnectState
+        icon="circle-x"
+        tone="error"
+        title={t('tdw_connect_failed', "We couldn't connect this channel")}
+        body={t(
+          'tdw_connect_not_finished',
+          "The channel didn't finish connecting, so nothing was added. Go back to Tidlly and connect it again."
+        )}
+      />
+    );
+  }
+
+  return (
+    <ContinueIntegrationStep {...props} started={kept || data?.callback} />
+  );
+};
+
+const ContinueIntegrationStep: FC<
+  ContinueIntegrationProps & { started?: ConnectCallback }
+> = (props) => {
+  const { logged, started } = props;
   const provider = started?.identifier || props.provider;
   const searchParams = useMemo(
     () =>
@@ -140,11 +234,23 @@ export const ContinueIntegration: FC<{
 
   // Helper to handle navigation - redirects if logged or returnURL exists, otherwise shows inline
   const navigateOrShow = useCallback(
-    (path: string, returnURL: string | undefined, successMessage: string) => {
+    (
+      path: string,
+      returnURL: string | undefined,
+      successMessage: string,
+      connected = false
+    ) => {
       if (returnURL) {
         // If returnURL exists, always redirect to it with the path params
         const params = path.includes('?') ? path.split('?')[1] : '';
-        push(params ? `${returnURL}?${params}` : returnURL);
+        const target = params ? `${returnURL}?${params}` : returnURL;
+        push(target);
+        // an app's own link (the phone app's tadween://) leaves this page
+        // open in the browser: it says the channel is connected, with a way
+        // back
+        if (connected && isAppLink(returnURL)) {
+          setSuccessState({ message: successMessage, returnTo: target });
+        }
       } else if (logged) {
         // If logged in without returnURL, use normal navigation
         push(path);
@@ -410,7 +516,8 @@ export const ContinueIntegration: FC<{
           onboarding ? '&onboarding=true' : ''
         }`,
         returnURL,
-        'Channel Updated'
+        'Channel Updated',
+        true
       );
     })();
   }, []);
@@ -453,7 +560,8 @@ export const ContinueIntegration: FC<{
             twoStepState.onboarding ? '&onboarding=true' : ''
           }`,
           twoStepState.returnURL,
-          'Channel Added'
+          'Channel Added',
+          true
         );
       } finally {
         setIsSaving(false);
@@ -486,7 +594,8 @@ export const ContinueIntegration: FC<{
     return names[provider] || provider;
   }, [provider]);
 
-  // Success state for non-logged users without returnURL
+  // Success state for non-logged users without returnURL, or sent back to
+  // the app that started the connect
   if (successState) {
     return (
       <ConnectState
@@ -494,12 +603,29 @@ export const ContinueIntegration: FC<{
         tone="success"
         title={t('tdw_channel_connected', 'Channel connected')}
         body={
-          successState.message ||
-          t(
-            'channel_connected_description',
-            'Your {{name}} channel is connected. You can close this window now.',
-            { name: providerDisplayName }
-          )
+          successState.returnTo
+            ? t(
+                'tdw_channel_connected_app',
+                'Your {{name}} channel is connected. Go back to the Tidlly app to see it.',
+                { name: providerDisplayName }
+              )
+            : successState.message ||
+              t(
+                'channel_connected_description',
+                'Your {{name}} channel is connected. You can close this window now.',
+                { name: providerDisplayName }
+              )
+        }
+        action={
+          successState.returnTo ? (
+            <LinkButton
+              href={successState.returnTo}
+              variant="primary"
+              icon="smartphone"
+            >
+              {t('tdw_open_tidlly_app', 'Open the Tidlly app')}
+            </LinkButton>
+          ) : undefined
         }
       />
     );
@@ -654,12 +780,5 @@ export const ContinueIntegration: FC<{
   }
 
   // Loading state
-  return (
-    <ConnectState
-      icon="loader-circle"
-      tone="busy"
-      title={t('tdw_connecting_channel', 'Connecting your channel')}
-      body={t('please_wait', 'Please wait while we connect your account...')}
-    />
-  );
+  return <ConnectingState />;
 };
