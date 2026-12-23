@@ -10,41 +10,38 @@
 
 ## Layout
 
-`components/tidlly/admin/admin.layout.tsx` provides what the pages need (signed-in user context, Mantine modals for Postiz's language/log-out dialogs, toaster, tooltips) and renders `AdminShell` (`admin.shell.tsx`). Styles: `apps/frontend/src/app/tidlly/admin.scss` (`@use` in `global.scss`).
+`components/tidlly/admin/admin.layout.tsx` provides what the pages need (signed-in user context, Mantine modals for Postiz's language/log-out dialogs, toaster, the console's TanStack Query client, Radix's direction and tooltip providers) and renders `AdminShell` (`admin.shell.tsx`).
 
-```
-┌──────────────┬──────────────────────────────────────────────────────────┐
-│ Logo  Admin ‹│ Admin › Customers › Subscribers   [Search /] Env  ← App   │  top bar (sticky)
-│ HOME         ├──────────────────────────────────────────────────────────┤
-│  Overview    │ Title                                         [actions]   │
-│ CUSTOMERS    │ description                                               │
-│  Subscribers │                                                           │
-│  Users       │ DataTable / sections, full width                          │
-│ PRODUCT      │                                                           │
-│  Channels    │                                                           │
-│  Plans       │                                                           │
-│  Features    │                                                           │
-│ BRAND        │                                                           │
-│  Branding    │                                                           │
-│ SYSTEM       │                                                           │
-│  Post errors │                                                           │
-│  Usage stats │                                                           │
-│  API         │                                                           │
-│ ← Back to app│                                                           │
-│ (account)    │                                                           │
-└──────────────┴──────────────────────────────────────────────────────────┘
-```
+The frame is shadcn/ui's inset sidebar: the sidebar sits on the page's ground and the header and page live in one raised panel.
 
-- **Sidebar** (`ADMIN_NAV`): grouped Home · Customers · Product · Brand · System. The ‹ button or ⌘\ / Ctrl+\ collapses it to a 72 px icon rail; the choice is kept in the `tdw-admin-side` cookie. Below 1026 px it is a slide-in drawer opened from the menu button, with a scrim; it closes on navigation.
-- **Foot**: "Back to app" and the same `AccountMenu` as the customer app (settings, appearance, language, log out).
-- **Top bar**: breadcrumbs (Admin › group › page), global search, an environment badge (`useVariables().environment`: red for production, amber otherwise) and "Back to app". On phones only the menu button and search stay.
+- **Sidebar** (`ADMIN_NAV`): Overview, then Customers · Growth · Product · System. The header's first button or ⌘\ / Ctrl+\ collapses it to a 48 px icon rail; the choice is kept in the `tdw-admin-side` cookie. Below 1026 px it is a sheet opened from the menu button; it closes on navigation. The active row's ground glides between rows (Motion `layoutId`).
+- **Foot**: the customer app's `AccountMenu`, drawn as a profile block (avatar, name, email).
+- **Header** (inside the panel): sidebar toggle, `Group › Page`, global search, "Back to app" as an icon button and the environment badge.
 - **Global search** (`admin.search.tsx`): `/` focuses it. It queries the Subscribers and Users list endpoints with `pageSize=5` and opens the picked row with `?open=<id>` on its page. Enter opens the first result.
-- **Page body**: `AdminPage({ title, description, action, children })`, full width, `grid-template-columns: minmax(0, 1fr)` so wide tables scroll inside their own box instead of the page.
-- **Theme and language**: colours are `--tdw-*` tokens, so light/dark follow `body.light/.dark`. Everything uses logical properties; in Arabic the sidebar sits on the right, drawers come from the left and arrows flip. New chrome strings use `useT` with `tdw_admin_*` / `tdw_dt_*` keys (en + ar). Copy inside the older pages (Features, Plans, Branding…) is still English only.
+- **Page body**: `AdminPage({ title, action, narrow, children })`. The header already names the page, so the title is for screen readers only and no description is shown; `action` is a row of buttons at the end side; `narrow` keeps settings pages in an 880 px column.
+- **Theme and language**: the components read the `--adm-*` colour roles set in `apps/frontend/src/app/tidlly/admin.scss` (Tailwind `adm-*` names in `tailwind.config.cjs`), light and dark. Everything uses logical properties; in Arabic the sidebar sits on the right and sheets come from the left. Chrome strings use `useT` with `tdw_admin_*` / `tdw_dt_*` keys (en + ar). Copy inside the older pages (Features, Plans, Branding…) is still English only.
+
+## Components and data
+
+The console has its own component set in `components/tidlly/admin/ui`, written the shadcn/ui way (Tailwind classes, `cva` variants, `cn`) on Animate UI's Radix primitives (`@animate-ui/react/primitives/radix-ui/*`), so menus, dialogs, sheets, switches and tabs move on the app's motion system. It is the one place in the app that uses these libraries (see CLAUDE.md).
+
+| File | What it holds |
+| --- | --- |
+| `button`, `input`, `badge`, `card`, `table`, `misc` | Button, Input/Textarea/Label, Badge, Card, Table parts, Skeleton/Separator/Alert |
+| `dialog` | Dialog and Sheet |
+| `menus` | DropdownMenu, Popover, Tooltip, Select |
+| `controls` | Switch, Checkbox, Tabs, RadioGroup |
+| `chart` | `ChartContainer` and tooltip for Recharts |
+| `kit` | Page-level blocks with the prop shapes the pages use: `Section`, `Row`, `Banner`, `StatTile`, `Drawer`, `ConfirmDialog`, option-list `Select`… |
+| `data-table` | The list component (below) |
+
+Icons, `RollingNumber`, the toaster and the lists' URL helpers are the app's own (`components/tidlly/ui`).
+
+Data: `admin.api.tsx` has one TanStack Query hook per resource (`useAdminQuery`, cached under `['admin', path]`). After a save a page calls `refetch()`, or `setData(saved)` to write the answer into the cache. The rest of the app stays on SWR, and pages still refresh the public settings copy through SWR (`INSTANCE_SETTINGS_KEY`).
 
 ## DataTable
 
-`components/tidlly/ui/data.table.tsx`, exported from the UI kit. One component for every admin list.
+`components/tidlly/admin/ui/data-table.tsx`: shadcn/ui's data table on TanStack Table v9. One component for every admin list. It takes the same props as the kit's `DataTable` (`components/tidlly/ui/data.table.tsx`, still used by customer screens) and uses its URL helpers.
 
 ### Modes
 
@@ -76,7 +73,7 @@
 
 `?page` (1-based), `size` (20/50/100), `sort`, `order`, `q`, and one param per filter key. Defaults are left out of the URL. Typing in search replaces the history entry; every other change pushes one, so Back walks through views. Unrelated params are kept. `tableQueryString(query)` turns it into the API query (`page` 0-based, `pageSize`, `sort`, `order`, `search`, filters). `useOpenRow()` reads/writes `?open=<id>` for the row whose drawer is open, so a drawer survives reload and can be linked.
 
-### Drawer
+### Drawer (Sheet)
 
 `components/tidlly/ui/drawer.tsx`: `Drawer({ open, onClose, title, description, footer, size: 'md' | 'lg' })`. Slides in from the inline end (left in Arabic), scrim and Escape close it, full width on phones.
 
@@ -132,3 +129,7 @@ All in `AdminConsoleController` (`/admin/console`, `PlatformAdminGuard`) unless 
 | Postiz GET | `/admin/errors` | `page`, `limit`, `platform`, `email`, `unknownFirst` | `{ items, total, page, limit, hasMore }` |
 
 Validation: `dtos/tidlly/admin.list.dto.ts` (class-validator through the global `ValidationPipe({ transform: true })`). `sort` must be letters only; an unknown sort key falls back to the list's default order (newest first) with `id` as tie-breaker, so pages never overlap. Paging, sorting and filtering happen in Prisma (`AdminConsoleRepository`); every query selects explicit fields.
+
+### User analytics
+
+`GET /admin/console/users/:id/analytics` feeds the top of the user sheet (`UserAnalytics` in `admin.users.tsx`): post counts by status and by how they were created (web, MCP, API…), channels, AI credits used and bought, the plan of each workspace and the apps the user authorised over MCP. Posts, channels and credits are stored per workspace, so every member of a shared workspace shows the same numbers. It never returns tokens or keys.

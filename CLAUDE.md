@@ -20,7 +20,8 @@ We have 3 important folders
 
 We are using only pnpm, don't use any other dependency manager.
 Never install frontend components from npmjs, focus on writing native components.
-The one exception is animation: use Animate UI (`@animate-ui/react`, built on Motion) and follow the `animate-ui` skill in `.claude/skills/animate-ui` (its tokens, rules and recipes). Don't add other animation libraries.
+The super-admin console is the exception to this and to the SWR rule below: `apps/frontend/src/components/tidlly/admin` uses its own shadcn/ui-style components (`admin/ui`, on Radix through Animate UI), TanStack Query, TanStack Table and Recharts. Keep those libraries inside the admin; customer screens stay on the native kit and SWR. See docs/tidlly/admin-console.md.
+Animation is the other exception: use Animate UI (`@animate-ui/react`, built on Motion) and follow the `animate-ui` skill in `.claude/skills/animate-ui` (its tokens, rules and recipes). Don't add other animation libraries.
 
 The project uses tailwind 3, before writing any component look at:
 - /apps/frontend/src/app/colors.scss

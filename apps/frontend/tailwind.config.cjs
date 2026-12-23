@@ -127,6 +127,18 @@ module.exports = {
         youtubeButton: 'var(--youtube-button)',
         youtubeBgAction: 'var(--youtube-action-color)',
         youtubeSvg: 'var(--youtube-svg-border)',
+
+        // Admin console (components/tidlly/admin/ui): the shadcn/ui colour
+        // roles under their own name, so `primary`, `input` and the other
+        // names above keep their meaning for the rest of the app. The
+        // variables are set in app/tidlly/admin.scss.
+        adm: Object.fromEntries(
+          ['background', 'foreground', 'card', 'popover', 'primary', 'primary-foreground', 'secondary', 'muted', 'muted-foreground', 'accent', 'border', 'input', 'ring', 'destructive', 'success', 'warning', 'sidebar', 'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5'].map((name) => [
+            name,
+            // color-mix, so opacity modifiers (bg-adm-primary/90) work on a CSS variable
+            `color-mix(in srgb, var(--adm-${name}) calc(<alpha-value> * 100%), transparent)`,
+          ])
+        ),
       },
       gridTemplateColumns: {
         13: 'repeat(13, minmax(0, 1fr));',

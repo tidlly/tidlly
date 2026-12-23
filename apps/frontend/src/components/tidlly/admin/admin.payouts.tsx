@@ -22,7 +22,7 @@ import {
   Table,
   tableQueryString,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { formatUsd } from '@gitroom/frontend/components/tidlly/billing/pricing';
 import { nextPayoutDate } from '@gitroom/frontend/components/tidlly/referral/partners.api';
 import { AdminPage } from './admin.shell';
@@ -157,7 +157,7 @@ export const AdminPayoutsPage = () => {
   const download = useAdminDownload();
   const { query, setQuery } = useTableQuery({});
   const qs = tableQueryString(query);
-  const { data, error, isLoading, isValidating, mutate } = useAdminPayouts(qs);
+  const { data, error, isLoading, isFetching, refetch } = useAdminPayouts(qs);
   const [paying, setPaying] = useState<AdminDuePayout | null>(null);
   const [exporting, setExporting] = useState(false);
 
@@ -362,14 +362,14 @@ export const AdminPayoutsPage = () => {
           query={query}
           onQueryChange={setQuery}
           searchable={false}
-          loading={isLoading || isValidating}
+          loading={isLoading || isFetching}
           error={error ? error.message : null}
-          onRetry={() => mutate()}
+          onRetry={() => refetch()}
           empty={t('tdw_admin_no_payouts', 'No payouts yet.')}
         />
       </Section>
 
-      <MarkPaidDialog payout={paying} onClose={() => setPaying(null)} onDone={() => mutate()} />
+      <MarkPaidDialog payout={paying} onClose={() => setPaying(null)} onDone={() => refetch()} />
     </AdminPage>
   );
 };

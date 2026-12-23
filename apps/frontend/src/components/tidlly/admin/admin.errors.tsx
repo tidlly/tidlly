@@ -17,7 +17,7 @@ import {
   Section,
   useOpenRow,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import {
   AdminErrorRow,
@@ -118,7 +118,7 @@ export const AdminErrorsPage = () => {
     if (query.filters.unknownFirst) p.set('unknownFirst', 'true');
     return p.toString();
   }, [query]);
-  const { data, error, isLoading, isValidating, mutate } = useAdminErrors(qs);
+  const { data, error, isLoading, isFetching, refetch } = useAdminErrors(qs);
   const [openId, setOpenId] = useOpenRow();
   const open = data?.items.find((r) => r.id === openId) || null;
   const exportAll = useExportAll();
@@ -175,9 +175,9 @@ export const AdminErrorsPage = () => {
         rowKey={(r) => r.id}
         query={query}
         onQueryChange={setQuery}
-        loading={isLoading || isValidating}
+        loading={isLoading || isFetching}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchPlaceholder="User email"
         filters={[
           {

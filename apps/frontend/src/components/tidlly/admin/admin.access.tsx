@@ -2,6 +2,7 @@
 
 import React, { FC, useState } from 'react';
 import { useSWRConfig } from 'swr';
+import { useQueryClient } from '@tanstack/react-query';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
   Banner,
@@ -16,7 +17,7 @@ import {
   Switch,
   tableQueryString,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { INSTANCE_SETTINGS_KEY } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { AdminPage } from './admin.shell';
 import {
@@ -43,7 +44,8 @@ const date = (iso: string | null) =>
 // Tidlly free launch: the payments switch, the free plan's limits, the cap
 // on free workspaces and the waitlist behind it (AccessService).
 export const AdminAccessPage = () => {
-  const { data, error, isLoading, mutate } = useAdminAccess();
+  const { data, error, isLoading, refetch, setData } = useAdminAccess();
+  const queryClient = useQueryClient();
   const { mutate: globalMutate } = useSWRConfig();
   const save = useAdminMutation();
   const toast = useToaster();
@@ -52,23 +54,22 @@ export const AdminAccessPage = () => {
   const apply = async (settings: AdminAccessSettings, done: string) => {
     setPending(true);
     try {
-      await mutate(
-        save<AdminAccess>('/admin/console/access', 'PUT', {
+      setData(
+        await save<AdminAccess>('/admin/console/access', 'PUT', {
           payments: settings.payments,
           freePlan: settings.freePlan,
           cap: settings.cap,
           ...(settings.cutoff ? { cutoff: settings.cutoff } : {}),
-        }),
-        { revalidate: false }
+        })
       );
       // the app reads billing.enabled from the public settings
       globalMutate(INSTANCE_SETTINGS_KEY);
       // saving can let waiting workspaces in
-      globalMutate(
-        (key) =>
-          typeof key === 'string' &&
-          key.startsWith('/admin/console/access/waitlist')
-      );
+      queryClient.invalidateQueries({
+        predicate: (query) =>
+          typeof query.queryKey[1] === 'string' &&
+          query.queryKey[1].startsWith('/admin/console/access/waitlist'),
+      });
       toast.show(done);
     } catch (e) {
       toast.show((e as Error).message, 'warning');
@@ -80,6 +81,7 @@ export const AdminAccessPage = () => {
   const counts = data?.counts;
   return (
     <AdminPage
+      narrow
       title="Free plan & payments"
       description="Whether payments are on, what the free plan includes, and how many free workspaces get in before new sign-ups wait."
     >
@@ -177,7 +179,7 @@ export const AdminAccessPage = () => {
         />
       )}
 
-      <Waitlist onAdmitted={() => mutate()} />
+      <Waitlist onAdmitted={() => refetch()} />
     </AdminPage>
   );
 };
@@ -309,7 +311,7 @@ const FreePlanForm: FC<{
 
 const Waitlist: FC<{ onAdmitted: () => void }> = ({ onAdmitted }) => {
   const { query, setQuery } = useTableQuery({});
-  const { data, error, isLoading, isValidating, mutate } = useAdminWaitlist(
+  const { data, error, isLoading, isFetching, refetch } = useAdminWaitlist(
     tableQueryString(query)
   );
   const save = useAdminMutation();
@@ -321,7 +323,7 @@ const Waitlist: FC<{ onAdmitted: () => void }> = ({ onAdmitted }) => {
     try {
       await save(`/admin/console/access/waitlist/${row.id}/admit`, 'POST');
       toast.show(`${row.name} is in. We emailed the owner.`);
-      mutate();
+      refetch();
       onAdmitted();
     } catch (e) {
       toast.show((e as Error).message, 'warning');
@@ -374,9 +376,9 @@ const Waitlist: FC<{ onAdmitted: () => void }> = ({ onAdmitted }) => {
         rowKey={(r) => r.id}
         query={query}
         onQueryChange={setQuery}
-        loading={isLoading || isValidating}
+        loading={isLoading || isFetching}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchable={false}
       />
     </Section>

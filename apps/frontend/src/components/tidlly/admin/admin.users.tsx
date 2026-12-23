@@ -14,11 +14,13 @@ import {
   Pill,
   Row,
   Section,
+  Skeleton,
+  StatTile,
   Table,
   tableQueryString,
   useOpenRow,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import {
   AdminUser,
@@ -27,6 +29,7 @@ import {
   useAdminMutation,
   date,
   useAdminUser,
+  useAdminUserAnalytics,
   useAdminUsers,
   useExportAll,
 } from './admin.api';
@@ -48,6 +51,217 @@ const signInMethod = (t: TFn, provider: string) =>
   provider === 'LOCAL'
     ? t('tdw_admin_method_password', 'password')
     : provider.toLowerCase();
+
+const num = (v?: number) => (v ?? 0).toLocaleString('en-US');
+
+const METHOD_LABEL: Record<string, string> = {
+  WEB: 'Web app',
+  MCP: 'MCP',
+  API: 'Public API',
+  AUTOPOST: 'Auto post',
+  CLI: 'CLI',
+  UNKNOWN: 'Unknown',
+};
+
+const CREDIT_ACTION: Record<string, string> = {
+  write: 'Writing',
+  agent_message: 'Agent messages',
+  image: 'Images',
+  image_hd: 'HD images',
+};
+
+// What the user's workspaces did: posts, channels (with their platform's
+// logo), where posts were created from, AI credits and the apps the user
+// connected over MCP. The numbers are per workspace: posts and credits aren't
+// stored per person, so every member of a shared workspace shows the same.
+const UserAnalytics: FC<{ id: string }> = ({ id }) => {
+  const t = useT();
+  const { data, error, isLoading } = useAdminUserAnalytics(id);
+  if (error) {
+    return (
+      <Banner tone="error" title={t('tdw_admin_analytics_error', 'Couldn’t load this user’s activity.')}>
+        {error.message}
+      </Banner>
+    );
+  }
+  const paid = data?.workspaces.filter((w) => w.plan) || [];
+  const apps = data?.connections.filter((c) => !c.revoked) || [];
+  return (
+    <>
+      <div className="grid grid-cols-4 gap-[8px] mobile:grid-cols-2">
+        <StatTile
+          loading={isLoading}
+          icon="send"
+          label={t('tdw_admin_posts', 'Posts')}
+          value={num(data?.totals.posts)}
+          hint={t('tdw_admin_posts_hint', '{{published}} published · {{scheduled}} scheduled', {
+            published: num(data?.totals.published),
+            scheduled: num(data?.totals.scheduled),
+          })}
+        />
+        <StatTile
+          loading={isLoading}
+          icon="plug"
+          label={t('tdw_admin_col_channels', 'Channels')}
+          value={num(data?.totals.channels)}
+          hint={t('tdw_admin_apps_connected', '{{count}} apps connected', { count: apps.length })}
+        />
+        <StatTile
+          loading={isLoading}
+          icon="sparkles"
+          label={t('tdw_admin_ai_credits_used', 'AI credits used')}
+          value={num(data?.totals.aiCreditsUsed)}
+          hint={t('tdw_admin_ai_credits_bought', '{{count}} bought as top-ups', { count: data?.totals.aiCreditsPurchased || 0 })}
+        />
+        <StatTile
+          loading={isLoading}
+          icon="credit-card"
+          label={t('plan', 'Plan')}
+          value={paid.length ? t('tdw_admin_paid', 'Paid') : t('tdw_admin_free', 'Free')}
+          hint={
+            paid.length
+              ? paid.map((w) => TIER_LABEL[w.plan!.tier]).join(', ')
+              : t('tdw_admin_no_paid_plan', 'No paid workspace')
+          }
+        />
+      </div>
+
+      {isLoading ? <Skeleton height={120} radius={10} /> : null}
+
+      {data?.workspaces.map((w) => (
+        <Section
+          key={w.id}
+          title={w.name}
+          description={
+            w.lastPostAt
+              ? t('tdw_admin_last_published', 'Last published {{date}}', { date: date(w.lastPostAt) })
+              : t('tdw_admin_never_published', 'Nothing published yet')
+          }
+          action={
+            w.plan ? (
+              <Pill tone="ok" icon="credit-card">
+                {TIER_LABEL[w.plan.tier]} · {w.plan.isLifetime ? t('tdw_admin_lifetime', 'Lifetime') : w.plan.period === 'YEARLY' ? t('tdw_admin_yearly', 'Yearly') : t('tdw_admin_monthly', 'Monthly')}
+              </Pill>
+            ) : (
+              <Pill>{t('tdw_admin_free', 'Free')}</Pill>
+            )
+          }
+        >
+          <Row
+            label={t('tdw_admin_posts', 'Posts')}
+            description={t('tdw_admin_posts_breakdown', '{{published}} published · {{scheduled}} scheduled · {{drafts}} drafts · {{failed}} failed', {
+              published: num(w.posts.published),
+              scheduled: num(w.posts.scheduled),
+              drafts: num(w.posts.drafts),
+              failed: num(w.posts.failed),
+            })}
+            control={<span className="text-[15px] font-semibold tabular-nums">{num(w.posts.total)}</span>}
+          />
+          {w.posts.byMethod.length ? (
+            <Row
+              label={t('tdw_admin_created_from', 'Created from')}
+              control={
+                <span className="flex flex-wrap justify-end gap-[6px]">
+                  {[...w.posts.byMethod]
+                    .sort((a, b) => b.count - a.count)
+                    .map((m) => (
+                      <Pill key={m.method} tone={m.method === 'MCP' || m.method === 'API' ? 'brand' : 'neutral'}>
+                        {METHOD_LABEL[m.method] || m.method} · {num(m.count)}
+                      </Pill>
+                    ))}
+                </span>
+              }
+            />
+          ) : null}
+          <Row
+            label={t('tdw_admin_ai_credits', 'AI credits')}
+            description={
+              w.aiCredits.byAction.length
+                ? w.aiCredits.byAction
+                    .map((a) => `${CREDIT_ACTION[a.action || ''] || a.action || t('tdw_admin_other', 'Other')} ${num(a.credits)}`)
+                    .join(' · ')
+                : t('tdw_admin_no_ai_use', 'No AI use yet')
+            }
+            control={
+              <span className="grid justify-items-end">
+                <span className="text-[15px] font-semibold tabular-nums">{num(w.aiCredits.used)}</span>
+                {w.aiCredits.purchased ? (
+                  <span className="text-[12px] text-adm-muted-foreground">
+                    {t('tdw_admin_ai_credits_bought', '{{count}} bought as top-ups', { count: w.aiCredits.purchased })}
+                  </span>
+                ) : null}
+              </span>
+            }
+          />
+          <Row
+            label={t('tdw_admin_channels_count', 'Channels · {{count}}', { count: w.channels.length })}
+            description={
+              w.channels.length ? (
+                <span className="mt-[6px] grid grid-cols-2 gap-[8px] mobile:grid-cols-1">
+                  {w.channels.map((c) => (
+                    <span key={c.id} className="flex min-w-0 items-center gap-[8px] rounded-[8px] border border-adm-border px-[8px] py-[6px] text-adm-foreground">
+                      <span className="relative shrink-0">
+                        <Avatar name={c.name} src={c.picture || undefined} size={28} />
+                        <img
+                          src={`/icons/platforms/${c.providerIdentifier}.png`}
+                          alt=""
+                          className="absolute -bottom-[2px] -end-[4px] size-[14px] rounded-[4px] border border-adm-card bg-adm-card"
+                        />
+                      </span>
+                      <span className="grid min-w-0">
+                        <bdi className="truncate text-[13px] font-medium">{c.name}</bdi>
+                        <span className="truncate text-[12px] text-adm-muted-foreground">
+                          {c.providerIdentifier}
+                          {c.disabled
+                            ? ` · ${t('tdw_admin_disabled', 'disabled')}`
+                            : c.refreshNeeded
+                            ? ` · ${t('tdw_admin_needs_reconnect', 'needs reconnecting')}`
+                            : ''}
+                        </span>
+                      </span>
+                    </span>
+                  ))}
+                </span>
+              ) : (
+                t('tdw_admin_no_channels', 'No channels connected')
+              )
+            }
+            control={null}
+          />
+        </Section>
+      ))}
+
+      {data ? (
+        <Section
+          title={t('tdw_admin_connected_apps', 'Connected apps · {{count}}', { count: apps.length })}
+          description={t('tdw_admin_connected_apps_desc', 'Apps this user let post for them over MCP, such as Claude or ChatGPT.')}
+        >
+          {data.connections.length
+            ? data.connections.map((c) => (
+                <Row
+                  key={c.id}
+                  label={
+                    <span className="flex items-center gap-[8px]">
+                      <Avatar name={c.app.client || c.app.name} src={c.app.pictureUrl || undefined} size={24} />
+                      {c.app.client || c.app.name}
+                    </span>
+                  }
+                  description={t('tdw_admin_connected_on', 'Connected {{date}}', { date: date(c.createdAt) })}
+                  control={
+                    c.revoked ? (
+                      <Pill tone="warn" icon="circle-x">{t('tdw_admin_revoked', 'Revoked')}</Pill>
+                    ) : (
+                      <Pill tone="ok" icon="check">{t('tdw_admin_status_active', 'Active')}</Pill>
+                    )
+                  }
+                />
+              ))
+            : null}
+        </Section>
+      ) : null}
+    </>
+  );
+};
 
 type Workspace = AdminUser['organizations'][number];
 
@@ -184,6 +398,7 @@ const UserDrawer: FC<{
               {user.isSuperAdmin ? <Pill tone="brand" icon="shield-check">{t('tdw_admin_super_admin', 'Super admin')}</Pill> : null}
               <Pill icon="clock">{t('tdw_admin_last_seen_on', 'Last seen {{date}}', { date: date(user.lastOnline) })}</Pill>
             </div>
+            <UserAnalytics id={user.id} />
             <Section
               title={t('tdw_admin_about_you', 'About you')}
               description={
@@ -310,13 +525,13 @@ export const AdminUsersPage = () => {
   const save = useAdminMutation();
   const { query, setQuery } = useTableQuery({ filters: ['status', 'role'] });
   const qs = tableQueryString(query);
-  const { data, error, isLoading, isValidating, mutate } = useAdminUsers(qs);
+  const { data, error, isLoading, isFetching, refetch } = useAdminUsers(qs);
   const [openId, setOpenId] = useOpenRow();
   const exportAll = useExportAll();
   const [bulk, setBulk] = useState<{ users: AdminUser[]; activated: boolean } | null>(null);
 
   const onPage = data?.items.find((u) => u.id === openId) || null;
-  const { data: single, mutate: mutateSingle } = useAdminUser(
+  const { data: single, refetch: refetchSingle } = useAdminUser(
     openId && data && !onPage ? openId : null
   );
   const open = onPage || (single?.id === openId ? single : null);
@@ -341,7 +556,7 @@ export const AdminUsersPage = () => {
         : t('tdw_admin_bulk_deactivated', '{{count}} users deactivated', { count: results.length }),
       failed ? 'warning' : 'success'
     );
-    mutate();
+    refetch();
   };
 
   const columns: DataColumn<AdminUser>[] = [
@@ -400,6 +615,7 @@ export const AdminUsersPage = () => {
     // "About you" onboarding answers
     {
       key: 'source',
+      defaultHidden: true,
       label: t('tdw_admin_heard_via', 'Heard via'),
       title: 'Heard via',
       exportAlways: true,
@@ -408,6 +624,7 @@ export const AdminUsersPage = () => {
     },
     {
       key: 'userType',
+      defaultHidden: true,
       label: t('tdw_admin_user_type', 'User type'),
       title: 'User type',
       exportAlways: true,
@@ -433,7 +650,7 @@ export const AdminUsersPage = () => {
       render: (u) => <span className="caption">{[u.onboarding?.company, u.onboarding?.website].filter(Boolean).join(' · ') || '—'}</span>,
     },
     { key: 'provider', label: t('tdw_admin_sign_in', 'Sign-in'), title: 'Sign-in', defaultHidden: true, csv: (u) => u.providerName, render: (u) => <span className="caption">{signInMethod(t, u.providerName)}</span> },
-    { key: 'lastOnline', label: t('tdw_admin_last_seen', 'Last seen'), title: 'Last seen', sortable: true, csv: (u) => u.lastOnline, render: (u) => <span className="time">{date(u.lastOnline)}</span> },
+    { key: 'lastOnline', defaultHidden: true, exportAlways: true, label: t('tdw_admin_last_seen', 'Last seen'), title: 'Last seen', sortable: true, csv: (u) => u.lastOnline, render: (u) => <span className="time">{date(u.lastOnline)}</span> },
     { key: 'createdAt', label: t('tdw_admin_joined', 'Joined'), title: 'Joined', sortable: true, csv: (u) => u.createdAt, render: (u) => <span className="time">{date(u.createdAt)}</span> },
   ];
 
@@ -458,9 +675,9 @@ export const AdminUsersPage = () => {
         rowKey={(u) => u.id}
         query={query}
         onQueryChange={setQuery}
-        loading={isLoading || isValidating}
+        loading={isLoading || isFetching}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchPlaceholder={t('tdw_admin_users_search', 'Name, email, workspace or ID')}
         filters={[
           {
@@ -500,8 +717,8 @@ export const AdminUsersPage = () => {
         user={open}
         onClose={() => setOpenId(null)}
         onChanged={() => {
-          mutate();
-          mutateSingle();
+          refetch();
+          refetchSingle();
         }}
       />
       <ConfirmDialog

@@ -19,7 +19,7 @@ import {
   Switch,
   TableQuery,
   Tooltip,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import {
   AdminProvider,
@@ -246,7 +246,7 @@ type View = 'focus' | 'all';
 
 export const AdminChannelsPage = () => {
   const t = useT();
-  const { data, error, isLoading, mutate } = useAdminProviders();
+  const { data, error, isLoading, refetch, setData } = useAdminProviders();
   const [view, setView] = useState<View>('focus');
   const save = useAdminMutation();
   const toast = useToaster();
@@ -307,7 +307,7 @@ export const AdminChannelsPage = () => {
         })),
       });
       setRows(saved);
-      await mutate(saved, { revalidate: false });
+      setData(saved);
       toast.show('Channel list saved');
     } catch (e) {
       toast.show((e as Error).message, 'warning');
@@ -477,7 +477,7 @@ export const AdminChannelsPage = () => {
         paginate={false}
         loading={isLoading}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchPlaceholder="Search channel types"
         searchText={(r) => `${r.name} ${r.identifier} ${r.credentials.fields.map((f) => f.name).join(' ')}`}
         filters={[
@@ -523,7 +523,7 @@ export const AdminChannelsPage = () => {
         activeKey={keysFor}
         empty="No channel types"
       />
-      <KeysDrawer provider={keysProvider} onClose={() => setKeysFor(null)} onSaved={() => mutate()} />
+      <KeysDrawer provider={keysProvider} onClose={() => setKeysFor(null)} onSaved={() => refetch()} />
     </AdminPage>
   );
 };

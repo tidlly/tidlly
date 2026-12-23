@@ -23,7 +23,7 @@ import {
   tableQueryString,
   useOpenRow,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import {
   AdminOrganization,
@@ -106,7 +106,7 @@ const OrganizationDrawer: FC<{
   const t = useT();
   const toast = useToaster();
   const save = useAdminMutation();
-  const { data: org, error, mutate } = useAdminOrganization(id);
+  const { data: org, error, refetch } = useAdminOrganization(id);
   const [planFor, setPlanFor] = useState<PlanTarget | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
 
@@ -327,7 +327,7 @@ const OrganizationDrawer: FC<{
         workspace={planFor}
         onClose={() => setPlanFor(null)}
         onDone={() => {
-          mutate();
+          refetch();
           onChanged();
         }}
       />
@@ -343,7 +343,7 @@ export const AdminOrganizationsPage = () => {
   const toast = useToaster();
   const { query, setQuery } = useTableQuery({ filters: FILTERS });
   const qs = tableQueryString(query);
-  const { data, error, isLoading, isValidating, mutate } = useAdminOrganizations(qs);
+  const { data, error, isLoading, isFetching, refetch } = useAdminOrganizations(qs);
   const [openId, setOpenId] = useOpenRow();
   const exportAll = useExportAll();
 
@@ -374,6 +374,8 @@ export const AdminOrganizationsPage = () => {
     { key: 'status', label: t('tdw_admin_col_status', 'Status'), title: 'Status', csv: (o) => o.status, render: (o) => <StatusPill status={o.status} /> },
     {
       key: 'period',
+      defaultHidden: true,
+      exportAlways: true,
       label: t('tdw_admin_col_billing', 'Billing'),
       title: 'Billing',
       csv: (o) => o.subscription?.period || '',
@@ -389,6 +391,8 @@ export const AdminOrganizationsPage = () => {
     },
     {
       key: 'cancelAt',
+      defaultHidden: true,
+      exportAlways: true,
       label: t('tdw_admin_col_ends', 'Cancels on'),
       title: 'Cancels on',
       sortable: true,
@@ -406,6 +410,8 @@ export const AdminOrganizationsPage = () => {
     },
     {
       key: 'members',
+      defaultHidden: true,
+      exportAlways: true,
       label: t('tdw_admin_col_members', 'Members'),
       title: 'Members',
       sortable: true,
@@ -452,9 +458,9 @@ export const AdminOrganizationsPage = () => {
         rowKey={(o) => o.id}
         query={query}
         onQueryChange={setQuery}
-        loading={isLoading || isValidating}
+        loading={isLoading || isFetching}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchPlaceholder={t('tdw_admin_search_orgs', 'Name, owner email, id or customer id')}
         filters={[
           {
@@ -506,7 +512,7 @@ export const AdminOrganizationsPage = () => {
         exportAll={() => exportAll<AdminOrganization>('/admin/console/organizations', qs)}
         empty={t('tdw_admin_no_workspaces', 'No workspaces yet.')}
       />
-      <OrganizationDrawer id={openId} onClose={() => setOpenId(null)} onChanged={() => mutate()} />
+      <OrganizationDrawer id={openId} onClose={() => setOpenId(null)} onChanged={() => refetch()} />
     </AdminPage>
   );
 };

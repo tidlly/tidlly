@@ -2,568 +2,200 @@
 // the UI kit pieces it introduced: DataTable (ui/data.table.tsx) and Drawer
 // (ui/drawer.tsx). Loaded from global.scss after the other Tidlly sheets.
 //
-// Full-screen frame, separate from the customer shell: sidebar (full / icon
-// rail via `.is-collapsed`, slide-in drawer below 1026px) + main column with a
-// sticky top bar. Colours are the --tdw-* tokens, so light / dark follow
-// body.light / body.dark; everything uses logical properties for Arabic (RTL).
+// The frame and the pages are built from components/tidlly/admin/ui (shadcn/ui
+// on Animate UI primitives) and laid out with Tailwind; this sheet holds the
+// colour roles they read and the few rules that aren't utility classes.
+// Everything uses logical properties for Arabic (RTL).
 
 $adm-mobile: '(max-width: 1025px)';
 $adm-desktop: '(min-width: 1026px)';
 
-// ── Frame ───────────────────────────────────────────────────────────────────
-.tdw-ui.adm-root {
-  --adm-side-w: 248px;
-  display: flex;
-  min-height: 100vh;
-  min-height: 100dvh;
-  width: 100%;
-  background: var(--tdw-background);
-  color: var(--tdw-foreground);
-
-  @media #{$adm-desktop} {
-    &.is-collapsed {
-      --adm-side-w: 72px;
-    }
-  }
+// ── Colour roles ────────────────────────────────────────────────────────────
+// The shadcn/ui roles the console's components read (Tailwind `adm-*`,
+// tailwind.config.cjs). Set on <body> while the console is mounted, because
+// menus, dialogs and sheets portal out of .adm-root. Neutral grounds with
+// Tidlly's teal (sand in dark mode) as the primary colour.
+body:has(.adm-root) {
+  --adm-background: #ffffff;
+  --adm-sidebar: #f6f6f5;
+  --adm-foreground: #0c1415;
+  --adm-card: #ffffff;
+  --adm-popover: #ffffff;
+  --adm-primary: #0e3b3f;
+  --adm-primary-foreground: #ffffff;
+  --adm-secondary: #f1f1ef;
+  --adm-muted: #f4f4f2;
+  --adm-muted-foreground: #6b7273;
+  --adm-accent: #ececea;
+  --adm-border: #e5e5e2;
+  --adm-input: #d2d3d0;
+  --adm-ring: #0e3b3f;
+  --adm-destructive: #cc1f2f;
+  --adm-success: #1d7a3c;
+  --adm-warning: #b54708;
+  // charts: one hue, lighter steps for the next series
+  --adm-chart-1: #0e3b3f;
+  --adm-chart-2: #5b7f82;
+  --adm-chart-3: #9db3b5;
+  --adm-chart-4: #cfd9da;
+  --adm-chart-5: #e6ebeb;
 }
 
-.adm-side {
-  position: sticky;
-  top: 0;
+body.dark:has(.adm-root) {
+  // the app's dark grounds (tidlly.scss), with the sidebar one step darker
+  --adm-background: #191919;
+  --adm-sidebar: #121212;
+  --adm-foreground: #faf4e8;
+  --adm-card: #212121;
+  --adm-popover: #262626;
+  --adm-primary: #f2e3c6;
+  --adm-primary-foreground: #082527;
+  --adm-secondary: #2c2c2c;
+  --adm-muted: #2c2c2c;
+  --adm-muted-foreground: #a6a6a6;
+  --adm-accent: #2c2c2c;
+  --adm-border: #333333;
+  --adm-input: #4a4a4a;
+  --adm-ring: #f2e3c6;
+  --adm-destructive: #ff6b6b;
+  --adm-success: #5bd47f;
+  --adm-warning: #ff9f5a;
+  --adm-chart-1: #f2e3c6;
+  --adm-chart-2: #b9ad98;
+  --adm-chart-3: #857d6f;
+  --adm-chart-4: #5c574e;
+  --adm-chart-5: #3d3a35;
+}
+
+// ── Frame (admin.shell.tsx is laid out with Tailwind) ───────────────────────
+// The brand mark is the app's Logo, drawn at the sidebar's size.
+.adm-root .adm-brand > svg,
+.adm-side .adm-brand > svg {
   flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: var(--adm-side-w);
-  height: 100vh;
-  height: 100dvh;
-  padding: 12px 10px;
-  box-sizing: border-box;
-  background: var(--tdw-card);
-  border-inline-end: 1px solid var(--tdw-border);
-  overflow-x: hidden;
-  overflow-y: auto;
-  // the app sidebar's width spring (shell.scss)
-  transition: width 550ms var(--tdw-ease-side);
-
-  @media #{$adm-mobile} {
-    position: fixed;
-    inset-block: 0;
-    inset-inline-start: 0;
-    z-index: 491;
-    width: min(288px, 86vw);
-    box-shadow: var(--tdw-shadow-lg);
-    transform: translateX(-105%);
-    transition: transform 360ms var(--tdw-ease-spring);
-
-    &.is-open {
-      transform: none;
-    }
-  }
-}
-
-@media #{$adm-mobile} {
-  html[dir='rtl'] .adm-side:not(.is-open) {
-    transform: translateX(105%);
-  }
-}
-
-.adm-scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 490;
-  background: var(--tdw-scrim);
-
-  @media #{$adm-desktop} {
-    display: none;
-  }
-}
-
-.adm-side-top {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 44px;
-}
-
-.adm-brand {
-  flex: 1;
+  width: 24px;
+  height: 24px;
   min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: inherit;
-
-  > svg {
-    flex: none;
-    width: 36px;
-    height: 36px;
-    margin: 0;
-  }
+  min-height: 0;
+  margin: 0;
+  border-radius: 6px;
 }
 
-.adm-brand-text {
-  display: grid;
-  line-height: 1.25;
-}
-
-// The wordmark shows while the sidebar is open; the collapsed rail shows the
-// t icon alone. The two are never shown together.
-.adm-brand > svg:first-child {
-  display: none;
-}
-
-.adm-brand-word {
-  display: block;
-  margin-bottom: 2px;
-}
-
-.adm-brand-sub {
-  font-size: 12px;
-  color: var(--tdw-primary);
-  font-weight: 500;
-}
-
-.adm-side-toggle,
-.adm-side-close,
-.adm-menu-btn {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 0;
+// The sidebar's foot is the customer shell's account menu, drawn as a profile
+// block: avatar, name and email, on the sidebar's colours.
+.adm-side .tdw-acct-trigger {
+  min-height: 48px;
+  padding: 8px;
   border-radius: 8px;
-  background: none;
-  color: var(--tdw-muted-foreground);
-  cursor: pointer;
+  gap: 10px;
 
-  &:hover {
-    background: var(--tdw-accent);
-    color: var(--tdw-foreground);
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--adm-accent);
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--tdw-ring);
-    outline-offset: 1px;
-  }
-}
-
-.adm-side-close,
-.adm-menu-btn {
-  @media #{$adm-desktop} {
-    display: none;
-  }
-}
-
-.adm-side-toggle {
-  @media #{$adm-mobile} {
-    display: none;
-  }
-}
-
-html[dir='rtl'] .adm-flip {
-  transform: scaleX(-1);
-}
-
-.adm-nav {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.adm-nav-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.adm-nav-heading {
-  padding: 0 10px 4px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--tdw-muted-foreground);
-}
-
-.adm-nav-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 38px;
-  padding: 0 10px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--tdw-muted-foreground);
-  transition: background-color 150ms ease, color 150ms ease;
-
-  .pz-icon {
-    flex: none;
+  .tdw-acct-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--adm-primary);
+    color: var(--adm-primary-foreground);
+    font-size: 12px;
   }
 
-  &:hover {
-    background: var(--tdw-accent);
-    color: var(--tdw-foreground);
+  .tdw-acct-info {
+    min-width: 0;
+    line-height: 16px;
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--tdw-ring);
-    outline-offset: -2px;
-  }
-
-  &.is-active {
-    background: var(--tdw-primary-soft);
-    color: var(--tdw-primary);
+  .tdw-acct-name {
+    font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
+    color: var(--adm-foreground);
+  }
+
+  .tdw-acct-sub {
+    font-size: 12px;
+    white-space: nowrap;
+    color: var(--adm-muted-foreground);
   }
 }
 
-.adm-label {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  transition: opacity 180ms ease;
-}
-
-.adm-side-foot {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 10px;
-  border-top: 1px solid var(--tdw-border);
-}
-
-// Icon rail
-@media #{$adm-desktop} {
-  .adm-root.is-collapsed {
-    .adm-label,
-    .adm-side .tdw-side-label {
-      display: none;
-    }
-
-    .adm-side-top {
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .adm-brand {
-      flex: none;
-    }
-
-    .adm-brand > svg:first-child {
-      display: block;
-    }
-
-    .adm-nav-item {
-      justify-content: center;
-      width: 44px;
-      margin-inline: auto;
-      padding: 0;
-    }
-
-    .adm-nav-heading {
-      height: 1px;
-      margin: 4px 10px;
-      padding: 0;
-      overflow: hidden;
-      background: var(--tdw-border);
-      color: transparent;
-    }
-
-    .tdw-acct-trigger {
-      justify-content: center;
-      width: 44px;
-      margin-inline: auto;
-      padding: 6px 0;
-    }
-  }
-}
-
-// ── Main column ─────────────────────────────────────────────────────────────
-.adm-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.adm-top {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 60px;
-  padding: 0 24px;
-  background: color-mix(in oklab, var(--tdw-background) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(12px);
-  border-bottom: 1px solid var(--tdw-border);
-
-  @media #{$adm-mobile} {
-    gap: 8px;
-    padding: 0 12px;
-  }
-}
-
-.adm-top-spacer {
-  flex: 1;
-
-  @media #{$adm-mobile} {
+.adm-root.is-collapsed .adm-side:not([role='dialog']) {
+  .tdw-side-label {
     display: none;
   }
-}
 
-.adm-crumbs {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 14px;
-
-  @media #{$adm-mobile} {
-    display: none;
+  .tdw-acct-trigger {
+    justify-content: center;
+    width: 32px;
+    min-height: 32px;
+    padding: 0;
   }
 }
 
-.adm-crumb {
-  white-space: nowrap;
-  color: var(--tdw-muted-foreground);
-
-  &.is-current {
-    color: var(--tdw-foreground);
-    font-weight: 600;
-  }
-}
-
-a.adm-crumb:hover {
-  color: var(--tdw-foreground);
-}
-
-.adm-crumb-sep {
-  color: var(--tdw-muted-foreground);
-  opacity: 0.6;
-}
-
-html[dir='rtl'] .adm-crumb-sep {
-  transform: scaleX(-1);
-}
-
-.adm-search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 320px;
-  max-width: 100%;
-  height: 36px;
-  border-radius: var(--tdw-radius-md);
-  border: 1px solid var(--tdw-border);
-  background: var(--tdw-card);
-
-  &:focus-within {
-    border-color: var(--tdw-ring);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--tdw-ring) 20%, transparent);
-  }
-
-  @media #{$adm-mobile} {
-    flex: 1;
-    width: auto;
-  }
-}
-
-.adm-search-icon {
-  flex: none;
-  margin-inline: 10px 6px;
-  color: var(--tdw-muted-foreground);
-}
-
-.adm-search-input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  outline: 0;
-  background: none;
-  font: inherit;
-  font-size: 14px;
-  color: var(--tdw-foreground);
-
-  &::placeholder {
-    color: var(--tdw-muted-foreground);
-  }
-
-  &::-webkit-search-cancel-button {
-    display: none;
-  }
-}
-
-// The box shows focus (:focus-within above), not the bare input.
-// (tidlly.scss puts an !important ring on every :focus-visible.)
-body .adm-search .adm-search-input:focus-visible {
-  outline: none !important;
-  box-shadow: none;
-}
-
-.adm-search-kbd {
-  flex: none;
-  margin-inline-end: 8px;
-  padding: 0 6px;
-  border-radius: 5px;
-  border: 1px solid var(--tdw-border);
-  font: 500 11px/18px var(--font-mono, monospace);
-  color: var(--tdw-muted-foreground);
-
-  @media #{$adm-mobile} {
-    display: none;
-  }
-}
-
-.adm-search-results {
-  display: grid;
-  gap: 2px;
-  max-height: 60vh;
-  overflow: auto;
-}
-
+// Search results (admin.search.tsx)
 .adm-search-item {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 10px;
+  padding: 6px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 5px;
   background: none;
   font: inherit;
-  font-size: 14px;
-  color: var(--tdw-foreground);
+  font-size: 13px;
+  color: var(--adm-foreground);
   cursor: pointer;
 
   .pz-icon {
     flex: none;
-    color: var(--tdw-muted-foreground);
+    color: var(--adm-muted-foreground);
   }
 
   &:hover,
   &:focus-visible {
     outline: 0;
-    background: var(--tdw-accent);
+    background: var(--adm-accent);
   }
-}
-
-.adm-search-empty {
-  display: grid;
-  place-items: center;
-  padding: 16px;
-}
-
-.adm-env {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: capitalize;
-  white-space: nowrap;
-  background: var(--tdw-accent);
-  color: var(--tdw-muted-foreground);
-
-  &.is-prod {
-    background: color-mix(in oklab, var(--tdw-destructive) 12%, transparent);
-    color: var(--tdw-destructive);
-  }
-
-  &.is-dev {
-    background: color-mix(in oklab, var(--tdw-warning) 14%, transparent);
-    color: var(--tdw-warning);
-  }
-
-  @media #{$adm-mobile} {
-    display: none;
-  }
-}
-
-.adm-env-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.tdw-ui .adm-back {
-  @media #{$adm-mobile} {
-    display: none;
-  }
-}
-
-html[dir='rtl'] .adm-back .pz-icon {
-  transform: scaleX(-1);
-}
-
-.adm-content {
-  flex: 1;
-  min-width: 0;
-  padding: 24px 28px 40px;
-
-  @media #{$adm-mobile} {
-    padding: 16px 12px 32px;
-  }
-}
-
-// ── Page ────────────────────────────────────────────────────────────────────
-.adm-page {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 16px;
-  min-width: 0;
-  animation: pz-fade 260ms ease both;
-}
-
-.adm-page-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-
-  h1 {
-    margin: 0;
-  }
-
-  @media #{$adm-mobile} {
-    flex-direction: column;
-  }
-}
-
-.adm-page-desc {
-  margin: 4px 0 0;
-  max-width: 760px;
-  font-size: 14px;
-  line-height: 20px;
-  color: var(--tdw-muted-foreground);
-}
-
-.adm-page-actions {
-  flex: none;
-  display: flex;
-  gap: 8px;
 }
 
 // Upstream screens shown inside the console (usage stats)
 .adm-legacy {
   min-width: 0;
   overflow-x: auto;
-  padding: 20px;
-  border-radius: var(--tdw-radius-lg);
-  background: var(--tdw-card);
-  box-shadow: var(--tdw-shadow-sm);
+  padding: 16px;
+  border: 1px solid var(--adm-border);
+  border-radius: 10px;
+  background: var(--adm-card);
+}
+
+// The kit's own text helpers used inside cells, on the console's colours.
+.adm-root,
+.adm-portal {
+  .pz-muted {
+    color: var(--adm-muted-foreground);
+  }
+
+  .caption {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .time {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  .pz-set-label {
+    font-size: 13px;
+    font-weight: 500;
+  }
 }
 
 // Detail drawer bits
@@ -589,8 +221,8 @@ html[dir='rtl'] .adm-back .pz-icon {
   max-height: 320px;
   overflow: auto;
   padding: 12px;
-  border-radius: var(--tdw-radius-md);
-  background: var(--tdw-muted);
+  border-radius: 8px;
+  background: var(--adm-muted);
   font: 12px/18px var(--font-mono, monospace);
   white-space: pre-wrap;
   word-break: break-word;
@@ -608,8 +240,8 @@ html[dir='rtl'] .adm-back .pz-icon {
   display: grid;
   gap: 8px;
   padding: 14px;
-  border-radius: var(--tdw-radius-md);
-  border: 1px solid var(--tdw-border);
+  border-radius: 8px;
+  border: 1px solid var(--adm-border);
 }
 
 .adm-key-head {
@@ -851,4 +483,66 @@ html[dir='rtl'] .adm-back .pz-icon {
 
 html[dir='rtl'] .tdw-ui .pz-drawer[data-state='closed'] {
   transform: translateX(-100%);
+}
+
+// Menus, listboxes and dialogs take focus as a whole when they open; the ring
+// belongs on the item inside (tidlly.scss puts one on every :focus-visible).
+body .adm-portal:focus-visible {
+  outline: none !important;
+}
+
+// Links take the colour of what they are in (a row, a button); Tailwind
+// classes on the link still win over this.
+:where(.adm-root, .adm-portal) a {
+  color: inherit;
+}
+
+// The account menu portals to <body>: above the phone sheet it opens from.
+body:has(.adm-root) .tdw-acct-menu {
+  z-index: 520;
+}
+
+// Kit classes the pages still use inside dialogs and sheets, which portal out
+// of the kit's .tdw-ui scope.
+.adm-portal {
+  .pz-code {
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--adm-muted);
+    font-family: var(--font-mono, monospace);
+    font-size: 12px;
+  }
+
+  .pz-key .pz-code {
+    flex: 1;
+    padding: 8px 10px;
+  }
+
+  .pz-label {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 500;
+  }
+
+  .pz-note {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--adm-muted-foreground);
+  }
+
+  .pz-set-sec {
+    border: 1px solid var(--adm-border);
+    border-radius: 10px;
+    background: var(--adm-card);
+  }
+}
+
+// Destructive actions written as ghost buttons
+.adm-root .is-danger,
+.adm-portal .is-danger {
+  color: var(--adm-destructive);
 }

@@ -22,7 +22,7 @@ import {
   tableQueryString,
   useOpenRow,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import {
   AdminReferral,
@@ -247,7 +247,7 @@ const useReferralCounts = () => {
     qualified,
     paid,
     flagged,
-    refresh: () => [all, qualified, paid, flagged].forEach((c) => c.mutate()),
+    refresh: () => [all, qualified, paid, flagged].forEach((c) => c.refetch()),
   };
 };
 
@@ -294,7 +294,7 @@ export const AdminReferralsPage = () => {
   const t = useT();
   const { query, setQuery } = useTableQuery({ filters: ['status', 'flags'] });
   const qs = tableQueryString(query);
-  const { data, error, isLoading, isValidating, mutate } = useAdminReferrals(qs);
+  const { data, error, isLoading, isFetching, refetch } = useAdminReferrals(qs);
   const [openId, setOpenId] = useOpenRow();
   const [rejecting, setRejecting] = useState<AdminReferral | null>(null);
   const exportAll = useExportAll();
@@ -372,9 +372,9 @@ export const AdminReferralsPage = () => {
         rowKey={(r) => r.id}
         query={query}
         onQueryChange={setQuery}
-        loading={isLoading || isValidating}
+        loading={isLoading || isFetching}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchPlaceholder={t('tdw_admin_search_referrals', 'Partner code, workspace id or partner id')}
         filters={[
           {
@@ -405,7 +405,7 @@ export const AdminReferralsPage = () => {
         referral={rejecting}
         onClose={() => setRejecting(null)}
         onDone={() => {
-          mutate();
+          refetch();
           counts.refresh();
         }}
       />

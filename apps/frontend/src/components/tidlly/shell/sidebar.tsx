@@ -24,7 +24,6 @@ import {
   TidllySheetRow,
 } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 import { useGlide } from '@gitroom/frontend/components/tidlly/ui';
-import { Logo } from '@gitroom/frontend/components/new-layout/logo';
 
 // Tadween app shell: the left menu is a full panel (workspace, labelled items)
 // or an icon rail with floating labels. ⌘\ / Ctrl+\ or the panel button switches.
@@ -455,11 +454,6 @@ export const SidebarHeader: FC<{
 
   return (
     <div className="tdw-side-head">
-      {/* the Tidlly app icon heads the menu; the wordmark stays in headers and
-          sign-in, so the two never show together (new-layout/logo.tsx) */}
-      <div className="tdw-side-logo">
-        <Logo />
-      </div>
       <div className="tdw-side-top">
         <WorkspaceSwitcher collapsed={collapsed} />
         <button

@@ -12,7 +12,7 @@ import {
   Section,
   Skeleton,
   Switch,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import {
   SalesAlertEvent,
@@ -103,7 +103,7 @@ const validHours = (value: string) =>
 // Telegram sales alerts: the team's private channel hears about sign-ups,
 // trials, payments, cancels and a daily summary (SalesAlertService)
 export const AdminAlertsPage = () => {
-  const { data, error, isLoading, mutate } = useAdminSettings();
+  const { data, error, isLoading, setData } = useAdminSettings();
   const save = useAdminMutation();
   const toast = useToaster();
   const t = useT();
@@ -157,7 +157,7 @@ export const AdminAlertsPage = () => {
     setErr('');
     try {
       const saved = await save<{ alerts: SalesAlerts }>('/admin/console/settings/alerts', 'PUT', next);
-      await mutate({ ...data!, alerts: saved.alerts }, { revalidate: false });
+      setData({ ...data!, alerts: saved.alerts });
       reset(saved.alerts);
       setTest(null);
       toast.show(t('tdw_admin_alerts_saved', 'Telegram alerts saved'));
@@ -182,6 +182,7 @@ export const AdminAlertsPage = () => {
 
   return (
     <AdminPage
+      narrow
       title={t('tdw_admin_alerts', 'Telegram alerts')}
       description={t(
         'tdw_admin_alerts_description',

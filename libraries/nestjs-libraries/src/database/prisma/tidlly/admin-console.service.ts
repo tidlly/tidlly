@@ -14,6 +14,7 @@ import {
 } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.list.dto';
 import { Prisma } from '@prisma/client';
 import { isEmail } from 'class-validator';
+import { mcpClientFromRequest } from '@gitroom/helpers/utils/mcp.client.match';
 
 const PAGE_SIZE = 20;
 
@@ -124,6 +125,108 @@ export class AdminConsoleService {
       throw new HttpException('User not found', 404);
     }
     return user;
+  }
+
+  // Posts, channels and AI credits of the workspaces the user is an active
+  // member of, plus the apps (MCP clients) the user authorized. Workspace
+  // numbers are shared by all its members: nothing here is stored per user.
+  async userAnalytics(id: string) {
+    const data = await this._repository.getUserAnalytics(id, new Date());
+    if (!data) {
+      throw new HttpException('User not found', 404);
+    }
+
+    const workspaces = data.memberships.map(({ role, organization }) => {
+      const of = <T extends { organizationId: string }>(rows: T[]) =>
+        rows.filter((row) => row.organizationId === organization.id);
+      const states = of(data.states);
+      const state = (name: string) =>
+        states.find((s) => s.state === name)?._count._all || 0;
+      const credits = of(data.credits);
+      const live =
+        organization.subscription && !organization.subscription.deletedAt
+          ? organization.subscription
+          : null;
+
+      return {
+        id: organization.id,
+        name: organization.name,
+        role,
+        plan: live
+          ? {
+              tier: live.subscriptionTier,
+              period: live.period,
+              isLifetime: live.isLifetime,
+              provider: live.provider,
+              cancelAt: live.cancelAt,
+            }
+          : null,
+        posts: {
+          total: states.reduce((all, s) => all + s._count._all, 0),
+          published: state('PUBLISHED'),
+          scheduled: of(data.scheduled)[0]?._count._all || 0,
+          drafts: state('DRAFT'),
+          failed: state('ERROR'),
+          byMethod: of(data.methods).map((m) => ({
+            method: m.creationMethod,
+            count: m._count._all,
+          })),
+        },
+        lastPostAt: of(data.lastPublished)[0]?._max.publishDate || null,
+        channels: of(data.channels).map(
+          ({ organizationId, ...channel }) => channel
+        ),
+        aiCredits: {
+          used: credits.reduce((all, c) => all + (c._sum.credits || 0), 0),
+          purchasedUsed: credits.reduce(
+            (all, c) => all + (c._sum.purchased || 0),
+            0
+          ),
+          purchased: of(data.purchases)[0]?._sum.credits || 0,
+          byAction: credits.map((c) => ({
+            action: c.action,
+            credits: c._sum.credits || 0,
+          })),
+        },
+        apiKeySet: data.withApiKey.some((o) => o.id === organization.id),
+      };
+    });
+
+    const sum = (pick: (workspace: (typeof workspaces)[number]) => number) =>
+      workspaces.reduce((all, workspace) => all + pick(workspace), 0);
+
+    return {
+      totals: {
+        posts: sum((w) => w.posts.total),
+        published: sum((w) => w.posts.published),
+        scheduled: sum((w) => w.posts.scheduled),
+        drafts: sum((w) => w.posts.drafts),
+        failed: sum((w) => w.posts.failed),
+        channels: sum((w) => w.channels.length),
+        aiCreditsUsed: sum((w) => w.aiCredits.used),
+        aiCreditsPurchased: sum((w) => w.aiCredits.purchased),
+      },
+      lastPostAt: workspaces.reduce<Date | null>(
+        (last, w) =>
+          w.lastPostAt && (!last || w.lastPostAt > last) ? w.lastPostAt : last,
+        null
+      ),
+      workspaces,
+      connections: data.connections.map(({ oauthApp, revokedAt, ...row }) => ({
+        id: row.id,
+        app: {
+          name: oauthApp.name,
+          pictureUrl: oauthApp.picture?.path || null,
+          client:
+            mcpClientFromRequest(oauthApp.name, oauthApp.redirectUrl)?.client ||
+            null,
+        },
+        workspaceId: row.organizationId,
+        createdAt: row.createdAt,
+        revoked: !!revokedAt,
+        revokedAt,
+      })),
+    };
   }
 
   // Limits come from the Tidlly plan selling the tier (Plan.channels /
