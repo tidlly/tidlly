@@ -11,7 +11,7 @@ import {
   Section,
   Select,
   Skeleton,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { INSTANCE_SETTINGS_KEY } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { AdminPage } from './admin.shell';
 import { Branding, useAdminMutation, useAdminSettings } from './admin.api';
@@ -68,7 +68,7 @@ const LINKS: { key: LinkKey; label: string; placeholder: string; hint: string }[
 const isUrl = (value: string) => /^https?:\/\/[^\s]+$/i.test(value.trim());
 
 export const AdminBrandingPage = () => {
-  const { data, error, isLoading, mutate } = useAdminSettings();
+  const { data, error, isLoading, setData } = useAdminSettings();
   const { mutate: globalMutate } = useSWRConfig();
   const save = useAdminMutation();
   const toast = useToaster();
@@ -110,7 +110,7 @@ export const AdminBrandingPage = () => {
           {} as Record<LinkKey, string>
         ),
       });
-      await mutate({ ...data!, branding: next.branding }, { revalidate: false });
+      setData({ ...data!, branding: next.branding });
       setForm(next.branding);
       globalMutate(INSTANCE_SETTINGS_KEY);
       toast.show('Branding saved');
@@ -123,6 +123,7 @@ export const AdminBrandingPage = () => {
 
   return (
     <AdminPage
+      narrow
       title="Branding"
       description="How this instance introduces itself to people."
       action={

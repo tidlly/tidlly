@@ -1,11 +1,12 @@
 'use client';
 
-// Data hooks for the super-admin console (GET /admin/console/*). One SWR hook
-// per resource, as the rest of the app does.
+// Data hooks for the super-admin console (GET /admin/console/*): one TanStack
+// Query hook per resource. The provider is in admin.layout.tsx; the rest of
+// the app stays on SWR.
 import { useCallback } from 'react';
-import useSWR from 'swr';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
-import { emptyQuery, tableQueryString } from '@gitroom/frontend/components/tidlly/ui';
+import { emptyQuery, tableQueryString } from './ui';
 import type { PricingInterface } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 
 export type Tier = 'STANDARD' | 'PRO' | 'TEAM' | 'ULTIMATE';
@@ -204,6 +205,87 @@ export interface AdminUser {
   }[];
 }
 
+// GET /admin/console/users/:id/analytics. Posts, channels and AI credits are
+// stored per workspace, not per user: every active member of a workspace sees
+// the same workspace numbers.
+export interface AdminUserAnalytics {
+  totals: {
+    posts: number;
+    published: number;
+    scheduled: number;
+    drafts: number;
+    failed: number;
+    channels: number;
+    aiCreditsUsed: number;
+    aiCreditsPurchased: number;
+  };
+  // newest published post across the workspaces
+  lastPostAt: string | null;
+  workspaces: {
+    id: string;
+    name: string;
+    role: 'USER' | 'ADMIN' | 'SUPERADMIN';
+    // null = no live subscription (free)
+    plan: {
+      tier: Tier;
+      period: 'MONTHLY' | 'YEARLY';
+      isLifetime: boolean;
+      provider: string;
+      cancelAt: string | null;
+    } | null;
+    posts: {
+      // every post that isn't deleted; also holds queued posts whose time passed
+      total: number;
+      published: number;
+      // queued for a time still ahead
+      scheduled: number;
+      drafts: number;
+      failed: number;
+      // where the posts were created (web app, MCP, public API, CLI…)
+      byMethod: {
+        method: 'UNKNOWN' | 'WEB' | 'MCP' | 'API' | 'AUTOPOST' | 'CLI';
+        count: number;
+      }[];
+    };
+    lastPostAt: string | null;
+    channels: {
+      id: string;
+      name: string;
+      picture: string | null;
+      providerIdentifier: string;
+      disabled: boolean;
+      refreshNeeded: boolean;
+      createdAt: string;
+    }[];
+    aiCredits: {
+      // credits charged, all time (monthly allowance + top-ups)
+      used: number;
+      // the part of `used` paid from bought top-ups
+      purchasedUsed: number;
+      // top-up credits bought
+      purchased: number;
+      // null action = charged before actions were recorded
+      byAction: { action: string | null; credits: number }[];
+    };
+    // a key exists (every workspace gets one when created), not that it is used
+    apiKeySet: boolean;
+  }[];
+  // apps (MCP clients) the user authorized
+  connections: {
+    id: string;
+    app: {
+      name: string;
+      pictureUrl: string | null;
+      // the known client it is (Claude, ChatGPT…), null when unrecognised
+      client: string | null;
+    };
+    workspaceId: string;
+    createdAt: string;
+    revoked: boolean;
+    revokedAt: string | null;
+  }[];
+}
+
 // Every server-side admin list answers in this shape.
 export interface AdminListPage<T> {
   total: number;
@@ -324,33 +406,48 @@ export interface AdminErrorsPage {
   hasMore: boolean;
 }
 
-const useLoader = <T,>() => {
+// One GET per resource, cached by its path under ['admin', path]. `keep`
+// shows the previous page of a list while the next one loads. `setData`
+// writes what a save returned into the cache, so the page needn't refetch.
+const useAdminQuery = <T,>(path: string | null, keep = false) => {
   const fetch = useFetch();
-  return useCallback(async (path: string): Promise<T> => {
-    const res = await fetch(path);
-    if (!res.ok) {
-      throw new Error(await readError(res));
-    }
-    return res.json();
-  }, []);
-};
-
-const swrOptions = {
-  revalidateOnFocus: false,
-  revalidateOnReconnect: false,
+  const client = useQueryClient();
+  const query = useQuery<T, Error>({
+    queryKey: ['admin', path],
+    enabled: !!path,
+    queryFn: async () => {
+      const res = await fetch(path!);
+      if (!res.ok) {
+        throw new Error(await readError(res));
+      }
+      return res.json();
+    },
+    placeholderData: keep ? keepPreviousData : undefined,
+  });
+  const setData = useCallback(
+    (next: T) => {
+      client.setQueryData<T>(['admin', path], next);
+    },
+    [client, path]
+  );
+  // A hook without a path (nothing open) has nothing to fetch.
+  const refetch = useCallback(async () => {
+    if (path) await query.refetch();
+  }, [path, query.refetch]);
+  return { ...query, refetch, setData };
 };
 
 export const useAdminOverview = () =>
-  useSWR<AdminOverview>('/admin/console/overview', useLoader<AdminOverview>(), swrOptions);
+  useAdminQuery<AdminOverview>('/admin/console/overview');
 
 export const useAdminOnboarding = () =>
-  useSWR<AdminOnboarding>('/admin/console/onboarding', useLoader<AdminOnboarding>(), swrOptions);
+  useAdminQuery<AdminOnboarding>('/admin/console/onboarding');
 
 export const useAdminSettings = () =>
-  useSWR<AdminSettings>('/admin/console/settings', useLoader<AdminSettings>(), swrOptions);
+  useAdminQuery<AdminSettings>('/admin/console/settings');
 
 export const useAdminProviders = () =>
-  useSWR<AdminProvider[]>('/admin/console/providers', useLoader<AdminProvider[]>(), swrOptions);
+  useAdminQuery<AdminProvider[]>('/admin/console/providers');
 
 export interface AdminPlansData {
   plans: AdminPlan[];
@@ -363,11 +460,7 @@ export interface AdminPlansData {
 }
 
 export const useAdminPlans = () =>
-  useSWR<AdminPlansData>(
-    '/admin/console/plans',
-    useLoader<AdminPlansData>(),
-    swrOptions
-  );
+  useAdminQuery<AdminPlansData>('/admin/console/plans');
 
 // ── Free launch: payments switch, free plan, cap and waitlist ───────────────
 export interface AdminAccessSettings {
@@ -404,73 +497,62 @@ export interface AdminWaitlisted {
 }
 
 export const useAdminAccess = () =>
-  useSWR<AdminAccess>('/admin/console/access', useLoader<AdminAccess>(), swrOptions);
+  useAdminQuery<AdminAccess>('/admin/console/access');
 
 export const useAdminWaitlist = (query: string) =>
-  useSWR<AdminListPage<AdminWaitlisted>>(
-    `/admin/console/access/waitlist?${query}`,
-    useLoader<AdminListPage<AdminWaitlisted>>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminListPage<AdminWaitlisted>>(`/admin/console/access/waitlist?${query}`, true);
 
 // `query` is tableQueryString(...) from the DataTable.
 export const useAdminUsers = (query: string) =>
-  useSWR<AdminUsersPage>(
-    `/admin/console/users?${query}`,
-    useLoader<AdminUsersPage>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminUsersPage>(`/admin/console/users?${query}`, true);
 
 // A user that isn't on the current page (opened from search or a link).
 export const useAdminUser = (id: string | null) =>
-  useSWR<AdminUser>(
-    id ? `/admin/console/users/${encodeURIComponent(id)}` : null,
-    useLoader<AdminUser>(),
-    swrOptions
-  );
+  useAdminQuery<AdminUser>(id ? `/admin/console/users/${encodeURIComponent(id)}` : null);
+
+export const useAdminUserAnalytics = (id: string | null) =>
+  useAdminQuery<AdminUserAnalytics>(id ? `/admin/console/users/${encodeURIComponent(id)}/analytics` : null);
 
 export const useAdminOrganizations = (query: string) =>
-  useSWR<AdminListPage<AdminOrganization>>(
-    `/admin/console/organizations?${query}`,
-    useLoader<AdminListPage<AdminOrganization>>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminListPage<AdminOrganization>>(`/admin/console/organizations?${query}`, true);
 
 export const useAdminOrganization = (id: string | null) =>
-  useSWR<AdminOrganizationDetail>(
-    id ? `/admin/console/organizations/${id}` : null,
-    useLoader<AdminOrganizationDetail>(),
-    swrOptions
-  );
+  useAdminQuery<AdminOrganizationDetail>(id ? `/admin/console/organizations/${id}` : null);
 
 export const useAdminErrors = (query: string) =>
-  useSWR<AdminErrorsPage>(
-    `/admin/errors?${query}`,
-    useLoader<AdminErrorsPage>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminErrorsPage>(`/admin/errors?${query}`, true);
+
+// Upstream's GET /admin/stats: totals per platform inside a date range.
+export interface AdminStatsBlock {
+  total: number;
+  perSocial: { provider: string; count: number }[];
+}
+
+export interface AdminStats {
+  from: string;
+  to: string;
+  errors: AdminStatsBlock;
+  posts: AdminStatsBlock;
+  connected: AdminStatsBlock;
+}
+
+// `from` and `to` are YYYY-MM-DD days.
+export const useAdminStats = (from: string, to: string) =>
+  useAdminQuery<AdminStats>(`/admin/stats?from=${from}&to=${to}`);
 
 export const useAdminErrorPlatforms = () =>
-  useSWR<string[]>('/admin/errors/platforms', useLoader<string[]>(), swrOptions);
+  useAdminQuery<string[]>('/admin/errors/platforms');
 
 // Top-bar search: a few organizations and users matching the text.
 export const useAdminSearchOrganizations = (search: string) =>
-  useSWR<AdminListPage<AdminOrganization>>(
-    search
+  useAdminQuery<AdminListPage<AdminOrganization>>(search
       ? `/admin/console/organizations?pageSize=5&search=${encodeURIComponent(search)}`
-      : null,
-    useLoader<AdminListPage<AdminOrganization>>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+      : null, true);
 
 export const useAdminSearchUsers = (search: string) =>
-  useSWR<AdminUsersPage>(
-    search
+  useAdminQuery<AdminUsersPage>(search
       ? `/admin/console/users?pageSize=5&search=${encodeURIComponent(search)}`
-      : null,
-    useLoader<AdminUsersPage>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+      : null, true);
 
 // CSV export of a whole server-side query: every page at the maximum size,
 // capped so a click can't pull an unbounded table.
@@ -635,25 +717,13 @@ export const countQuery = (filters: Record<string, string> = {}) =>
   tableQueryString({ ...emptyQuery(1), filters });
 
 export const useAdminPartners = (query: string) =>
-  useSWR<AdminListPage<AdminPartner>>(
-    `/admin/console/partners?${query}`,
-    useLoader<AdminListPage<AdminPartner>>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminListPage<AdminPartner>>(`/admin/console/partners?${query}`, true);
 
 export const useAdminReferrals = (query: string) =>
-  useSWR<AdminListPage<AdminReferral>>(
-    `/admin/console/referrals?${query}`,
-    useLoader<AdminListPage<AdminReferral>>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminListPage<AdminReferral>>(`/admin/console/referrals?${query}`, true);
 
 export const useAdminPayouts = (query: string) =>
-  useSWR<AdminPayoutsData>(
-    `/admin/console/payouts?${query}`,
-    useLoader<AdminPayoutsData>(),
-    { ...swrOptions, keepPreviousData: true }
-  );
+  useAdminQuery<AdminPayoutsData>(`/admin/console/payouts?${query}`, true);
 
 // A file the API sends as an attachment (CSV exports), saved through the
 // browser with the session cookie

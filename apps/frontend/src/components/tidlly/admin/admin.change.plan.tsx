@@ -10,7 +10,7 @@ import {
   Button,
   Dialog,
   RadioGroup,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { TIER_LABEL, useAdminMutation, useAdminPlans } from './admin.api';
 
 export interface PlanTarget {

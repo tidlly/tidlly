@@ -73,7 +73,10 @@ export class AdminConsoleRepository {
     private _integration: PrismaRepository<'integration'>,
     private _post: PrismaRepository<'post'>,
     private _subscription: PrismaRepository<'subscription'>,
-    private _userOnboarding: PrismaRepository<'userOnboarding'>
+    private _userOnboarding: PrismaRepository<'userOnboarding'>,
+    private _credits: PrismaRepository<'credits'>,
+    private _aiCreditPurchase: PrismaRepository<'aiCreditPurchase'>,
+    private _oauthAuth: PrismaRepository<'oAuthAuthorization'>
   ) {}
 
   async overview(now: Date) {
@@ -498,6 +501,150 @@ export class AdminConsoleRepository {
       where: { id, deletedAt: null },
       select: USER_SELECT,
     });
+  }
+
+  // User detail panel: what the user's workspaces hold. Posts, channels and
+  // credits belong to the workspace (they carry no user id), so the numbers
+  // are per workspace the user is an active member of. A fixed number of
+  // queries whatever the workspace count; no tokens, codes or API keys.
+  async getUserAnalytics(id: string, now: Date) {
+    const user = await this._user.model.user.findFirst({
+      where: { id, deletedAt: null },
+      select: {
+        id: true,
+        organizations: {
+          where: { disabled: false, organization: { deletedAt: null } },
+          orderBy: { createdAt: 'asc' },
+          select: {
+            role: true,
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                subscription: {
+                  select: {
+                    subscriptionTier: true,
+                    period: true,
+                    isLifetime: true,
+                    provider: true,
+                    cancelAt: true,
+                    deletedAt: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!user) {
+      return null;
+    }
+
+    const organizationId = {
+      in: user.organizations.map((m) => m.organization.id),
+    };
+    const posts: Prisma.PostWhereInput = {
+      organizationId,
+      deletedAt: null,
+      parentPostId: null,
+    };
+
+    const [
+      states,
+      scheduled,
+      methods,
+      lastPublished,
+      channels,
+      credits,
+      purchases,
+      withApiKey,
+      connections,
+    ] = await Promise.all([
+      this._post.model.post.groupBy({
+        by: ['organizationId', 'state'],
+        where: posts,
+        _count: { _all: true },
+      }),
+      this._post.model.post.groupBy({
+        by: ['organizationId'],
+        where: { ...posts, state: 'QUEUE', publishDate: { gte: now } },
+        _count: { _all: true },
+      }),
+      this._post.model.post.groupBy({
+        by: ['organizationId', 'creationMethod'],
+        where: posts,
+        _count: { _all: true },
+      }),
+      this._post.model.post.groupBy({
+        by: ['organizationId'],
+        where: { ...posts, state: 'PUBLISHED', publishDate: { lte: now } },
+        _max: { publishDate: true },
+      }),
+      this._integration.model.integration.findMany({
+        where: { organizationId, deletedAt: null },
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          organizationId: true,
+          name: true,
+          picture: true,
+          providerIdentifier: true,
+          disabled: true,
+          refreshNeeded: true,
+          createdAt: true,
+        },
+      }),
+      this._credits.model.credits.groupBy({
+        by: ['organizationId', 'action'],
+        where: { organizationId, type: 'ai_credits' },
+        _sum: { credits: true, purchased: true },
+      }),
+      this._aiCreditPurchase.model.aiCreditPurchase.groupBy({
+        by: ['organizationId'],
+        where: { organizationId },
+        _sum: { credits: true },
+      }),
+      // which workspaces have an API key: the id only, never the key
+      this._organization.model.organization.findMany({
+        where: { id: organizationId, apiKey: { not: null } },
+        select: { id: true },
+      }),
+      // apps the user finished authorizing (a row without a token is a
+      // sign-in that was never completed), revoked ones included.
+      // redirectUrl only feeds AdminConsoleService.userAnalytics, which turns
+      // it into a known client and drops it.
+      this._oauthAuth.model.oAuthAuthorization.findMany({
+        where: { userId: id, accessToken: { not: null } },
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          organizationId: true,
+          createdAt: true,
+          revokedAt: true,
+          oauthApp: {
+            select: {
+              name: true,
+              redirectUrl: true,
+              picture: { select: { path: true } },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      memberships: user.organizations,
+      states,
+      scheduled,
+      methods,
+      lastPublished,
+      channels,
+      credits,
+      purchases,
+      withApiKey,
+      connections,
+    };
   }
 
   getUserForAdmin(id: string) {

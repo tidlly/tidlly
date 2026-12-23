@@ -19,7 +19,7 @@ import {
   Switch,
   DataTable,
   Textarea,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import {
   INSTANCE_SETTINGS_KEY,
   useTidllyPricing,
@@ -485,7 +485,7 @@ const YearlyDiscount: FC<{ value: number; onSaved: () => void }> = ({
 
 // ── Page ────────────────────────────────────────────────────────────────────
 export const AdminPlansPage = () => {
-  const { data, error, isLoading, mutate } = useAdminPlans();
+  const { data, error, isLoading, refetch } = useAdminPlans();
   const { mutate: globalMutate } = useSWRConfig();
   const save = useAdminMutation();
   const toast = useToaster();
@@ -498,7 +498,7 @@ export const AdminPlansPage = () => {
   const discount = data?.yearlyDiscountPercent ?? 17;
 
   const refresh = async () => {
-    await mutate();
+    await refetch();
     globalMutate(INSTANCE_SETTINGS_KEY);
   };
 

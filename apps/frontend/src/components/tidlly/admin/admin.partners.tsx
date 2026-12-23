@@ -25,7 +25,7 @@ import {
   tableQueryString,
   useOpenRow,
   useTableQuery,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { formatUsd } from '@gitroom/frontend/components/tidlly/billing/pricing';
 import { AdminPage } from './admin.shell';
 import {
@@ -457,7 +457,7 @@ const usePartnerCounts = () => {
     affiliates,
     referrers,
     suspended,
-    refresh: () => [all, affiliates, referrers, suspended].forEach((c) => c.mutate()),
+    refresh: () => [all, affiliates, referrers, suspended].forEach((c) => c.refetch()),
   };
 };
 
@@ -504,7 +504,7 @@ export const AdminPartnersPage = () => {
   const t = useT();
   const { query, setQuery } = useTableQuery({ filters: ['kind', 'status'] });
   const qs = tableQueryString(query);
-  const { data, error, isLoading, isValidating, mutate } = useAdminPartners(qs);
+  const { data, error, isLoading, isFetching, refetch } = useAdminPartners(qs);
   const [openId, setOpenId] = useOpenRow();
   const [adding, setAdding] = useState(false);
   const exportAll = useExportAll();
@@ -579,9 +579,9 @@ export const AdminPartnersPage = () => {
         rowKey={(p) => p.id}
         query={query}
         onQueryChange={setQuery}
-        loading={isLoading || isValidating}
+        loading={isLoading || isFetching}
         error={error ? error.message : null}
-        onRetry={() => mutate()}
+        onRetry={() => refetch()}
         searchPlaceholder={t('tdw_admin_search_partners', 'Code, workspace id or user id')}
         filters={[
           {
@@ -610,7 +610,7 @@ export const AdminPartnersPage = () => {
         partner={open}
         onClose={() => setOpenId(null)}
         onChanged={() => {
-          mutate();
+          refetch();
           counts.refresh();
         }}
       />
@@ -618,7 +618,7 @@ export const AdminPartnersPage = () => {
         open={adding}
         onClose={() => setAdding(false)}
         onDone={() => {
-          mutate();
+          refetch();
           counts.refresh();
         }}
       />

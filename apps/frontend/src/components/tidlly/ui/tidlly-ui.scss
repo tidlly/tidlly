@@ -95,7 +95,8 @@
   .caption { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.01em; }
   .time { font-family: var(--font-mono); font-size: 13px; line-height: 18px; font-weight: 500; }
   .metric { font-family: var(--font-mono); font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -0.02em; }
-  a { color: var(--primary); text-underline-offset: 3px; }
+  // (the admin console colours its own links: components/tidlly/admin/ui)
+  a:where(:not(.adm-root *)) { color: var(--primary); text-underline-offset: 3px; }
   h1, h2, h3, p { margin: 0; }
 
   // ── Components (bundle.css) ──

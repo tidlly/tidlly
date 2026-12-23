@@ -11,7 +11,7 @@ import {
   Section,
   Skeleton,
   Switch,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { INSTANCE_SETTINGS_KEY } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { AdminPage } from './admin.shell';
 import {
@@ -42,7 +42,7 @@ const MODES: { value: RegistrationMode; label: string; description: string }[] =
 const GROUPS = ['Publishing', 'Smart', 'Workspace', 'Developers', 'Growth'];
 
 export const AdminFeaturesPage = () => {
-  const { data, error, isLoading, mutate } = useAdminSettings();
+  const { data, error, isLoading, setData } = useAdminSettings();
   const { mutate: globalMutate } = useSWRConfig();
   const save = useAdminMutation();
   const toast = useToaster();
@@ -56,18 +56,17 @@ export const AdminFeaturesPage = () => {
     done: string
   ) => {
     setPending(key);
+    // Show the change at once; put the saved copy back if the save fails.
+    const before = data;
+    setData(optimistic);
     try {
-      await mutate(
-        async () => {
-          const next = await save<Omit<AdminSettings, 'featureDefinitions' | 'env'>>(path, 'PUT', body);
-          return { ...optimistic, ...next };
-        },
-        { optimisticData: optimistic, rollbackOnError: true, revalidate: false }
-      );
+      const next = await save<Omit<AdminSettings, 'featureDefinitions' | 'env'>>(path, 'PUT', body);
+      setData({ ...optimistic, ...next });
       // The rest of the app reads the public copy; refresh it in this tab.
       globalMutate(INSTANCE_SETTINGS_KEY);
       toast.show(done);
     } catch (e) {
+      if (before) setData(before);
       toast.show((e as Error).message, 'warning');
     } finally {
       setPending(null);
@@ -102,6 +101,7 @@ export const AdminFeaturesPage = () => {
 
   return (
     <AdminPage
+      narrow
       title="Features"
       description="Turn parts of Tidlly on or off for every workspace. Changes apply right away."
     >

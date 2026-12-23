@@ -12,7 +12,7 @@ import {
   Pill,
   Row,
   Section,
-} from '@gitroom/frontend/components/tidlly/ui';
+} from './ui';
 import { AdminPage } from './admin.shell';
 import { useAdminSettings } from './admin.api';
 

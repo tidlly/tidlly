@@ -146,16 +146,18 @@
     --color-custom51: var(--tdw-primary);
   }
 
+  // Dark: neutral grounds, the same as the mobile app's (tadween_palette.dart);
+  // teal stays in the fills and sand is the primary colour.
   .dark {
-    --tdw-background: #061a1c;
-    --tdw-card: #0b2629;
-    --tdw-popover: #0e2c2f;
-    --tdw-muted: #123235;
-    --tdw-accent: #0e2c2f;
+    --tdw-background: #191919;
+    --tdw-card: #212121;
+    --tdw-popover: #262626;
+    --tdw-muted: #2c2c2c;
+    --tdw-accent: #262626;
     --tdw-foreground: #faf4e8;
-    --tdw-muted-foreground: #9fb4b3;
-    --tdw-border: #1a3c3f;
-    --tdw-input: #5f7b7c;
+    --tdw-muted-foreground: #a6a6a6;
+    --tdw-border: #333333;
+    --tdw-input: #7a7a7a;
     --tdw-primary: #f2e3c6; // text, links, rings, selected states
     --tdw-primary-strong: #1f5a5e; // fills that carry white text
     --tdw-primary-soft: #16393c;
@@ -169,7 +171,7 @@
     --tdw-ring: #f2e3c6;
     --tdw-brand-logo: #f2e3c6; // Tidlly logo: sand
     --tdw-scrim: rgba(0, 0, 0, 0.56);
-    --tdw-material: rgba(11, 38, 41, 0.72);
+    --tdw-material: rgba(38, 38, 38, 0.72);
     --tdw-shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 1px 2px rgba(0, 0, 0, 0.5);
     --tdw-shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 4px 16px rgba(0, 0, 0, 0.6);
     --tdw-shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.7);
@@ -195,8 +197,8 @@
     --new-table-header: var(--tdw-accent);
     --new-table-text: var(--tdw-muted-foreground);
     --new-table-text-focused: var(--tdw-primary);
-    --new-small-strips: #0a2224;
-    --new-big-strips: #08201f;
+    --new-small-strips: #1d1d1d;
+    --new-big-strips: #1b1b1b;
     --new-col-color: var(--tdw-muted);
     --new-menu-dots: var(--tdw-muted-foreground);
     --new-menu-hover: var(--tdw-foreground);

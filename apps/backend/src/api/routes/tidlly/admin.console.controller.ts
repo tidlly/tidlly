@@ -299,6 +299,13 @@ export class AdminConsoleController {
     return this._console.getUser(id);
   }
 
+  // the user detail panel's numbers: posts, channels, AI credits and
+  // authorized apps of the user's workspaces (read only)
+  @Get('/users/:id/analytics')
+  userAnalytics(@Param('id') id: string) {
+    return this._console.userAnalytics(id);
+  }
+
   @Put('/users/:id/activation')
   setActivation(
     @GetUserFromRequest() user: User,
