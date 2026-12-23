@@ -76,11 +76,35 @@ Stripe Dashboard if it only lists subscription and invoice events.
 | `OPENAI_WRITING_MODEL` | `gpt-4.1-mini` | composer assistant, thread splitting, post generator, image prompt expansion, RSS auto-post, video slides/voice scripts |
 | `OPENAI_IMAGE_MODEL` | `gpt-image-2.6-sunburst` | all image generation |
 | `OPENAI_IMAGE_QUALITY` | `medium` | `low`, `medium` or `high` (HD, 20 credits) |
+| `ANTHROPIC_API_KEY` | unset | when set, the `/agents` agent and its thread titles run on Claude instead of `OPENAI_AGENT_MODEL` |
+| `ANTHROPIC_AGENT_MODEL` | `claude-sonnet-5-6` | the Claude model for the agent; `claude-haiku-5-5` is about 20x cheaper |
+| `ANTHROPIC_AGENT_EFFORT` | `medium` | how much the Claude agent thinks: `low`, `medium` or `high` (anything else means `medium`) |
 
 Before this change the agent ran on `gpt-5.2`, writing on `gpt-4.1`, and images on the
 API default quality (`auto`, billed like `high`). Clip picking (`pickClips`) stays on
 `gpt-4.1`; it is billed in clipping minutes. `OPENAI_BASE_URL` is honoured by every client
 (useful for a local stub).
+
+### The agent on Claude
+
+Writing and images stay on OpenAI, and the app only shows its AI features when
+`OPENAI_API_KEY` is set, so keep it set. Use a Claude API key that belongs to one workspace;
+a key that is not scoped to a workspace is refused.
+
+The agent is also the `ask_tidlly` tool of the API-key MCP server, which charges no credits.
+On Claude each call costs about the same as an agent message below.
+
+Measured on 24 December 2026 with the real prompt and tools (16 tools, about 8,100 prompt
+tokens) and fake tool results: Sonnet 5.6 cost $0.007 to $0.027 per user message (about $0.02
+on average) and Haiku 5.5 about $0.001, with replies in 2 to 7 seconds. Most of the cost is
+writing the prompt to the cache: the prompt carries the current time, so each new message writes
+it again, and the later steps of the same reply read it back cheaply. On an Arabic post, Sonnet
+wrote clean Arabic and Haiku put an English word in the middle of it, so Sonnet is the default.
+
+Claude's reasoning blocks are tied to the exact history that produced them, and Mastra memory
+gives that history back slightly rewritten, which fails the next message in a thread. The agent
+asks the API to drop a block that no longer matches (`thinking.blockBinding`), so the
+conversation goes on without that earlier reasoning.
 
 ### Quality check before launch (owner)
 

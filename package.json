@@ -42,6 +42,7 @@
   },
   "dependencies": {
     "@ag-ui/mastra": "^1.1.4",
+    "@ai-sdk/anthropic": "^3.0.118",
     "@ai-sdk/openai": "^2.0.52",
     "@animate-ui/react": "2.4.6",
     "@atproto/api": "^0.15.15",
