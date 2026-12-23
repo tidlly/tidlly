@@ -1133,6 +1133,11 @@ export const Impersonate = () => {
         orgName: curr?.organization?.name,
         role: curr?.role,
         tier: curr?.organization?.subscription?.subscriptionTier || 'FREE',
+        // how the account signs in (LOCAL is a password)
+        providerName:
+          curr?.user?.providerName === 'LOCAL'
+            ? 'PASSWORD'
+            : curr?.user?.providerName,
       }),
       []
     );
@@ -1147,7 +1152,8 @@ export const Impersonate = () => {
         >
           {t('user_1', 'user:')}
           {user?.id?.split('-')?.at(-1)} - {user?.name} - {user?.email}{' '}
-          - {user?.orgName} ({user?.role} / {user?.tier})
+          - {user?.orgName} ({user?.role} / {user?.tier}
+          {user?.providerName ? ` / ${user.providerName}` : ''})
         </div>
       ))}
     </div>

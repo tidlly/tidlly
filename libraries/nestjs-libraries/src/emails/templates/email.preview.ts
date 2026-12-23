@@ -73,6 +73,12 @@ const digestNetwork = (identifier: string) => DIGEST_NETWORKS[identifier];
 const SAMPLES: Sample[] = [
   sample('activateAccount', 'activateAccount', { url: `${app}/auth/activate/eyJhbGciOi…` }),
   sample('resetPassword', 'resetPassword', { url: `${app}/auth/forgot/eyJhbGciOi…` }),
+  sample('deleteAccountLink', 'deleteAccountLink', {
+    url: `${app}/delete-account/eyJhbGciOi…`,
+    email: 'mona@nilestudio.co',
+    expires: new Date(Date.UTC(2026, 9, 13, 14, 30)),
+    timeZone: 'Africa/Cairo',
+  }),
   sample('teamInvite', 'teamInvite', {
     inviter: 'Mona Adel (mona@nilestudio.co)',
     workspace: 'Nile Studio',

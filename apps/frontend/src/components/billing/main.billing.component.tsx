@@ -254,11 +254,36 @@ export const MainBillingComponent: FC<{
     [subscription, planFor]
   );
 
+  // Yearly to monthly (StripeService.subscribe, always_invoice): the period
+  // starts today, the unused yearly time is credited to the Stripe customer
+  // balance and pays the monthly invoices; nothing goes back to the card.
+  // Only a paid yearly Stripe plan has unused time to credit: not a trial,
+  // and not a plan granted by an admin (no Stripe status, goes to Checkout)
+  const paidYearly =
+    subscription?.period === 'YEARLY' &&
+    subscription?.status === 'active' &&
+    !isOnFreeTrial(user);
+  const yearlyToMonthly = t(
+    'tdw_yearly_to_monthly_credit',
+    'Monthly billing starts today. Your unused yearly time becomes credit for your monthly bills and isn’t refunded to your card.'
+  );
+
   // Switch plan or period on a live subscription: Stripe prorates
   const switchPlan = useCallback(
     async (tier: string) => {
       const target = planFor(tier);
       const current = planFor(subscription?.subscriptionTier || '');
+      if (
+        paidYearly &&
+        period === 'MONTHLY' &&
+        !(await dialogs.confirm({
+          title: t('tdw_switch_monthly_q', 'Switch to monthly billing?'),
+          description: yearlyToMonthly,
+          confirmLabel: t('tdw_switch_monthly', 'Switch to monthly'),
+        }))
+      ) {
+        return;
+      }
       if (
         current &&
         target &&
@@ -339,7 +364,7 @@ export const MainBillingComponent: FC<{
         })
       );
     },
-    [subscription, period, utm, dub, fbc, fbp, planFor]
+    [subscription, period, utm, dub, fbc, fbp, planFor, paidYearly]
   );
 
   if (user?.isLifetime) {
@@ -513,6 +538,14 @@ export const MainBillingComponent: FC<{
             'tdw_plan_ends_desc',
             'You will not be charged again. Resume any time before then to keep it.'
           )}
+        </Banner>
+      ) : !onePage && paidYearly && period === 'MONTHLY' ? (
+        // a yearly plan looking at the monthly prices: what switching means
+        <Banner
+          tone="info"
+          title={t('tdw_yearly_to_monthly_title', 'Switching from yearly to monthly')}
+        >
+          {yearlyToMonthly}
         </Banner>
       ) : null}
       {onePage ? (

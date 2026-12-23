@@ -38,6 +38,7 @@ import {
 } from '@gitroom/nestjs-libraries/dtos/users/device.dto';
 import { TimezoneDto } from '@gitroom/nestjs-libraries/dtos/users/timezone.dto';
 import { ReviewAskDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
+import { DeletionLinkDto } from '@gitroom/nestjs-libraries/dtos/users/deletion-link.dto';
 import { HttpForbiddenException } from '@gitroom/nestjs-libraries/services/exception.filter';
 import { RealIP } from 'nestjs-real-ip';
 import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
@@ -147,6 +148,7 @@ export class UsersController {
     return {
       ...user,
       orgId: organization.id,
+      orgName: organization.name,
       // The real tier stays in `tier` (Billing shows it); the app is not gated
       billingExempt,
       totalChannels:
@@ -504,11 +506,65 @@ export class UsersController {
       );
     }
 
-    // Cancel billing before scrubbing the account — once the account is
-    // deleted there is no way to retry a failed cancellation
-    const ownedOrgs = await this._userService.getOrgsToDeleteForAccount(
+    await this.cancelBillingAndDeleteAccount(user.id);
+
+    return this.logout(response);
+  }
+
+  // The page a deletion link opens (sent from the admin console), for the
+  // signed-in account the link belongs to
+  @Post('/delete-account-link/check')
+  checkDeletionLink(
+    @GetUserFromRequest() user: User,
+    @Body() body: DeletionLinkDto
+  ) {
+    return this._authService.verifyDeletionLink(body.token, user.id);
+  }
+
+  @Post('/delete-account-link')
+  async deleteAccountFromLink(
+    @GetUserFromRequest() user: User,
+    @Body() body: DeletionLinkDto,
+    @Req() req: Request,
+    @Res({ passthrough: true }) response: Response
+  ) {
+    const impersonate =
+      req.cookies[sessionCookieName('impersonate')] || req.headers.impersonate;
+    if (impersonate) {
+      throw new HttpException(
+        'Account cannot be deleted while impersonating',
+        400
+      );
+    }
+
+    // used up before anything is deleted: a second click finds it gone
+    const link = await this._authService.consumeDeletionLink(
+      body.token,
       user.id
     );
+    if (!link.valid) {
+      throw new HttpException(
+        'This deletion link has expired. You can delete your account yourself from Settings in the app, or contact support for a new deletion link.',
+        400
+      );
+    }
+
+    try {
+      await this.cancelBillingAndDeleteAccount(user.id);
+    } catch (err) {
+      await this._authService
+        .restoreDeletionLink(user.id, link.jti, link.expires)
+        .catch(() => {});
+      throw err;
+    }
+
+    return this.logout(response);
+  }
+
+  private async cancelBillingAndDeleteAccount(userId: string) {
+    // Cancel billing before scrubbing the account — once the account is
+    // deleted there is no way to retry a failed cancellation
+    const ownedOrgs = await this._userService.getOrgsToDeleteForAccount(userId);
 
     for (const org of ownedOrgs) {
       try {
@@ -522,9 +578,7 @@ export class UsersController {
       }
     }
 
-    await this._userService.deleteAccount(user.id);
-
-    return this.logout(response);
+    await this._userService.deleteAccount(userId);
   }
 
   @Post('/logout')

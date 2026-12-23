@@ -18,6 +18,12 @@ class MockRedis {
     return 1;
   }
 
+  async getdel(key: string) {
+    const value = this.data.get(key);
+    this.data.delete(key);
+    return value ?? null;
+  }
+
   async rpush(key: string, value: any) {
     this.data.set(key, [...(this.data.get(key) || []), value]);
     return this.data.get(key).length;

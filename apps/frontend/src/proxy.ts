@@ -86,6 +86,8 @@ export async function proxy(request: NextRequest) {
     nextUrl.pathname.startsWith('/tidlly/') ||
     // the links of the review ask email, signed in or not
     nextUrl.pathname.startsWith('/review-ask/') ||
+    // the page of an account deletion link handles signed-out visitors itself
+    nextUrl.pathname.startsWith('/delete-account/') ||
     // the consent screen of MCP / OAuth clients handles signed-out visitors
     // itself (sign in and come back, or connect a self-hosted instance)
     nextUrl.pathname.startsWith('/oauth/authorize')

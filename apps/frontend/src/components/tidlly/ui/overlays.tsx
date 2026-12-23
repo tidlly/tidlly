@@ -256,6 +256,8 @@ export const ConfirmDialog: FC<{
   title: ReactNode;
   description: ReactNode;
   confirmLabel: string;
+  // translated by the caller; the kit itself has no strings
+  cancelLabel?: string;
   tone?: 'destructive' | 'primary';
 }> = ({
   open,
@@ -264,6 +266,7 @@ export const ConfirmDialog: FC<{
   title,
   description,
   confirmLabel,
+  cancelLabel = 'Cancel',
   tone = 'destructive',
 }) => {
   const [busy, setBusy] = useState(false);
@@ -277,7 +280,7 @@ export const ConfirmDialog: FC<{
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>
-            Cancel
+            {cancelLabel}
           </Button>
           <Button
             variant={tone}

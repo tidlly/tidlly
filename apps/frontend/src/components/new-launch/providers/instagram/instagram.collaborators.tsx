@@ -14,13 +14,16 @@ import { InstagramAudioSelector } from '@gitroom/frontend/components/new-launch/
 import { useIntegration } from '@gitroom/frontend/components/launches/helpers/use.integration';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { InstagramPreview } from '@gitroom/frontend/components/new-launch/providers/instagram/instagram.preview';
+// labels translated by key (t(key, label))
 const postType = [
   {
     value: 'post',
+    key: 'tdw_ig_post_or_reel',
     label: 'Post / Reel',
   },
   {
     value: 'story',
+    key: 'label_post_type_story',
     label: 'Story',
   },
 ];
@@ -28,10 +31,12 @@ const postType = [
 const graduationStrategies = [
   {
     value: 'MANUAL',
+    key: 'tdw_ig_graduation_manual',
     label: 'Manual',
   },
   {
     value: 'SS_PERFORMANCE',
+    key: 'tdw_ig_graduation_auto',
     label: 'Auto (based on performance)',
   },
 ];
@@ -43,27 +48,30 @@ const InstagramCollaborators: FC<{
   const { integration } = useIntegration();
   const postCurrentType = watch('post_type');
   const isTrialReel = watch('is_trial_reel');
-  // The Audio API is only available with Facebook Login, not Instagram Login
-  const supportsAudio = integration?.identifier === 'instagram';
+  // The Audio API and the paid partnership label are only available with
+  // Facebook Login, not Instagram Login
+  const isFacebookLogin = integration?.identifier === 'instagram';
   return (
     <>
       <Select
-        label="Post Type"
+        label={t('label_post_type', 'Post Type')}
         {...register('post_type', {
           value: 'post',
         })}
       >
-        <option value="">{t('select_post_type', 'Select Post Type...')}</option>
         {postType.map((item) => (
           <option key={item.value} value={item.value}>
-            {item.label}
+            {t(item.key, item.label)}
           </option>
         ))}
       </Select>
 
       {postCurrentType !== 'story' && (
         <InstagramCollaboratorsTags
-          label="Collaborators (max 3) - accounts can't be private"
+          label={t(
+            'label_collaborators',
+            "Collaborators (max 3) - accounts can't be private"
+          )}
           {...register('collaborators', {
             value: [],
           })}
@@ -77,7 +85,7 @@ const InstagramCollaborators: FC<{
               'instagram_audio_label',
               'Audio (Reels only - single video)'
             )}
-            disabled={!supportsAudio}
+            disabled={!isFacebookLogin}
             {...register('audio')}
           />
         </div>
@@ -94,18 +102,27 @@ const InstagramCollaborators: FC<{
 
           {isTrialReel && (
             <Select
-              label="Graduation Strategy"
+              label={t('tdw_ig_graduation_strategy', 'Graduation strategy')}
               {...register('graduation_strategy', {
                 value: 'MANUAL',
               })}
             >
               {graduationStrategies.map((item) => (
                 <option key={item.value} value={item.value}>
-                  {item.label}
+                  {t(item.key, item.label)}
                 </option>
               ))}
             </Select>
           )}
+        </div>
+      )}
+
+      {isFacebookLogin && (
+        <div className="mt-[18px]">
+          <Checkbox
+            label={t('label_paid_partnership', 'Paid partnership')}
+            {...register('paid_partnership')}
+          />
         </div>
       )}
     </>

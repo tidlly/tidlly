@@ -15,6 +15,7 @@ import { Menu } from '@gitroom/frontend/components/launches/menu/menu';
 import { Integrations } from '@gitroom/frontend/components/launches/calendar.context';
 import { useChannelSelection } from '@gitroom/frontend/components/launches/select.channels';
 import { Icon } from '@gitroom/frontend/components/tidlly/ui';
+import { useReconnectHint } from '@gitroom/frontend/components/tidlly/today/today.hooks';
 
 // What the channel menu needs; owned by LaunchesComponent.
 export interface ChannelMenuHandlers {
@@ -66,12 +67,16 @@ export const ChannelChip: FC<{
   const t = useT();
   const user = useUser();
   const needsAction = channel.refreshNeeded || channel.inBetweenSteps;
+  // a working channel that a reconnect would give more
+  const hint = useReconnectHint()(channel);
   const status = channel.refreshNeeded
     ? t('channel_disconnected_click_to_reconnect', 'Channel disconnected, click to reconnect.')
     : channel.inBetweenSteps
     ? t('tdw_an_finish_setup', 'Finish setup')
     : channel.disabled
     ? t('tdw_ws_channel_disabled', 'Disabled')
+    : hint
+    ? t('tdw_reconnect_suggested', 'Reconnect suggested')
     : '';
 
   return (
@@ -113,6 +118,18 @@ export const ChannelChip: FC<{
           }
         >
           !
+        </button>
+      )}
+      {!needsAction && hint && (
+        <button
+          type="button"
+          className="tdw-ws-chip-alert is-suggest"
+          aria-label={`${t('tdw_ws_reconnect', 'Reconnect')}: ${hint}`}
+          data-tooltip-id="tooltip"
+          data-tooltip-content={hint}
+          onClick={handlers.refreshChannel(channel as any)}
+        >
+          <Icon name="refresh-cw" size={9} />
         </button>
       )}
       <span

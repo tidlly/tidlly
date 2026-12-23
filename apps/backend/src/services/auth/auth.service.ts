@@ -22,6 +22,11 @@ import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import { SignInMethodsException } from '@gitroom/backend/services/auth/sign.in.methods.exception';
 import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
+import { isDisposableEmailDomain } from 'disposable-email-domains-js';
+import { isFakeDomain } from 'fakefilter';
+
+// the id of the latest deletion link sent to an account (sendDeletionLink)
+const deletionLinkKey = (userId: string) => `delete-account-link:${userId}`;
 
 @Injectable()
 export class AuthService {
@@ -38,6 +43,12 @@ export class AuthService {
     private _trackService: TrackService,
     private _salesAlerts: SalesAlertService
   ) {}
+
+  // both packages ship their list and match subdomains of a listed domain
+  private isDisposableEmail(email: string) {
+    const domain = email.split('@').pop();
+    return isDisposableEmailDomain(domain) || !!isFakeDomain(domain);
+  }
 
   // Tidlly: the mode comes from the super-admin console, falling back to
   // DISABLE_REGISTRATION (closed) and INVITE_ONLY_REGISTRATION (invite).
@@ -77,6 +88,12 @@ export class AuthService {
       }
       if (body instanceof CreateOrgUserDto) {
         body.email = body.email.toLowerCase();
+        if (
+          process.env.DISALLOW_DISPOSABLE_EMAILS === 'true' &&
+          this.isDisposableEmail(body.email)
+        ) {
+          throw new Error('This email domain is not allowed');
+        }
       }
       // one email is one account: every account with this email, whatever
       // it signs in with
@@ -600,6 +617,13 @@ export class AuthService {
       throw this.signInMethods('exists', sameEmail);
     }
 
+    if (
+      process.env.DISALLOW_DISPOSABLE_EMAILS === 'true' &&
+      this.isDisposableEmail((providerUser.email || '').toLowerCase())
+    ) {
+      throw new Error('This email domain is not allowed');
+    }
+
     if (!(await this.canRegister(provider, hasInvite))) {
       throw new Error('Registration is disabled');
     }
@@ -752,6 +776,117 @@ export class AuthService {
     );
   }
 
+  // Tidlly: sent from the admin console (AdminConsoleService checks who may
+  // get one). Upstream's token: signed like the password reset one, refused
+  // as a session by the auth middleware, valid for 30 minutes. Its id is kept
+  // under the account until the account is deleted, so only the latest link
+  // works and none works twice
+  async sendDeletionLink(
+    user: Pick<User, 'id' | 'email' | 'timezoneName' | 'language'>
+  ) {
+    const expires = dayjs().add(30, 'minutes');
+    const jti = makeSecureId(24);
+    const token = AuthChecker.signJWT(
+      {
+        id: user.id,
+        type: 'delete-account',
+        expires: expires.toISOString(),
+        jti,
+      },
+      { expiresIn: '30m' }
+    );
+    await ioRedis.set(deletionLinkKey(user.id), jti, 'EX', 30 * 60);
+
+    await this._emailService.sendTemplate(
+      { email: user.email, language: user.language },
+      'deleteAccountLink',
+      {
+        url: `${process.env.FRONTEND_URL}/delete-account/${token}`,
+        email: user.email,
+        expires: expires.toDate(),
+        timeZone: user.timezoneName,
+      },
+      { sync: true }
+    );
+  }
+
+  async isDeletionLinkAccountDeleted(token: string) {
+    let payload: { id?: string; type?: string };
+    try {
+      // still answered after the link expired
+      payload = AuthChecker.verifyJWT(token, {
+        ignoreExpiration: true,
+      }) as typeof payload;
+    } catch {
+      return false;
+    }
+
+    if (payload?.type !== 'delete-account' || typeof payload.id !== 'string') {
+      return false;
+    }
+
+    return this._userService.isAccountDeleted(payload.id);
+  }
+
+  // The token itself: signed, a deletion link, not expired, this account's
+  private parseDeletionLink(token: string, userId: string) {
+    let payload: { id?: string; type?: string; expires?: string; jti?: string };
+    try {
+      payload = AuthChecker.verifyJWT(token) as typeof payload;
+    } catch {
+      return { valid: false as const, reason: 'expired' as const };
+    }
+
+    if (
+      payload?.type !== 'delete-account' ||
+      !payload.expires ||
+      !payload.jti ||
+      dayjs(payload.expires).isBefore(dayjs())
+    ) {
+      return { valid: false as const, reason: 'expired' as const };
+    }
+
+    if (payload.id !== userId) {
+      return { valid: false as const, reason: 'other_account' as const };
+    }
+
+    return { valid: true as const, expires: payload.expires, jti: payload.jti };
+  }
+
+  // A newer link replaced it, or the account was already deleted with it
+  async verifyDeletionLink(token: string, userId: string) {
+    const link = this.parseDeletionLink(token, userId);
+    if (!link.valid) {
+      return link;
+    }
+    if ((await ioRedis.get(deletionLinkKey(userId))) !== link.jti) {
+      return { valid: false as const, reason: 'expired' as const };
+    }
+    return { valid: true as const, expires: link.expires };
+  }
+
+  // Uses the link up in one step (GETDEL) before the account is deleted, so
+  // two quick clicks can't both pass
+  async consumeDeletionLink(token: string, userId: string) {
+    const link = this.parseDeletionLink(token, userId);
+    if (!link.valid) {
+      return link;
+    }
+    if ((await ioRedis.getdel(deletionLinkKey(userId))) !== link.jti) {
+      return { valid: false as const, reason: 'expired' as const };
+    }
+    return link;
+  }
+
+  // The deletion failed after the link was used up (a subscription that
+  // could not be cancelled): the same link works again until it expires
+  async restoreDeletionLink(userId: string, jti: string, expires: string) {
+    const seconds = dayjs(expires).diff(dayjs(), 'second');
+    if (seconds > 0) {
+      await ioRedis.set(deletionLinkKey(userId), jti, 'EX', seconds);
+    }
+  }
+
   async forgotReturn(body: ForgotReturnPasswordDto) {
     let user: { id: string; type: string; expires: string };
     try {
@@ -797,14 +932,23 @@ export class AuthService {
   }
 
   async activate(code: string, tracking: string) {
-    const user = AuthChecker.verifyJWT(code) as {
-      id: string;
-      activated: boolean;
-      email: string;
-    };
-    if (user.id && !user.activated) {
+    let user: { id: string; activated: boolean; email: string };
+    try {
+      user = AuthChecker.verifyJWT(code) as typeof user;
+    } catch {
+      // a missing, expired or forged code: "cannot activate", not a 500
+      return false;
+    }
+
+    if (
+      user &&
+      typeof user === 'object' &&
+      typeof user.id === 'string' &&
+      typeof user.email === 'string' &&
+      !user.activated
+    ) {
       const getUserAgain = await this._userService.getUserByEmail(user.email);
-      if (getUserAgain.activated) {
+      if (!getUserAgain || getUserAgain.activated) {
         return false;
       }
       await this._userService.activateUser(user.id);
@@ -854,11 +998,14 @@ export class AuthService {
     stateCookie?: string,
     addToOrg?: boolean | { orgId: string; role: 'USER' | 'ADMIN'; id: string }
   ) {
-    // the mobile app passes redirect_uri and keeps no cookies, the web flow
-    // never passes it, so the state nonce is only enforced for the web flow
+    // the mobile app keeps no cookies and passes the backend's mobile callback
+    // as redirect_uri (or "native" for a code from the phone's own sign-in
+    // sheet, see GoogleProvider.getToken), the web flow never passes one, so
+    // the state nonce is enforced for everything but those two
     if (
       !process.env.NOT_SECURED &&
-      !redirectUri &&
+      redirectUri !== 'native' &&
+      !redirectUri?.endsWith('/auth/oauth-mobile-callback') &&
       (!state || state !== stateCookie)
     ) {
       throw new Error('Invalid state');

@@ -3,7 +3,7 @@ initializeSentry('backend', true);
 import compression from 'compression';
 
 import { loadSwagger } from '@gitroom/helpers/swagger/load.swagger';
-import { json } from 'express';
+import { json, Request } from 'express';
 import { Runtime } from '@temporalio/worker';
 Runtime.install({ shutdownSignals: [] });
 
@@ -20,9 +20,10 @@ import { PostValidationExceptionFilter } from '@gitroom/backend/api/routes/posts
 import { HttpExceptionFilter } from '@gitroom/nestjs-libraries/services/exception.filter';
 import { ConfigurationChecker } from '@gitroom/helpers/configuration/configuration.checker';
 import { startMcp } from '@gitroom/nestjs-libraries/chat/start.mcp';
+import { trustedOrigins } from '@gitroom/backend/services/auth/auth.middleware';
 
 async function start() {
-  const corsOptions: CorsOptions & { origin: string[] } = {
+  const corsOptions: CorsOptions = {
     ...(!process.env.NOT_SECURED ? { credentials: true } : {}),
     allowedHeaders: [
       'Content-Type',
@@ -44,40 +45,20 @@ async function start() {
       'x-copilotkit-runtime-client-gql-version',
       ...(process.env.NOT_SECURED ? ['auth', 'showorg', 'impersonate'] : []),
     ],
-    origin: [
-      process.env.FRONTEND_URL,
-      'http://localhost:6274',
-      ...(process.env.MAIN_URL ? [process.env.MAIN_URL] : []),
-      // Optional: the Canva app calls the public API from its iframe origin
-      // (browsers send it lowercase, e.g. https://app-aabbcc.canva-apps.com)
-      ...(process.env.CANVA_APP_ORIGIN
-        ? [
-            process.env.CANVA_APP_ORIGIN.trim()
-              .replace(/\/+$/, '')
-              .toLowerCase(),
-          ]
-        : []),
-    ],
   };
-
-  // The browser extension (EXTENSION_ID) may call only its cookie refresh
-  // route; every other route keeps the app's own origins.
-  const extensionOrigin = process.env.EXTENSION_ID?.trim()
-    ? `chrome-extension://${process.env.EXTENSION_ID.trim()}`
-    : '';
 
   const app = await NestFactory.create(AppModule, {
     rawBody: true,
+    // by request: the origins that may call depend on the path (the main
+    // website and the browser extension only reach their own routes)
     cors: (
-      req: any,
+      req: Request,
       callback: (error: Error | null, options: CorsOptions) => void
     ) => {
-      callback(
-        null,
-        extensionOrigin && req.path === '/integrations/extension-refresh'
-          ? { ...corsOptions, origin: [...corsOptions.origin, extensionOrigin] }
-          : corsOptions
-      );
+      callback(null, {
+        ...corsOptions,
+        origin: trustedOrigins(req.url.split('?')[0]) as string[],
+      });
     },
   });
 

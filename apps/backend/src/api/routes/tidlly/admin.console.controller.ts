@@ -59,6 +59,7 @@ import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/
 import { paging } from '@gitroom/nestjs-libraries/database/prisma/tidlly/admin-console.service';
 import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
+import { AuthService } from '@gitroom/backend/services/auth/auth.service';
 
 
 // Tidlly super-admin console. Every route is behind AuthMiddleware (listed in
@@ -75,7 +76,8 @@ export class AdminConsoleController {
     private _credentials: ProviderCredentialsService,
     private _partners: PartnersService,
     private _access: AccessService,
-    private _salesAlerts: SalesAlertService
+    private _salesAlerts: SalesAlertService,
+    private _authService: AuthService
   ) {}
 
   // While impersonating, `user` is the impersonated account; the admin is the
@@ -309,6 +311,22 @@ export class AdminConsoleController {
       id,
       body.activated
     );
+  }
+
+  // Emails the user a link to delete their account (upstream's deletion
+  // link): nothing is deleted until they sign in and confirm on its page
+  @Post('/users/:id/deletion-link')
+  async sendDeletionLink(
+    @GetUserFromRequest() user: User,
+    @Req() req: Request,
+    @Param('id') id: string
+  ) {
+    const target = await this._console.deletionLinkUser(
+      this.adminId(req, user),
+      id
+    );
+    await this._authService.sendDeletionLink(target);
+    return { sent: true };
   }
 
   // Subscribers page: every workspace with its subscription. Nothing here

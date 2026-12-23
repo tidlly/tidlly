@@ -18,7 +18,10 @@ import {
 import { GetOrgFromRequest } from '@gitroom/nestjs-libraries/user/org.from.request';
 import { Organization, User } from '@prisma/client';
 import { GetUserFromRequest } from '@gitroom/nestjs-libraries/user/user.from.request';
-import { isBillingExempt } from '@gitroom/backend/services/auth/permissions/permissions.service';
+import {
+  isBillingExempt,
+  PermissionsService,
+} from '@gitroom/backend/services/auth/permissions/permissions.service';
 import {
   AiCreditAction,
   agentMessagesPerHour,
@@ -32,7 +35,11 @@ import { MastraService } from '@gitroom/nestjs-libraries/chat/mastra.service';
 import { Request, Response } from 'express';
 import { RequestContext } from '@mastra/core/di';
 import { CheckPolicies } from '@gitroom/backend/services/auth/permissions/permissions.ability';
-import { AuthorizationActions, Sections } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
+import {
+  AuthorizationActions,
+  Sections,
+  SubscriptionException,
+} from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
 export type ChannelsContext = {
   integrations: string;
@@ -46,7 +53,6 @@ const copilotCors = () => ({
   origin: [
     process.env.FRONTEND_URL,
     'http://localhost:6274',
-    ...(process.env.MAIN_URL ? [process.env.MAIN_URL] : []),
   ],
   credentials: !process.env.NOT_SECURED,
 });
@@ -84,7 +90,8 @@ const aiNotConfigured = (req: Request, res: Response, agentId: string) => {
 export class CopilotController {
   constructor(
     private _subscriptionService: SubscriptionService,
-    private _mastraService: MastraService
+    private _mastraService: MastraService,
+    private _permissionsService: PermissionsService
   ) {}
   // A new message is paid with AI credits: refused (402) before the model
   // runs when the workspace can't pay, charged once the answer was streamed
@@ -116,6 +123,38 @@ export class CopilotController {
     });
   }
 
+  // The AI plan check of /agent (@CheckPolicies), for everything but the
+  // runtime handshake: the app shell mounts CopilotKit on /copilot/chat on
+  // every page and asks `info` first, which runs no model
+  private async assertAiPlan(
+    req: Request,
+    organization: Organization,
+    user: User
+  ) {
+    if (
+      (req.body as { method?: string } | undefined)?.method === 'info' ||
+      isBillingExempt(user, req)
+    ) {
+      return;
+    }
+
+    const ability = await this._permissionsService.check(
+      organization.id,
+      organization.createdAt,
+      'USER',
+      [[AuthorizationActions.Create, Sections.AI]]
+    );
+    if (!ability.can(AuthorizationActions.Create, Sections.AI)) {
+      throw new SubscriptionException({
+        // the free plan has no AI: say so instead of "upgrade"
+        section: (await this._permissionsService.isFreePlan(organization.id))
+          ? Sections.FREE_PLAN_AI
+          : Sections.AI,
+        action: AuthorizationActions.Create,
+      });
+    }
+  }
+
   @Post('/chat')
   async chatAgent(
     @Req() req: Request,
@@ -130,6 +169,8 @@ export class CopilotController {
       Logger.warn('OpenAI API key not set, chat functionality will not work');
       return aiNotConfigured(req, res, 'default');
     }
+
+    await this.assertAiPlan(req, organization, user);
 
     await this.meterMessage(req, res, organization, user, 'write');
 

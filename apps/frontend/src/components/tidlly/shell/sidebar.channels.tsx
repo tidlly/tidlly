@@ -18,6 +18,7 @@ import { Menu } from '@gitroom/frontend/components/launches/menu/menu';
 import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
 import {
   TodayIntegration,
+  useReconnectHint,
   useTodayActions,
   useTodayIntegrations,
 } from '@gitroom/frontend/components/tidlly/today/today.hooks';
@@ -107,11 +108,15 @@ const ChannelRow: FC<{
   const fixLabel = setup
     ? t('tdw_an_finish_setup', 'Finish setup')
     : t('tdw_notif_reconnect_action', 'Reconnect');
+  // a working channel that a reconnect would give more: a quieter pill
+  const hint = useReconnectHint()(integration);
   const tip = `${integration.name}${
     fix
       ? ` · ${fixLabel}`
       : integration.disabled
       ? ` · ${t('tdw_channel_disabled', 'Disabled')}`
+      : hint
+      ? ` · ${t('tdw_reconnect_suggested', 'Reconnect suggested')}`
       : ''
   }`;
 
@@ -150,6 +155,20 @@ const ChannelRow: FC<{
           }}
         >
           {fixLabel}
+        </button>
+      ) : hint ? (
+        <button
+          type="button"
+          className="tdw-side-fix is-suggest tdw-side-label"
+          data-tooltip-id="tooltip"
+          data-tooltip-content={hint}
+          aria-label={`${t('tdw_notif_reconnect_action', 'Reconnect')}: ${hint}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onReconnect(integration)();
+          }}
+        >
+          {t('tdw_notif_reconnect_action', 'Reconnect')}
         </button>
       ) : null}
       <span

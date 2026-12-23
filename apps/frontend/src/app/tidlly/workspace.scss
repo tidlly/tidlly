@@ -224,6 +224,11 @@ html[dir='rtl'] .tdw-ws-flip svg {
   border-radius: 50%;
   background: var(--tdw-destructive);
   box-shadow: 0 0 0 2px var(--tdw-card);
+
+  // a channel a reconnect would give more: suggested, not needed
+  &.is-suggest {
+    background: var(--tdw-primary);
+  }
 }
 
 // A narrow bar keeps the first marks only (the count still says how many)
@@ -389,6 +394,12 @@ html[dir='rtl'] .tdw-ws .tdw-ws-new > button {
   line-height: 1;
   box-shadow: 0 0 0 2px var(--tdw-muted);
   cursor: pointer;
+
+  // a working channel a reconnect would give more: suggested, not needed
+  &.is-suggest {
+    background: var(--tdw-primary);
+    color: var(--tdw-on-primary);
+  }
 }
 
 // Upstream's channel menu trigger, shrunk to a corner badge on hover/focus
@@ -1001,8 +1012,23 @@ html[dir='rtl'] body .tdw-ws .tdw-chip::before {
     color: var(--tdw-success);
   }
 
+  // A published post's note (upstream v2.30.0): next to its check mark
+  .tdw-chip-note {
+    inset-inline-end: 25px;
+    background: color-mix(in srgb, var(--tdw-primary) 16%, transparent);
+    color: var(--tdw-primary);
+    font-style: italic;
+    cursor: help;
+  }
+
   .tdw-chip-error ~ .tdw-chip-body .tdw-chip-title {
     padding-inline-end: 14px;
+  }
+
+  // clear of both marks (the note ends 40px from the edge, past the
+  // body's 6px padding) with a small gap
+  .tdw-chip-note ~ .tdw-chip-body .tdw-chip-title {
+    padding-inline-end: 38px;
   }
 
   // Narrow week/month chips: avatar and time share the first line and the
@@ -1117,6 +1143,7 @@ html[dir='rtl'] body .tdw-ws .tdw-chip::before {
   .tdw-ws .tdw-chip--month .tdw-chip-main,
   .tdw-ws .tdw-chip--month .tdw-chip-acts,
   .tdw-ws .tdw-chip--month .tdw-chip-published,
+  .tdw-ws .tdw-chip--month .tdw-chip-note,
   .tdw-ws .tdw-chip--month .tdw-chip-error {
     display: none !important;
   }

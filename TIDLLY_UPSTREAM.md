@@ -9,8 +9,8 @@ This file is the rulebook for every sync, by a person or an agent. When a rule h
 | | |
 | --- | --- |
 | Upstream remote | `https://github.com/gitroomhq/postiz-app.git`, branch `main` |
-| Last synced upstream commit | `9e77f126` (v2.26.4 plus 12 commits), the sync follow-up PR, 2026-12-11 (one calendar badge fix, ported into `tidlly.scss`) |
-| Previous sync | `46e9fdd3` (v2.26.4 plus 11 commits), PR #201, 2026-12-11 |
+| Last synced upstream commit | `9b382b32` (v2.30.0), branch `sync/postiz-v2.30.0`, 2026-12-22. Ported in Tidlly's design: reconnect suggestions (`Integration.scopes` brought back; channels without stored scopes get none), the admin deletion link (in the admin console, our email template) and the yearly to monthly billing notice. Still open: `reconnectSuggested` on the public API and MCP (waits for the owner), and upstream 9efaf51e (deletion link without signing in, after v2.30.0) |
+| Previous sync | `9e77f126` (v2.26.4 plus 12 commits), the sync follow-up PR, 2026-12-11 (one calendar badge fix, ported into `tidlly.scss`) |
 | Weekly automation | `.github/workflows/upstream-sync.yml` mirrors upstream into `upstream-main` every Monday and opens a sync PR (or an issue with a compare link). Never merge that PR as it is: every merge into `tadween` deploys, so a sync always goes through the procedure below |
 
 Update this table at the end of every sync.

@@ -12,6 +12,7 @@ import { IntegrationContext } from '@gitroom/frontend/components/launches/helper
 import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import {
+  Button,
   EmptyState,
   TidllyScope,
 } from '@gitroom/frontend/components/tidlly/ui';
@@ -51,21 +52,37 @@ interface SuccessState {
   message: string;
 }
 
-// Tidlly: connecting, connected or failed, on the continue step's page card
-// (app/tidlly/continue.scss) with the kit's empty-state layout
+// This browser did not ask for the connection: where the channel goes
+interface ConfirmState {
+  platform: string;
+  workspace: string;
+}
+
+// Tidlly: connecting, connected, failed or waiting for a confirmation, on
+// the continue step's page card (app/tidlly/continue.scss) with the kit's
+// empty-state layout
 const ConnectState: FC<{
   icon: string;
-  tone: 'success' | 'error' | 'busy';
+  tone: 'success' | 'error' | 'busy' | 'confirm';
   title: ReactNode;
   body: ReactNode;
-}> = ({ icon, tone, title, body }) => (
+  action?: ReactNode;
+  notes?: ReactNode[];
+}> = ({ icon, tone, title, body, action, notes }) => (
   <TidllyScope className="tdw-continue-page">
     <div
       className={`tdw-continue-card tdw-continue-state is-${tone}`}
-      role={tone === 'error' ? 'alert' : 'status'}
+      role={
+        tone === 'error' ? 'alert' : tone === 'confirm' ? undefined : 'status'
+      }
       aria-busy={tone === 'busy' || undefined}
     >
-      <EmptyState icon={icon} title={title} body={body} />
+      <EmptyState icon={icon} title={title} body={body} action={action} />
+      {notes?.map((note, index) => (
+        <p key={index} className="tdw-continue-note">
+          {note}
+        </p>
+      ))}
     </div>
   </TidllyScope>
 );
@@ -104,6 +121,7 @@ export const ContinueIntegration: FC<{
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [twoStepState, setTwoStepState] = useState<TwoStepState | null>(null);
   const [successState, setSuccessState] = useState<SuccessState | null>(null);
+  const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
   // Helper to handle navigation - redirects if logged or returnURL exists, otherwise shows inline
@@ -194,14 +212,15 @@ export const ContinueIntegration: FC<{
     return searchParams;
   }, []);
 
-  useEffect(() => {
+  const connect = useCallback((confirmed: boolean) => {
     (async () => {
       const timezone = String(dayjs.tz().utcOffset());
 
       // Try public endpoint first (handles both public and fallback scenarios)
       let data = await fetch(`/integrations/social-connect/${provider}`, {
         method: 'POST',
-        body: JSON.stringify({ ...modifiedParams, timezone }),
+        // after the page's parameters: only the button below confirms
+        body: JSON.stringify({ ...modifiedParams, timezone, confirmed }),
       });
 
       // If public endpoint fails with specific errors, try authenticated endpoint
@@ -214,9 +233,22 @@ export const ContinueIntegration: FC<{
         ) {
           data = await fetch(`/integrations/social-connect/${provider}`, {
             method: 'POST',
-            body: JSON.stringify({ ...modifiedParams, timezone }),
+            // after the page's parameters: only the button below confirms
+            body: JSON.stringify({ ...modifiedParams, timezone, confirmed }),
           });
         }
+      }
+
+      // Another browser than the one that started the connection: nothing
+      // was used up, the same request goes again once the person confirms
+      // (so the extension cookies and the started connect are kept until then)
+      if (data.status === HttpStatusCode.PreconditionRequired) {
+        const { confirm } = await data.json().catch(() => ({}));
+        setConfirmState({
+          platform: confirm?.platform || provider,
+          workspace: confirm?.workspace || '',
+        });
+        return;
       }
 
       // The connect request has the extension cookies now; drop our copy
@@ -316,6 +348,10 @@ export const ContinueIntegration: FC<{
         'Channel Updated'
       );
     })();
+  }, []);
+
+  useEffect(() => {
+    connect(false);
   }, []);
 
   const onSave = useCallback(
@@ -441,6 +477,49 @@ export const ContinueIntegration: FC<{
           </IntegrationContext.Provider>
         </div>
       </div>
+    );
+  }
+
+  // The platform sent back a browser that did not ask for the connection
+  if (confirmState) {
+    // the names keep their own direction inside an Arabic sentence (FSI … PDI)
+    const values = {
+      platform: `\u2068${confirmState.platform}\u2069`,
+      workspace: `\u2068${confirmState.workspace}\u2069`,
+      interpolation: { escapeValue: false },
+    };
+    return (
+      <ConnectState
+        icon="shield-check"
+        tone="confirm"
+        title={t(
+          'connect_confirm_title',
+          'Connect your {{platform}} to the Tidlly workspace "{{workspace}}"?',
+          values
+        )}
+        body={t(
+          'connect_confirm_workspace',
+          'Whoever manages the workspace "{{workspace}}" will be able to schedule and publish posts from your {{platform}} account',
+          values
+        )}
+        action={
+          <Button
+            variant="primary"
+            onClick={() => {
+              setConfirmState(null);
+              connect(true);
+            }}
+          >
+            {t('connect_confirm_continue', 'Yes, connect my account')}
+          </Button>
+        }
+        notes={[
+          t(
+            'tdw_connect_confirm_note',
+            'Didn’t start this yourself? Close this page and nothing is connected.'
+          ),
+        ]}
+      />
     );
   }
 

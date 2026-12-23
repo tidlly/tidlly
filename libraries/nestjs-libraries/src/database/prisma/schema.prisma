@@ -436,6 +436,9 @@ model Integration {
   customerId            String?
   rootInternalId        String?
   additionalSettings    String?                @default("[]")
+  // JSON array of the permissions granted at the last connect, null when the
+  // provider does not report them or the channel was connected before
+  scopes                String?
   exisingPlugData       ExisingPlugData[]
   customer              Customer?              @relation(fields: [customerId], references: [id])
   organization          Organization           @relation(fields: [organizationId], references: [id])
@@ -527,6 +530,7 @@ model Post {
   lastMessageId              String?
   intervalInDays             Int?
   error                      String?
+  note                       String?
   createdAt                  DateTime                  @default(now())
   updatedAt                  DateTime                  @updatedAt
   deletedAt                  DateTime?

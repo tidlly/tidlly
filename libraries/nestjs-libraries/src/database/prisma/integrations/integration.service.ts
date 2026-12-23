@@ -149,6 +149,53 @@ export class IntegrationService {
     );
   }
 
+  saveScopes(org: string, id: string, scopes: string[]) {
+    return this._integrationRepository.saveScopes(org, id, scopes);
+  }
+
+  // The permissions a channel has: the ones it was connected with. Tidlly:
+  // null for a channel connected before they were saved (or a provider that
+  // doesn't report them), and such a channel is never asked to reconnect
+  getGrantedScopes(integration: Pick<Integration, 'scopes'>) {
+    try {
+      const scopes = JSON.parse(integration.scopes || 'null');
+      if (Array.isArray(scopes)) {
+        return scopes as string[];
+      }
+    } catch (err) {
+      /** saved before **/
+    }
+
+    return null;
+  }
+
+  // The features a reconnect would add to a channel
+  missingFeatures(
+    integration: Pick<Integration, 'scopes' | 'providerIdentifier'>
+  ) {
+    const granted = this.getGrantedScopes(integration);
+    if (!granted) {
+      return [];
+    }
+
+    return (
+      this._integrationManager.getSocialIntegration(
+        integration.providerIdentifier
+      )?.features || []
+    )
+      .filter(
+        (feature) =>
+          feature.pages?.length &&
+          !feature.scopes.every((s) => granted.includes(s))
+      )
+      .map(({ key, title, description, pages }) => ({
+        key,
+        title,
+        description,
+        pages,
+      }));
+  }
+
   updateIntegrationGroup(org: string, id: string, group: string) {
     return this._integrationRepository.updateIntegrationGroup(org, id, group);
   }
@@ -229,22 +276,30 @@ export class IntegrationService {
       oldInternalId
     );
 
+    if (!existing) {
+      throw new NotEnoughScopes(
+        'Please refresh the channel that needs to be refreshed'
+      );
+    }
+
+    // the account by its handle, or its name for a channel without one
+    const account = existing.profile ? `@${existing.profile}` : existing.name;
+
     // a provider whose ids change on every connect moves the channel to the
     // new id like a migration, under the same profile check
     const sameProviderReconnect =
-      existing?.providerIdentifier === newProvider &&
+      existing.providerIdentifier === newProvider &&
       !!this._integrationManager.getSocialIntegration(newProvider)
         ?.newIdOnReconnect;
 
     if (
-      !existing ||
-      (!sameProviderReconnect &&
-        this._integrationManager.getMigrationTarget(
-          existing.providerIdentifier
-        ) !== newProvider)
+      !sameProviderReconnect &&
+      this._integrationManager.getMigrationTarget(
+        existing.providerIdentifier
+      ) !== newProvider
     ) {
       throw new NotEnoughScopes(
-        'Please refresh the channel that needs to be refreshed'
+        `Please connect the same account (${account}) that needs to be refreshed`
       );
     }
 
@@ -254,7 +309,7 @@ export class IntegrationService {
 
     if (!oldProvider.migrationMatch(auth, existing)) {
       throw new NotEnoughScopes(
-        `Please connect the same account (@${existing.profile}) that needs to be refreshed`
+        `Please connect the same account (${account}) that needs to be refreshed`
       );
     }
 

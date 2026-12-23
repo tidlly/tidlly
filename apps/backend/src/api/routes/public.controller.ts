@@ -36,7 +36,9 @@ import { isSafePublicHttpsUrl } from '@gitroom/nestjs-libraries/dtos/webhooks/we
 import { ssrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { CreatePublicCommentDto } from '@gitroom/nestjs-libraries/dtos/comments/add.comment.dto';
 import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/users.service';
+import { AuthService as AccountAuthService } from '@gitroom/backend/services/auth/auth.service';
 import { ReviewAskLinkDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
+import { DeletionLinkDto } from '@gitroom/nestjs-libraries/dtos/users/deletion-link.dto';
 import { UploadFactory } from '@gitroom/nestjs-libraries/upload/upload.factory';
 import { ThrottlerRealIpGuard } from '@gitroom/nestjs-libraries/throttler/throttler.provider';
 import { PartnersService } from '@gitroom/nestjs-libraries/database/prisma/partners/partners.service';
@@ -55,7 +57,8 @@ export class PublicController {
     private _postsService: PostsService,
     private _subscriptionService: SubscriptionService,
     private _usersService: UsersService,
-    private _partnersService: PartnersService
+    private _partnersService: PartnersService,
+    private _accountAuthService: AccountAuthService
   ) {}
   @Post('/agent')
   async createAgent(@Body() body: { text: string; apiKey: string }) {
@@ -123,6 +126,16 @@ export class PublicController {
     }
 
     return { received: result === 'accepted' };
+  }
+
+  // Sent by the page of a deletion link, also once the account is gone
+  @Post('/delete-account-link')
+  async deletionLinkStatus(@Body() body: DeletionLinkDto) {
+    return {
+      deleted: await this._accountAuthService.isDeletionLinkAccountDeleted(
+        body.token
+      ),
+    };
   }
 
   @Get(`/posts/:id`)

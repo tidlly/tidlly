@@ -5,8 +5,11 @@ import {
   HttpException,
   Param,
   Post,
+  Req,
   UseFilters,
 } from '@nestjs/common';
+import { Request } from 'express';
+import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import { ConnectIntegrationDto } from '@gitroom/nestjs-libraries/dtos/integrations/connect.integration.dto';
 import { IntegrationManager } from '@gitroom/nestjs-libraries/integrations/integration.manager';
@@ -55,7 +58,8 @@ export class NoAuthIntegrationsController {
   @UseFilters(new NotEnoughScopesFilter())
   async connectSocialMedia(
     @Param('integration') integration: string,
-    @Body() body: ConnectIntegrationDto
+    @Body() body: ConnectIntegrationDto,
+    @Req() req: Request
   ) {
     if (
       !this._integrationManager
@@ -100,6 +104,23 @@ export class NoAuthIntegrationsController {
       throw new HttpException('This workspace is on the waitlist.', 403);
     }
 
+    // The dashboard and the connect link page leave a cookie in the browser
+    // that asked for the connection. A browser without it was only sent the
+    // platform's link, so its owner is told where the channel goes and asked
+    // first. Nothing of the state is used up, the page sends it again.
+    // Without HTTPS the frontend and the backend share no cookies
+    const browser = await ioRedis.get(`browser:${body.state}`);
+    if (
+      !process.env.NOT_SECURED &&
+      !body.confirmed &&
+      (!browser || browser !== req.cookies?.[sessionCookieName('connect')])
+    ) {
+      throw new HttpException(
+        { confirm: { platform: integrationProvider.name, workspace: org?.name } },
+        428
+      );
+    }
+
     if (!integrationProvider.customFields) {
       await ioRedis.del(`login:${body.state}`);
     }
@@ -132,6 +153,7 @@ export class NoAuthIntegrationsController {
       picture,
       username,
       additionalSettings,
+      scopes,
       // eslint-disable-next-line no-async-promise-executor
     } = await new Promise<AuthTokenDetails>(async (res) => {
       try {
@@ -172,6 +194,7 @@ export class NoAuthIntegrationsController {
               ...newAuth,
               refreshToken: auth.refreshToken,
               expiresIn: auth.expiresIn,
+              scopes: auth.scopes,
             });
           } catch (err: any) {
             return res({
@@ -346,6 +369,13 @@ export class NoAuthIntegrationsController {
     // wrong, and is used up by the connect that saved a channel
     if (integrationProvider.customFields) {
       await ioRedis.del(`login:${body.state}`);
+    }
+
+    // lets the dashboard ask for a reconnect when a feature needs more
+    if (scopes) {
+      await this._integrationService
+        .saveScopes(org.id, createUpdate.id, scopes)
+        .catch(() => {});
     }
 
     this._refreshIntegrationService
