@@ -1,7 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { Agent } from '@mastra/core/agent';
 import { openai } from '@ai-sdk/openai';
-import { aiModels } from '@gitroom/nestjs-libraries/openai/ai.config';
+import { anthropic } from '@ai-sdk/anthropic';
+import {
+  agentOnClaude,
+  aiModels,
+} from '@gitroom/nestjs-libraries/openai/ai.config';
 import { Memory } from '@mastra/memory';
 import { pStore } from '@gitroom/nestjs-libraries/chat/mastra.store';
 import { array, object, string } from 'zod';
@@ -14,6 +18,37 @@ import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tidl
 export const AgentState = object({
   proverbs: array(string()).default([]),
 });
+
+// Claude when ANTHROPIC_API_KEY is set, OpenAI otherwise
+const agentModel = () =>
+  agentOnClaude()
+    ? anthropic(aiModels.agentClaude())
+    : openai(aiModels.agent());
+
+// Every step of a reply resends the prompt and the tools, so cache them.
+// Claude's reasoning blocks are tied to the exact history that produced them,
+// and memory gives that history back slightly rewritten, so a block that no
+// longer matches is dropped instead of failing the next message. On a refusal,
+// Sonnet and Opus hand the reply to another Claude model.
+const agentProviderOptions = () => {
+  if (!agentOnClaude()) {
+    return undefined;
+  }
+
+  const options: Record<string, any> = {
+    cacheControl: { type: 'ephemeral' },
+    effort: aiModels.agentClaudeEffort(),
+    thinking: {
+      type: 'adaptive',
+      blockBinding: { prefixMismatchBehavior: 'drop_block' },
+    },
+  };
+  if (aiModels.agentClaudeFallback()) {
+    options.fallbacks = 'default';
+  }
+
+  return { anthropic: options };
+};
 
 const renderArray = (list: string[], show: boolean) => {
   if (!show) return '';
@@ -133,7 +168,8 @@ export class LoadToolsService {
       )}
 `;
       },
-      model: openai(aiModels.agent()),
+      model: agentModel(),
+      defaultOptions: { providerOptions: agentProviderOptions() },
       tools,
       memory: new Memory({
         storage: pStore,

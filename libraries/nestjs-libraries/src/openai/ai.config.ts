@@ -1,4 +1,4 @@
-// Tidlly: which OpenAI models the app calls, and what each AI action costs in
+// Tidlly: which AI models the app calls, and what each AI action costs in
 // credits. Everything is read from the environment so the owner can trade cost
 // for quality without a release; see docs/tidlly/ai-credits.md.
 
@@ -15,6 +15,14 @@ export type ImageQuality = 'low' | 'medium' | 'high';
 export const aiModels = {
   // The chat agent (Mastra, /agents) and the scheduling MCP tools it drives
   agent: () => env('OPENAI_AGENT_MODEL', 'gpt-5-mini'),
+  // The same agent on Claude, used instead when ANTHROPIC_API_KEY is set
+  agentClaude: () => env('ANTHROPIC_AGENT_MODEL', 'claude-sonnet-5-6'),
+  agentClaudeEffort: () => {
+    const effort = env('ANTHROPIC_AGENT_EFFORT', 'medium');
+    return effort === 'low' || effort === 'high' ? effort : 'medium';
+  },
+  // Haiku has no server-side fallback model for a refused reply
+  agentClaudeFallback: () => !aiModels.agentClaude().includes('haiku'),
   // Writing: composer assistant, thread splitting, post generator, prompts
   writing: () => env('OPENAI_WRITING_MODEL', 'gpt-4.1-mini'),
   // OpenAI shut down chatgpt-image-latest on 2026-12-01
@@ -24,6 +32,11 @@ export const aiModels = {
     return quality === 'low' || quality === 'high' ? quality : 'medium';
   },
 };
+
+// The agent runs on Claude when an Anthropic key is set, on OpenAI otherwise.
+// Writing and images always use OpenAI, so OPENAI_API_KEY is still required.
+export const agentOnClaude = () =>
+  !!(process.env.ANTHROPIC_API_KEY || '').trim();
 
 export type AiCreditAction = 'write' | 'agent_message' | 'image' | 'image_hd';
 
