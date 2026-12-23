@@ -11,6 +11,10 @@ export class NotEnoughScopesFilter implements ExceptionFilter {
 
     response
       .status(HttpStatusCode.Conflict)
-      .json({ msg: exception.message });
+      .json({
+        msg: exception.message,
+        code: exception.code,
+        retry: exception.retry,
+      });
   }
 }
