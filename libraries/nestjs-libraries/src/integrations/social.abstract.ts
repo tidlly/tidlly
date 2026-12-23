@@ -149,9 +149,14 @@ export class BadBody extends ApplicationFailure {
   }
 }
 
+// code: a fixed reason the connect page shows in the user's language
+// (missing_scopes: the user didn't grant every permission we asked for);
+// retry: how the connect was started, so the page can start it the same way
 export class NotEnoughScopes {
   constructor(
-    public message = 'Not enough scopes, when choosing a provider, please add all the scopes'
+    public message = 'Not enough scopes, when choosing a provider, please add all the scopes',
+    public code?: string,
+    public retry?: { onboarding: boolean }
   ) {}
 }
 
@@ -764,7 +769,7 @@ export abstract class SocialAbstract {
   checkScopes(required: string[], got: string | string[]) {
     if (Array.isArray(got)) {
       if (!required.every((scope) => got.includes(scope))) {
-        throw new NotEnoughScopes();
+        throw new NotEnoughScopes(undefined, 'missing_scopes');
       }
 
       return true;
@@ -775,7 +780,7 @@ export abstract class SocialAbstract {
     const splitType = newGot.indexOf(',') > -1 ? ',' : ' ';
     const gotArray = newGot.split(splitType);
     if (!required.every((scope) => gotArray.includes(scope))) {
-      throw new NotEnoughScopes();
+      throw new NotEnoughScopes(undefined, 'missing_scopes');
     }
 
     return true;

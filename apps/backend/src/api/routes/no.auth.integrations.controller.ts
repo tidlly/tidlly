@@ -143,6 +143,8 @@ export class NoAuthIntegrationsController {
       await ioRedis.del(`onboarding:${body.state}`);
     }
 
+    // the fixed reason of a missing-permissions error, for the connect page
+    let errorCode: string | undefined;
     const {
       error,
       accessToken,
@@ -212,6 +214,7 @@ export class NoAuthIntegrationsController {
         return res(auth);
       } catch (err) {
         if (err instanceof NotEnoughScopes) {
+          errorCode = err.code;
           return res({
             error: err.message,
             accessToken: '',
@@ -242,7 +245,11 @@ export class NoAuthIntegrationsController {
           refresh ? `, reconnect of channel ${refresh}` : ''
         }: ${error}`
       );
-      throw new NotEnoughScopes(error);
+      throw new NotEnoughScopes(
+        error,
+        errorCode,
+        errorCode ? { onboarding: !!onboarding } : undefined
+      );
     }
 
     if (!id) {

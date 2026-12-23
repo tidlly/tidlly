@@ -14,12 +14,15 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import {
   Button,
   EmptyState,
+  LinkButton,
   TidllyScope,
 } from '@gitroom/frontend/components/tidlly/ui';
 import { capturePostHog } from '@gitroom/react/helpers/posthog';
+import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
   forgetConnectCallback,
   readConnectCallback,
+  rememberConnectCallback,
 } from '@gitroom/frontend/components/launches/helpers/connect.callback';
 
 // Providers connected through the browser extension hand their cookies over in
@@ -67,8 +70,9 @@ const ConnectState: FC<{
   title: ReactNode;
   body: ReactNode;
   action?: ReactNode;
+  secondary?: ReactNode;
   notes?: ReactNode[];
-}> = ({ icon, tone, title, body, action, notes }) => (
+}> = ({ icon, tone, title, body, action, secondary, notes }) => (
   <TidllyScope className="tdw-continue-page">
     <div
       className={`tdw-continue-card tdw-continue-state is-${tone}`}
@@ -77,7 +81,13 @@ const ConnectState: FC<{
       }
       aria-busy={tone === 'busy' || undefined}
     >
-      <EmptyState icon={icon} title={title} body={body} action={action} />
+      <EmptyState
+        icon={icon}
+        title={title}
+        body={body}
+        action={action}
+        secondary={secondary}
+      />
       {notes?.map((note, index) => (
         <p key={index} className="tdw-continue-note">
           {note}
@@ -119,6 +129,10 @@ export const ContinueIntegration: FC<{
   const { extensionId, backendUrl } = useVariables();
   const [error, setError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // a fixed reason from the server (missing_scopes), shown in the user's language
+  const [errorCode, setErrorCode] = useState<string | null>(null);
+  // the failed connect came from onboarding, so a retry goes back there
+  const [retryOnboarding, setRetryOnboarding] = useState(false);
   const [twoStepState, setTwoStepState] = useState<TwoStepState | null>(null);
   const [successState, setSuccessState] = useState<SuccessState | null>(null);
   const [confirmState, setConfirmState] = useState<ConfirmState | null>(null);
@@ -141,6 +155,45 @@ export const ContinueIntegration: FC<{
     },
     [logged, push]
   );
+  // The platform kept some permissions back: a new login to the same
+  // platform, where the user can allow all of them this time
+  const toaster = useToaster();
+  const [connectingAgain, setConnectingAgain] = useState(false);
+  const connectAgain = useCallback(async () => {
+    const failed = () =>
+      toaster.show(
+        t('could_not_connect_to_platform', 'Could not connect to the platform'),
+        'warning'
+      );
+    setConnectingAgain(true);
+    try {
+      const response = await fetch(
+        `/integrations/social/${provider}${
+          retryOnboarding ? '?onboarding=true' : ''
+        }`
+      );
+      if (response.status === HttpStatusCode.PaymentRequired) {
+        return;
+      }
+      const { url, err, callback } = await response.json();
+      if (err || !url) {
+        failed();
+        return;
+      }
+      rememberConnectCallback(callback);
+      window.location.href = url;
+    } catch {
+      failed();
+    } finally {
+      setConnectingAgain(false);
+    }
+  }, [provider, retryOnboarding]);
+
+  // The connect was confirmed here because another browser started it (a
+  // shared link): a new connect from this account would go to this user's
+  // workspace, not the one the link was for
+  const [confirmedHere, setConfirmedHere] = useState(false);
+
   const modifiedParams = useMemo(() => {
     if (provider === 'mewe') {
       return {
@@ -223,14 +276,18 @@ export const ContinueIntegration: FC<{
         body: JSON.stringify({ ...modifiedParams, timezone, confirmed }),
       });
 
+      // A body can be read once: the error checked here is also the one shown
+      let errorData: any;
+
       // If public endpoint fails with specific errors, try authenticated endpoint
       if (data.status === HttpStatusCode.BadRequest) {
-        const errorData = await data.json().catch(() => ({}));
+        errorData = await data.json().catch(() => ({}));
         // "Invalid connection type" means this wasn't started as a public flow
         if (
           errorData.message?.includes('Invalid connection type') ||
           errorData.message?.includes('Invalid or expired state')
         ) {
+          errorData = undefined;
           data = await fetch(`/integrations/social-connect/${provider}`, {
             method: 'POST',
             // after the page's parameters: only the button below confirms
@@ -277,10 +334,18 @@ export const ContinueIntegration: FC<{
         data.status !== HttpStatusCode.Ok &&
         data.status !== HttpStatusCode.Created
       ) {
-        const errorData = await data.json().catch(() => ({}));
+        errorData = errorData || (await data.json().catch(() => ({})));
+        // a validation error carries a list of messages, not one to show
         setErrorMessage(
-          errorData.message || errorData.msg || 'Could not add provider'
+          (typeof errorData.message === 'string' && errorData.message) ||
+            errorData.msg ||
+            'Could not add provider'
         );
+        setErrorCode(errorData.code || null);
+        setRetryOnboarding(!!errorData.retry?.onboarding);
+        if (errorData.code === 'missing_scopes') {
+          capturePostHog('channel_connect_missing_scopes', { provider });
+        }
         setError(true);
         return;
       }
@@ -507,6 +572,7 @@ export const ContinueIntegration: FC<{
             variant="primary"
             onClick={() => {
               setConfirmState(null);
+              setConfirmedHere(true);
               connect(true);
             }}
           >
@@ -519,6 +585,50 @@ export const ContinueIntegration: FC<{
             'Didn’t start this yourself? Close this page and nothing is connected.'
           ),
         ]}
+      />
+    );
+  }
+
+  // Some permissions were not allowed on the platform's screen: no redirect,
+  // the user reads what to do and connects again from here. Without a session
+  // of their own here (a shared link), they start over where the link came from
+  if (error && errorCode === 'missing_scopes') {
+    const canConnectAgain = logged && !confirmedHere;
+    return (
+      <ConnectState
+        icon="circle-x"
+        tone="error"
+        title={t('tdw_connect_failed', "We couldn't connect this channel")}
+        body={
+          canConnectAgain
+            ? t(
+                'tdw_connect_missing_scopes',
+                "Tidlly didn't get every permission it needs to post for you. Connect again, and on the next screen allow everything Tidlly asks for. If you see checkboxes, tick all of them before you continue."
+              )
+            : t(
+                'tdw_connect_missing_scopes_link',
+                "Tidlly didn't get every permission it needs to post for you. Start the connection again from Tidlly, or ask whoever sent you the link for a new one. On the next screen, allow everything Tidlly asks for and tick every checkbox you see."
+              )
+        }
+        action={
+          canConnectAgain ? (
+            <Button
+              variant="primary"
+              icon="refresh-cw"
+              loading={connectingAgain}
+              onClick={connectAgain}
+            >
+              {t('tdw_connect_again', 'Connect again')}
+            </Button>
+          ) : undefined
+        }
+        secondary={
+          canConnectAgain ? (
+            <LinkButton href="/launches" variant="ghost">
+              {t('tdw_connect_back_to_calendar', 'Back to the calendar')}
+            </LinkButton>
+          ) : undefined
+        }
       />
     );
   }
