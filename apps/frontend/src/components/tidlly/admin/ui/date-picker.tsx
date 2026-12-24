@@ -13,21 +13,33 @@ const WEEK = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const shown = (day: string) =>
   parse(day).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-// A date field: the chosen day on a button, a month grid in a popover.
+// the browser's own calendar day
+const localToday = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// A date field: the chosen day on a button, a month grid in a popover. The
+// console's only date input: never a native <input type="date">. An empty
+// value shows `placeholder`; `clearable` adds a Clear button for optional dates.
 export const DatePicker: FC<{
   value: string;
   onChange: (day: string) => void;
   label: string;
   min?: string;
   max?: string;
-  today: string;
-}> = ({ value, onChange, label, min, max, today }) => {
+  today?: string;
+  placeholder?: string;
+  clearable?: boolean;
+  id?: string;
+  className?: string;
+}> = ({ value, onChange, label, min, max, today = localToday(), placeholder = 'Pick a date', clearable, id, className }) => {
   const [open, setOpen] = useState(false);
   // the first day of the month on screen
-  const [month, setMonth] = useState(value.slice(0, 7) + '-01');
+  const [month, setMonth] = useState((value || today).slice(0, 7) + '-01');
 
   useEffect(() => {
-    if (open) setMonth(value.slice(0, 7) + '-01');
+    if (open) setMonth((value || today).slice(0, 7) + '-01');
   }, [open]);
 
   const first = parse(month);
@@ -47,11 +59,15 @@ export const DatePicker: FC<{
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`${label}: ${shown(value)}`}
-          className="inline-flex h-[32px] items-center gap-[8px] rounded-[6px] border border-adm-border bg-adm-card px-[10px] text-[13px] tabular-nums text-adm-foreground outline-none transition-colors hover:bg-adm-muted/60 focus-visible:border-adm-ring focus-visible:ring-2 focus-visible:ring-adm-ring/30 data-[state=open]:border-adm-ring"
+          id={id}
+          aria-label={`${label}: ${value ? shown(value) : placeholder}`}
+          className={cn(
+            'inline-flex h-[32px] items-center gap-[8px] rounded-[6px] border border-adm-border bg-adm-card px-[10px] text-[13px] tabular-nums text-adm-foreground outline-none transition-colors hover:bg-adm-muted/60 focus-visible:border-adm-ring focus-visible:ring-2 focus-visible:ring-adm-ring/30 data-[state=open]:border-adm-ring',
+            className
+          )}
         >
-          <Icon name="calendar" size={14} className="text-adm-muted-foreground" />
-          {shown(value)}
+          <Icon name="calendar" size={14} className="shrink-0 text-adm-muted-foreground" />
+          {value ? shown(value) : <span className="text-adm-muted-foreground">{placeholder}</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-[12px]">
@@ -98,6 +114,18 @@ export const DatePicker: FC<{
               </button>
             ))}
           </div>
+          {clearable && value ? (
+            <button
+              type="button"
+              className="justify-self-start rounded-[6px] px-[8px] py-[4px] text-[12px] font-medium text-adm-muted-foreground outline-none transition-colors hover:bg-adm-accent hover:text-adm-foreground focus-visible:ring-2 focus-visible:ring-adm-ring/40"
+              onClick={() => {
+                onChange('');
+                setOpen(false);
+              }}
+            >
+              Clear
+            </button>
+          ) : null}
         </div>
       </PopoverContent>
     </Popover>

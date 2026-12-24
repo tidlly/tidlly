@@ -41,10 +41,10 @@ const startOfMonth = () => {
 
 type Preset = 'today' | '7' | '30' | 'month' | 'custom';
 
-const PRESETS: { value: Preset; label: string }[] = [
+const PRESETS: { value: Preset; label: React.ReactNode }[] = [
   { value: 'today', label: 'Today' },
-  { value: '7', label: '7 days' },
-  { value: '30', label: '30 days' },
+  { value: '7', label: <bdi>7 days</bdi> },
+  { value: '30', label: <bdi>30 days</bdi> },
   { value: 'month', label: 'This month' },
   { value: 'custom', label: 'Custom' },
 ];

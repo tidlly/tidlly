@@ -4,6 +4,7 @@ import React, { FC, useMemo, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
+  Field,
   Banner,
   Button,
   ConfirmDialog,
@@ -20,6 +21,7 @@ import {
   DataTable,
   Textarea,
 } from './ui';
+import { DatePicker } from './ui/date-picker';
 import {
   INSTANCE_SETTINGS_KEY,
   useTidllyPricing,
@@ -404,20 +406,30 @@ const FounderWindow: FC<{
           hint="0 turns the founder offer off."
           error={valid ? undefined : 'A whole number, 0 or more.'}
         />
-        <Input
-          label="Count from"
-          type="date"
-          value={startsAt}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setStartsAt(e.target.value)}
-          hint="Empty: every paying workspace counts."
-        />
-        <Input
-          label="Ends on"
-          type="date"
-          value={endsAt}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEndsAt(e.target.value)}
-          hint="Empty: no end date."
-        />
+        <Field id="founder-starts" label="Count from" hint="Empty: every paying workspace counts.">
+          <DatePicker
+            id="founder-starts"
+            label="Count from"
+            className="w-full"
+            clearable
+            placeholder="Any date"
+            value={startsAt}
+            max={endsAt || undefined}
+            onChange={setStartsAt}
+          />
+        </Field>
+        <Field id="founder-ends" label="Ends on" hint="Empty: no end date.">
+          <DatePicker
+            id="founder-ends"
+            label="Ends on"
+            className="w-full"
+            clearable
+            placeholder="No end date"
+            value={endsAt}
+            min={startsAt || undefined}
+            onChange={setEndsAt}
+          />
+        </Field>
       </div>
       {offer ? (
         <p className="pz-note mt-[8px]">
