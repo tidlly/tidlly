@@ -1,4 +1,5 @@
 import {
+  AnalyticsData,
   AuthTokenDetails,
   AuthUrlContext,
   AutomationWebhookRequest,
@@ -42,6 +43,16 @@ const NO_LINK_URL = 'https://www.tiktok.com/';
 
 // A webhook result may come a day after the post was created
 const POST_MAP_SECONDS = 3 * 24 * 60 * 60;
+
+// A post's numbers and the fields that hold them: Post for Me names them
+// differently for a TikTok and a TikTok Business account
+const METRICS: Array<[string, string[]]> = [
+  ['Views', ['view_count', 'video_views']],
+  ['Likes', ['like_count', 'likes']],
+  ['Comments', ['comment_count', 'comments']],
+  ['Shares', ['share_count', 'shares']],
+  ['Saves', ['favorites']],
+];
 
 // Shared by the TikTok channels that post through Post for Me
 // (postforme.dev): customers connect through Post for Me's TikTok apps and the
@@ -756,6 +767,54 @@ export abstract class PostForMeProvider extends SocialAbstract {
 
   analyticsDays() {
     return [];
+  }
+
+  // The post's numbers come with the account's feed. The stored id is
+  // TikTok's when the post has a link, Post for Me's own otherwise. A post
+  // the feed doesn't list gives no numbers, a read that failed (a 429, a
+  // removed account) throws so it is not kept as an empty answer.
+  async postAnalytics(
+    integrationId: string,
+    accessToken: string,
+    postId: string,
+    date: number
+  ): Promise<AnalyticsData[]> {
+    const today = dayjs().format('YYYY-MM-DD');
+    const feed = await this.read(
+      `/social-account-feeds/${encodeURIComponent(integrationId)}?${
+        /^\d+$/.test(postId) ? 'platform_post_id' : 'social_post_id'
+      }=${encodeURIComponent(postId)}&expand=metrics`
+    );
+    if (!feed) {
+      throw new BadBody(
+        this.identifier,
+        JSON.stringify({ postId }),
+        '{}',
+        `${this.name} did not return the numbers of this post`
+      );
+    }
+
+    const metrics = (feed.data || []).find(
+      (p: any) => p?.platform_post_id === postId || p?.social_post_id === postId
+    )?.metrics;
+    if (!metrics) {
+      return [];
+    }
+
+    return METRICS.flatMap(([label, fields]) => {
+      const total = fields
+        .map((field) => metrics[field])
+        .find((value) => value !== undefined && value !== null);
+      return total === undefined
+        ? []
+        : [
+            {
+              label,
+              percentageChange: 0,
+              data: [{ total: String(total), date: today }],
+            },
+          ];
+    });
   }
 
   // Post-For-Me-Webhook-Secret carries the webhook's secret itself. Without a
