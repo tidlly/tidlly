@@ -6,7 +6,7 @@ import type { CompareDict } from './types';
 // صيغ العدد هنا تفترض القيم الحالية (مثل "{trial} يومًا" لـ14)؛ راجعها إن تغيّرت الأرقام.
 export const compareAr: CompareDict = {
   meta: {
-    title: 'بدائل Buffer وHootsuite وSprout Social: مقارنة أدوات جدولة السوشيال ميديا | Tidlly',
+    title: 'بدائل Buffer وHootsuite: مقارنة أدوات جدولة السوشيال ميديا | Tidlly',
     description: 'Tidlly مقارنةً بـBuffer وHootsuite وSprout Social وMetricool وبوست عربي وغيرها: الخطط المجانية، ودعم العربية، وMCP، والأسعار الحقيقية مع مصادرها.',
   },
   index: {
