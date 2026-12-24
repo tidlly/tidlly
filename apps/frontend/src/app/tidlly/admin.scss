@@ -161,16 +161,6 @@ body.dark:has(.adm-root) {
   }
 }
 
-// Upstream screens shown inside the console (usage stats)
-.adm-legacy {
-  min-width: 0;
-  overflow-x: auto;
-  padding: 16px;
-  border: 1px solid var(--adm-border);
-  border-radius: 10px;
-  background: var(--adm-card);
-}
-
 // The kit's own text helpers used inside cells, on the console's colours.
 .adm-root,
 .adm-portal {

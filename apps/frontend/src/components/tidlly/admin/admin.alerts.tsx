@@ -7,8 +7,10 @@ import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import {
   Banner,
   Button,
+  Icon,
+  IconName,
   Input,
-  Row,
+  Pill,
   Section,
   Skeleton,
   Switch,
@@ -21,8 +23,18 @@ import {
   useAdminSettings,
 } from './admin.api';
 
+type Group = 'customers' | 'billing' | 'reports';
+
+const GROUPS: { key: Group; labelKey: string; label: string }[] = [
+  { key: 'customers', labelKey: 'tdw_admin_alerts_group_customers', label: 'Customers' },
+  { key: 'billing', labelKey: 'tdw_admin_alerts_group_billing', label: 'Billing' },
+  { key: 'reports', labelKey: 'tdw_admin_alerts_group_reports', label: 'Reports' },
+];
+
 const EVENTS: {
   key: SalesAlertEvent;
+  icon: IconName;
+  group: Group;
   labelKey: string;
   label: string;
   descriptionKey: string;
@@ -30,6 +42,8 @@ const EVENTS: {
 }[] = [
   {
     key: 'signup',
+    icon: 'user-plus',
+    group: 'customers',
     labelKey: 'tdw_admin_alerts_signup_label',
     label: 'New sign-up',
     descriptionKey: 'tdw_admin_alerts_signup_description',
@@ -37,6 +51,8 @@ const EVENTS: {
   },
   {
     key: 'trial',
+    icon: 'play',
+    group: 'billing',
     labelKey: 'tdw_admin_alerts_trial_label',
     label: 'Trial started',
     descriptionKey: 'tdw_admin_alerts_trial_description',
@@ -44,6 +60,8 @@ const EVENTS: {
   },
   {
     key: 'payment',
+    icon: 'banknote',
+    group: 'billing',
     labelKey: 'tdw_admin_alerts_payment_label',
     label: 'Payment received',
     descriptionKey: 'tdw_admin_alerts_payment_description',
@@ -51,6 +69,8 @@ const EVENTS: {
   },
   {
     key: 'paymentFailed',
+    icon: 'triangle-alert',
+    group: 'billing',
     labelKey: 'tdw_admin_alerts_paymentFailed_label',
     label: 'Payment failed',
     descriptionKey: 'tdw_admin_alerts_paymentFailed_description',
@@ -58,6 +78,8 @@ const EVENTS: {
   },
   {
     key: 'cancelRequested',
+    icon: 'log-out',
+    group: 'billing',
     labelKey: 'tdw_admin_alerts_cancelRequested_label',
     label: 'Cancel requested',
     descriptionKey: 'tdw_admin_alerts_cancelRequested_description',
@@ -65,6 +87,8 @@ const EVENTS: {
   },
   {
     key: 'subscriptionEnded',
+    icon: 'circle-x',
+    group: 'billing',
     labelKey: 'tdw_admin_alerts_subscriptionEnded_label',
     label: 'Subscription ended',
     descriptionKey: 'tdw_admin_alerts_subscriptionEnded_description',
@@ -72,6 +96,8 @@ const EVENTS: {
   },
   {
     key: 'checkoutAbandoned',
+    icon: 'credit-card',
+    group: 'billing',
     labelKey: 'tdw_admin_alerts_checkoutAbandoned_label',
     label: 'Checkout not finished',
     descriptionKey: 'tdw_admin_alerts_checkoutAbandoned_description',
@@ -79,6 +105,8 @@ const EVENTS: {
   },
   {
     key: 'onboardingStalled',
+    icon: 'timer',
+    group: 'customers',
     labelKey: 'tdw_admin_alerts_onboardingStalled_label',
     label: 'Stuck after sign-up',
     descriptionKey: 'tdw_admin_alerts_onboardingStalled_description',
@@ -86,6 +114,8 @@ const EVENTS: {
   },
   {
     key: 'dailySummary',
+    icon: 'chart-column',
+    group: 'reports',
     labelKey: 'tdw_admin_alerts_dailySummary_label',
     label: 'Daily summary',
     descriptionKey: 'tdw_admin_alerts_dailySummary_description',
@@ -180,14 +210,29 @@ export const AdminAlertsPage = () => {
     }
   };
 
+  // the two follow-up checks carry their own waiting time (always shown, so a
+  // wrong number can't block Save from a hidden field)
+  const delay: Partial<Record<SalesAlertEvent, { value: string; set: (v: string) => void; error?: string; label: string; fallback: number }>> = {
+    onboardingStalled: {
+      value: stalled,
+      set: setStalled,
+      error: errors.stalled,
+      label: t('tdw_admin_alerts_stalled_hours', 'Stuck after sign-up, check after (hours)'),
+      fallback: 24,
+    },
+    checkoutAbandoned: {
+      value: checkout,
+      set: setCheckout,
+      error: errors.checkout,
+      label: t('tdw_admin_alerts_checkout_hours', 'Checkout not finished, check after (hours)'),
+      fallback: 2,
+    },
+  };
+
   return (
     <AdminPage
       narrow
       title={t('tdw_admin_alerts', 'Telegram alerts')}
-      description={t(
-        'tdw_admin_alerts_description',
-        'Sales events posted to the team’s private Telegram channel: sign-ups, trials, payments, cancels and a daily summary.'
-      )}
       action={
         <div className="flex gap-[8px]">
           <Button variant="ghost" disabled={!dirty || saving} onClick={() => data && reset(data.alerts)}>
@@ -209,19 +254,31 @@ export const AdminAlertsPage = () => {
           {err}
         </Banner>
       ) : null}
-      {data && !savedChatId ? (
-        <Banner tone="info" title={t('tdw_admin_alerts_off_title', 'Alerts are off.')}>
-          {t('tdw_admin_alerts_off_body', 'Nothing is sent until a chat ID is saved.')}
-        </Banner>
-      ) : null}
 
-      <Section
-        title={t('tdw_admin_alerts_channel', 'Channel')}
-        description={t(
-          'tdw_admin_alerts_channel_description',
-          'Where the alerts go. Messages include the customer’s name and email, so use a private channel only the team can see.'
-        )}
-        action={
+      <div className="grid gap-[16px] rounded-[12px] border border-adm-border bg-adm-card p-[16px]">
+        <div className="flex flex-wrap items-center gap-[12px]">
+          <img src="/icons/platforms/telegram.png" alt="" className="size-[40px] shrink-0 rounded-[10px]" />
+          <div className="grid min-w-0 flex-1 gap-[2px]">
+            <span className="flex flex-wrap items-center gap-[8px]">
+              <span className="text-[15px] font-semibold">Telegram</span>
+              {data ? (
+                savedChatId ? (
+                  <Pill tone="ok" icon="check">
+                    {t('tdw_admin_alerts_connected', 'Connected')}
+                  </Pill>
+                ) : (
+                  <Pill icon="minus">{t('tdw_admin_alerts_off', 'Off')}</Pill>
+                )
+              ) : null}
+            </span>
+            <span className="text-[12px] leading-[18px] text-adm-muted-foreground">
+              {data && !savedChatId
+                ? t('tdw_admin_alerts_off_body', 'Nothing is sent until a chat ID is saved.')
+                : bot
+                  ? <bdi dir="ltr">@{bot}</bdi>
+                  : t('tdw_admin_alerts_channel', 'Channel')}
+            </span>
+          </div>
           <Button
             size="sm"
             icon="send"
@@ -232,14 +289,14 @@ export const AdminAlertsPage = () => {
           >
             {t('tdw_admin_alerts_send_test', 'Send test message')}
           </Button>
-        }
-      >
+        </div>
         {isLoading || !form ? (
           <Skeleton height={72} radius={10} />
         ) : (
-          <div className="grid gap-[12px] py-[4px]">
+          <div className="grid gap-[12px] border-t border-adm-border pt-[16px]">
             <Input
               label={t('tdw_admin_alerts_chat_id', 'Chat ID')}
+              icon="hash"
               placeholder="-1001234567890"
               className="adm-ltr-field"
               value={form.chatId}
@@ -258,8 +315,15 @@ export const AdminAlertsPage = () => {
               }
               onChange={(e) => setForm({ ...form, chatId: e.target.value })}
             />
+            <p className="m-0 flex items-start gap-[6px] text-[12px] leading-[18px] text-adm-muted-foreground">
+              <Icon name="lock" size={12} className="mt-[3px] shrink-0" />
+              {t(
+                'tdw_admin_alerts_private_note',
+                'Messages include the customer’s name and email, so use a private channel only the team can see.'
+              )}
+            </p>
             {dirty && savedChatId ? (
-              <p className="caption">
+              <p className="caption m-0">
                 {t('tdw_admin_alerts_save_first', 'Save your changes to send a test message.')}
               </p>
             ) : null}
@@ -279,57 +343,67 @@ export const AdminAlertsPage = () => {
             ) : null}
           </div>
         )}
-      </Section>
+      </div>
 
       <Section
         title={t('tdw_admin_alerts_events', 'Events')}
         description={t('tdw_admin_alerts_events_description', 'Choose what the channel hears about.')}
       >
-        {isLoading || !form
-          ? [0, 1, 2].map((i) => <Skeleton key={i} height={44} />)
-          : EVENTS.map((e) => (
-              <Row
-                key={e.key}
-                label={t(e.labelKey, e.label)}
-                description={t(e.descriptionKey, e.description)}
-                control={
-                  <Switch
-                    aria-label={t(e.labelKey, e.label)}
-                    checked={form.events[e.key] !== false}
-                    onChange={(on) => setForm({ ...form, events: { ...form.events, [e.key]: on } })}
-                  />
-                }
-              />
-            ))}
-      </Section>
-
-      <Section
-        title={t('tdw_admin_alerts_timing', 'Timing')}
-        description={t(
-          'tdw_admin_alerts_timing_description',
-          'How long to wait before the follow-up checks. A change applies to sign-ups and checkouts from then on.'
-        )}
-      >
         {isLoading || !form ? (
-          <Skeleton height={72} radius={10} />
+          [0, 1, 2].map((i) => <Skeleton key={i} height={44} />)
         ) : (
-          <div className="grid grid-cols-2 gap-[12px] mobile:grid-cols-1 py-[4px]">
-            <Input
-              label={t('tdw_admin_alerts_stalled_hours', 'Stuck after sign-up, check after (hours)')}
-              inputMode="numeric"
-              value={stalled}
-              error={errors.stalled}
-              hint={t('tdw_admin_alerts_hours_hint', 'From 1 to 168. The default is {{n}}.', { n: 24 })}
-              onChange={(e) => setStalled(e.target.value)}
-            />
-            <Input
-              label={t('tdw_admin_alerts_checkout_hours', 'Checkout not finished, check after (hours)')}
-              inputMode="numeric"
-              value={checkout}
-              error={errors.checkout}
-              hint={t('tdw_admin_alerts_hours_hint', 'From 1 to 168. The default is {{n}}.', { n: 2 })}
-              onChange={(e) => setCheckout(e.target.value)}
-            />
+          <div className="grid gap-[16px]">
+            {GROUPS.map((g) => (
+              <div key={g.key} className="grid gap-[6px]">
+                <h3 className="m-0 text-[12px] font-medium text-adm-muted-foreground">{t(g.labelKey, g.label)}</h3>
+                <div className="grid overflow-hidden rounded-[8px] border border-adm-border">
+                  {EVENTS.filter((e) => e.group === g.key).map((e) => {
+                    const enabled = form.events[e.key] !== false;
+                    const wait = delay[e.key];
+                    return (
+                      <div key={e.key} className="flex items-start gap-[12px] border-t border-adm-border px-[12px] py-[10px] first:border-t-0">
+                        <span
+                          className={
+                            'grid size-[32px] shrink-0 place-items-center rounded-[8px] border border-adm-border bg-adm-muted ' +
+                            (enabled ? 'text-adm-foreground' : 'text-adm-muted-foreground/60')
+                          }
+                        >
+                          <Icon name={e.icon} size={16} />
+                        </span>
+                        <div className="grid min-w-0 flex-1 gap-[2px]">
+                          <span className="text-[13px] font-medium">{t(e.labelKey, e.label)}</span>
+                          <span className="text-[12px] leading-[18px] text-adm-muted-foreground">
+                            {t(e.descriptionKey, e.description)}
+                          </span>
+                          {wait ? (
+                            <span className="mt-[6px] flex flex-wrap items-start gap-[8px] text-[12px] text-adm-muted-foreground">
+                              <span className="leading-[32px]">{t('tdw_admin_alerts_check_after', 'Check after')}</span>
+                              <Input
+                                aria-label={wait.label}
+                                inputMode="numeric"
+                                className="adm-ltr-field w-[72px]"
+                                placeholder={String(wait.fallback)}
+                                value={wait.value}
+                                error={wait.error}
+                                onChange={(ev) => wait.set(ev.target.value)}
+                              />
+                              <span className="leading-[32px]">{t('tdw_admin_alerts_hours', 'hours')}</span>
+                            </span>
+                          ) : null}
+                        </div>
+                        <span className="pt-[6px]">
+                          <Switch
+                            aria-label={t(e.labelKey, e.label)}
+                            checked={enabled}
+                            onChange={(on) => setForm({ ...form, events: { ...form.events, [e.key]: on } })}
+                          />
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </Section>

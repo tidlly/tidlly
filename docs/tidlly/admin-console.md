@@ -88,8 +88,9 @@ Data: `admin.api.tsx` has one TanStack Query hook per resource (`useAdminQuery`,
 | Plans | client DataTable | plan dialog |
 | Features, Branding | forms (unchanged) | |
 | Post errors | server DataTable over Postiz's `GET /admin/errors` (search = user email, filters Platform / unknown first) | error drawer with the provider response and "Copy debug code" |
-| Usage stats | Postiz's stats screen inside the frame | |
-| API | backend URL, Swagger, MCP, public API / webhooks switches, client DataTable of console endpoints | |
+| Usage stats | `admin.stats.tsx` over Postiz's `GET /admin/stats`: period switch (opens on the last 30 days, custom from/to), four totals, one client DataTable with a row per platform and a column per count, and two small tables (post source, connected apps). Upstream's `components/admin/admin-stats.component.tsx` is no longer mounted | |
+| API | backend URL, Swagger, MCP (copy buttons), public API / webhooks state, the console endpoints grouped by area with a search and a method filter. The list is static (`AREAS` in `admin.api.page.tsx`): add a row when a route is added to `AdminConsoleController` | |
+| Telegram alerts | Telegram header card (status, bot, test message, chat ID), events grouped Customers / Billing / Reports; the two follow-up delays sit inside their event rows | |
 
 ### Subscribers
 
