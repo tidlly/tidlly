@@ -60,7 +60,11 @@ export const AdminSearch: FC<{ nav: SearchNav[] }> = ({ nav }) => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
       const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable;
-      if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+      const mod = e.metaKey || e.ctrlKey;
+      // `code` too: K sits on another letter on an Arabic layout
+      const k = mod && (e.code === 'KeyK' || e.key?.toLowerCase() === 'k');
+      if (e.isComposing) return;
+      if (k || (e.key === '/' && !typing && !mod && !e.altKey)) {
         e.preventDefault();
         setOpen(true);
       }
@@ -86,12 +90,12 @@ export const AdminSearch: FC<{ nav: SearchNav[] }> = ({ nav }) => {
           icon: i.icon,
           title: t(i.key, i.label),
           sub: g.key ? t(g.key, g.label) : undefined,
-          match: `${t(i.key, i.label)} ${i.label} ${g.label}`.toLowerCase(),
+          match: `${t(i.key, i.label)} ${i.label} ${g.label} ${g.key ? t(g.key, g.label) : ''}`.toLowerCase(),
         }))
       )
       .filter((p) => !typed || p.match.includes(typed));
     // results belong to the text they were fetched for
-    const fresh = !!typed && search === text.trim();
+    const fresh = !!typed && search === text.trim() && !orgs.isPlaceholderData && !users.isPlaceholderData;
     const workspaces: Result[] = fresh
       ? (orgs.data?.items || []).map((o) => ({
           id: o.id,
@@ -110,19 +114,21 @@ export const AdminSearch: FC<{ nav: SearchNav[] }> = ({ nav }) => {
           sub: u.email,
         }))
       : [];
+    // pages first: they are there at once, so the row under the cursor never
+    // changes when the searched rows arrive
     return [
+      { name: t('tdw_admin_search_pages', 'Pages'), rows: pages },
       { name: t('tdw_admin_search_workspaces', 'Workspaces'), rows: workspaces },
       { name: t('tdw_admin_search_users', 'Users'), rows: people },
-      { name: t('tdw_admin_search_pages', 'Pages'), rows: pages },
     ].filter((g) => g.rows.length);
-  }, [nav, text, search, orgs.data, users.data, t]);
+  }, [nav, text, search, orgs.data, users.data, orgs.isPlaceholderData, users.isPlaceholderData, t]);
 
   const rows = groups.flatMap((g) => g.rows);
-  const loading = !!text.trim() && (search !== text.trim() || orgs.isLoading || users.isLoading);
+  const loading = !!text.trim() && (search !== text.trim() || orgs.isFetching || users.isFetching);
 
   useEffect(() => {
     setActive(0);
-  }, [text, rows.length]);
+  }, [text]);
 
   useEffect(() => {
     list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -165,20 +171,21 @@ export const AdminSearch: FC<{ nav: SearchNav[] }> = ({ nav }) => {
               type="text"
               role="combobox"
               aria-expanded="true"
+              aria-autocomplete="list"
               aria-controls="adm-command-list"
               aria-activedescendant={rows[active] ? `adm-command-${active}` : undefined}
               aria-label={label}
               autoComplete="off"
               spellCheck={false}
               className="adm-search-input h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] text-adm-foreground outline-none placeholder:text-adm-muted-foreground"
-              placeholder={label}
+              placeholder={t('tdw_admin_search_all', 'Search pages, workspaces and users')}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
                   e.preventDefault();
                   if (rows.length) setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length);
-                } else if (e.key === 'Enter' && rows[active]) {
+                } else if (e.key === 'Enter' && !e.nativeEvent.isComposing && rows[active]) {
                   e.preventDefault();
                   go(rows[active].href);
                 }

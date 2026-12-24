@@ -1021,6 +1021,7 @@
   "tdw_admin_scheduled": "مجدولة",
   "tdw_admin_search": "ابحث في مساحات العمل والمستخدمين",
   "tdw_admin_search_none": "لا توجد مساحات عمل أو مستخدمون مطابقون.",
+  "tdw_admin_search_all": "ابحث في الصفحات ومساحات العمل والمستخدمين",
   "tdw_admin_search_short": "بحث",
   "tdw_admin_search_workspaces": "مساحات العمل",
   "tdw_admin_search_users": "المستخدمون",

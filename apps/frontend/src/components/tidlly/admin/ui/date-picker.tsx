@@ -1,6 +1,6 @@
 'use client';
 
-import React, { FC, useEffect, useState } from 'react';
+import React, { FC, useState } from 'react';
 import { Icon } from '@gitroom/frontend/components/tidlly/ui';
 import { cn } from './cn';
 import { Popover, PopoverContent, PopoverTrigger } from './menus';
@@ -38,10 +38,6 @@ export const DatePicker: FC<{
   // the first day of the month on screen
   const [month, setMonth] = useState((value || today).slice(0, 7) + '-01');
 
-  useEffect(() => {
-    if (open) setMonth((value || today).slice(0, 7) + '-01');
-  }, [open]);
-
   const first = parse(month);
   // Monday-first offset of the 1st
   const lead = (first.getUTCDay() + 6) % 7;
@@ -55,7 +51,14 @@ export const DatePicker: FC<{
     'grid size-[28px] place-items-center rounded-[6px] text-adm-muted-foreground outline-none transition-colors hover:bg-adm-accent hover:text-adm-foreground focus-visible:ring-2 focus-visible:ring-adm-ring/40 disabled:pointer-events-none disabled:opacity-40';
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        // open on the chosen day's month
+        if (next) setMonth((value || today).slice(0, 7) + '-01');
+        setOpen(next);
+      }}
+    >
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -67,7 +70,7 @@ export const DatePicker: FC<{
           )}
         >
           <Icon name="calendar" size={14} className="shrink-0 text-adm-muted-foreground" />
-          {value ? shown(value) : <span className="text-adm-muted-foreground">{placeholder}</span>}
+          {value ? <bdi>{shown(value)}</bdi> : <span className="text-adm-muted-foreground">{placeholder}</span>}
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-[12px]">
@@ -83,7 +86,7 @@ export const DatePicker: FC<{
               <Icon name="chevron-right" size={16} />
             </button>
           </div>
-          <div className="grid grid-cols-7 gap-[2px]" role="grid" aria-label={label}>
+          <div className="grid grid-cols-7 gap-[2px]" role="group" aria-label={label}>
             {WEEK.map((d) => (
               <span key={d} className="grid h-[24px] w-[32px] place-items-center text-[11px] text-adm-muted-foreground" aria-hidden="true">
                 {d}

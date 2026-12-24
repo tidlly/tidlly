@@ -1026,6 +1026,7 @@
   "tdw_admin_scheduled": "Scheduled",
   "tdw_admin_search": "Search workspaces and users",
   "tdw_admin_search_none": "No workspaces or users match.",
+  "tdw_admin_search_all": "Search pages, workspaces and users",
   "tdw_admin_search_short": "Search",
   "tdw_admin_search_workspaces": "Workspaces",
   "tdw_admin_search_users": "Users",
