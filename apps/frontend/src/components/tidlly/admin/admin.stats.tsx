@@ -107,6 +107,9 @@ const columns: DataColumn<PlatformRow>[] = [
   ),
 ];
 
+// Post sources as the API names them; anything else (an app's name) is capitalised.
+const SOURCE: Record<string, string> = { web: 'Web app', api: 'API', mcp: 'MCP', cli: 'CLI' };
+
 // A count per name with its share of the total as a thin bar.
 const Shares = ({
   title,
@@ -137,7 +140,7 @@ const Shares = ({
         rowKey={(r) => r.provider}
         empty={empty}
         columns={[
-          { key: 'provider', label: name, render: (r) => <bdi>{r.provider}</bdi> },
+          { key: 'provider', label: name, render: (r) => <bdi>{SOURCE[r.provider.toLowerCase()] || platformName(r.provider.toLowerCase())}</bdi> },
           {
             key: 'bar',
             label: '',
@@ -260,7 +263,7 @@ export const AdminStatsPage = () => {
           icon="plug"
           label="Channels connected"
           value={n(data?.connected.total)}
-          hint={`${some(data?.activeOrgsBySource?.total, 'active workspace')}`}
+          hint="New in this period"
           href="/admin/channels"
         />
         <StatTile
@@ -269,7 +272,7 @@ export const AdminStatsPage = () => {
           label={unknownOnly ? 'Unknown errors' : 'Errors'}
           value={n(data?.errors.total)}
           tone={data?.errors.total ? 'bad' : 'neutral'}
-          hint={data?.errors.total ? 'Open post errors' : 'No failed posts'}
+          hint={data?.errors.total ? 'Open post errors' : unknownOnly ? 'No unknown errors' : 'No failed posts'}
           href="/admin/errors"
         />
       </div>

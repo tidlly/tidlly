@@ -212,20 +212,18 @@ export const AdminAlertsPage = () => {
 
   // the two follow-up checks carry their own waiting time (always shown, so a
   // wrong number can't block Save from a hidden field)
-  const delay: Partial<Record<SalesAlertEvent, { value: string; set: (v: string) => void; error?: string; label: string; fallback: number }>> = {
+  const delay: Partial<Record<SalesAlertEvent, { value: string; set: (v: string) => void; error?: string; label: string }>> = {
     onboardingStalled: {
       value: stalled,
       set: setStalled,
       error: errors.stalled,
       label: t('tdw_admin_alerts_stalled_hours', 'Stuck after sign-up, check after (hours)'),
-      fallback: 24,
     },
     checkoutAbandoned: {
       value: checkout,
       set: setCheckout,
       error: errors.checkout,
       label: t('tdw_admin_alerts_checkout_hours', 'Checkout not finished, check after (hours)'),
-      fallback: 2,
     },
   };
 
@@ -275,7 +273,7 @@ export const AdminAlertsPage = () => {
               {data && !savedChatId
                 ? t('tdw_admin_alerts_off_body', 'Nothing is sent until a chat ID is saved.')
                 : bot
-                  ? <bdi dir="ltr">@{bot}</bdi>
+                  ? <bdi className="[direction:ltr] [unicode-bidi:isolate]">@{bot}</bdi>
                   : t('tdw_admin_alerts_channel', 'Channel')}
             </span>
           </div>
@@ -296,7 +294,6 @@ export const AdminAlertsPage = () => {
           <div className="grid gap-[12px] border-t border-adm-border pt-[16px]">
             <Input
               label={t('tdw_admin_alerts_chat_id', 'Chat ID')}
-              icon="hash"
               placeholder="-1001234567890"
               className="adm-ltr-field"
               value={form.chatId}
@@ -355,7 +352,7 @@ export const AdminAlertsPage = () => {
           <div className="grid gap-[16px]">
             {GROUPS.map((g) => (
               <div key={g.key} className="grid gap-[6px]">
-                <h3 className="m-0 text-[12px] font-medium text-adm-muted-foreground">{t(g.labelKey, g.label)}</h3>
+                <h4 className="m-0 text-[12px] font-medium text-adm-muted-foreground">{t(g.labelKey, g.label)}</h4>
                 <div className="grid overflow-hidden rounded-[8px] border border-adm-border">
                   {EVENTS.filter((e) => e.group === g.key).map((e) => {
                     const enabled = form.events[e.key] !== false;
@@ -376,18 +373,21 @@ export const AdminAlertsPage = () => {
                             {t(e.descriptionKey, e.description)}
                           </span>
                           {wait ? (
-                            <span className="mt-[6px] flex flex-wrap items-start gap-[8px] text-[12px] text-adm-muted-foreground">
-                              <span className="leading-[32px]">{t('tdw_admin_alerts_check_after', 'Check after')}</span>
+                            <span className="mt-[6px] flex flex-wrap items-center gap-[8px] text-[12px] text-adm-muted-foreground">
+                              <span>{t('tdw_admin_alerts_check_after_hours', 'Check after (hours)')}</span>
                               <Input
                                 aria-label={wait.label}
+                                aria-invalid={wait.error ? true : undefined}
                                 inputMode="numeric"
                                 className="adm-ltr-field w-[72px]"
-                                placeholder={String(wait.fallback)}
                                 value={wait.value}
-                                error={wait.error}
                                 onChange={(ev) => wait.set(ev.target.value)}
                               />
-                              <span className="leading-[32px]">{t('tdw_admin_alerts_hours', 'hours')}</span>
+                            </span>
+                          ) : null}
+                          {wait?.error ? (
+                            <span role="alert" className="text-[12px] leading-[16px] text-adm-destructive">
+                              {wait.error}
                             </span>
                           ) : null}
                         </div>
@@ -404,6 +404,12 @@ export const AdminAlertsPage = () => {
                 </div>
               </div>
             ))}
+            <p className="m-0 text-[12px] leading-[18px] text-adm-muted-foreground">
+              {t(
+                'tdw_admin_alerts_timing_description',
+                'How long to wait before the follow-up checks. A change applies to sign-ups and checkouts from then on.'
+              )}
+            </p>
           </div>
         )}
       </Section>

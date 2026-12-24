@@ -1,8 +1,8 @@
 'use client';
 
 // API: where the backend lives, whether workspaces get the public API and
-// webhooks, and the super-admin console's own endpoints by area (all behind
-// PlatformAdminGuard). Static reference, nothing is called from here.
+// webhooks, and the super-admin console's own endpoints by area (all refuse
+// anyone who isn't a super admin). Static reference, nothing is called from here.
 import React, { useMemo, useState } from 'react';
 import copy from 'copy-to-clipboard';
 import { useToaster } from '@gitroom/react/toaster/toaster';
@@ -235,11 +235,11 @@ export const AdminApiPage = () => {
           <div className="grid gap-[16px]">
             {areas.map((a) => (
               <div key={a.name} className="grid gap-[6px]">
-                <h3 className="m-0 flex items-center gap-[6px] text-[12px] font-medium text-adm-muted-foreground">
+                <h4 className="m-0 flex items-center gap-[6px] text-[12px] font-medium text-adm-muted-foreground">
                   <Icon name={a.icon} size={14} />
                   {a.name}
                   <span className="tabular-nums opacity-70">{a.endpoints.length}</span>
-                </h3>
+                </h4>
                 <ul className="m-0 grid list-none overflow-hidden rounded-[8px] border border-adm-border p-0">
                   {a.endpoints.map((e) => (
                     <li

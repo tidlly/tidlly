@@ -547,7 +547,7 @@ export interface AdminStats {
 // `from` and `to` are YYYY-MM-DD days. `unknownOnly` narrows the error counts
 // to "Unknown Error" failures.
 export const useAdminStats = (from: string, to: string, unknownOnly = false) =>
-  useAdminQuery<AdminStats>(`/admin/stats?from=${from}&to=${to}${unknownOnly ? '&unknownOnly=true' : ''}`, true);
+  useAdminQuery<AdminStats>(`/admin/stats?from=${from}&to=${to}${unknownOnly ? '&unknownOnly=true' : ''}`);
 
 // "linkedin-page" → "Linkedin page"
 export const platformName = (id: string) => {
