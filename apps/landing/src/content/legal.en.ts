@@ -369,7 +369,7 @@ export const legalEn: LegalCopy = {
         id: 'transfers',
         title: '11. International transfers',
         body: [
-          'We are based in the United States, and we and our service providers may process personal data in the United States and other countries. Where the law requires, we use appropriate safeguards for these transfers, such as the European Commission’s Standard Contractual Clauses.',
+          'Our company is registered in the United States and our team works from Saudi Arabia. We and our service providers may process personal data in the United States, Saudi Arabia and other countries. Where the law requires, we use appropriate safeguards for these transfers, such as the European Commission’s Standard Contractual Clauses.',
         ],
       },
       {
