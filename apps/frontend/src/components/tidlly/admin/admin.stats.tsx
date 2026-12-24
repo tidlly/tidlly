@@ -8,13 +8,13 @@ import {
   Button,
   DataColumn,
   DataTable,
-  Input,
   Section,
   SegmentedControl,
   StatTile,
   Switch,
   Table,
 } from './ui';
+import { DatePicker } from './ui/date-picker';
 import { AdminPage } from './admin.shell';
 import { AdminStatsBlock, date, platformName, useAdminStats } from './admin.api';
 
@@ -23,7 +23,9 @@ const n = (v?: number) => (v ?? 0).toLocaleString('en-US');
 // "1 channel", "2 channels"
 const some = (v: number | undefined, one: string) => `${n(v)} ${one}${(v ?? 0) === 1 ? '' : 's'}`;
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+// the browser's own calendar day, not UTC's
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 const daysAgo = (days: number) => {
   const d = new Date();
@@ -39,10 +41,10 @@ const startOfMonth = () => {
 
 type Preset = 'today' | '7' | '30' | 'month' | 'custom';
 
-const PRESETS: { value: Preset; label: string }[] = [
+const PRESETS: { value: Preset; label: React.ReactNode }[] = [
   { value: 'today', label: 'Today' },
-  { value: '7', label: '7 days' },
-  { value: '30', label: '30 days' },
+  { value: '7', label: <bdi>7 days</bdi> },
+  { value: '30', label: <bdi>30 days</bdi> },
   { value: 'month', label: 'This month' },
   { value: 'custom', label: 'Custom' },
 ];
@@ -216,9 +218,9 @@ export const AdminStatsPage = () => {
               if (!invalid) setRange({ from, to });
             }}
           >
-            <Input type="date" aria-label="From" className="adm-ltr-field" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+            <DatePicker label="From" value={from} max={to} today={daysAgo(0)} onChange={setFrom} />
             <span className="text-adm-muted-foreground">to</span>
-            <Input type="date" aria-label="To" className="adm-ltr-field" value={to} min={from} max={daysAgo(0)} onChange={(e) => setTo(e.target.value)} />
+            <DatePicker label="To" value={to} min={from} max={daysAgo(0)} today={daysAgo(0)} onChange={setTo} />
             <Button type="submit" disabled={invalid || (from === range.from && to === range.to)}>
               Apply
             </Button>
