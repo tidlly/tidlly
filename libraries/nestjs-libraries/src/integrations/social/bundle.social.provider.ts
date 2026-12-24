@@ -1,4 +1,5 @@
 import {
+  AnalyticsData,
   AuthTokenDetails,
   AuthUrlContext,
   AutomationWebhookRequest,
@@ -38,6 +39,16 @@ const DEAD_ACCOUNT_CODES = [
   'REMOTE_DISCONNECT_DELETION_SCHEDULED',
   'REMOTE_DISCONNECT_REAUTH_REQUIRED',
   'REMOTE_DISCONNECT_UNAUTHORIZED_WARNING',
+];
+
+// A post's numbers and the field of a bundle.social analytics snapshot that
+// holds each
+const METRICS: Array<[string, string]> = [
+  ['Views', 'views'],
+  ['Likes', 'likes'],
+  ['Comments', 'comments'],
+  ['Shares', 'shares'],
+  ['Saves', 'saves'],
 ];
 
 // Shared by the channels that post through bundle.social (bundle.social), a
@@ -735,6 +746,86 @@ export abstract class BundleSocialProvider extends SocialAbstract {
 
   analyticsDays() {
     return [];
+  }
+
+  // The bundle.social post behind a stored platform id: bundle.social reads
+  // analytics by its own post id only, so the post is looked up among the
+  // team's 100 latest published posts (an older one gives no numbers)
+  private async bundlePostId(teamId: string, platformPostId: string) {
+    const page = await this.bundle(
+      `/post/?teamId=${encodeURIComponent(
+        teamId
+      )}&status=POSTED&orderBy=postedDate&order=DESC&limit=100`
+    );
+    return (page?.items || []).find(
+      (p: any) =>
+        this.platformPostId(p?.externalData?.[this.bundleType]) ===
+        platformPostId
+    )?.id as string | undefined;
+  }
+
+  // The analytics snapshots of a bundle.social post, newest first. Plain
+  // fetch: this.fetch would turn the 404 of an unknown post into an error.
+  // Any other failure throws, so it is not kept as an empty answer.
+  private async snapshots(bundlePostId: string): Promise<any[] | undefined> {
+    const response = await fetch(
+      `${this.baseUrl}/analytics/post?postId=${encodeURIComponent(
+        bundlePostId
+      )}&platformType=${this.bundleType}`,
+      { headers: this.headers() }
+    );
+    if (response.status === 404) {
+      return undefined;
+    }
+
+    const text = await response.text();
+    if (!response.ok) {
+      throw new BadBody(
+        this.identifier,
+        text,
+        '{}',
+        `${this.name} did not return the numbers of this post`
+      );
+    }
+
+    return this.parse(text)?.items || [];
+  }
+
+  // bundle.social collects a post's numbers itself (about once a day). The
+  // stored id is bundle.social's while the post has no link and the
+  // platform's after, and a platform's id can look like bundle.social's: an
+  // id bundle.social doesn't know is looked up as the platform's.
+  async postAnalytics(
+    integrationId: string,
+    accessToken: string,
+    postId: string,
+    date: number
+  ): Promise<AnalyticsData[]> {
+    const today = dayjs().format('YYYY-MM-DD');
+    let items = BUNDLE_ID.test(postId)
+      ? await this.snapshots(postId)
+      : undefined;
+    if (!items) {
+      const bundlePostId = await this.bundlePostId(accessToken, postId);
+      items = bundlePostId ? await this.snapshots(bundlePostId) : undefined;
+    }
+
+    const [latest] = items || [];
+    if (!latest) {
+      return [];
+    }
+
+    return METRICS.flatMap(([label, field]) =>
+      latest[field] === undefined || latest[field] === null
+        ? []
+        : [
+            {
+              label,
+              percentageChange: 0,
+              data: [{ total: String(latest[field]), date: today }],
+            },
+          ]
+    );
   }
 
   // x-signature is the lowercase hex HMAC-SHA256 of the raw body with the
