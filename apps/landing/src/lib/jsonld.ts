@@ -54,11 +54,12 @@ export function website() {
   };
 }
 
-/** No offers: prices are edited in the app (Admin → Plans) and the page follows them within
-    a minute, so structured data carries no prices that could go stale. One @id for both
+/** The only offer is the free plan, and only while there is one (`hasFreePlan`, from the live
+    settings): paid prices are edited in the app (Admin → Plans) and the page follows them
+    within a minute, so structured data carries no price that could go stale. One @id for both
     languages and the site's root URL, so the English and Arabic pages describe the same app.
     dateModified is the day of the build, the last day this description could have changed. */
-export function softwareApplication(t: Dict) {
+export function softwareApplication(t: Dict, hasFreePlan: boolean) {
   return {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
@@ -69,6 +70,7 @@ export function softwareApplication(t: Dict) {
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     inLanguage: ['en', 'ar'],
+    ...(hasFreePlan ? { offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } } : {}),
     ...(BUILT_ON ? { dateModified: BUILT_ON } : {}),
     publisher: { '@id': ORG_ID },
   };
