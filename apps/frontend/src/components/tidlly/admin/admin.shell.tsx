@@ -234,7 +234,7 @@ export const AdminShell: FC<{ children: ReactNode }> = ({ children }) => {
               <Separator orientation="vertical" className="mx-[4px] h-[16px]" />
               <Breadcrumbs path={path} />
               <span className="flex-1" />
-              <AdminSearch />
+              <AdminSearch nav={ADMIN_NAV} />
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Link

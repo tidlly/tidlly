@@ -135,30 +135,10 @@ body.dark:has(.adm-root) {
 }
 
 // Search results (admin.search.tsx)
-.adm-search-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  font: inherit;
-  font-size: 13px;
-  color: var(--adm-foreground);
-  cursor: pointer;
-
-  .pz-icon {
-    flex: none;
-    color: var(--adm-muted-foreground);
-  }
-
-  &:hover,
-  &:focus-visible {
-    outline: 0;
-    background: var(--adm-accent);
-  }
+// The command palette's field: the panel around it shows where focus is.
+body .adm-portal .adm-search-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 // The kit's own text helpers used inside cells, on the console's colours.

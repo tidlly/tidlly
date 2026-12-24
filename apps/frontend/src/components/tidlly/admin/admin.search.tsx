@@ -1,29 +1,55 @@
 'use client';
 
-// Top-bar search of the admin console: workspaces and users matching the text
-// (the same server-side list endpoints, 5 rows each). "/" focuses it; picking a
-// result opens it in its page's detail drawer.
-import React, { FC, useEffect, useRef, useState } from 'react';
+// The admin console's search, as a command palette: a field in the top bar
+// opens a centred panel ("/" or ⌘K / Ctrl+K). With nothing typed it lists the
+// console's pages; typing filters them and searches workspaces and users (the
+// same server-side list endpoints, 5 rows each). Arrows move, Enter opens.
+import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Dialog as DialogPrimitive } from '@animate-ui/react/primitives/radix-ui/dialog';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-import { Icon, Spinner } from './ui';
-import { Popover, PopoverAnchor, PopoverContent } from './ui/menus';
+import { cx, Icon, Spinner } from './ui';
 import {
   TIER_LABEL,
   useAdminSearchOrganizations,
   useAdminSearchUsers,
 } from './admin.api';
 
-export const AdminSearch: FC = () => {
+interface SearchNav {
+  key: string;
+  label: string;
+  items: { href: string; key: string; label: string; icon: string }[];
+}
+
+interface Result {
+  id: string;
+  href: string;
+  icon: string;
+  title: string;
+  sub?: string;
+}
+
+const Key: FC<{ children: React.ReactNode }> = ({ children }) => (
+  <kbd className="grid h-[20px] min-w-[20px] place-items-center rounded-[5px] border border-adm-border bg-adm-muted px-[5px] font-sans text-[11px] leading-none text-adm-muted-foreground">
+    {children}
+  </kbd>
+);
+
+export const AdminSearch: FC<{ nav: SearchNav[] }> = ({ nav }) => {
   const t = useT();
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [search, setSearch] = useState('');
-  const [open, setOpen] = useState(false);
-  const wrap = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLInputElement>(null);
-  const orgs = useAdminSearchOrganizations(search);
-  const users = useAdminSearchUsers(search);
+  const [active, setActive] = useState(0);
+  const [mac, setMac] = useState(true);
+  const list = useRef<HTMLDivElement>(null);
+  const orgs = useAdminSearchOrganizations(open ? search : '');
+  const users = useAdminSearchUsers(open ? search : '');
+
+  useEffect(() => {
+    setMac(/Mac|iPhone|iPad/.test(navigator.platform));
+  }, []);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text.trim()), 250);
@@ -33,118 +59,194 @@ export const AdminSearch: FC = () => {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (
-        e.key === '/' &&
-        !['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) &&
-        !target.isContentEditable
-      ) {
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable;
+      if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
         e.preventDefault();
-        input.current?.focus();
+        setOpen(true);
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  const results = [
-    ...(orgs.data?.items || []).map((o) => ({
-      id: o.id,
-      href: `/admin/organizations?open=${o.id}`,
-      icon: 'building-2',
-      title: o.name,
-      sub: [o.owner?.email, o.tier ? TIER_LABEL[o.tier] : t('tdw_admin_no_plan', 'No plan')]
-        .filter(Boolean)
-        .join(' · '),
-    })),
-    ...(users.data?.items || []).map((u) => ({
-      id: u.id,
-      href: `/admin/users?open=${u.id}`,
-      icon: 'user',
-      title: [u.name, u.lastName].filter(Boolean).join(' ') || u.email,
-      sub: u.email,
-    })),
-  ];
+  useEffect(() => {
+    if (!open) {
+      setText('');
+      setSearch('');
+    }
+  }, [open]);
+
+  const groups = useMemo(() => {
+    const typed = text.trim().toLowerCase();
+    const pages: Result[] = nav
+      .flatMap((g) =>
+        g.items.map((i) => ({
+          id: i.href,
+          href: i.href,
+          icon: i.icon,
+          title: t(i.key, i.label),
+          sub: g.key ? t(g.key, g.label) : undefined,
+          match: `${t(i.key, i.label)} ${i.label} ${g.label}`.toLowerCase(),
+        }))
+      )
+      .filter((p) => !typed || p.match.includes(typed));
+    // results belong to the text they were fetched for
+    const fresh = !!typed && search === text.trim();
+    const workspaces: Result[] = fresh
+      ? (orgs.data?.items || []).map((o) => ({
+          id: o.id,
+          href: `/admin/organizations?open=${o.id}`,
+          icon: 'building-2',
+          title: o.name,
+          sub: [o.owner?.email, o.tier ? TIER_LABEL[o.tier] : t('tdw_admin_no_plan', 'No plan')].filter(Boolean).join(' · '),
+        }))
+      : [];
+    const people: Result[] = fresh
+      ? (users.data?.items || []).map((u) => ({
+          id: u.id,
+          href: `/admin/users?open=${u.id}`,
+          icon: 'user',
+          title: [u.name, u.lastName].filter(Boolean).join(' ') || u.email,
+          sub: u.email,
+        }))
+      : [];
+    return [
+      { name: t('tdw_admin_search_workspaces', 'Workspaces'), rows: workspaces },
+      { name: t('tdw_admin_search_users', 'Users'), rows: people },
+      { name: t('tdw_admin_search_pages', 'Pages'), rows: pages },
+    ].filter((g) => g.rows.length);
+  }, [nav, text, search, orgs.data, users.data, t]);
+
+  const rows = groups.flatMap((g) => g.rows);
+  const loading = !!text.trim() && (search !== text.trim() || orgs.isLoading || users.isLoading);
+
+  useEffect(() => {
+    setActive(0);
+  }, [text, rows.length]);
+
+  useEffect(() => {
+    list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [active]);
 
   const go = (href: string) => {
     setOpen(false);
-    setText('');
     router.push(href);
   };
 
-  const loading = !!search && (orgs.isLoading || users.isLoading);
+  const label = t('tdw_admin_search', 'Search workspaces and users');
 
   return (
-    <Popover open={open && !!text.trim()} onOpenChange={setOpen}>
-      <PopoverAnchor asChild>
-        <div
-          ref={wrap}
-          className="relative flex h-[32px] w-[240px] max-w-full items-center rounded-[6px] border border-adm-border bg-adm-muted/60 transition-[width,background-color,border-color] duration-200 focus-within:w-[320px] focus-within:border-adm-ring focus-within:bg-adm-card mobile:w-auto mobile:flex-1 mobile:focus-within:w-auto"
+    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+      <DialogPrimitive.Trigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          className="flex h-[32px] w-[220px] max-w-full items-center gap-[8px] rounded-[8px] border border-adm-border bg-adm-muted/60 px-[10px] text-[13px] text-adm-muted-foreground outline-none transition-colors hover:bg-adm-muted focus-visible:border-adm-ring focus-visible:ring-2 focus-visible:ring-adm-ring/30 mobile:w-[32px] mobile:justify-center mobile:px-0"
         >
-          <Icon name="search" size={14} className="ms-[10px] me-[6px] shrink-0 text-adm-muted-foreground" />
-          <input
-            ref={input}
-            type="search"
-            className="adm-search-input h-full min-w-0 flex-1 text-ellipsis border-0 bg-transparent text-[13px] text-adm-foreground outline-none placeholder:text-adm-muted-foreground"
-            placeholder={t('tdw_admin_search', 'Search workspaces and users')}
-            aria-label={t('tdw_admin_search', 'Search workspaces and users')}
-            value={text}
-            onChange={(e) => {
-              setText(e.target.value);
-              setOpen(true);
-            }}
-            onFocus={() => setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && results[0]) {
-                go(results[0].href);
-              }
-            }}
-          />
-          <kbd
-            className="me-[6px] shrink-0 rounded-[4px] border border-adm-border bg-adm-card px-[5px] font-mono text-[11px] leading-[16px] text-adm-muted-foreground mobile:hidden"
-            aria-hidden="true"
-          >
-            /
-          </kbd>
-        </div>
-      </PopoverAnchor>
-      <PopoverContent
-        align="end"
-        className="w-[360px] max-w-[calc(100vw-24px)] p-[4px]"
-        // typing continues in the field while results show
-        onOpenAutoFocus={(e) => e.preventDefault()}
-        onInteractOutside={(e) => {
-          if (wrap.current?.contains(e.target as Node)) e.preventDefault();
-        }}
-      >
-        <div className="grid max-h-[60vh] gap-[1px] overflow-auto" role="listbox">
-          {loading && !results.length ? (
-            <div className="grid place-items-center p-[16px]">
-              <Spinner size={16} />
-            </div>
-          ) : results.length ? (
-            results.map((r) => (
-              <button
-                key={r.icon + r.id}
-                type="button"
-                role="option"
-                aria-selected={false}
-                className="adm-search-item"
-                onClick={() => go(r.href)}
-              >
-                <Icon name={r.icon} size={16} />
-                <span className="grid min-w-0 text-start">
-                  <span className="truncate">{r.title}</span>
-                  <span className="truncate text-[12px] text-adm-muted-foreground">{r.sub}</span>
-                </span>
-              </button>
-            ))
-          ) : search ? (
-            <div className="p-[16px] text-center text-[12px] text-adm-muted-foreground">
-              {t('tdw_admin_search_none', 'No workspaces or users match.')}
-            </div>
-          ) : null}
-        </div>
-      </PopoverContent>
-    </Popover>
+          <Icon name="search" size={14} className="shrink-0" />
+          <span className="min-w-0 flex-1 truncate text-start mobile:hidden">{t('tdw_admin_search_short', 'Search')}</span>
+          <span className="flex shrink-0 items-center gap-[2px] mobile:hidden" aria-hidden="true">
+            <Key>{mac ? '⌘' : 'Ctrl'}</Key>
+            <Key>K</Key>
+          </span>
+        </button>
+      </DialogPrimitive.Trigger>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[500] bg-black/30 backdrop-blur-[2px]" />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          // centred with margins: Motion owns `transform` on this element
+          className="adm-portal fixed inset-x-0 top-[14vh] z-[501] mx-auto flex max-h-[min(520px,72vh)] w-[calc(100%-24px)] max-w-[640px] flex-col overflow-hidden rounded-[16px] border border-adm-border bg-adm-popover text-[13px] text-adm-foreground shadow-2xl outline-none mobile:top-[12px]"
+        >
+          <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
+          <div className="flex h-[52px] shrink-0 items-center gap-[10px] border-b border-adm-border px-[16px]">
+            <Icon name="search" size={18} className="shrink-0 text-adm-muted-foreground" />
+            <input
+              type="text"
+              role="combobox"
+              aria-expanded="true"
+              aria-controls="adm-command-list"
+              aria-activedescendant={rows[active] ? `adm-command-${active}` : undefined}
+              aria-label={label}
+              autoComplete="off"
+              spellCheck={false}
+              className="adm-search-input h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] text-adm-foreground outline-none placeholder:text-adm-muted-foreground"
+              placeholder={label}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                  e.preventDefault();
+                  if (rows.length) setActive((a) => (a + (e.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length);
+                } else if (e.key === 'Enter' && rows[active]) {
+                  e.preventDefault();
+                  go(rows[active].href);
+                }
+              }}
+            />
+            {loading ? <Spinner size={16} /> : null}
+          </div>
+          <div ref={list} id="adm-command-list" role="listbox" aria-label={label} className="min-h-0 flex-1 overflow-y-auto p-[6px]">
+            {rows.length ? (
+              groups.map((g) => (
+                <div key={g.name} role="group" aria-label={g.name} className="grid gap-[1px] pb-[4px]">
+                  <div className="px-[10px] pb-[2px] pt-[8px] text-[12px] font-medium text-adm-muted-foreground" aria-hidden="true">
+                    {g.name}
+                  </div>
+                  {g.rows.map((r) => {
+                    const index = rows.indexOf(r);
+                    return (
+                      <button
+                        key={r.href}
+                        id={`adm-command-${index}`}
+                        type="button"
+                        role="option"
+                        tabIndex={-1}
+                        aria-selected={index === active}
+                        className={cx(
+                          'flex w-full items-center gap-[10px] rounded-[8px] px-[10px] py-[7px] text-start outline-none',
+                          index === active && 'bg-adm-accent'
+                        )}
+                        onMouseMove={() => setActive(index)}
+                        onClick={() => go(r.href)}
+                      >
+                        <span className="grid size-[28px] shrink-0 place-items-center rounded-[7px] border border-adm-border bg-adm-card text-adm-muted-foreground">
+                          <Icon name={r.icon} size={14} />
+                        </span>
+                        <bdi className="min-w-0 truncate font-medium">{r.title}</bdi>
+                        {r.sub ? <bdi className="ms-auto min-w-0 shrink truncate ps-[12px] text-[12px] text-adm-muted-foreground">{r.sub}</bdi> : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ))
+            ) : loading ? (
+              <div className="grid place-items-center p-[28px]">
+                <Spinner size={18} />
+              </div>
+            ) : (
+              <div className="p-[28px] text-center text-adm-muted-foreground">
+                {t('tdw_admin_search_none_all', 'Nothing matches. Try a name, an email or a page.')}
+              </div>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-[14px] border-t border-adm-border px-[14px] py-[8px] text-[12px] text-adm-muted-foreground mobile:hidden">
+            <span className="flex items-center gap-[6px]">
+              <Key>↑</Key>
+              <Key>↓</Key>
+              {t('tdw_admin_search_move', 'Move')}
+            </span>
+            <span className="flex items-center gap-[6px]">
+              <Key>↵</Key>
+              {t('tdw_admin_search_open', 'Open')}
+            </span>
+            <span className="ms-auto flex items-center gap-[6px]">
+              <Key>esc</Key>
+              {t('tdw_admin_search_close', 'Close')}
+            </span>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 };
