@@ -54,8 +54,8 @@ export function website() {
   };
 }
 
-/** The only offer is the free plan, and only while there is one (`hasFreePlan`, from the live
-    settings): paid prices are edited in the app (Admin → Plans) and the page follows them
+/** The only offer is the free plan, and only while the page's own pricing cards show one
+    (`hasFreePlan`): paid prices are edited in the app (Admin → Plans) and the page follows them
     within a minute, so structured data carries no price that could go stale. One @id for both
     languages and the site's root URL, so the English and Arabic pages describe the same app.
     dateModified is the day of the build, the last day this description could have changed. */
