@@ -83,6 +83,7 @@ All `/admin/console/*` routes go through `AuthMiddleware` and then `PlatformAdmi
 | GET | `/admin/console/overview` | Counts: users (inactive), workspaces, channels (disabled, needing reconnect), scheduled, published and failed in the last 24 h, subscriptions per tier |
 | GET | `/admin/console/settings` | Registration, features with their definitions, branding, env fallbacks (as booleans only) |
 | PUT | `/admin/console/settings/registration` · `/features` · `/branding` | |
+| PUT | `/admin/console/settings/sign-in` | `{ signIn: { claude: false } }`: switch social sign-in buttons on or off. `GET /admin/console/settings` returns `signIn` as `{ key, enabled, configured }` per button (configured: the server has its keys) |
 | GET/PUT | `/admin/console/providers` | Each provider's enabled state, position, `hiddenByEnv`, and credential status as env var **names** with set/unset. Values are never returned. |
 | GET/POST | `/admin/console/plans` | List (plus Postiz's static pricing for reference) and create |
 | POST | `/admin/console/plans/defaults` | Seed the four Tadween plans (only when there are none) |
@@ -90,7 +91,7 @@ All `/admin/console/*` routes go through `AuthMiddleware` and then `PlatformAdmi
 | GET | `/admin/console/users` | Users with workspaces, roles, subscription and channel count, selected without password or tokens. Paged, sorted and filtered server-side (see admin-console.md) |
 | PUT | `/admin/console/users/:id/activation` | Activate or deactivate. Refuses self and other super admins. |
 | PUT | `/admin/console/organizations/:id/tier` | Grant a tier the way Postiz's "add subscription" does. Refuses workspaces paying through Stripe (`cus_…`) and lifetime deals. |
-| GET | `/instance/settings` (public) | Registration mode, features, branding, public plans (no provider ids) and merged pricing |
+| GET | `/instance/settings` (public) | Registration mode, features, branding, public plans (no provider ids), merged pricing, and `login`: the sign-in buttons to show (keys set and not switched off), read by the web and mobile sign-in pages |
 
 Changes to existing routes:
 
@@ -104,7 +105,7 @@ The console has its own full-screen layout, the Subscribers page, provider keys 
 
 - **Overview**: stat tiles, subscriptions per tier, instance summary, and links to Post errors and Usage stats (the existing Postiz pages, now inside the console frame).
 - **Channels**: every provider with an order (up/down, "Focus networks first"), an on/off switch, status (Ready, Enabled but missing keys (hidden from customers), Off, Hidden by env), a "Focus networks / All" filter and the env vars to set.
-- **Features**: registration mode (open, invite only, closed) and grouped feature switches. Each switch says what turning it off hides.
+- **Features**: registration mode (open, invite only, closed), the sign-in methods (Google, Apple, Claude, ChatGPT, each with its logo, a "Not set up" pill when the server lacks its keys, and an on/off switch) and grouped feature switches. Each switch says what turning it off hides.
 - **Plans**: create from the defaults or from scratch, a table, an edit dialog, delete, and the yearly discount, and a preview of the plan cards Billing shows (monthly/yearly).
 - **Users**: search, pagination, and a user dialog with activate/deactivate, change plan per workspace, and impersonate (reusing `POST /user/impersonate`).
 - **Branding**: instance name and support email (used as the email sender name and reply-to once saved), default language and time zone.
@@ -116,6 +117,7 @@ The UI comes from the Tadween design system, ported to `components/tidlly/ui` wi
 | Feature | Effect today |
 | --- | --- |
 | registration | **Enforced on the backend** (`AuthService.canRegister`). Invite-only lets a signed invite through. The register and login pages show the mode. |
+| sign-in methods | Every button is on until switched off. Off: the button leaves the web and mobile sign-in pages (`login` in `/instance/settings`), `GET /auth/oauth/:provider` answers 400, no new account is made with it (`loginOrRegisterProvider`) and it opens no other account through its email (`providerAccount`). Accounts made with it stay: the mobile apps' own Google and Apple sign-in still opens them, and their owners can always use “Forgot password?”. Email and password has no switch. The auth layout reads the settings on the server, so the buttons are in the first render. |
 | providers | **Enforced on the backend**: hidden from Add channel, and new connects refused |
 | agent, analytics, media, plugs, thirdParty, ugc | Hidden from the sidebar |
 | autopost, sets, signatures, webhooks | Settings tabs hidden |

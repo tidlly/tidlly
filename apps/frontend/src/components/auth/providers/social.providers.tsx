@@ -18,8 +18,10 @@ import { useLoginProviders } from '@gitroom/frontend/components/tidlly/instance/
 // sign-up. The generic OIDC button shows when TIDLLY_GENERIC_OAUTH is on and,
 // as in upstream, replaces Google (an SSO-only instance stays SSO-only);
 // otherwise Google shows when the backend has its credentials (public
-// /instance/settings), and Claude and ChatGPT the same way. The rest keep
-// their own env switches. Without any button, no divider either. Upstream's
+// /instance/settings, switched on or off in /admin → Features), and Claude,
+// ChatGPT and Apple the same way. The rest keep their own env switches. The
+// auth layout reads those settings on the server, so the buttons are in the
+// first render. Without any button, no divider either. Upstream's
 // Solana wallet sign-in (shown on its own cloud whenever billing is on) is
 // left out: it signs up an account with no email address, so receipts,
 // invites and password resets can't reach it.
@@ -31,6 +33,8 @@ export const SocialProviders = () => {
   const google = isGeneral && !generic && isConfigured('google');
   const claude = isGeneral && isConfigured('claude');
   const chatgpt = isGeneral && isConfigured('chatgpt');
+  // the web Services ID here, and on in /admin (the backend's apple switch)
+  const apple = !!appleClientId && isConfigured('apple');
 
   if (
     isGeneral &&
@@ -38,7 +42,7 @@ export const SocialProviders = () => {
     !generic &&
     !claude &&
     !chatgpt &&
-    !appleClientId &&
+    !apple &&
     !neynarClientId
   ) {
     return null;
@@ -55,7 +59,7 @@ export const SocialProviders = () => {
             {claude && <ClaudeProvider />}
             {chatgpt && <ChatGptProvider />}
             {generic && <OauthProvider />}
-            {!!appleClientId && <AppleProvider />}
+            {apple && <AppleProvider />}
             {!!neynarClientId && <FarcasterProvider />}
           </>
         )}

@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-// Anthropic's Claude logo
+// Anthropic's Claude logo (also on the /admin sign-in switches)
 export const ClaudeMark = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

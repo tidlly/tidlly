@@ -40,6 +40,13 @@ export class FeatureSettingsDto {
   features: Record<string, boolean>;
 }
 
+// { claude: false }: the social sign-in buttons switched on or off
+export class SignInSettingsDto {
+  @IsDefined()
+  @IsObject()
+  signIn: Record<string, boolean>;
+}
+
 export class BrandingSettingsDto {
   @IsString()
   @MinLength(1)

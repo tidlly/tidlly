@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { internalFetch } from '@gitroom/helpers/utils/internal.fetch';
+import { instanceSettingsServerSide } from '@gitroom/helpers/utils/instance.settings.server.side';
 
 // Tidlly: billing shows only when Stripe is set up and payments are switched
 // on in /admin (GET /instance/settings → billing.enabled). Without Stripe keys
@@ -8,11 +8,6 @@ export const paymentsEnabledServerSide = cache(async () => {
   if (!process.env.STRIPE_PUBLISHABLE_KEY) {
     return false;
   }
-  try {
-    const response = await internalFetch('/instance/settings');
-    const settings = response.ok ? await response.json() : null;
-    return settings?.billing?.enabled === true;
-  } catch {
-    return false;
-  }
+  const settings = await instanceSettingsServerSide();
+  return settings?.billing?.enabled === true;
 });

@@ -35,6 +35,7 @@ import {
   ProviderSettingsDto,
   RegistrationSettingsDto,
   SalesAlertsSettingsDto,
+  SignInSettingsDto,
 } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.console.dto';
 import {
   AdminOrganizationsQueryDto,
@@ -113,6 +114,7 @@ export class AdminConsoleController {
       ...(await this._settings.getPublicSettings()),
       // admin only, never in the public settings
       alerts: await this._settings.getSalesAlerts(),
+      signIn: await this._authService.signInSettings(),
       featureDefinitions: FEATURES,
       env: {
         DISABLE_REGISTRATION: process.env.DISABLE_REGISTRATION === 'true',
@@ -141,6 +143,16 @@ export class AdminConsoleController {
   ) {
     await this._settings.setFeatures(body.features, this.adminId(req, user));
     return this._settings.getPublicSettings();
+  }
+
+  @Put('/settings/sign-in')
+  async setSignIn(
+    @GetUserFromRequest() user: User,
+    @Req() req: Request,
+    @Body() body: SignInSettingsDto
+  ) {
+    await this._settings.setSignIn(body.signIn, this.adminId(req, user));
+    return { signIn: await this._authService.signInSettings() };
   }
 
   @Put('/settings/branding')

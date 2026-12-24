@@ -3,7 +3,7 @@
 import { useCallback } from 'react';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-// The ChatGPT mark in the text colour
+// The ChatGPT mark in the text colour (also on the /admin sign-in switches)
 export const ChatGptMark = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { ReactNode, useState } from 'react';
 import { useSWRConfig } from 'swr';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
@@ -16,10 +16,15 @@ import { INSTANCE_SETTINGS_KEY } from '@gitroom/frontend/components/tidlly/insta
 import { AdminPage } from './admin.shell';
 import {
   AdminSettings,
+  AdminSignInMethod,
   RegistrationMode,
   useAdminMutation,
   useAdminSettings,
 } from './admin.api';
+import { GoogleMark } from '@gitroom/frontend/components/auth/providers/google.provider';
+import { AppleMark } from '@gitroom/frontend/components/auth/providers/apple.provider';
+import { ClaudeMark } from '@gitroom/frontend/components/auth/providers/claude.provider';
+import { ChatGptMark } from '@gitroom/frontend/components/auth/providers/chatgpt.provider';
 
 const MODES: { value: RegistrationMode; label: string; description: string }[] = [
   {
@@ -40,6 +45,34 @@ const MODES: { value: RegistrationMode; label: string; description: string }[] =
 ];
 
 const GROUPS = ['Publishing', 'Smart', 'Workspace', 'Developers', 'Growth'];
+
+// The social sign-in buttons, with the logo each one shows and the server
+// keys it needs (AuthService.signInSettings sends whether they are set)
+const SIGN_IN: Record<
+  AdminSignInMethod['key'],
+  { label: string; mark: ReactNode; keys: string }
+> = {
+  google: {
+    label: 'Google',
+    mark: <GoogleMark />,
+    keys: 'GOOGLE_LOGIN_CLIENT_ID and GOOGLE_LOGIN_CLIENT_SECRET (or the YouTube keys)',
+  },
+  apple: {
+    label: 'Apple',
+    mark: <AppleMark />,
+    keys: 'APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_PRIVATE_KEY',
+  },
+  claude: {
+    label: 'Claude',
+    mark: <ClaudeMark />,
+    keys: 'CLAUDE_OAUTH_CLIENT_ID and CLAUDE_OAUTH_CLIENT_SECRET',
+  },
+  chatgpt: {
+    label: 'ChatGPT',
+    mark: <ChatGptMark />,
+    keys: 'CHATGPT_OAUTH_CLIENT_ID and CHATGPT_OAUTH_CLIENT_SECRET',
+  },
+};
 
 export const AdminFeaturesPage = () => {
   const { data, error, isLoading, setData } = useAdminSettings();
@@ -93,6 +126,21 @@ export const AdminFeaturesPage = () => {
       `${label} turned ${on ? 'on' : 'off'}`
     );
 
+  const setSignIn = (key: AdminSignInMethod['key'], on: boolean) =>
+    data &&
+    apply(
+      `signIn:${key}`,
+      '/admin/console/settings/sign-in',
+      { signIn: { [key]: on } },
+      {
+        ...data,
+        signIn: data.signIn.map((m) =>
+          m.key === key ? { ...m, enabled: on } : m
+        ),
+      },
+      `${SIGN_IN[key].label} sign-in turned ${on ? 'on' : 'off'}`
+    );
+
   const envMode = data?.env.DISABLE_REGISTRATION
     ? 'closed (DISABLE_REGISTRATION)'
     : data?.env.INVITE_ONLY_REGISTRATION
@@ -130,6 +178,50 @@ export const AdminFeaturesPage = () => {
             }))}
           />
         )}
+      </Section>
+
+      <Section
+        title="Sign-in methods"
+        description="The buttons on the sign-in and sign-up pages, on the web and in the mobile apps. Off hides the button and nobody can start a new account with it. Accounts already made with it stay, and their owners can always get in with their email and “Forgot password?”. Email and password is always on."
+      >
+        {isLoading || !data
+          ? [0, 1, 2, 3].map((i) => <Skeleton key={i} height={44} />)
+          : (data.signIn || []).map((m) => (
+              <Row
+                key={m.key}
+                label={
+                  <span className="inline-flex flex-wrap items-center gap-[8px]">
+                    <span
+                      className="inline-flex h-[20px] w-[20px] items-center justify-center [&_svg]:h-[18px] [&_svg]:w-[18px]"
+                      aria-hidden="true"
+                    >
+                      {SIGN_IN[m.key].mark}
+                    </span>
+                    {SIGN_IN[m.key].label}
+                    {m.configured ? null : (
+                      <Pill tone="warn" icon="triangle-alert">
+                        Not set up
+                      </Pill>
+                    )}
+                  </span>
+                }
+                description={
+                  m.configured
+                    ? m.enabled
+                      ? 'Shown on the sign-in and sign-up pages.'
+                      : 'Hidden. No new accounts with it.'
+                    : `Never shown until ${SIGN_IN[m.key].keys} are set on the server.`
+                }
+                control={
+                  <Switch
+                    aria-label={`${SIGN_IN[m.key].label} sign-in`}
+                    checked={m.enabled}
+                    disabled={pending === `signIn:${m.key}`}
+                    onChange={(on) => setSignIn(m.key, on)}
+                  />
+                }
+              />
+            ))}
       </Section>
 
       {GROUPS.map((group) => {
