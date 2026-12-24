@@ -49,6 +49,14 @@ const clientSecret = () => {
 export class AppleProvider extends AuthProviderAbstract {
   displayName = 'Apple';
 
+  override isConfigured() {
+    try {
+      return !!getConfig();
+    } catch (e) {
+      return false;
+    }
+  }
+
   generateLink(query?: { redirect_uri?: string; state?: string }) {
     const { clientId } = getConfig();
     const url = new URL('https://appleid.apple.com/auth/authorize');

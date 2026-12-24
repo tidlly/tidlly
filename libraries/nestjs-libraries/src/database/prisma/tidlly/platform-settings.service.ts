@@ -20,6 +20,8 @@ import {
   SALES_ALERT_MAX_HOURS,
   SalesAlertEvent,
   SalesAlertSettings,
+  SIGN_IN_PROVIDERS,
+  SignInProvider,
 } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
 const KEYS = {
@@ -29,6 +31,7 @@ const KEYS = {
   billing: 'billing',
   access: 'access',
   alerts: 'alerts',
+  signIn: 'signIn',
 } as const;
 
 // Settings are read on hot paths (sign-up, every page load), so they are kept
@@ -100,6 +103,28 @@ export class PlatformSettingsService {
       }),
       {} as Record<FeatureKey, boolean>
     );
+  }
+
+  // Which social sign-in buttons the admin left on. Every one is on until
+  // switched off.
+  async getSignIn(): Promise<Record<SignInProvider, boolean>> {
+    const stored = (await this.values())[KEYS.signIn] || {};
+    return SIGN_IN_PROVIDERS.reduce(
+      (all, key) => ({ ...all, [key]: stored[key] !== false }),
+      {} as Record<SignInProvider, boolean>
+    );
+  }
+
+  async setSignIn(signIn: Record<string, boolean>, userId: string) {
+    const current = await this.getSignIn();
+    const next = SIGN_IN_PROVIDERS.reduce(
+      (all, key) => ({
+        ...all,
+        [key]: typeof signIn[key] === 'boolean' ? signIn[key] : current[key],
+      }),
+      {} as Record<SignInProvider, boolean>
+    );
+    return this.save(KEYS.signIn, next, userId);
   }
 
   async getBranding(): Promise<Branding> {

@@ -30,6 +30,14 @@ export const registrationModeFromEnv = (): RegistrationMode => {
   return 'open';
 };
 
+// ── Sign-in methods ──────────────────────────────────────────────────────────
+// The social sign-in buttons the admin can switch off (/admin → Features).
+// Lowercase, as in the public `login` map. Each one is on until switched off,
+// so an instance that never saved this keeps every configured button.
+// Email and password has no switch: it is how everyone can always get back in.
+export const SIGN_IN_PROVIDERS = ['google', 'apple', 'claude', 'chatgpt'] as const;
+export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
+
 // ── Features ─────────────────────────────────────────────────────────────────
 export const FEATURE_KEYS = [
   'ai',

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, Injectable } from '@nestjs/common';
 import { Provider, User } from '@prisma/client';
 import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
@@ -15,7 +15,10 @@ import { PartnersService } from '@gitroom/nestjs-libraries/database/prisma/partn
 import { PaymentService } from '@gitroom/nestjs-libraries/services/payment/payment.service';
 import { MediaService } from '@gitroom/nestjs-libraries/database/prisma/media/media.service';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
-import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
+import {
+  FreeAccessVia,
+  SIGN_IN_PROVIDERS,
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { TrackService } from '@gitroom/nestjs-libraries/track/track.service';
 import { AdTrackingIds } from '@gitroom/nestjs-libraries/track/track.cookies';
 import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
@@ -325,6 +328,13 @@ export class AuthService {
       return user;
     }
 
+    // a sign-in method the admin switched off still opens the accounts made
+    // with it (the mobile apps' own Google and Apple sign-in), but no other
+    // account through its email, and claims none
+    if (!(await this.signInSwitchedOn(provider))) {
+      return null;
+    }
+
     // Without an email provider a password account is activated at sign-up,
     // so it never proved the email: not one to open this way
     const users = (
@@ -629,6 +639,12 @@ export class AuthService {
 
     if (!(await this.canRegister(provider, hasInvite))) {
       throw new Error('Registration is disabled');
+    }
+
+    // a sign-in method the admin switched off makes no new accounts (the
+    // mobile apps' own Google and Apple sign-in come here too)
+    if (!(await this.signInSwitchedOn(provider))) {
+      throw new Error('This sign-in method is turned off');
     }
 
     // nor a new account with an email the provider says isn't verified: a
@@ -988,9 +1004,49 @@ export class AuthService {
     return true;
   }
 
-  oauthLink(provider: string, query?: any) {
+  async oauthLink(provider: string, query?: any) {
+    if (!(await this.signInSwitchedOn(provider))) {
+      throw new HttpException('This sign-in method is turned off', 400);
+    }
     const providerInstance = this._providerManager.getProvider(provider);
     return providerInstance.generateLink(query);
+  }
+
+  // Tidlly: whether the admin left this social sign-in on (/admin →
+  // Features). Only the buttons in SIGN_IN_PROVIDERS have a switch.
+  private async signInSwitchedOn(provider: string) {
+    const switches: Record<string, boolean> =
+      await this._platformSettings.getSignIn();
+    return switches[provider.toLowerCase()] !== false;
+  }
+
+  // For /admin → Features: each switchable sign-in, whether the admin left
+  // it on and whether the server has its keys (without them it never shows)
+  async signInSettings() {
+    const configured = this._providerManager.getConfigured();
+    const switches = await this._platformSettings.getSignIn();
+    return SIGN_IN_PROVIDERS.map((key) => ({
+      key,
+      enabled: switches[key],
+      configured: configured[key] === true,
+    }));
+  }
+
+  // The social sign-ins people can use, { google: true, claude: false… }:
+  // the server has the provider's keys and the admin didn't switch it off.
+  // Read by the public /instance/settings, which the web and mobile sign-in
+  // pages show their buttons from. Booleans only, never a key.
+  async loginProviders(): Promise<Record<string, boolean>> {
+    const configured = this._providerManager.getConfigured();
+    const switches: Record<string, boolean> =
+      await this._platformSettings.getSignIn();
+    return Object.keys(configured).reduce(
+      (all, key) => ({
+        ...all,
+        [key]: configured[key] && switches[key] !== false,
+      }),
+      {} as Record<string, boolean>
+    );
   }
 
   // RFC 9207: a provider that names itself in the redirect's `iss` must name

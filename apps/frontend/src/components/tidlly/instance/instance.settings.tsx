@@ -14,6 +14,7 @@ import {
 import { usePathname, useRouter } from 'next/navigation';
 import useSWR from 'swr';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
+import { INSTANCE_SETTINGS_PATH } from '@gitroom/helpers/utils/instance.settings.path';
 import { useInvitedTrial } from '@gitroom/frontend/components/tidlly/referral/partners.api';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import {
@@ -113,7 +114,8 @@ export interface FounderOffer {
   endsAt: string | null;
 }
 
-export const INSTANCE_SETTINGS_KEY = '/instance/settings';
+// the auth layout seeds this key from the server (instanceSettingsServerSide)
+export const INSTANCE_SETTINGS_KEY = INSTANCE_SETTINGS_PATH;
 
 export const useInstanceSettings = () => {
   const fetch = useFetch();

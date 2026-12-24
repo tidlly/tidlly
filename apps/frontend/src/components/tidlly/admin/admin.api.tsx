@@ -67,11 +67,20 @@ export interface SalesAlerts {
   checkoutAbandonedHours: number;
 }
 
+// A social sign-in button the admin can switch off. configured: the server
+// has its keys (without them the button never shows, whatever the switch)
+export interface AdminSignInMethod {
+  key: 'google' | 'apple' | 'claude' | 'chatgpt';
+  enabled: boolean;
+  configured: boolean;
+}
+
 export interface AdminSettings {
   registration: { mode: RegistrationMode };
   features: Record<string, boolean>;
   branding: Branding;
   alerts: SalesAlerts;
+  signIn: AdminSignInMethod[];
   featureDefinitions: FeatureDefinition[];
   env: {
     DISABLE_REGISTRATION: boolean;
