@@ -387,6 +387,115 @@ body {
   .tdw-auth.dark .tdw-auth-provider.is-google { background: #131314; border-color: #8e918f; color: #e3e3e3; }
   .tdw-auth.dark .tdw-auth-provider.is-google:hover { background: #1f1f20; }
 
+  // Claude button (components/auth/providers/claude.provider.tsx): Anthropic's
+  // Button CSS as published, where only the size and light / dark may change.
+  // Changed for size only: font-size 1rem (46px tall, like the buttons beside
+  // it) and the full width. Dark is their claude-button-dark values.
+  // https://platform.claude.com/docs/en/manage-claude/oauth-apps/buttons
+  .claude-button {
+    --claude-button-fill: #FFFFFF;
+    --claude-button-fill-hover: #F5F4ED;
+    --claude-button-text: #141413;
+    --claude-button-border: #87867F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(10em / 14);
+    box-sizing: border-box;
+    min-height: calc(40em / 14);
+    padding: calc(8em / 14) calc(12em / 14);
+    border: 1px solid var(--claude-button-border);
+    border-radius: calc(8em / 14);
+    background: var(--claude-button-fill);
+    font: 500 0.875rem/1.4286 ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+    width: 100%;
+  }
+  .claude-button-dark,
+  .tdw-auth.dark .claude-button {
+    --claude-button-fill: #141413;
+    --claude-button-fill-hover: #262624;
+    --claude-button-text: #FAF9F5;
+    --claude-button-border: #73726C;
+  }
+  .claude-button,
+  .claude-button:link,
+  .claude-button:visited,
+  .claude-button:hover,
+  .claude-button:focus,
+  .claude-button:active {
+    color: var(--claude-button-text);
+    text-decoration: none;
+  }
+  .claude-button:hover {
+    background: var(--claude-button-fill-hover);
+  }
+  .claude-button:focus-visible {
+    outline: 2px solid var(--claude-button-text);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--claude-button-fill);
+  }
+  .claude-button svg {
+    flex: none;
+    width: calc(20em / 14);
+    height: calc(20em / 14);
+  }
+  .claude-button path {
+    fill: #D97757;
+    stroke: none;
+  }
+
+  // ChatGPT button (components/auth/providers/chatgpt.provider.tsx). OpenAI
+  // gives no button CSS, only black or white with the ChatGPT mark, so it
+  // takes the Claude button's shape above: the two sit together as a pair.
+  .chatgpt-button {
+    --chatgpt-button-fill: #FFFFFF;
+    --chatgpt-button-fill-hover: #F4F4F4;
+    --chatgpt-button-text: #0D0D0D;
+    --chatgpt-button-border: #8F8F8F;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(10em / 14);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: calc(40em / 14);
+    padding: calc(8em / 14) calc(12em / 14);
+    border: 1px solid var(--chatgpt-button-border);
+    border-radius: calc(8em / 14);
+    background: var(--chatgpt-button-fill);
+    color: var(--chatgpt-button-text);
+    font: 500 0.875rem/1.4286 ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 1rem;
+    letter-spacing: normal;
+    text-transform: none;
+    cursor: pointer;
+  }
+  .tdw-auth.dark .chatgpt-button {
+    --chatgpt-button-fill: #000000;
+    --chatgpt-button-fill-hover: #212121;
+    --chatgpt-button-text: #FFFFFF;
+    --chatgpt-button-border: #6E6E6E;
+  }
+  .chatgpt-button:hover {
+    background: var(--chatgpt-button-fill-hover);
+  }
+  .chatgpt-button:focus-visible {
+    outline: 2px solid var(--chatgpt-button-text);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--chatgpt-button-fill);
+  }
+  .chatgpt-button svg {
+    flex: none;
+    width: calc(20em / 14);
+    height: calc(20em / 14);
+  }
+
   // ── Brand pane ──────────────────────────────────────────────────────────
   // components/tidlly/auth/auth.brand.tsx: two columns of example posts (each
   // network's own feed look, with the Tidlly status above) drifting slowly,

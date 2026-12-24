@@ -333,9 +333,12 @@ export class AuthService {
       (u) =>
         u.providerName !== Provider.LOCAL || this._emailService.hasProvider()
     );
+    // of two accounts with the email (a password one and a Google one), the
+    // one with a workspace, as a password sign-in does (linkedUser): the
+    // provider confirmed the email, as a correct password does
     const activated = users.find((u) => u.activated);
     if (activated) {
-      return activated;
+      return this.linkedUser(activated);
     }
 
     // A password account whose email was never confirmed may have been made
@@ -990,6 +993,19 @@ export class AuthService {
     return providerInstance.generateLink(query);
   }
 
+  // RFC 9207: a provider that names itself in the redirect's `iss` must name
+  // itself, so a code from another server is never sent on to it
+  validRedirectIssuer(provider: string, iss?: string) {
+    try {
+      const { issuer } = this._providerManager.getProvider(
+        provider.toUpperCase()
+      );
+      return !issuer || iss === issuer;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async checkExists(
     provider: string,
     code: string,
@@ -1012,7 +1028,7 @@ export class AuthService {
     }
 
     const providerInstance = this._providerManager.getProvider(provider);
-    const token = await providerInstance.getToken(code, redirectUri);
+    const token = await providerInstance.getToken(code, redirectUri, state);
     const user = await providerInstance.getUser(token);
     if (!user) {
       throw new Error('Invalid user');

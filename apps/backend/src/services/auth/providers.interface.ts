@@ -5,7 +5,16 @@ export abstract class AuthProviderAbstract {
   // its button ("Sign in with Google")
   abstract displayName: string;
   abstract generateLink(query?: any): Promise<string> | string;
-  abstract getToken(code: string, redirectUri?: string): Promise<string>;
+  // state is the one generateLink got, for a provider that keeps something
+  // for the code exchange under it (a PKCE verifier, a nonce)
+  abstract getToken(
+    code: string,
+    redirectUri?: string,
+    state?: string
+  ): Promise<string>;
+  // The issuer a provider names in the `iss` parameter of its redirect (RFC
+  // 9207), for one that sends it: the redirect refuses a code naming another
+  issuer?: string;
   // name and picture (a public image URL) are optional: a provider that
   // shares them fills in the profile of the account it signs in.
   // emailVerified is true when the provider says the person owns the email

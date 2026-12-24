@@ -40,28 +40,61 @@ export function Register() {
   const [code, setCode] = useState(getQuery?.get('code') || '');
   const [state] = useState(getQuery?.get('state') || '');
   const [show, setShow] = useState(false);
+  // the provider's code was refused (expired, used, or the sign-in took too
+  // long): say so instead of loading forever
+  const [failed, setFailed] = useState(false);
+  // the provider's code works once: load it once, even when React runs the
+  // effect twice (as RegisterAfter does below)
+  const loaded = useRef(false);
   useEffect(() => {
-    if (provider && code) {
+    if (provider && code && !loaded.current) {
+      loaded.current = true;
       load();
     }
   }, []);
   const load = useCallback(async () => {
-    const { token } = await (
-      await fetch(`/auth/oauth/${provider?.toUpperCase() || 'LOCAL'}/exists`, {
-        method: 'POST',
-        body: JSON.stringify({
-          code,
-          state,
-        }),
-      })
-    ).json();
-    if (token) {
-      setCode(token);
-      setShow(true);
+    try {
+      const response = await fetch(
+        `/auth/oauth/${provider?.toUpperCase() || 'LOCAL'}/exists`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            code,
+            state,
+          }),
+        }
+      );
+      if (!response.ok) {
+        setFailed(true);
+        return;
+      }
+      const { token } = await response.json();
+      if (token) {
+        setCode(token);
+        setShow(true);
+      }
+    } catch (e) {
+      setFailed(true);
     }
   }, [provider, code]);
   if (!code && !provider) {
     return <RegisterAfter token="" provider="LOCAL" />;
+  }
+  if (failed) {
+    return (
+      <>
+        <AuthHeading
+          title={t('tdw_auth_provider_failed_title', 'That sign-in didn’t finish')}
+          subtitle={t(
+            'tdw_auth_provider_failed',
+            'The link may have expired. Go back and try again.'
+          )}
+        />
+        <Link href="/auth/login" className="pz-btn pz-btn-primary tdw-auth-submit">
+          {t('tdw_auth_back_to_sign_in', 'Back to sign in')}
+        </Link>
+      </>
+    );
   }
   if (!show) {
     return (

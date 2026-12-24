@@ -365,6 +365,30 @@ export class AuthController {
     );
   }
 
+  // The same for a provider that sends the code back in the query (Sign in
+  // with Claude), with the issuer it names checked first
+  @Get('/oauth/:provider/redirect')
+  oauthRedirectQuery(
+    @Param('provider') provider: string,
+    @Query('code') code: string,
+    @Query('state') state: string,
+    @Query('iss') iss: string,
+    @Res({ passthrough: false }) response: Response
+  ) {
+    if (!code || !this._authService.validRedirectIssuer(provider, iss)) {
+      return response.redirect(303, `${process.env.FRONTEND_URL}/auth/login`);
+    }
+
+    const params = new URLSearchParams();
+    params.set('code', code);
+    if (state) params.set('state', state);
+    params.set('provider', provider.toUpperCase());
+    return response.redirect(
+      303,
+      `${process.env.FRONTEND_URL}/auth?${params.toString()}`
+    );
+  }
+
   @Post('/oauth/:provider/exists')
   async oauthExists(
     @Req() req: Request,

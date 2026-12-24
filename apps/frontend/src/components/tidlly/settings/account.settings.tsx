@@ -81,6 +81,8 @@ const useSignInMethod = () => {
     GITHUB: { label: t('auth_method_github', 'GitHub'), showEmail: true },
     GOOGLE: { label: t('auth_method_google', 'Google'), showEmail: true },
     APPLE: { label: t('auth_method_apple', 'Apple'), showEmail: true },
+    CLAUDE: { label: t('auth_method_claude', 'Claude'), showEmail: true },
+    CHATGPT: { label: t('auth_method_chatgpt', 'ChatGPT'), showEmail: true },
     FARCASTER: {
       label: t('auth_method_farcaster', 'Farcaster'),
       showEmail: false,
