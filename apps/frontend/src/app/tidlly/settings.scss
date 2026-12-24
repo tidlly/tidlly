@@ -31,7 +31,7 @@ body {
     flex: 1;
     min-width: 0;
     display: grid;
-    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-columns: 232px minmax(0, 1fr);
     height: calc(100vh - var(--tdw-set-top, 93px) - 12px);
     height: calc(100dvh - var(--tdw-set-top, 93px) - 12px);
     min-height: 520px;
@@ -43,14 +43,14 @@ body {
   .tdw-settings-nav {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     min-width: 0;
     min-height: 0;
-    padding: 16px 12px 12px;
+    padding: 12px 8px 10px;
     border-inline-end: 1px solid var(--tdw-border);
     overflow-y: auto;
-    font-size: 14px;
-    line-height: 20px;
+    font-size: 13px;
+    line-height: 18px;
     scrollbar-width: thin;
   }
   .tdw-settings-search {
@@ -58,9 +58,10 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 34px;
+    height: 32px;
+    margin: 0 4px;
     padding: 0 10px;
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--tdw-muted);
     color: var(--tdw-muted-foreground);
     transition: box-shadow 150ms ease, background-color 150ms ease;
@@ -73,35 +74,35 @@ body {
       outline: 0 !important;
       background: none;
       font: inherit;
-      font-size: 14px;
+      font-size: 13px;
       color: var(--tdw-foreground);
       &::placeholder { color: var(--tdw-muted-foreground); }
       &::-webkit-search-cancel-button { display: none; }
     }
   }
-  .tdw-settings-groups { display: flex; flex-direction: column; gap: 16px; flex: 1; }
-  .tdw-settings-group, .tdw-settings-gitems { display: grid; gap: 2px; }
+  .tdw-settings-groups { display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .tdw-settings-group, .tdw-settings-gitems { display: grid; gap: 1px; }
   .tdw-settings-glabel {
     padding: 0 12px 4px;
     font-size: 12px;
     line-height: 16px;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--tdw-muted-foreground);
   }
-  // Same look as the app sidebar's items: muted until hovered, the current
-  // page a raised card with its icon in the brand colour
+  // Quieter than the app sidebar's items so the two never compete: muted until
+  // hovered, the current page a flat fill with its icon in the brand colour
   .tdw-settings-item {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
-    height: 36px;
+    height: 32px;
     padding: 0 12px;
     border: 0;
-    border-radius: 9px;
+    border-radius: 8px;
     background: none;
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--tdw-muted-foreground);
     text-align: start;
@@ -109,13 +110,13 @@ body {
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 150ms ease, color 150ms ease;
-    &:hover { background: var(--tdw-accent); color: var(--tdw-foreground); }
+    // lighter than the current page's fill, so a hovered row never reads as current
+    &:hover { background: color-mix(in srgb, var(--tdw-accent) 55%, transparent); color: var(--tdw-foreground); }
     &:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: -2px; }
     &:active { transform: none; }
-    &.is-active {
-      background: var(--tdw-card);
+    &.is-active, &.is-active:hover {
+      background: var(--tdw-accent);
       color: var(--tdw-foreground);
-      box-shadow: var(--tdw-shadow-sm);
       .tdw-settings-ico { color: var(--tdw-primary); }
     }
     &.is-danger, &.is-danger:hover { color: var(--tdw-destructive); }
@@ -136,7 +137,7 @@ body {
   }
 
   // Log out sits quietly under the nav (upstream's LogoutComponent, unchanged).
-  .tdw-settings-foot { padding: 12px 12px 0; border-top: 1px solid var(--tdw-border); }
+  .tdw-settings-foot { margin: 0 4px; padding: 10px 8px 0; border-top: 1px solid var(--tdw-border); }
   .tdw-settings-logout {
     font-size: 13px;
     line-height: 18px;
@@ -964,7 +965,8 @@ body {
       border-inline-end: 0;
       overflow: visible;
       font-size: 15px;
-      .tdw-settings-search { height: 38px; border-radius: 10px; }
+      line-height: 20px;
+      .tdw-settings-search { height: 38px; margin: 0; border-radius: 10px; input { font-size: 14px; } }
       .tdw-settings-groups { gap: 22px; }
       .tdw-settings-glabel { padding: 0 16px 6px; font-weight: 500; }
       .tdw-settings-gitems {
@@ -1007,7 +1009,7 @@ body {
       }
       .tdw-settings-text { gap: 1px; }
       .tdw-settings-sub { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--tdw-muted-foreground); white-space: nowrap; }
-      .tdw-settings-foot { padding: 4px 16px 0; border-top: 0; }
+      .tdw-settings-foot { margin: 0; padding: 4px 16px 0; border-top: 0; }
     }
     .tdw-settings.is-page .tdw-settings-body {
       overflow: visible;

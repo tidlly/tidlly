@@ -49,19 +49,38 @@ const readSide = () => {
   return /(?:^|; )tdw-side=rail(?:;|$)/.test(document.cookie) ? 'rail' : 'full';
 };
 
+// Pages that bring a side panel of their own (the settings nav, the agent's
+// channels and chats, the analytics channel list): the menu folds to the rail
+// there so two panels never sit side by side. The fold isn't saved, and the
+// panel button still opens the menu for that visit.
+const OWN_PANEL = ['/settings', '/agents', '/analytics'];
+
 export const useSidebarCollapsed = () => {
+  const pathname = usePathname();
   const [side, setSide] = useState(readSide);
-  const collapsed = side === 'rail';
+  // the folded section this page belongs to, if any
+  const section = OWN_PANEL.find((p) => pathname === p || pathname?.startsWith(p + '/')) || '';
+  const folded = !!section;
+  // what the person chose in this folded section, forgotten on leaving it
+  const [visit, setVisit] = useState<string | null>(null);
+  useEffect(() => {
+    setVisit(null);
+  }, [section]);
+  const collapsed = (folded ? visit || 'rail' : side) === 'rail';
 
   const toggle = useCallback(() => {
     const next = collapsed ? 'full' : 'rail';
+    if (folded) {
+      setVisit(next);
+      return;
+    }
     setSide(next);
     try {
       localStorage.setItem(SIDE_KEY, next);
     } catch (e) {
       // not remembered, the menu still switches
     }
-  }, [collapsed]);
+  }, [collapsed, folded]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
