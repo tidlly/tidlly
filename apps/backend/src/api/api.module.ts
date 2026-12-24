@@ -52,6 +52,8 @@ import { AuthProviderManager } from '@gitroom/backend/services/auth/providers/pr
 import { GithubProvider } from '@gitroom/backend/services/auth/providers/github.provider';
 import { GoogleProvider } from '@gitroom/backend/services/auth/providers/google.provider';
 import { AppleProvider } from '@gitroom/backend/services/auth/providers/apple.provider';
+import { ClaudeProvider } from '@gitroom/backend/services/auth/providers/claude.provider';
+import { ChatGptProvider } from '@gitroom/backend/services/auth/providers/chatgpt.provider';
 import { FarcasterProvider } from '@gitroom/backend/services/auth/providers/farcaster.provider';
 import { WalletProvider } from '@gitroom/backend/services/auth/providers/wallet.provider';
 import { OauthProvider } from '@gitroom/backend/services/auth/providers/oauth.provider';
@@ -128,6 +130,8 @@ const authenticatedController = [
     GithubProvider,
     GoogleProvider,
     AppleProvider,
+    ClaudeProvider,
+    ChatGptProvider,
     FarcasterProvider,
     WalletProvider,
     OauthProvider,

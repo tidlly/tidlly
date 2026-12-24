@@ -23,6 +23,8 @@ export class LoginUserDto {
     'FARCASTER',
     'WALLET',
     'GENERIC',
+    'CLAUDE',
+    'CHATGPT',
   ])
   @IsDefined()
   provider: Provider;

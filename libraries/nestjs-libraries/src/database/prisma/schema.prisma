@@ -1889,6 +1889,8 @@ enum Provider {
   FARCASTER
   WALLET
   GENERIC
+  CLAUDE
+  CHATGPT
 }
 
 enum Role {
