@@ -20,6 +20,7 @@ import { AdminPage } from './admin.shell';
 import {
   date,
   ONBOARDING_LABEL,
+  platformName,
   AdminStatsBlock,
   TIER_LABEL,
   useAdminOnboarding,
@@ -189,12 +190,6 @@ const day = (daysAgo: number) => {
   const d = new Date();
   d.setDate(d.getDate() - daysAgo);
   return d.toISOString().slice(0, 10);
-};
-
-// "linkedin-page" → "Linkedin page"
-const platformName = (id: string) => {
-  const text = id.replace(/[-_]/g, ' ');
-  return text.charAt(0).toUpperCase() + text.slice(1);
 };
 
 // Change against the period before, in percent (null when there is nothing to compare).

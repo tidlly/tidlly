@@ -534,11 +534,26 @@ export interface AdminStats {
   errors: AdminStatsBlock;
   posts: AdminStatsBlock;
   connected: AdminStatsBlock;
+  // distinct workspaces and channels that published or scheduled in the range
+  publishingAccounts?: AdminStatsBlock;
+  scheduledAccounts?: AdminStatsBlock;
+  publishingChannels?: AdminStatsBlock;
+  scheduledChannels?: AdminStatsBlock;
+  // keyed by where the post was created (web, API, MCP…) and by client app
+  activeOrgsBySource?: AdminStatsBlock;
+  connectedClients?: AdminStatsBlock;
 }
 
-// `from` and `to` are YYYY-MM-DD days.
-export const useAdminStats = (from: string, to: string) =>
-  useAdminQuery<AdminStats>(`/admin/stats?from=${from}&to=${to}`);
+// `from` and `to` are YYYY-MM-DD days. `unknownOnly` narrows the error counts
+// to "Unknown Error" failures.
+export const useAdminStats = (from: string, to: string, unknownOnly = false) =>
+  useAdminQuery<AdminStats>(`/admin/stats?from=${from}&to=${to}${unknownOnly ? '&unknownOnly=true' : ''}`);
+
+// "linkedin-page" → "Linkedin page"
+export const platformName = (id: string) => {
+  const text = id.replace(/[-_]/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
 
 export const useAdminErrorPlatforms = () =>
   useAdminQuery<string[]>('/admin/errors/platforms');
