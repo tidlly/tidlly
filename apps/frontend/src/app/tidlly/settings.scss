@@ -110,10 +110,11 @@ body {
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 150ms ease, color 150ms ease;
-    &:hover { background: var(--tdw-accent); color: var(--tdw-foreground); }
+    // lighter than the current page's fill, so a hovered row never reads as current
+    &:hover { background: color-mix(in srgb, var(--tdw-accent) 55%, transparent); color: var(--tdw-foreground); }
     &:focus-visible { outline: 2px solid var(--tdw-ring); outline-offset: -2px; }
     &:active { transform: none; }
-    &.is-active {
+    &.is-active, &.is-active:hover {
       background: var(--tdw-accent);
       color: var(--tdw-foreground);
       .tdw-settings-ico { color: var(--tdw-primary); }
@@ -348,10 +349,9 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    height: 32px;
-    margin: 0 4px;
+    height: 34px;
     padding: 0 10px;
-    border-radius: 8px;
+    border-radius: 9px;
     background: var(--tdw-muted);
     color: var(--tdw-muted-foreground);
     transition: box-shadow 150ms ease, background-color 150ms ease;
@@ -364,7 +364,7 @@ body {
       outline: 0 !important;
       background: none;
       font: inherit;
-      font-size: 13px;
+      font-size: 14px;
       color: var(--tdw-foreground);
       &::placeholder { color: var(--tdw-muted-foreground); }
     }
@@ -965,7 +965,8 @@ body {
       border-inline-end: 0;
       overflow: visible;
       font-size: 15px;
-      .tdw-settings-search { height: 38px; border-radius: 10px; }
+      line-height: 20px;
+      .tdw-settings-search { height: 38px; margin: 0; border-radius: 10px; input { font-size: 14px; } }
       .tdw-settings-groups { gap: 22px; }
       .tdw-settings-glabel { padding: 0 16px 6px; font-weight: 500; }
       .tdw-settings-gitems {
@@ -1008,7 +1009,7 @@ body {
       }
       .tdw-settings-text { gap: 1px; }
       .tdw-settings-sub { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--tdw-muted-foreground); white-space: nowrap; }
-      .tdw-settings-foot { padding: 4px 16px 0; border-top: 0; }
+      .tdw-settings-foot { margin: 0; padding: 4px 16px 0; border-top: 0; }
     }
     .tdw-settings.is-page .tdw-settings-body {
       overflow: visible;

@@ -58,12 +58,14 @@ const OWN_PANEL = ['/settings', '/agents', '/analytics'];
 export const useSidebarCollapsed = () => {
   const pathname = usePathname();
   const [side, setSide] = useState(readSide);
-  const folded = OWN_PANEL.some((p) => pathname === p || pathname?.startsWith(p + '/'));
-  // what the person chose on this folded page, forgotten on leaving it
+  // the folded section this page belongs to, if any
+  const section = OWN_PANEL.find((p) => pathname === p || pathname?.startsWith(p + '/')) || '';
+  const folded = !!section;
+  // what the person chose in this folded section, forgotten on leaving it
   const [visit, setVisit] = useState<string | null>(null);
   useEffect(() => {
     setVisit(null);
-  }, [folded]);
+  }, [section]);
   const collapsed = (folded ? visit || 'rail' : side) === 'rail';
 
   const toggle = useCallback(() => {
