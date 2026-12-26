@@ -96,7 +96,7 @@ export async function LandingPage({ t }: { t: Dict }) {
   const example = paid.find((plan) => plan.popular) ?? paid[0];
   const demo = partnerDemo(t, example);
   return (
-    <Shell t={t} path={PATHS.home} jsonLd={[softwareApplication(t), faqPage(faq)]} intro>
+    <Shell t={t} path={PATHS.home} jsonLd={[softwareApplication(t, !!pricing.free), faqPage(faq)]} intro>
       <Hero t={t} />
       <ProductShot t={t} />
       <NetStrip t={t} />

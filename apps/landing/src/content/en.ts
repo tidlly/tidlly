@@ -649,9 +649,9 @@ export const en: Dict = {
   legal: legalEn,
   about: {
     metaTitle: 'About Tidlly: who makes it and how to reach us',
-    metaDescription: 'Tidlly is a social media scheduler with an AI agent, made by Xerk LLC in the United States. What it does, who it is for and how to contact us.',
+    metaDescription: 'Tidlly is a social media scheduler with an AI agent, made by Xerk LLC, a US company with its team in Riyadh. What it does, who it is for and how to contact us.',
     title: 'About Tidlly',
-    sub: 'Tidlly is a social media scheduler with an AI agent, made by {company} in the United States.',
+    sub: 'Tidlly is a social media scheduler with an AI agent, made by {company}. The company is registered in the United States and the team works from Riyadh, Saudi Arabia.',
     sections: [
       {
         id: 'what',
