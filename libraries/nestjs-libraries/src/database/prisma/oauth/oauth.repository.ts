@@ -1,4 +1,8 @@
 import { Injectable } from '@nestjs/common';
+import {
+  onParentPlan,
+  PARENT_SUBSCRIPTION,
+} from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.repository';
 import { PrismaRepository } from '@gitroom/nestjs-libraries/database/prisma/prisma.service';
 
 @Injectable()
@@ -268,6 +272,8 @@ export class OAuthRepository {
                 isLifetime: true,
               },
             },
+            // a workspace created from another runs on that one's plan
+            parent: PARENT_SUBSCRIPTION,
           },
         },
         user: {
@@ -287,7 +293,9 @@ export class OAuthRepository {
           },
         },
       },
-    });
+    }).then((row) =>
+      row ? { ...row, organization: onParentPlan(row.organization) } : row
+    );
   }
 
   getApprovedApps(userId: string) {

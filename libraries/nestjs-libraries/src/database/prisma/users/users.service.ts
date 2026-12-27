@@ -137,7 +137,11 @@ export class UsersService {
     );
 
     return {
-      hasSubscription: ownedOrgs.some((org) => !!org.subscription),
+      // a workspace created from another one shows that one's plan: only a
+      // workspace that pays has a subscription to cancel
+      hasSubscription: ownedOrgs.some(
+        (org) => !org.parentId && !!org.subscription
+      ),
       hasAdditionalMembers: teams.some((team) =>
         team?.users?.some((member) => member.user.id !== userId)
       ),

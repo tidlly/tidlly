@@ -91,6 +91,15 @@ export class RevenueCatProvider extends PaymentProviderAbstract {
     if (!organization) {
       return { active: false };
     }
+    // Tidlly: a workspace created from another one runs on that one's plan
+    // and never holds a store subscription of its own (the app hides
+    // purchases there): log it instead of saving a plan that would be ignored
+    if (organization.parentId) {
+      console.warn(
+        `revenuecat_sync_skipped_child_workspace organization=${organizationId}`
+      );
+      return { active: false };
+    }
 
     const active = await this.getActiveSubscription(organizationId);
     if (!active) {

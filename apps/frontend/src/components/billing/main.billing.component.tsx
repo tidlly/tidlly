@@ -51,7 +51,7 @@ import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics'
 import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 
 // What each plan card in "Change plan" compares at a glance
-const CARD_ROWS = ['channels', 'team', 'ai_images'];
+const CARD_ROWS = ['channels', 'team', 'workspaces', 'ai_images'];
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';
@@ -462,8 +462,11 @@ export const MainBillingComponent: FC<{
   // the cards other than the current one show what switching costs today
   const prorates = !!subscription && !subscription.cancelAt && !cardless;
   // "Change plan": the plan cards in place of the summary (always, for an
-  // old tier that has no plan card to summarise)
-  const choosing = !onePage && (changing || !currentPlan);
+  // old tier that has no plan card to summarise). Never an empty view: when
+  // the plans didn't load, the page keeps the payment method, credits and
+  // invoices.
+  const choosing =
+    !onePage && (changing || !currentPlan) && plans.length > 0;
 
   // One action per plan on a paid plan, as upstream's billing: current plan,
   // resume, switch the period, upgrade or downgrade (Stripe prorates)

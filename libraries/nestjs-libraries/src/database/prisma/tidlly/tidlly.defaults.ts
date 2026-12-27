@@ -367,6 +367,8 @@ export interface DefaultPlan {
   channels: number;
   // Members besides the owner (-1 unlimited, 0 owner only)
   teamMembers: number;
+  // Workspaces one subscription covers, counting the first (-1 unlimited)
+  workspaces: number;
   postsPerMonth: number;
   aiCredits: number;
   // null = the tier's static value (TEAM 10, PRO 30)
@@ -388,6 +390,7 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
     mostPopular: false,
     channels: 5,
     teamMembers: 0,
+    workspaces: 1,
     postsPerMonth: -1,
     aiCredits: 250,
     webhooks: 0,
@@ -403,8 +406,10 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
     founderMonthlyPriceUsd: 19.99,
     trialDays: 7,
     mostPopular: true,
-    channels: 15,
+    // shared by all of its workspaces
+    channels: 40,
     teamMembers: 5,
+    workspaces: 5,
     postsPerMonth: -1,
     aiCredits: 750,
     webhooks: null,
@@ -420,8 +425,9 @@ export const DEFAULT_PLANS: DefaultPlan[] = [
     founderMonthlyPriceUsd: 39.99,
     trialDays: 7,
     mostPopular: false,
-    channels: 40,
+    channels: -1,
     teamMembers: -1,
+    workspaces: -1,
     postsPerMonth: -1,
     aiCredits: 2000,
     webhooks: null,

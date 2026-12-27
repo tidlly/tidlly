@@ -39,6 +39,7 @@ import {
 import { TimezoneDto } from '@gitroom/nestjs-libraries/dtos/users/timezone.dto';
 import { ReviewAskDto } from '@gitroom/nestjs-libraries/dtos/users/review-ask.dto';
 import { DeletionLinkDto } from '@gitroom/nestjs-libraries/dtos/users/deletion-link.dto';
+import { CreateWorkspaceDto } from '@gitroom/nestjs-libraries/dtos/users/create.workspace.dto';
 import { HttpForbiddenException } from '@gitroom/nestjs-libraries/services/exception.filter';
 import { RealIP } from 'nestjs-real-ip';
 import { UserAgent } from '@gitroom/nestjs-libraries/user/user.agent';
@@ -151,16 +152,22 @@ export class UsersController {
       orgName: organization.name,
       // The real tier stays in `tier` (Billing shows it); the app is not gated
       billingExempt,
+      // Tidlly: what this workspace may still have active, the plan's channels
+      // being shared by all of its workspaces (AccessService)
       totalChannels:
         billingExempt || access.mode === 'early'
           ? 10000
           : access.freePlan
           ? access.freePlan.channels
-          : // @ts-ignore
-            organization?.subscription?.totalChannels || pricing.FREE.channel,
-      tier:
-        // @ts-ignore
-        organization?.subscription?.subscriptionTier || access.tier,
+          : await this._access.workspaceChannelLimit(organization as any),
+      tier: access.paused
+        ? access.tier
+        : // @ts-ignore
+          organization?.subscription?.subscriptionTier || access.tier,
+      // Tidlly: the workspace whose plan this one runs on (null = its own),
+      // and whether that plan no longer covers it
+      parentWorkspaceId: organization.parentId,
+      workspacePaused: !!access.paused,
       // @ts-ignore
       role: organization?.users[0]?.role,
       // @ts-ignore
@@ -459,7 +466,31 @@ export class UsersController {
         name: p.name,
         users: p.users,
         subscription: p.subscription,
+        // Tidlly: the workspace whose plan it runs on (null = its own)
+        parentId: p.parentId,
       }));
+  }
+
+  // Tidlly: how many workspaces the current workspace's plan covers, and
+  // whether this person may add one
+  @Get('/workspaces')
+  getWorkspaces(
+    @GetUserFromRequest() user: User,
+    @GetOrgFromRequest() org: Organization
+  ) {
+    return this._orgService.workspaceAllowance(user.id, org.id);
+  }
+
+  // Tidlly: a new workspace on the current workspace's plan (Business: up to
+  // the plan's number, Agency: no limit). The caller switches to it with
+  // POST /user/change-org.
+  @Post('/workspaces')
+  createWorkspace(
+    @GetUserFromRequest() user: User,
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: CreateWorkspaceDto
+  ) {
+    return this._orgService.createWorkspace(user.id, org.id, body.name);
   }
 
   @Post('/change-org')

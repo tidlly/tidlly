@@ -1,5 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import { pricing } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
+import {
+  pricing,
+  PricingInnerInterface,
+} from '@gitroom/nestjs-libraries/database/prisma/subscriptions/pricing';
 import { SubscriptionRepository } from '@gitroom/nestjs-libraries/database/prisma/subscriptions/subscription.repository';
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
@@ -63,6 +66,15 @@ export class SubscriptionService {
     isTrailing: boolean;
     subscription?: { status?: string | null } | null;
   }): Promise<boolean> {
+    // Tidlly: a workspace created from another one is on a trial while the
+    // workspace that pays is (it never has a trial of its own)
+    const billingId = await this._access.billingWorkspaceId(org.id);
+    if (billingId !== org.id) {
+      const payer = await this._organizationService.getOrgById(billingId);
+      return payer
+        ? this.isOnTrial({ id: payer.id, isTrailing: payer.isTrailing })
+        : false;
+    }
     if (!org.isTrailing) {
       return false;
     }
@@ -251,6 +263,14 @@ export class SubscriptionService {
       await this._integrationService.changeActiveCron(organizationId);
     }
 
+    await this.applyPlanToChildWorkspaces(
+      organizationId,
+      totalChannels,
+      from,
+      to,
+      billing
+    );
+
     return true;
   }
 
@@ -337,7 +357,78 @@ export class SubscriptionService {
       await this._integrationService.changeActiveCron(getOrgByCustomerId?.id!);
     }
 
+    await this.applyPlanToChildWorkspaces(
+      getOrgByCustomerId.id,
+      totalChannels,
+      from,
+      to,
+      billing
+    );
+
     return true;
+  }
+
+  // Tidlly: the workspaces created from this one run on its plan. After the
+  // plan changes, the ones it still covers (the oldest, up to its number of
+  // workspaces) keep to its shared channel limit and its team rule; the others
+  // pause on their own, with no plan until it covers them again
+  // (AccessService). Without a plan (FREE) they all pause. Reached from
+  // payment webhooks: logs failures, never throws.
+  private async applyPlanToChildWorkspaces(
+    parentId: string,
+    totalChannels: number,
+    from: PricingInnerInterface,
+    to: PricingInnerInterface,
+    billing: string
+  ) {
+    try {
+      if (billing === 'FREE') {
+        return;
+      }
+      const children = await this._access.childWorkspaces(parentId);
+      if (!children.length) {
+        return;
+      }
+      const workspaces = to.workspaces ?? 1;
+      const covered =
+        workspaces >= UNLIMITED
+          ? children
+          : children.slice(0, Math.max(0, workspaces - 1));
+      // what the plan's channel limit leaves after the paying workspace
+      let room = Math.max(
+        0,
+        totalChannels -
+          (await this._integrationService.countChannels([parentId], {
+            disabled: false,
+          }))
+      );
+      for (const { id } of covered) {
+        const enabled = await this._integrationService.countChannels([id], {
+          disabled: false,
+        });
+        if (enabled > room) {
+          await this._integrationService.disableIntegrations(
+            id,
+            enabled - room
+          );
+        }
+        room -= Math.min(enabled, room);
+        if (from.team_members && !to.team_members) {
+          await this._organizationService.disableOrEnableNonSuperAdminUsers(
+            id,
+            true
+          );
+        }
+        if (!from.team_members && to.team_members) {
+          await this._organizationService.disableOrEnableNonSuperAdminUsers(
+            id,
+            false
+          );
+        }
+      }
+    } catch (err) {
+      console.error('Error applying the plan to its other workspaces:', err);
+    }
   }
 
   async createOrUpdateSubscription(
@@ -516,8 +607,9 @@ export class SubscriptionService {
         ? pricing[type].clipping_minutes
         : pricing[type].generate_videos;
 
+    // one allowance for all of the plan's workspaces, like AI credits
     const totalUse = await this._subscriptionRepository.getCreditsFrom(
-      organization.id,
+      (await this._access.workspaceFamily(organization.id)).ids,
       checkFromMonth,
       checkType
     );
@@ -529,10 +621,12 @@ export class SubscriptionService {
 
   // Tidlly AI credits: the plan's monthly allowance (Plan.aiCredits, reset
   // every billing month) plus purchased top-ups, which never expire and are
-  // spent after the allowance
-  private async aiCreditsWindow(organizationId: string) {
+  // spent after the allowance. One balance per plan: a workspace created from
+  // another one uses that workspace's credits (AccessService.billingWorkspaceId),
+  // so `billingId` here is always the workspace that pays.
+  private async aiCreditsWindow(billingId: string) {
     const subscription = await this._subscriptionRepository.getSubscription(
-      organizationId
+      billingId
     );
     const tier = subscription?.subscriptionTier || 'FREE';
     const from = subscription
@@ -595,11 +689,12 @@ export class SubscriptionService {
   }
 
   async getAiCredits(organizationId: string) {
-    const window = await this.aiCreditsWindow(organizationId);
+    const billingId = await this._access.billingWorkspaceId(organizationId);
+    const window = await this.aiCreditsWindow(billingId);
     return this.aiCreditsBalance(
       window,
       await this._subscriptionRepository.getAiCreditsUsage(
-        organizationId,
+        billingId,
         window.from.toDate()
       )
     );
@@ -616,6 +711,13 @@ export class SubscriptionService {
     const access = await this._access.forOrganizationId(organizationId);
     if (!access || access.mode === 'early') {
       return false;
+    }
+    // a workspace the plan doesn't cover never spends the plan's credits
+    if (access.paused) {
+      throw new SubscriptionException({
+        action: AuthorizationActions.Create,
+        section: Sections.AI,
+      });
     }
     if (access.mode === 'free' && !access.freePlan?.aiCredits) {
       throw new SubscriptionException({
@@ -655,9 +757,10 @@ export class SubscriptionService {
     enforce = false
   ) {
     const cost = aiCreditCost(action);
-    const window = await this.aiCreditsWindow(organizationId);
+    const billingId = await this._access.billingWorkspaceId(organizationId);
+    const window = await this.aiCreditsWindow(billingId);
     const charge = await this._subscriptionRepository.chargeAiCredits(
-      organizationId,
+      billingId,
       action,
       cost,
       window.from.toDate(),
@@ -698,8 +801,9 @@ export class SubscriptionService {
     try {
       return await func();
     } catch (err) {
+      // charged to the workspace that pays (chargeAiCredits)
       await this._subscriptionRepository.refundCredits(
-        organizationId,
+        await this._access.billingWorkspaceId(organizationId),
         charge.id
       );
       throw err;

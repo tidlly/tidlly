@@ -67,7 +67,7 @@ export const startMcp = async (app: INestApplication) => {
   const mcpRelayService = app.get(McpRelayService, { strict: false });
   const accessService = app.get(AccessService, { strict: false });
 
-  const resolveAuth = async (token: string) => {
+  const resolveOrg = async (token: string) => {
     if (token.startsWith('pos_')) {
       const authorization = await oauthService.getOrgByOAuthToken(token);
       if (!authorization) return null;
@@ -76,6 +76,15 @@ export const startMcp = async (app: INestApplication) => {
       return authorization.organization;
     }
     return organizationService.getOrgByApiKey(token);
+  };
+  // Tidlly: nor for a workspace created from another one that the plan
+  // doesn't cover (paused, AccessService)
+  const resolveAuth = async (token: string) => {
+    const org = await resolveOrg(token);
+    if (org?.parentId && (await accessService.forOrganizationId(org.id))?.paused) {
+      return null;
+    }
+    return org;
   };
 
   // PublicAuthMiddleware refuses a workspace without any plan (Tidlly: the

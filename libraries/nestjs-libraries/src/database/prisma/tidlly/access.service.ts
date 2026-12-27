@@ -3,6 +3,10 @@ import { AccessRepository } from '@gitroom/nestjs-libraries/database/prisma/tidl
 import { PlatformSettingsService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/platform-settings.service';
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
 import {
+  PlansService,
+  UNLIMITED,
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
+import {
   AccessSettings,
   FreePlanLimits,
   stripeConfigured,
@@ -17,6 +21,10 @@ import {
 export type AccessMode = 'early' | 'free' | 'plan' | 'none';
 
 export interface AccessOrganization {
+  // with parentId: a workspace created from another one (its access is that
+  // workspace's plan, while the plan covers it)
+  id?: string;
+  parentId?: string | null;
   createdAt: Date | string;
   waitlistedAt?: Date | string | null;
   subscription?: {
@@ -32,7 +40,18 @@ export interface OrganizationAccess {
   waitlisted: boolean;
   // Set when the free plan applies
   freePlan: FreePlanLimits | null;
+  // A workspace created from another one that the plan no longer covers
+  // (cancelled, or fewer workspaces than exist): no plan until it does again
+  paused?: boolean;
 }
+
+const PAUSED: OrganizationAccess = {
+  mode: 'none',
+  tier: 'FREE',
+  waitlisted: false,
+  freePlan: null,
+  paused: true,
+};
 
 // The one place that answers "are payments on" and "which limits apply to
 // this workspace". Replaces the STRIPE_PUBLISHABLE_KEY checks that used to be
@@ -42,7 +61,8 @@ export class AccessService implements OnModuleInit {
   constructor(
     private _settings: PlatformSettingsService,
     private _repository: AccessRepository,
-    private _emailService: EmailService
+    private _emailService: EmailService,
+    private _plans: PlansService
   ) {}
 
   async onModuleInit() {
@@ -81,6 +101,10 @@ export class AccessService implements OnModuleInit {
   }
 
   async forOrganization(org: AccessOrganization): Promise<OrganizationAccess> {
+    // a workspace created from another one: its plan, while the plan covers it
+    if (org.parentId && org.id) {
+      return (await this.forOrganizationId(org.id)) || PAUSED;
+    }
     const access = await this._settings.getAccess();
     const waitlisted = !!org.waitlistedAt;
     const tier =
@@ -125,9 +149,80 @@ export class AccessService implements OnModuleInit {
       : result('none', 'FREE');
   }
 
+  // The workspace whose plan applies to this one (itself, or the workspace it
+  // was created from) and the workspaces sharing that plan's channels and
+  // allowances: the ones the plan covers (a paused one counts for nothing)
+  async workspaceFamily(organizationId: string) {
+    const billingId = await this._repository.getBillingWorkspaceId(
+      organizationId
+    );
+    const [children, access] = await Promise.all([
+      this._repository.listChildWorkspaces(billingId),
+      this.forOrganizationId(billingId),
+    ]);
+    const covered = access ? await this.coveredChildren(access) : 0;
+    return {
+      billingId,
+      ids: [billingId, ...children.slice(0, covered).map((c) => c.id)],
+    };
+  }
+
+  // Only the workspace whose plan applies (its subscription and AI credits)
+  billingWorkspaceId(organizationId: string) {
+    return this._repository.getBillingWorkspaceId(organizationId);
+  }
+
+  // Active channels across the workspaces a plan covers
+  async sharedChannelsUsed(organizationId: string) {
+    const family = await this.workspaceFamily(organizationId);
+    return this._repository.countEnabledChannels(family.ids);
+  }
+
+  // The workspaces created from a workspace, oldest first
+  childWorkspaces(parentId: string) {
+    return this._repository.listChildWorkspaces(parentId);
+  }
+
+  // How many workspaces a tier covers, counting the paying one (UNLIMITED =
+  // no limit)
+  async workspacesOf(tier: string) {
+    return (await this._plans.getPricing())[tier]?.workspaces ?? 1;
+  }
+
+  // How many of the workspaces created from a workspace its plan covers,
+  // the oldest first (Infinity = all): its number of workspaces minus the
+  // paying one. Without a plan none, unless nothing is limited on this server
+  // (no Stripe).
+  private async coveredChildren(access: OrganizationAccess) {
+    if (access.waitlisted) {
+      return 0;
+    }
+    if (access.mode === 'early') {
+      return stripeConfigured() ? 0 : Infinity;
+    }
+    if (access.mode !== 'plan') {
+      return 0;
+    }
+    const limit = await this.workspacesOf(access.tier);
+    return limit >= UNLIMITED ? Infinity : Math.max(0, limit - 1);
+  }
+
+  // Whether a workspace's plan covers the workspace created `rank`-th from
+  // it (0 = the first)
+  private async coversWorkspace(access: OrganizationAccess, rank: number) {
+    return rank < (await this.coveredChildren(access));
+  }
+
   async forOrganizationId(id: string): Promise<OrganizationAccess | null> {
     const org = await this._repository.getOrganization(id);
-    return org ? this.forOrganization(org) : null;
+    if (!org) {
+      return null;
+    }
+    if (!('parent' in org)) {
+      return this.forOrganization(org);
+    }
+    const access = await this.forOrganization(org.parent);
+    return (await this.coversWorkspace(access, org.rank)) ? access : PAUSED;
   }
 
   // Whether the workspace may publish: anything but a waitlisted workspace or
@@ -150,20 +245,61 @@ export class AccessService implements OnModuleInit {
     );
   }
 
-  // Channels the workspace may have active (null = no limit)
-  async channelLimit(
-    org: AccessOrganization & {
-      subscription?: { subscriptionTier: string; totalChannels?: number } | null;
-    }
+  // The channels a workspace's plan allows across all of its workspaces
+  // (null = no limit): the subscription's stored limit, or the plan's own when
+  // the plan was raised since (the stored one follows at the next renewal)
+  async channelLimitFor(
+    access: OrganizationAccess,
+    totalChannels?: number | null
   ): Promise<number | null> {
-    const access = await this.forOrganization(org);
     if (access.mode === 'early') {
       return null;
     }
     if (access.freePlan) {
       return access.freePlan.channels;
     }
-    return access.mode === 'plan' ? org.subscription?.totalChannels || 0 : 0;
+    if (access.mode !== 'plan') {
+      return 0;
+    }
+    const plan = (await this._plans.getPricing())[access.tier]?.channel ?? 0;
+    return Math.max(totalChannels || 0, plan);
+  }
+
+  // Channels the workspace's plan allows (null = no limit). A workspace
+  // created from another one carries that workspace's subscription.
+  async channelLimit(
+    org: AccessOrganization & {
+      subscription?: { subscriptionTier: string; totalChannels?: number } | null;
+    }
+  ): Promise<number | null> {
+    return this.channelLimitFor(
+      await this.forOrganization(org),
+      org.subscription?.totalChannels
+    );
+  }
+
+  // The channel limit as one workspace sees it (the app compares it with the
+  // workspace's own active channels): its own plus what the plan has left
+  // across all of its workspaces. 10000 = no limit.
+  async workspaceChannelLimit(
+    org: AccessOrganization & {
+      id: string;
+      subscription?: { subscriptionTier: string; totalChannels?: number } | null;
+    }
+  ) {
+    const limit = await this.channelLimit(org);
+    if (limit === null) {
+      return 10000;
+    }
+    const family = await this.workspaceFamily(org.id);
+    if (family.ids.length < 2) {
+      return limit;
+    }
+    const [own, all] = await Promise.all([
+      this._repository.countEnabledChannels([org.id]),
+      this._repository.countEnabledChannels(family.ids),
+    ]);
+    return own + Math.max(0, limit - all);
   }
 
   // ── Waitlist ───────────────────────────────────────────────────────────────

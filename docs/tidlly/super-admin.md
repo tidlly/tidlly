@@ -36,7 +36,7 @@ Apply the schema with `pnpm run prisma-db-push`. Every reader catches a missing 
 
 ## Pricing: how plans reach billing
 
-`PlansService.getPricing()` returns the static `pricing` map with each active plan overlaid on its tier. A plan sets `month_price` and `year_price` (USD), `channel`, `team_members` (teamMembers ≠ 0), `posts_per_month`, and `ai` / `image_generation_count` (aiCredits). The tier's other Postiz flags are unchanged. With no plans, the result is the static map.
+`PlansService.getPricing()` returns the static `pricing` map with each active plan overlaid on its tier. A plan sets `month_price` and `year_price` (USD), `channel` (`-1` = unlimited), `team_members` (teamMembers ≠ 0), `workspaces` (how many workspaces one subscription covers, see [workspaces.md](workspaces.md)), `posts_per_month`, and `ai` / `image_generation_count` (aiCredits). The tier's other Postiz flags are unchanged. With no plans, the result is the static map.
 
 These places read the overlay: Stripe checkout, prorate and embedded checkout (prices and channels), the subscription webhooks (channels), `PermissionsService`, `SubscriptionService.addSubscription` and `checkCredits`, `/instance/settings` (frontend `user.context`), and the billing pages (`first.billing`, `main.billing`), which show plan names and bullets in admin order.
 
@@ -46,6 +46,7 @@ These places read the overlay: Stripe checkout, prorate and embedded checkout (p
 - **Feature lists are generated** from each plan's limits and the instance's feature switches (`PlansService.getPublicPlans` → `featureItems` and English `features`), then the admin's extra bullets. The app translates `featureItems`; the website renders `features`.
 - **Load default plans** adds or resets Pro and Business and hides other plans, except on tiers with subscribers (kept on sale, reported as warnings).
 - **Team member counts** are enforced: a plan with `teamMembers` N > 0 refuses invites and joins once N members besides the owner are in.
+- **Raising channels** on a plan applies to its subscribers at once: the channel limit read is the higher of `Subscription.totalChannels` and the plan's channels (`AccessService.channelLimitFor`). Stored rows are not changed.
 - Provider price ids are stored but **not read** yet.
 
 ### Existing subscribers

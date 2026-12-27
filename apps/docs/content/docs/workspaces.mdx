@@ -1,0 +1,41 @@
+---
+title: Workspaces
+icon: Building2
+description: Run several brands or clients on one plan, each with its own key.
+---
+
+A workspace holds its own channels, posts, media and team. Agencies and teams with several brands keep each one in its own workspace.
+
+## Workspaces on each plan
+
+| Plan | Workspaces | Channels | AI credits a month |
+| --- | --- | --- | --- |
+| Creator | 1 | 5 | 250 |
+| Business | 5 | 40, shared by all of them | 750, shared |
+| Agency | Unlimited | Unlimited | 2,000, shared |
+
+The extra workspaces run on the plan of the workspace that pays for it. You don't pay for them separately. Their channels and AI credits count toward the same limits, and each workspace can have the plan's number of team members.
+
+## Add a workspace
+
+1. In the app, open the workspace menu at the top of the sidebar. On a phone, open **More**.
+2. Choose **New workspace**, give it a name and create it. Tidlly switches to it.
+3. Connect the channels for that brand or client.
+
+Only an owner or admin of the workspace that pays for the plan can add one. The owners of that workspace are owners of every new workspace too. When the plan's workspaces are all in use, the menu shows **Get more workspaces**, which leads to Billing.
+
+## API keys and AI assistants
+
+Each workspace has its own [API key](/authentication) and its own MCP connection. The API only sees the workspace of the key you send:
+
+- To post for a client, use the key from that client's workspace (**Settings**, then **API & MCP**).
+- An AI assistant connected with OAuth works in the workspace you approved it for. Connect it again from another workspace to use that one.
+- A new workspace gets a new key. Keys of your other workspaces keep working.
+
+AI used through the API or an assistant in any workspace draws on the plan's shared credits. When they run out, the API answers `402` (see [Errors and limits](/errors)).
+
+## Billing
+
+The plan, payment method and invoices belong to the workspace that pays. In the other workspaces, Billing says whose plan they use and links back to it.
+
+If that plan ends, or moves to a plan with fewer workspaces than you have, the newest extra workspaces pause: they can't post, connect channels or use the API until the plan includes them again. Nothing in them is deleted.

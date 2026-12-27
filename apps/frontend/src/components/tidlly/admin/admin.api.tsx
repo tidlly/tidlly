@@ -139,8 +139,11 @@ export interface AdminPlan {
   webhooks: number | null;
   trialDays: number;
   mostPopular: boolean;
+  // -1 unlimited, shared by all of the plan's workspaces
   channels: number;
   teamMembers: number;
+  // workspaces one subscription covers, counting the first (-1 unlimited)
+  workspaces: number;
   postsPerMonth: number;
   aiCredits: number;
   features: string[];

@@ -7,6 +7,8 @@ import { Prisma } from '@prisma/client';
 const freeWorkspaces = (cutoff: Date): Prisma.OrganizationWhereInput => ({
   createdAt: { gte: cutoff },
   deletedAt: null,
+  // a workspace created from another runs on that one's plan
+  parentId: null,
   OR: [
     { subscription: { is: null } },
     { subscription: { is: { deletedAt: { not: null } } } },
@@ -19,23 +21,74 @@ const freeWorkspaces = (cutoff: Date): Prisma.OrganizationWhereInput => ({
 export class AccessRepository {
   constructor(
     private _organization: PrismaRepository<'organization'>,
-    private _userOrganization: PrismaRepository<'userOrganization'>
+    private _userOrganization: PrismaRepository<'userOrganization'>,
+    private _integration: PrismaRepository<'integration'>
   ) {}
 
-  getOrganization(id: string) {
-    return this._organization.model.organization.findUnique({
+  // A workspace and, when it was created from another one (parentId), that
+  // workspace (its sign-up date, waitlist place and subscription) and how
+  // many of its siblings came before it: AccessService decides whether the
+  // plan still covers it. A deleted parent leaves it on its own.
+  async getOrganization(id: string) {
+    const select = {
+      id: true,
+      createdAt: true,
+      waitlistedAt: true,
+      subscription: {
+        select: {
+          subscriptionTier: true,
+          totalChannels: true,
+          deletedAt: true,
+        },
+      },
+    } as const;
+    const org = await this._organization.model.organization.findUnique({
       where: { id },
       select: {
-        id: true,
-        createdAt: true,
-        waitlistedAt: true,
-        subscription: {
-          select: {
-            subscriptionTier: true,
-            totalChannels: true,
-            deletedAt: true,
-          },
-        },
+        ...select,
+        parentId: true,
+        parent: { select: { ...select, deletedAt: true } },
+      },
+    });
+    if (!org) {
+      return null;
+    }
+    const { parent, parentId, ...own } = org;
+    if (!parent || parent.deletedAt) {
+      return own;
+    }
+    const rank = await this._organization.model.organization.count({
+      where: { parentId, deletedAt: null, createdAt: { lt: own.createdAt } },
+    });
+    return { ...own, parent, rank };
+  }
+
+  // The workspace whose plan applies: itself, or the one it was created from
+  async getBillingWorkspaceId(id: string) {
+    const org = await this._organization.model.organization.findUnique({
+      where: { id },
+      select: { parentId: true, parent: { select: { deletedAt: true } } },
+    });
+    return org?.parentId && !org.parent?.deletedAt ? org.parentId : id;
+  }
+
+  // The workspaces created from a workspace, oldest first (the plan covers
+  // them in that order)
+  listChildWorkspaces(parentId: string) {
+    return this._organization.model.organization.findMany({
+      where: { parentId, deletedAt: null },
+      orderBy: { createdAt: 'asc' },
+      select: { id: true },
+    });
+  }
+
+  // Active channels across workspaces (one plan's shared channel limit)
+  countEnabledChannels(orgIds: string[]) {
+    return this._integration.model.integration.count({
+      where: {
+        organizationId: { in: orgIds },
+        deletedAt: null,
+        disabled: false,
       },
     });
   }

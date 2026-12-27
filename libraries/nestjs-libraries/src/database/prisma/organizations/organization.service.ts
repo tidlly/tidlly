@@ -7,13 +7,17 @@ import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/a
 import {
   PlansService,
   teamSeats,
+  UNLIMITED,
 } from '@gitroom/nestjs-libraries/database/prisma/tidlly/plans.service';
 import { AuthService } from '@gitroom/helpers/auth/auth.service';
 import dayjs from 'dayjs';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { Organization, ShortLinkPreference, User } from '@prisma/client';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
-import { FreeAccessVia } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
+import {
+  FreeAccessVia,
+  stripeConfigured,
+} from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import { AutopostService } from '@gitroom/nestjs-libraries/database/prisma/autopost/autopost.service';
 
 @Injectable()
@@ -24,6 +28,68 @@ export class OrganizationService {
     private _plans: PlansService,
     private _access: AccessService
   ) {}
+  // Tidlly: the workspaces the current workspace's plan covers (counting the
+  // workspace that pays), and whether this person may add one: an active
+  // admin of the workspace that pays. Business and Agency plans cover more
+  // than one (Plan.workspaces); without Stripe nothing is limited.
+  async workspaceAllowance(userId: string, orgId: string) {
+    const billingId = await this._access.billingWorkspaceId(orgId);
+    const [access, children, orgs, channelsUsed] = await Promise.all([
+      this._access.forOrganizationId(billingId),
+      this._organizationRepository.countChildWorkspaces(billingId),
+      this._organizationRepository.getOrgsByUserId(userId),
+      this._access.sharedChannelsUsed(billingId),
+    ]);
+    const membership = orgs.find((o) => o.id === billingId)?.users[0];
+    const admin =
+      !!membership &&
+      !membership.disabled &&
+      (membership.role === 'ADMIN' || membership.role === 'SUPERADMIN');
+    const limit =
+      !access || access.waitlisted
+        ? 1
+        : !stripeConfigured()
+        ? UNLIMITED
+        : access.mode === 'plan'
+        ? (await this._plans.getPricing())[access.tier]?.workspaces ?? 1
+        : 1;
+    const used = children + 1;
+    const unlimited = limit >= UNLIMITED;
+    return {
+      billingWorkspaceId: billingId,
+      used,
+      // -1: no limit
+      limit: unlimited ? -1 : limit,
+      admin,
+      canCreate: admin && (unlimited || used < limit),
+      // active channels across all of them (the plan's channel limit)
+      channelsUsed,
+    };
+  }
+
+  // Tidlly: a new workspace on the current workspace's plan, owned by the
+  // person creating it
+  async createWorkspace(userId: string, orgId: string, name: string) {
+    const allowance = await this.workspaceAllowance(userId, orgId);
+    if (!allowance.admin) {
+      throw new HttpException(
+        'Only an admin of the workspace that pays for the plan can add workspaces.',
+        403
+      );
+    }
+    if (!allowance.canCreate) {
+      throw new HttpException(
+        'Your plan has no room for another workspace. Upgrade to add more.',
+        400
+      );
+    }
+    return this._organizationRepository.createWorkspace(
+      allowance.billingWorkspaceId,
+      name.trim(),
+      userId
+    );
+  }
+
   // `signup`: whether the free plan is full (the workspace waits to be let
   // in) and how it got in (AuthService.freeSignup)
   async createOrgAndUser(
@@ -86,8 +152,25 @@ export class OrganizationService {
     return this._organizationRepository.getOrgById(id);
   }
 
-  getOrgByIdWithSubscription(id: string) {
-    return this._organizationRepository.getOrgByIdWithSubscription(id);
+  async getOrgByIdWithSubscription(id: string) {
+    const org = await this._organizationRepository.getOrgByIdWithSubscription(
+      id
+    );
+    return org ? this.withPlanCoverage(org) : org;
+  }
+
+  // Tidlly: a workspace created from another one is loaded with that
+  // workspace's subscription (OrganizationRepository), which only counts
+  // while the plan covers it: a paused one has none (AccessService)
+  async withPlanCoverage<
+    T extends { id: string; parentId?: string | null; subscription?: unknown }
+  >(org: T): Promise<T> {
+    if (!org.parentId || !org.subscription) {
+      return org;
+    }
+    return (await this._access.forOrganizationId(org.id))?.paused
+      ? { ...org, subscription: null }
+      : org;
   }
 
   getAccountOverview(orgId: string) {

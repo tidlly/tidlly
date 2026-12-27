@@ -436,6 +436,7 @@ export const ar: Dict = {
       channels: 'القنوات',
       posts: 'المنشورات شهريًا',
       team: 'أعضاء الفريق',
+      workspaces: 'مساحات العمل',
       ai_writing: 'إكمال تلقائي ومساعدون بالذكاء الاصطناعي',
       ai_images: 'أرصدة الذكاء الاصطناعي شهريًا',
       autopost: 'نشر تلقائي من RSS',

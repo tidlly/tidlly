@@ -17,6 +17,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  NotEquals,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -184,9 +185,18 @@ export class PlanDto {
   @IsBoolean()
   mostPopular: boolean;
 
+  // -1 unlimited
   @IsInt()
-  @Min(0)
+  @Min(-1)
   channels: number;
+
+  // Workspaces one subscription covers, counting the first (-1 unlimited).
+  // Left out keeps the stored value.
+  @IsOptional()
+  @IsInt()
+  @Min(-1)
+  @NotEquals(0)
+  workspaces?: number;
 
   // -1 unlimited, 0 no team
   @IsInt()

@@ -11,6 +11,38 @@ import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 
+// A workspace created from another one (Organization.parentId) runs on that
+// workspace's plan: loaded with its parent's subscription in place of its own
+// (it has none), so every limit read from `subscription` is the plan's
+export const PARENT_SUBSCRIPTION = {
+  select: {
+    deletedAt: true,
+    subscription: {
+      select: {
+        subscriptionTier: true,
+        totalChannels: true,
+        isLifetime: true,
+        createdAt: true,
+        status: true,
+        trialEndsAt: true,
+      },
+    },
+  },
+} as const;
+export const onParentPlan = <
+  T extends {
+    subscription?: unknown;
+    parent?: { subscription: unknown; deletedAt: Date | null } | null;
+  }
+>({
+  parent,
+  ...org
+}: T) =>
+  // a deleted parent leaves the workspace on its own
+  (parent && !parent.deletedAt
+    ? { ...org, subscription: parent.subscription }
+    : org) as Omit<T, 'parent'>;
+
 @Injectable()
 export class OrganizationRepository {
   constructor(
@@ -75,8 +107,9 @@ export class OrganizationRepository {
             isLifetime: true,
           },
         },
+        parent: PARENT_SUBSCRIPTION,
       },
-    });
+    }).then((org) => (org ? onParentPlan(org) : org));
   }
 
   getCount() {
@@ -139,10 +172,13 @@ export class OrganizationRepository {
                 isLifetime: true,
               },
             },
+            parent: PARENT_SUBSCRIPTION,
           },
         },
       },
-    });
+    }).then((row) =>
+      row ? { ...row, organization: onParentPlan(row.organization) } : row
+    );
   }
 
   getImpersonateUser(name: string) {
@@ -290,8 +326,9 @@ export class OrganizationRepository {
             trialEndsAt: true,
           },
         },
+        parent: PARENT_SUBSCRIPTION,
       },
-    });
+    }).then((orgs) => orgs.map(onParentPlan));
   }
 
   async getOrgById(id: string) {
@@ -316,8 +353,9 @@ export class OrganizationRepository {
             createdAt: true,
           },
         },
+        parent: PARENT_SUBSCRIPTION,
       },
-    });
+    }).then((org) => (org ? onParentPlan(org) : org));
   }
 
   async getAccountOverview(orgId: string) {
@@ -565,6 +603,53 @@ export class OrganizationRepository {
             user: true,
           },
         },
+      },
+    });
+  }
+
+  // Tidlly: a workspace created from a Business or Agency workspace. It runs
+  // on that workspace's plan (parentId). Its creator and the owners of the
+  // workspace that pays own it, so the payer always sees and runs it. It
+  // never has a trial, a waitlist place or free-plan access of its own.
+  async createWorkspace(parentId: string, name: string, userId: string) {
+    const owners = await this._userOrg.model.userOrganization.findMany({
+      where: {
+        organizationId: parentId,
+        role: Role.SUPERADMIN,
+        disabled: false,
+        user: { deletedAt: null },
+      },
+      select: { userId: true },
+    });
+    const userIds = Array.from(
+      new Set([userId, ...owners.map((o) => o.userId)])
+    );
+    return this._organization.model.organization.create({
+      data: {
+        name,
+        parentId,
+        apiKey: AuthService.fixedEncryption(makeSecureId(20)),
+        allowTrial: false,
+        isTrailing: false,
+        users: {
+          createMany: {
+            data: userIds.map((id) => ({ userId: id, role: Role.SUPERADMIN })),
+          },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+      },
+    });
+  }
+
+  // The workspaces running on a workspace's plan, not counting it
+  countChildWorkspaces(parentId: string) {
+    return this._organization.model.organization.count({
+      where: {
+        parentId,
+        deletedAt: null,
       },
     });
   }

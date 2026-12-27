@@ -717,6 +717,17 @@ export class IntegrationRepository {
     });
   }
 
+  // Channels across the workspaces sharing one plan's channel limit
+  countChannels(orgIds: string[], where: Prisma.IntegrationWhereInput = {}) {
+    return this._integration.model.integration.count({
+      where: {
+        ...where,
+        organizationId: { in: orgIds },
+        deletedAt: null,
+      },
+    });
+  }
+
   // Without the tokens: nothing that lists the channels uses them, and a list
   // that never decrypts can never fail on a token (it is also read while a
   // payment webhook changes a subscription)

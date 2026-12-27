@@ -61,6 +61,7 @@ type FormState = {
   mostPopular: boolean;
   channels: string;
   teamMembers: string;
+  workspaces: string;
   postsPerMonth: string;
   aiCredits: string;
   // '' = the tier's static value
@@ -86,6 +87,7 @@ const toForm = (p?: AdminPlan, position = 0): FormState => ({
   mostPopular: !!p?.mostPopular,
   channels: String(p?.channels ?? 5),
   teamMembers: String(p?.teamMembers ?? 0),
+  workspaces: String(p?.workspaces ?? 1),
   postsPerMonth: String(p?.postsPerMonth ?? -1),
   aiCredits: String(p?.aiCredits ?? 0),
   webhooks:
@@ -107,15 +109,19 @@ const validate = (f: FormState) => {
   const errors: Partial<Record<keyof FormState, string>> = {};
   if (!/^[a-z0-9-]{2,32}$/.test(f.key)) errors.key = 'Lowercase letters, numbers and dashes, 2 to 32 characters.';
   if (!f.name.trim()) errors.name = 'Give the plan a name.';
-  (['trialDays', 'channels', 'position'] as const).forEach((k) => {
+  (['trialDays', 'position'] as const).forEach((k) => {
     const n = int(f[k]);
     if (!Number.isInteger(n) || n < 0) errors[k] = 'A whole number, 0 or more.';
   });
   if (!isPrice(int(f.monthlyPriceUsd))) errors.monthlyPriceUsd = 'A price in dollars, like 19 or 19.99.';
-  (['teamMembers', 'postsPerMonth', 'aiCredits'] as const).forEach((k) => {
+  (['channels', 'teamMembers', 'postsPerMonth', 'aiCredits'] as const).forEach((k) => {
     const n = int(f[k]);
     if (!Number.isInteger(n) || n < -1) errors[k] = 'A whole number; -1 means unlimited.';
   });
+  {
+    const n = int(f.workspaces);
+    if (!Number.isInteger(n) || n < -1 || n === 0) errors.workspaces = 'At least 1, or -1 for unlimited.';
+  }
   if (f.webhooks.trim() !== '') {
     const n = int(f.webhooks);
     if (!Number.isInteger(n) || n < -1) errors.webhooks = 'Empty for the tier default, or a whole number; -1 means unlimited.';
@@ -139,6 +145,7 @@ const toBody = (f: FormState) => ({
   mostPopular: f.mostPopular,
   channels: int(f.channels),
   teamMembers: int(f.teamMembers),
+  workspaces: int(f.workspaces),
   postsPerMonth: int(f.postsPerMonth),
   aiCredits: int(f.aiCredits),
   webhooks: f.webhooks.trim() === '' ? null : int(f.webhooks),
@@ -273,9 +280,10 @@ const PlanDialog: FC<{
           </p>
         </div>
 
-        <div className="grid grid-cols-5 gap-[12px] mobile:grid-cols-2">
-          <Input label="Channels" inputMode="numeric" {...text('channels')} />
+        <div className="grid grid-cols-6 gap-[12px] mobile:grid-cols-2">
+          <Input label="Channels" inputMode="numeric" hint="Shared by the plan's workspaces. -1 unlimited" {...text('channels')} />
           <Input label="Team members" inputMode="numeric" hint="Besides the owner. 0 none, -1 unlimited" {...text('teamMembers')} />
+          <Input label="Workspaces" inputMode="numeric" hint="Counting the first. -1 unlimited" {...text('workspaces')} />
           <Input label="Posts / month" inputMode="numeric" hint="-1 unlimited" {...text('postsPerMonth')} />
           <Input label="AI credits / month" inputMode="numeric" hint="0 turns AI off, -1 unlimited" {...text('aiCredits')} />
           <Input label="Webhooks" inputMode="numeric" placeholder="Tier default" hint="0 none, -1 unlimited, empty = tier default" {...text('webhooks')} />
@@ -657,6 +665,7 @@ export const AdminPlansPage = () => {
                     <span>
                       {limit(p.channels, 'channels')} · {p.teamMembers === 0 ? 'no team' : limit(p.teamMembers, 'members')}
                     </span>
+                    <span>{p.workspaces === 1 ? '1 workspace' : limit(p.workspaces, 'workspaces')}</span>
                     <span>
                       {limit(p.postsPerMonth, 'posts/mo')} · {p.aiCredits === 0 ? 'AI off' : limit(p.aiCredits, 'AI credits')}
                     </span>

@@ -206,7 +206,9 @@ export class AuthMiddleware implements NestMiddleware {
             );
           // eslint-disable-next-line @typescript-eslint/ban-ts-comment
           // @ts-expect-error
-          req.org = loadImpersonate.organization;
+          req.org = await this._organizationService.withPlanCoverage(
+            loadImpersonate.organization
+          );
 
           setSentryUserContext({
             userId: user.id,
@@ -235,8 +237,11 @@ export class AuthMiddleware implements NestMiddleware {
         return;
       }
 
+      // Tidlly: a workspace created from another one carries that one's
+      // subscription; the default is a workspace that pays
       const setOrg =
         selectedOrg ||
+        organization.find((org) => !org.parentId && org.subscription) ||
         organization.find((org) => org.subscription) ||
         organization[0];
 
@@ -254,7 +259,7 @@ export class AuthMiddleware implements NestMiddleware {
 
       // eslint-disable-next-line @typescript-eslint/ban-ts-comment
       // @ts-expect-error
-      req.org = setOrg;
+      req.org = await this._organizationService.withPlanCoverage(setOrg);
 
       setSentryUserContext({
         userId: user.id,

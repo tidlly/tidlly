@@ -30,6 +30,12 @@ model Organization {
   /// (counts toward the free plan's cap), 'referral' or 'invite' (skipped the
   /// line, not counted). Null for workspaces from before this field.
   freeAccessVia       String?
+  /// Tidlly: the workspace whose plan this one runs on (null = its own plan).
+  /// Set when a Business or Agency workspace creates another workspace; its
+  /// channels and AI credits count against that workspace's plan.
+  parentId            String?
+  parent              Organization?        @relation("workspaces", fields: [parentId], references: [id])
+  children            Organization[]       @relation("workspaces")
   shortlink           ShortLinkPreference  @default(ASK)
   autoPost            AutoPost[]
   Comments            Comments[]
@@ -63,6 +69,7 @@ model Organization {
   @@index([deletedAt])
   @@index([founderSince])
   @@index([waitlistedAt])
+  @@index([parentId])
 }
 
 model Tags {
@@ -2018,6 +2025,9 @@ model Plan {
   teamMembers            Int              @default(0)
   postsPerMonth          Int              @default(-1)
   aiCredits              Int              @default(0)
+  /// Tidlly: workspaces one subscription covers, counting the first (-1
+  /// unlimited). The extra ones share its channels and AI credits.
+  workspaces             Int              @default(1)
   features               Json             @default("[]")
   providerPriceIdMonthly String?
   providerPriceIdYearly  String?

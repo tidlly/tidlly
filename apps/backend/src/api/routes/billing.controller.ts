@@ -81,6 +81,17 @@ export class BillingController {
     return countryFromHeaders((name) => req?.headers?.[name]);
   }
 
+  // Tidlly: a workspace created from another one runs on that workspace's
+  // plan, so it never buys a plan or credits of its own
+  private assertOwnPlan(org: Organization) {
+    if (org.parentId) {
+      throw new HttpException(
+        'This workspace runs on the plan of the workspace it was created from. Manage billing there.',
+        400
+      );
+    }
+  }
+
   private async assertNoOtherSubscribedAccount(user: User) {
     const other = await this._usersService.getUserWithActiveSubscriptionByEmail(
       user.email,
@@ -143,6 +154,7 @@ export class BillingController {
     @Req() req: Request
   ) {
     await this.assertPaymentsEnabled();
+    this.assertOwnPlan(org);
     if (await this.assertNoOtherSubscribedAccount(user)) {
       return { blocked: true };
     }
@@ -167,6 +179,7 @@ export class BillingController {
     @Req() req: Request
   ) {
     await this.assertPaymentsEnabled();
+    this.assertOwnPlan(org);
     if (await this.assertNoOtherSubscribedAccount(user)) {
       return { blocked: true };
     }
@@ -188,6 +201,7 @@ export class BillingController {
     @GetOrgFromRequest() org: Organization,
     @Body() body: BillingTrialPlanDto
   ) {
+    this.assertOwnPlan(org);
     return (await this.provider(org)).applyTrialPlan(org.id, body.session);
   }
 
@@ -209,6 +223,7 @@ export class BillingController {
     @Req() req: Request
   ) {
     await this.assertPaymentsEnabled();
+    this.assertOwnPlan(org);
     if (await this.assertNoOtherSubscribedAccount(user)) {
       return { blocked: true };
     }
@@ -230,6 +245,7 @@ export class BillingController {
     @GetUserFromRequest() user: User,
     @Body() body: BillingSyncDto
   ) {
+    this.assertOwnPlan(org);
     if (await this.assertNoOtherSubscribedAccount(user)) {
       return { blocked: true };
     }
@@ -269,6 +285,7 @@ export class BillingController {
     @Req() req: Request
   ) {
     await this.assertPaymentsEnabled();
+    this.assertOwnPlan(org);
     return (await this.provider(org)).embeddedAiCredits(
       org.id,
       user.id,
