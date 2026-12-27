@@ -7,6 +7,7 @@ import { useDebouncedCallback } from 'use-debounce';
 import { useToaster } from '@gitroom/react/toaster/toaster';
 import {
   PublicPlan,
+  useInstanceSettings,
   useTidllyPricing,
 } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
 import { FAQComponent } from '@gitroom/frontend/components/billing/faq.component';
@@ -122,6 +123,8 @@ export const MainBillingComponent: FC<{
   const utm = useUtmUrl();
   const t = useT();
   const { plans, planFor } = useTidllyPricing();
+  // the plans come with the instance settings: wait for them, no flicker
+  const { data: instance, error: instanceError } = useInstanceSettings();
   const { data: trialInfo, error: trialError } = useTrialInfo(
     isOnFreeTrial(user)
   );
@@ -153,6 +156,15 @@ export const MainBillingComponent: FC<{
   // workspace without one scrolls to them.
   const preselect = queryParams.get('plan');
   const [changing, setChanging] = useState(!!preselect);
+  // back to the plan summary: the subscription's own period again, and the
+  // focus on the button that opened the plans
+  const closePlans = useCallback(() => {
+    setChanging(false);
+    setPeriod(subscription?.period || 'YEARLY');
+    requestAnimationFrame(() =>
+      document.getElementById('tdw-change-plan')?.focus()
+    );
+  }, [subscription?.period]);
   useEffect(() => {
     if (!preselect || !plans.length) {
       return;
@@ -364,6 +376,9 @@ export const MainBillingComponent: FC<{
       mutate('/billing/invoices');
       mutate('/billing/renewal');
       setChanging(false);
+      requestAnimationFrame(() =>
+        document.getElementById('tdw-change-plan')?.focus()
+      );
       toast.show(
         t('tdw_plan_changed', 'You’re now on {{name}}.', {
           name: target?.name || '',
@@ -410,7 +425,10 @@ export const MainBillingComponent: FC<{
   }
 
   // Whether the trial has a card decides the layout: wait for it, no flicker
-  if (isOnFreeTrial(user) && !trialInfo && !trialError) {
+  if (
+    (isOnFreeTrial(user) && !trialInfo && !trialError) ||
+    (!!sub && !instance && !instanceError)
+  ) {
     return <BillingSkeleton />;
   }
 
@@ -557,14 +575,17 @@ export const MainBillingComponent: FC<{
           <PlanCheckout
             initialTier={payTier || preselect}
             initialPeriod={period}
-            onDone={() => setPayTier(null)}
+            onDone={() => {
+              setPayTier(null);
+              setChanging(false);
+            }}
             after={faqBeside ? faq : undefined}
           />
         </div>
       ) : choosing ? (
         <ChangePlanView
           // without a plan card (an old tier) the plans are the page
-          onBack={currentPlan ? () => setChanging(false) : undefined}
+          onBack={currentPlan ? closePlans : undefined}
           plans={plans}
           rows={CARD_ROWS}
           period={period}
@@ -633,11 +654,10 @@ export const MainBillingComponent: FC<{
                     >
                       {t('tdw_resume_subscription', 'Resume subscription')}
                     </Button>
-                  ) : (
-                    <Button onClick={() => setChanging(true)}>
-                      {t('tdw_change_plan', 'Change plan')}
-                    </Button>
-                  )}
+                  ) : null}
+                  <Button id="tdw-change-plan" onClick={() => setChanging(true)}>
+                    {t('tdw_change_plan', 'Change plan')}
+                  </Button>
                   <Button
                     variant={failed ? 'primary' : 'secondary'}
                     icon="external-link"
@@ -711,10 +731,10 @@ export const MainBillingComponent: FC<{
         </section>
       ) : null}
       {/* hidden while the plan cards are open */}
-      {!!subscription && !(choosing && changing) ? (
+      {!!subscription && !(changing && currentPlan) ? (
         <AiCreditsCard onBuy={() => setBuyCredits(true)} />
       ) : null}
-      {!!subscription && !(choosing && changing) ? <BillingHistory /> : null}
+      {!!subscription && !(changing && currentPlan) ? <BillingHistory /> : null}
       {/* the questions are for choosing a plan: with the checkout only */}
       {onePage && !faqBeside ? faq : null}
       <BuyCreditsDrawer
