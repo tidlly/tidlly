@@ -25,9 +25,9 @@ import {
   RadioGroup,
   Skeleton,
   Spinner,
-  UsageMeter,
 } from '@gitroom/frontend/components/tidlly/ui';
 import { formatUsd } from '@gitroom/frontend/components/tidlly/billing/pricing';
+import { PlanStat } from '@gitroom/frontend/components/tidlly/billing/current.plan';
 
 export interface AiCreditPack {
   id: string;
@@ -126,8 +126,8 @@ export const AiCreditsCard: FC<{ onBuy: () => void }> = ({ onBuy }) => {
           </h2>
           <p className="tdw-credits-lead">
             {t(
-              'tdw_ai_credits_lead',
-              'Writing, the AI agent and images use credits. Your plan’s credits renew every month; credits you buy never expire and are used after them.'
+              'tdw_ai_credits_lead_short',
+              'Used by writing, the AI agent and images.'
             )}
           </p>
         </div>
@@ -142,35 +142,51 @@ export const AiCreditsCard: FC<{ onBuy: () => void }> = ({ onBuy }) => {
           <Skeleton height={10} radius={999} />
         </div>
       ) : (
-        <div className="tdw-credits-body">
-          <UsageMeter
+        <dl className="tdw-sub-stats tdw-credits-stats">
+          <PlanStat
+            label={t('tdw_ai_credits_available', 'Available now')}
+            value={
+              <span className="tdw-sub-stat-num">
+                {number(data.available)}
+              </span>
+            }
+            caption={t(
+              'tdw_ai_credits_available_hint',
+              'Your plan’s credits are used first'
+            )}
+          />
+          <PlanStat
             label={t('tdw_ai_credits_month', 'Plan credits this month')}
             used={data.used}
             limit={data.limit >= UNLIMITED ? -1 : data.limit}
-            hint={t('tdw_ai_credits_resets', 'Renews {{date}}', {
+            value={
+              data.limit >= UNLIMITED ? (
+                <span className="tdw-sub-stat-num">
+                  {t('tdw_unlimited', 'Unlimited')}
+                </span>
+              ) : (
+                <>
+                  <span className="tdw-sub-stat-num">{number(data.used)}</span>
+                  <span className="tdw-sub-stat-of">
+                    {t('tdw_usage_of', 'of {{n}}', { n: number(data.limit) })}
+                  </span>
+                </>
+              )
+            }
+            caption={t('tdw_ai_credits_resets', 'Renews {{date}}', {
               date: newDayjs(data.resetsAt).local().format('D MMM YYYY'),
             })}
           />
-          <div className="tdw-credits-stat">
-            <span className="tdw-credits-stat-label">
-              {t('tdw_ai_credits_purchased', 'Purchased credits')}
-            </span>
-            <span className="tdw-credits-stat-value">
-              {number(data.purchased)}
-            </span>
-            <span className="caption pz-muted">
-              {t('tdw_ai_credits_never_expire', 'Never expire')}
-            </span>
-          </div>
-          <div className="tdw-credits-stat">
-            <span className="tdw-credits-stat-label">
-              {t('tdw_ai_credits_available', 'Available now')}
-            </span>
-            <span className="tdw-credits-stat-value">
-              {number(data.available)}
-            </span>
-          </div>
-        </div>
+          <PlanStat
+            label={t('tdw_ai_credits_purchased', 'Purchased credits')}
+            value={
+              <span className="tdw-sub-stat-num">
+                {number(data.purchased)}
+              </span>
+            }
+            caption={t('tdw_ai_credits_never_expire', 'Never expire')}
+          />
+        </dl>
       )}
       {data ? (
         <ul className="tdw-credits-costs">

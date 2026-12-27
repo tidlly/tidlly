@@ -158,8 +158,6 @@
   .tdw-billing-faq .tdw-section-title { font-size: 20px; line-height: 26px; text-align: start; }
   .tdw-billing-faq .pz-acc-body { max-width: 760px; }
 
-  // Current plan (subscribed workspaces)
-  .tdw-current-usage { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
 
   // The chosen plan's summary beside the payment (Checkout Elements)
 
@@ -183,7 +181,6 @@
 
   @media (max-width: 1024px) {
     &.tdw-billing-page, .tdw-billing-page { gap: var(--space-8); padding: var(--space-4) 0 var(--space-12); }
-    .tdw-current-usage { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   }
   @media (max-width: 720px) {
     .tdw-plans-grid { --cols: 1 !important; }
@@ -196,7 +193,7 @@
     .tdw-plan { transition: none; }
   }
   @media (prefers-contrast: more) {
-    .tdw-plan, .tdw-order, .tdw-checkout, .tdw-paymethod, .tdw-history { box-shadow: 0 0 0 1px var(--input); }
+    .tdw-plan, .tdw-order, .tdw-checkout, .tdw-paymethod, .tdw-history, .tdw-sub { box-shadow: 0 0 0 1px var(--input); }
   }
 }
 
@@ -239,10 +236,7 @@
 .tdw-ui .tdw-credits-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
 .tdw-ui .tdw-credits-title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.02em; }
 .tdw-ui .tdw-credits-lead { margin: 4px 0 0; max-width: 560px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
-.tdw-ui .tdw-credits-body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.tdw-ui .tdw-credits-stat { display: grid; gap: 2px; }
-.tdw-ui .tdw-credits-stat-label { font-size: 13px; color: var(--muted-foreground); }
-.tdw-ui .tdw-credits-stat-value { font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tdw-ui .tdw-sub-stats.tdw-credits-stats { padding-top: 0; border-top: 0; }
 .tdw-ui .tdw-credits-costs { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); margin: 0; padding: var(--space-4) 0 0; border-top: 1px solid var(--border); list-style: none; font-size: 13px; color: var(--muted-foreground); }
 .tdw-ui.tdw-credits-badge-scope { display: inline-flex; background: transparent; }
 .tdw-ui .tdw-credits-badge { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
@@ -251,8 +245,6 @@
 @media (max-width: 720px) {
   .tdw-ui .tdw-credits { padding: var(--space-5); }
   .tdw-ui .tdw-credits-head { flex-wrap: wrap; }
-  .tdw-ui .tdw-credits-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .tdw-ui .tdw-credits-body > .pz-usage { grid-column: 1 / -1; }
 }
 
 // Checkout Elements form (checkout.panel.tsx): Stripe's Payment Element, what
@@ -300,10 +292,10 @@
 }
 
 
-// Billing (main.billing.component.tsx), laid out as upstream's billing: title
-// and Monthly/Yearly, the plan cards with one action each (the current plan
-// filled in the brand colour), the payment method, AI credits, the billing
-// history and the questions
+// Billing (main.billing.component.tsx) for a subscribed workspace: the title,
+// the current plan with its usage and next payment, the plans to change to
+// (with Monthly/Yearly), AI credits, the billing history, cancelling, and the
+// questions
 .tdw-ui {
   &.tdw-billing-page:has(> .tdw-billing-head), .tdw-billing-page:has(> .tdw-billing-head) { gap: var(--space-6); max-width: 1280px; padding-inline: var(--space-6); }
   .tdw-billing-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
@@ -320,19 +312,51 @@
     .tdw-billing-checkout .tdw-fb-pay { position: static; }
   }
 
-  // The current plan: the brand fill, its own tokens so everything inside
-  // (meters, buttons, notes) follows
-  .tdw-plan-row .tdw-plan.is-current {
-    --foreground: #ffffff; --muted-foreground: rgb(255 255 255 / 0.74); --border: rgb(255 255 255 / 0.2); --primary: #ffffff; --muted: rgb(255 255 255 / 0.18); --input: rgb(255 255 255 / 0.4);
-    background: linear-gradient(180deg, var(--tdw-primary-strong) 0%, color-mix(in oklab, var(--tdw-primary-strong) 78%, #000000) 100%);
-    color: #ffffff;
-    box-shadow: 0 18px 48px -24px color-mix(in oklab, var(--tdw-primary-strong) 80%, transparent), var(--shadow-md);
-  }
-  .tdw-plan-row .tdw-plan.is-current .tdw-plan-flag.is-current { background: rgb(255 255 255 / 0.18); color: #ffffff; }
-  .tdw-plan-row .tdw-plan.is-current .pz-btn-secondary, .tdw-plan-row .tdw-plan.is-current .pz-btn-primary { background: #ffffff; color: var(--tdw-primary-strong); box-shadow: none; }
-  .tdw-plan-row .tdw-plan.is-current .pz-btn:disabled { background: rgb(255 255 255 / 0.16); color: #ffffff; opacity: 1; }
-  .tdw-plan-row .tdw-plan-note { display: block; min-height: 20px; }
-  .tdw-plan-row .tdw-plan-note .tdw-current-usage { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding-top: var(--space-2); }
+  // A subscribed workspace: its plan first (CurrentPlanSummary in
+  // billing/current.plan.tsx), with the figures it uses and the next payment
+  .tdw-sub { display: grid; gap: var(--space-6); padding: var(--space-6) var(--space-8); border-radius: var(--radius-xl); background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); animation: pz-rise var(--duration-spring) var(--ease-spring) both; }
+  .tdw-sub-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-5); }
+  .tdw-sub-id { min-width: 0; }
+  .tdw-sub-caption { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--muted-foreground); }
+  .tdw-sub-name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 2px; }
+  .tdw-sub-name { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+  .tdw-sub-price { display: flex; align-items: baseline; gap: 6px; margin: var(--space-3) 0 0; }
+  .tdw-sub-amount { font-size: 34px; line-height: 38px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .tdw-sub-per { font-size: 15px; color: var(--muted-foreground); }
+  .tdw-sub-bill { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .tdw-sub-founder { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 600; }
+  .tdw-sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+  .tdw-sub-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); margin: 0; padding-top: var(--space-6); border-top: 1px solid var(--border); }
+  .tdw-sub-stat { align-content: start; }
+  .tdw-sub-stat-label { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  .tdw-sub-stat-body { display: grid; gap: 8px; margin: 0; }
+  .tdw-sub-stat-value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; min-height: 30px; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .tdw-sub-stat-value > .pz-roll, .tdw-sub-stat-num { font-size: 26px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--foreground); }
+  .tdw-sub-stat-date { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.01em; color: var(--foreground); }
+  .tdw-sub-stat-bar { height: 6px; }
+  .tdw-sub-stat-caption { font-size: 13px; line-height: 18px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+
+  .tdw-sub-foot { display: flex; justify-content: flex-end; margin-top: calc(-1 * var(--space-3)); }
+  .tdw-sub-foot .is-danger { color: var(--muted-foreground); }
+  .tdw-sub-foot .is-danger:hover { color: var(--destructive); }
+
+  // "Change plan" (billing/change.plan.tsx): the plan cards in place of the
+  // summary, with the period switch and a way back. The plan in use is
+  // ringed (no fill), and no other plan is pushed.
+  .tdw-plans-change { display: grid; gap: var(--space-5); scroll-margin-top: var(--space-4); }
+  .tdw-plans-change-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4); }
+  .tdw-plans-change-titles { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+  .tdw-plans-back { margin-inline-start: -10px; margin-bottom: var(--space-2); color: var(--muted-foreground); }
+  [dir='rtl'] & .tdw-plans-back .pz-icon { transform: scaleX(-1); }
+  .tdw-plans-change-title { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.02em; outline: none; }
+  .tdw-plans-change-lead { margin: 0; font-size: 14px; line-height: 20px; color: var(--muted-foreground); }
+  .tdw-plans-change .tdw-plan-for { display: none; }
+  .tdw-plans-change .tdw-plan.is-current { box-shadow: 0 0 0 2px var(--primary), var(--shadow-sm); }
+  .tdw-plans-change .tdw-plan-flag.is-current { background: var(--primary-soft); color: var(--primary); }
+  // the buttons line up along the cards' bottom edge
+  .tdw-plans-change .tdw-plan-features { order: 1; margin-bottom: var(--space-4); }
+  .tdw-plans-change .tdw-plan-cta { order: 2; margin-top: auto; }
+  .tdw-plans-change .tdw-plan-note { order: 3; display: block; min-height: 20px; }
 
   .tdw-paymethod { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-radius: var(--radius-xl); background: var(--card); box-shadow: 0 0 0 1px var(--border), var(--shadow-sm); }
   .tdw-paymethod-ico { display: grid; place-items: center; width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--primary-soft); color: var(--primary); }
@@ -363,10 +387,19 @@
 
   @media (max-width: 1025px) {
     &.tdw-billing-page:has(> .tdw-billing-head), .tdw-billing-page:has(> .tdw-billing-head) { padding-inline: var(--space-4); }
+    .tdw-sub { padding: var(--space-5); }
     .tdw-paymethod { flex-wrap: wrap; padding: var(--space-4); }
     .tdw-paymethod-actions { width: 100%; }
     .tdw-paymethod-actions .pz-btn { flex: 1; }
     .tdw-history { padding: var(--space-4); }
     .tdw-history-tools, .tdw-history-tools .pz-field { width: 100%; }
+  }
+  @media (max-width: 720px) {
+    .tdw-sub-stats { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+    .tdw-sub-actions { width: 100%; }
+    .tdw-sub-actions .pz-btn { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tdw-sub { animation: pz-fade 150ms ease both !important; }
   }
 }

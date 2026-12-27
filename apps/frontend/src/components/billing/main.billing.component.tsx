@@ -26,16 +26,15 @@ import {
 import {
   BillingPeriod,
   formatUsd,
-  PeriodToggle,
 } from '@gitroom/frontend/components/tidlly/billing/pricing';
-import { PlanUsage } from '@gitroom/frontend/components/tidlly/billing/current.plan';
+import { CurrentPlanSummary } from '@gitroom/frontend/components/tidlly/billing/current.plan';
 import {
   isOnFreeTrial,
   isPaymentFailed,
   useTrialInfo,
 } from '@gitroom/frontend/components/tidlly/billing/trial.banner';
 import { useBillingDialogs } from '@gitroom/frontend/components/tidlly/billing/billing.dialogs';
-import { PlanCard } from '@gitroom/frontend/components/tidlly/billing/plans.view';
+import { ChangePlanView } from '@gitroom/frontend/components/tidlly/billing/change.plan';
 import { PlanCheckout } from '@gitroom/frontend/components/billing/first.billing.component';
 import { BillingSkeleton } from '@gitroom/frontend/components/tidlly/billing/billing.skeleton';
 import {
@@ -50,8 +49,8 @@ import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics';
 import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 
-// What each plan card compares at a glance, as on the plan step
-const CARD_ROWS = ['channels', 'posts', 'team', 'ai_images'];
+// What each plan card in "Change plan" compares at a glance
+const CARD_ROWS = ['channels', 'team', 'ai_images'];
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';
@@ -149,8 +148,11 @@ export const MainBillingComponent: FC<{
     setSubscription(sub);
     setPeriod(sub?.period || 'YEARLY');
   }, [sub]);
-  // /billing?plan=TIER (from the upgrade paywall): the plans in view
+  // /billing?plan=TIER (from the upgrade paywall): the plans in view. On a
+  // paid plan they open in the "Change plan" panel; the checkout of a
+  // workspace without one scrolls to them.
   const preselect = queryParams.get('plan');
+  const [changing, setChanging] = useState(!!preselect);
   useEffect(() => {
     if (!preselect || !plans.length) {
       return;
@@ -242,6 +244,7 @@ export const MainBillingComponent: FC<{
         return;
       }
       setSubscription((subs) => ({ ...subs!, cancelAt: cancel_at || null }));
+      mutate('/billing/renewal');
       toast.show(
         cancel_at
           ? t('tdw_cancel_scheduled', 'Your plan ends on {{date}}.', {
@@ -330,6 +333,7 @@ export const MainBillingComponent: FC<{
       }
       // A plan granted by an admin isn't paid through Stripe yet
       if (checkout) {
+        setChanging(false);
         setPayTier(tier);
         return;
       }
@@ -358,6 +362,8 @@ export const MainBillingComponent: FC<{
       }));
       mutate('/user/self');
       mutate('/billing/invoices');
+      mutate('/billing/renewal');
+      setChanging(false);
       toast.show(
         t('tdw_plan_changed', 'You’re now on {{name}}.', {
           name: target?.name || '',
@@ -426,13 +432,20 @@ export const MainBillingComponent: FC<{
   // under a subscription's cards (payment method, credits, invoices) they
   // stay last, as on a paid plan
   const faqBeside = onePage && !subscription;
-  // What the subscription pays a month (a founder price stays locked)
-  const currentAmount =
-    samePeriod && typeof subscription?.priceCents === 'number'
-      ? period === 'YEARLY'
+  // What the subscription pays a month in its own period (a founder price
+  // stays locked), and on the current plan's card while that period is shown
+  const subscriptionMonthly =
+    typeof subscription?.priceCents === 'number'
+      ? subscription.period === 'YEARLY'
         ? subscription.priceCents / 1200
         : subscription.priceCents / 100
       : undefined;
+  const currentAmount = samePeriod ? subscriptionMonthly : undefined;
+  // the cards other than the current one show what switching costs today
+  const prorates = !!subscription && !subscription.cancelAt && !cardless;
+  // "Change plan": the plan cards in place of the summary (always, for an
+  // old tier that has no plan card to summarise)
+  const choosing = !onePage && (changing || !currentPlan);
 
   // One action per plan on a paid plan, as upstream's billing: current plan,
   // resume, switch the period, upgrade or downgrade (Stripe prorates)
@@ -478,12 +491,17 @@ export const MainBillingComponent: FC<{
   const flag = failed
     ? t('tdw_payment_failed', 'Payment failed')
     : subscription?.cancelAt
-    ? t('tdw_ends_on_short', 'Ends {{date}}', {
-        date: newDayjs(subscription.cancelAt).local().format('D MMM'),
-      })
+    ? t('tdw_cancelled', 'Cancelled')
     : user?.isTrailing
     ? t('tdw_trial_pill', 'Trial')
     : t('tdw_active', 'Active');
+  const flagTone = failed
+    ? 'bad'
+    : subscription?.cancelAt
+    ? 'warn'
+    : user?.isTrailing
+    ? 'brand'
+    : 'ok';
 
   return (
     <TidllyScope className="tdw-billing-page">
@@ -501,13 +519,6 @@ export const MainBillingComponent: FC<{
             )}
           </p>
         </div>
-        {onePage ? null : (
-          <PeriodToggle
-            value={period}
-            onChange={setPeriod}
-            save={plans[0]?.yearlyDiscountPercent ?? 0}
-          />
-        )}
       </header>
       {failed ? (
         <Banner
@@ -539,14 +550,6 @@ export const MainBillingComponent: FC<{
             'You will not be charged again. Resume any time before then to keep it.'
           )}
         </Banner>
-      ) : !onePage && paidYearly && period === 'MONTHLY' ? (
-        // a yearly plan looking at the monthly prices: what switching means
-        <Banner
-          tone="info"
-          title={t('tdw_yearly_to_monthly_title', 'Switching from yearly to monthly')}
-        >
-          {yearlyToMonthly}
-        </Banner>
       ) : null}
       {onePage ? (
         <div id="tdw-plans" className="tdw-billing-checkout">
@@ -558,46 +561,119 @@ export const MainBillingComponent: FC<{
             after={faqBeside ? faq : undefined}
           />
         </div>
+      ) : choosing ? (
+        <ChangePlanView
+          // without a plan card (an old tier) the plans are the page
+          onBack={currentPlan ? () => setChanging(false) : undefined}
+          plans={plans}
+          rows={CARD_ROWS}
+          period={period}
+          onPeriod={setPeriod}
+          currentTier={subscription?.subscriptionTier}
+          currentAmount={currentAmount}
+          banner={
+            paidYearly && period === 'MONTHLY' ? (
+              // a yearly plan looking at the monthly prices: what switching means
+              <Banner
+                tone="info"
+                title={t(
+                  'tdw_yearly_to_monthly_title',
+                  'Switching from yearly to monthly'
+                )}
+              >
+                {yearlyToMonthly}
+              </Banner>
+            ) : null
+          }
+          action={(plan) => {
+            const action = planAction(plan);
+            return (
+              <Button
+                variant={action.variant}
+                disabled={
+                  ('disabled' in action && action.disabled) ||
+                  (loading && clicked !== plan.tier)
+                }
+                loading={loading && clicked === plan.tier}
+                onClick={action.onClick}
+              >
+                {action.label}
+              </Button>
+            );
+          }}
+          note={(plan) =>
+            !prorates ? null : plan.tier === subscription?.subscriptionTier ? (
+              // keeps the buttons on one line across the cards
+              <span aria-hidden="true" />
+            ) : (
+              <Prorate period={period} pack={plan.tier} />
+            )
+          }
+        />
       ) : (
-        <div id="tdw-plans" className="tdw-plan-row" data-count={plans.length}>
-        {plans.map((plan) => {
-          const action = planAction(plan);
-          const current = plan.tier === subscription?.subscriptionTier;
-          return (
-            <PlanCard
-              key={plan.key}
-              plan={plan}
-              period={period}
-              rows={CARD_ROWS}
-              current={current}
-              flag={current ? flag : undefined}
-              amount={current ? currentAmount : undefined}
-              cta={
-                <Button
-                  variant={action.variant}
-                  disabled={
-                    ('disabled' in action && action.disabled) ||
-                    (loading && clicked !== plan.tier)
-                  }
-                  loading={loading && clicked === plan.tier}
-                  onClick={action.onClick}
-                >
-                  {action.label}
-                </Button>
+        <>
+          {currentPlan ? (
+            <CurrentPlanSummary
+              plan={currentPlan}
+              period={subscription?.period || 'MONTHLY'}
+              amount={subscriptionMonthly}
+              status={{ label: flag, tone: flagTone }}
+              endsAt={subscription?.cancelAt}
+              actions={
+                <>
+                  {subscription?.cancelAt ? (
+                    <Button
+                      variant="primary"
+                      loading={loading && clicked === 'RESUME'}
+                      disabled={loading}
+                      onClick={() => {
+                        setClicked('RESUME');
+                        toggleCancel(true);
+                      }}
+                    >
+                      {t('tdw_resume_subscription', 'Resume subscription')}
+                    </Button>
+                  ) : (
+                    <Button onClick={() => setChanging(true)}>
+                      {t('tdw_change_plan', 'Change plan')}
+                    </Button>
+                  )}
+                  <Button
+                    variant={failed ? 'primary' : 'secondary'}
+                    icon="external-link"
+                    onClick={openPortal}
+                  >
+                    {failed
+                      ? t('tdw_update_card', 'Update card')
+                      : t('tdw_payment_method', 'Payment method')}
+                  </Button>
+                </>
               }
-              note={
-                current && currentPlan ? (
-                  <PlanUsage plan={currentPlan} />
-                ) : subscription && !subscription.cancelAt && !cardless ? (
-                  <Prorate period={period} pack={plan.tier} />
+              footer={
+                isGeneral && !subscription?.cancelAt ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="is-danger"
+                    loading={loading && clicked === 'CANCEL'}
+                    disabled={loading}
+                    onClick={() => {
+                      setClicked('CANCEL');
+                      toggleCancel(false);
+                    }}
+                  >
+                    {t('tdw_cancel_subscription', 'Cancel subscription')}
+                  </Button>
                 ) : null
               }
             />
-          );
-        })}
-      </div>
+          ) : null}
+        </>
       )}
-      {!!subscription && (
+      {/* the payment method on its own when there is no plan summary: an old
+          tier without a plan card, or the checkout of a cardless trial or an
+          admin-granted plan */}
+      {!!subscription && (onePage || !currentPlan) ? (
         <section className="tdw-paymethod">
           <span className="tdw-paymethod-ico" aria-hidden="true">
             <Icon name="credit-card" size={22} />
@@ -633,10 +709,14 @@ export const MainBillingComponent: FC<{
             </Button>
           </div>
         </section>
-      )}
-      {!!subscription && <AiCreditsCard onBuy={() => setBuyCredits(true)} />}
-      {!!subscription && <BillingHistory />}
-      {faqBeside ? null : faq}
+      ) : null}
+      {/* hidden while the plan cards are open */}
+      {!!subscription && !(choosing && changing) ? (
+        <AiCreditsCard onBuy={() => setBuyCredits(true)} />
+      ) : null}
+      {!!subscription && !(choosing && changing) ? <BillingHistory /> : null}
+      {/* the questions are for choosing a plan: with the checkout only */}
+      {onePage && !faqBeside ? faq : null}
       <BuyCreditsDrawer
         open={buyCredits}
         onClose={() => setBuyCredits(false)}
