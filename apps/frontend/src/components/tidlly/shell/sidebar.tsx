@@ -14,7 +14,8 @@ import {
 import clsx from 'clsx';
 import useSWR from 'swr';
 import { createPortal } from 'react-dom';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Tooltip } from 'react-tooltip';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useUser } from '@gitroom/frontend/components/layout/user.context';
@@ -24,6 +25,11 @@ import {
   TidllySheetRow,
 } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
 import { useGlide } from '@gitroom/frontend/components/tidlly/ui';
+import {
+  NewWorkspaceDialog,
+  offersNewWorkspace,
+  useWorkspaceAllowance,
+} from '@gitroom/frontend/components/tidlly/shell/workspace.create';
 
 // Tadween app shell: the left menu is a full panel (workspace, labelled items)
 // or an icon rail with floating labels. ⌘\ / Ctrl+\ or the panel button switches.
@@ -210,6 +216,26 @@ const CheckIcon: FC = () => (
   </svg>
 );
 
+const PlusIcon: FC = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 5v14M5 12h14" />
+  </svg>
+);
+
+// The menus' rows: the workspaces, then "New workspace"
+const MENU_ROWS = '[role="menuitemradio"], [role="menuitem"]';
+
 // A workspace's tile. Workspaces have no logo or picture, so each gets one of
 // three gradients, picked from its id (the same one everywhere), with its
 // initial in white. Styles: .tdw-ws-tile in app/tidlly/shell.scss.
@@ -235,11 +261,16 @@ const WorkspaceTile: FC<{ id?: string; name: string; small?: boolean }> = ({
 // The workspace's tile and name open the workspace list (design system: the
 // sidebar's switcher), a spring menu like the account menu: it grows from the
 // header (from beside the tile on the rail), its rows rise in, and a highlight
-// glides under the pointer, the arrow keys and the focus. With a single
-// workspace it is just the tile and the name.
+// glides under the pointer, the arrow keys and the focus. Admins of a plan
+// that covers more than one workspace (Business, Agency) also get "New
+// workspace" there, or an upgrade once the plan's workspaces are used. With a
+// single workspace and nothing to add it is just the tile and the name.
 const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
   const t = useT();
   const { list, current, orgId, roleLabel, changeOrg } = useWorkspaces();
+  const { data: allowance } = useWorkspaceAllowance();
+  const offer = offersNewWorkspace(allowance);
+  const [creating, setCreating] = useState(false);
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<CSSProperties>({});
   const trigger = useRef<HTMLButtonElement>(null);
@@ -249,7 +280,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
     span: glideSpan,
     move: glideTo,
     menu: glideMenu,
-  } = useGlide('[role="menuitemradio"]');
+  } = useGlide(MENU_ROWS);
   const name = current?.name || 'Tidlly';
 
   // expanded, the menu hangs under the header; on the rail it opens beside the tile
@@ -327,7 +358,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
   // the arrow keys, Home and End move the focus from row to row
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const rows = Array.from(
-      e.currentTarget.querySelectorAll<HTMLElement>('[role="menuitemradio"]')
+      e.currentTarget.querySelectorAll<HTMLElement>(MENU_ROWS)
     );
     const at = rows.indexOf(document.activeElement as HTMLElement);
     const to =
@@ -354,7 +385,7 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
     </span>
   );
 
-  if (list.length < 2) {
+  if (list.length < 2 && !offer) {
     return (
       <div className="tdw-side-brand">
         <WorkspaceTile id={orgId} name={name} />
@@ -429,19 +460,79 @@ const WorkspaceSwitcher: FC<{ collapsed: boolean }> = ({ collapsed }) => {
               </button>
             );
           })}
+          {offer && allowance ? (
+            <>
+              <span className="tdw-acct-sep" role="separator" />
+              {allowance.canCreate ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="tdw-acct-item tdw-side-switch-row"
+                  onClick={() => {
+                    setOpen(false);
+                    setCreating(true);
+                  }}
+                >
+                  <span className="tdw-side-switch-add" aria-hidden="true">
+                    <PlusIcon />
+                  </span>
+                  <span className="tdw-side-switch-text">
+                    <span className="tdw-side-switch-name">
+                      {t('tdw_new_workspace', 'New workspace')}
+                    </span>
+                    {allowance.limit > 0 ? (
+                      <span className="tdw-side-switch-role">
+                        {t('tdw_workspaces_used', '{{used}} of {{limit}} on your plan', {
+                          used: allowance.used,
+                          limit: allowance.limit,
+                        })}
+                      </span>
+                    ) : null}
+                  </span>
+                </button>
+              ) : (
+                <Link
+                  href="/billing"
+                  role="menuitem"
+                  className="tdw-acct-item tdw-side-switch-row"
+                  onClick={() => setOpen(false)}
+                >
+                  <span className="tdw-side-switch-add" aria-hidden="true">
+                    <PlusIcon />
+                  </span>
+                  <span className="tdw-side-switch-text">
+                    <span className="tdw-side-switch-name">
+                      {t('tdw_more_workspaces', 'Get more workspaces')}
+                    </span>
+                    <span className="tdw-side-switch-role">
+                      {t('tdw_workspaces_used', '{{used}} of {{limit}} on your plan', {
+                        used: allowance.used,
+                        limit: allowance.limit,
+                      })}
+                    </span>
+                  </span>
+                </Link>
+              )}
+            </>
+          ) : null}
         </div>,
         document.body
       )}
+      <NewWorkspaceDialog open={creating} onClose={() => setCreating(false)} />
     </>
   );
 };
 
 // Phones: the workspaces in the dock's More sheet (tidlly/shell/dock.tsx),
-// only when there is more than one to switch to
+// when there is more than one to switch to or one can be added
 export const WorkspaceSheetGroup: FC = () => {
   const t = useT();
   const { list, orgId, roleLabel, changeOrg } = useWorkspaces();
-  if (list.length < 2) {
+  const { data: allowance } = useWorkspaceAllowance();
+  const offer = offersNewWorkspace(allowance);
+  const [creating, setCreating] = useState(false);
+  const router = useRouter();
+  if (list.length < 2 && !offer) {
     return null;
   }
   return (
@@ -457,6 +548,32 @@ export const WorkspaceSheetGroup: FC = () => {
           onClick={() => changeOrg(org.id)}
         />
       ))}
+      {offer && allowance ? (
+        <TidllySheetRow
+          icon={<PlusIcon />}
+          label={
+            allowance.canCreate
+              ? t('tdw_new_workspace', 'New workspace')
+              : t('tdw_more_workspaces', 'Get more workspaces')
+          }
+          value={
+            allowance.limit > 0
+              ? t('tdw_workspaces_used', '{{used}} of {{limit}} on your plan', {
+                  used: allowance.used,
+                  limit: allowance.limit,
+                })
+              : undefined
+          }
+          onClick={() =>
+            allowance.canCreate ? setCreating(true) : router.push('/billing')
+          }
+        />
+      ) : null}
+      <NewWorkspaceDialog
+        open={creating}
+        onClose={() => setCreating(false)}
+        sheet={true}
+      />
     </TidllySheetGroup>
   );
 };

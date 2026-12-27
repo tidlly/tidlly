@@ -190,6 +190,9 @@ export function PricingTable({
   const value = (key: FeatureKey, v: number | true | undefined) =>
     key === 'team' && v === 0 ? (
       p.justYou
+    ) : key === 'workspaces' && v === undefined ? (
+      // a plan that doesn't list workspaces covers one
+      fmt.format(1)
     ) : v === undefined ? (
       <Icon name="minus" className="pz-no" label={p.notIncluded} />
     ) : v === true || key === 'webhooks' ? (

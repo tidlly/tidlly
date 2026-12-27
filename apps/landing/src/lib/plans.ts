@@ -9,11 +9,11 @@ export interface FeatureItem {
 }
 
 /** The order the app lists them in, so the plans compare line by line. */
-export const FEATURE_KEYS = ['channels', 'posts', 'team', 'ai_writing', 'ai_images', 'autopost', 'public_api', 'webhooks'] as const;
+export const FEATURE_KEYS = ['channels', 'posts', 'team', 'workspaces', 'ai_writing', 'ai_images', 'autopost', 'public_api', 'webhooks'] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 /** The lines every card shows, in this order, so the plans compare row by row; the other
     lines every plan has move to the "Every plan includes" strip. */
-export const CARD_ROWS: readonly FeatureKey[] = ['channels', 'team', 'ai_images', 'posts', 'webhooks', 'public_api'];
+export const CARD_ROWS: readonly FeatureKey[] = ['channels', 'team', 'workspaces', 'ai_images', 'posts', 'webhooks', 'public_api'];
 
 /** The smallest AI credit pack, in US dollars (the app's aiCreditPacks in ai.config.ts). */
 export const CREDIT_PACK_FROM_USD = 5;
@@ -74,7 +74,7 @@ const defaultPlan = (
   description: string,
   founder: [number, number],
   list: [number, number],
-  limits: { channels: number; team: number; aiCredits: number; webhooks?: number },
+  limits: { channels: number; team: number; aiCredits: number; webhooks?: number; workspaces?: number },
   popular = false
 ): PlanView => ({
   key,
@@ -89,6 +89,8 @@ const defaultPlan = (
     { key: 'channels', value: limits.channels },
     { key: 'posts', value: -1 },
     { key: 'team', value: limits.team },
+    // only plans that cover more than one workspace list it (the app's rule)
+    ...(limits.workspaces && limits.workspaces !== 1 ? [{ key: 'workspaces' as const, value: limits.workspaces }] : []),
     { key: 'ai_writing' },
     { key: 'ai_images', value: limits.aiCredits },
     { key: 'autopost' },
@@ -131,8 +133,8 @@ export const DEFAULT_PRICING: Pricing = {
   free: freePlanView({ channels: 3, members: 1, aiCredits: 20, postsPerMonth: 30 }),
   plans: [
     defaultPlan('creator', 'Creator', 'For creators and solo founders', [9.99, 95.88], [19.99, 191.88], { channels: 5, team: 0, aiCredits: 250 }),
-    defaultPlan('business', 'Business', 'For brands and small teams', [19.99, 191.88], [39.99, 383.88], { channels: 15, team: 5, aiCredits: 750, webhooks: 10 }, true),
-    defaultPlan('agency', 'Agency', 'For agencies running many brands', [39.99, 383.88], [79.99, 767.88], { channels: 40, team: -1, aiCredits: 2000, webhooks: 30 }),
+    defaultPlan('business', 'Business', 'For brands and small teams', [19.99, 191.88], [39.99, 383.88], { channels: 40, team: 5, aiCredits: 750, webhooks: 10, workspaces: 5 }, true),
+    defaultPlan('agency', 'Agency', 'For agencies running many brands', [39.99, 383.88], [79.99, 767.88], { channels: -1, team: -1, aiCredits: 2000, webhooks: 30, workspaces: -1 }),
   ],
 };
 

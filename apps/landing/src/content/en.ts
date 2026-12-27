@@ -438,6 +438,7 @@ export const en: Dict = {
       channels: 'Channels',
       posts: 'Posts per month',
       team: 'Team members',
+      workspaces: 'Workspaces',
       ai_writing: 'AI auto-complete and copilots',
       ai_images: 'AI credits per month',
       autopost: 'RSS auto-post',

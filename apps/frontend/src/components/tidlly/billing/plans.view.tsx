@@ -39,6 +39,11 @@ export const usePlanFeatureText = () => {
         return unlimited
           ? t('tdw_plan_feature_team_unlimited', 'Unlimited team members')
           : t('tdw_plan_feature_team', '{{n}} team members', { n });
+      // Plan.workspaces: workspaces sharing the plan, counting the first
+      case 'workspaces':
+        return unlimited
+          ? t('tdw_plan_feature_workspaces_unlimited', 'Unlimited workspaces')
+          : t('tdw_plan_feature_workspaces', '{{n}} workspaces', { n });
       case 'ai_writing':
         return t(
           'tdw_plan_feature_ai_writing',

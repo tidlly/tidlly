@@ -7,6 +7,9 @@ export interface PricingInnerInterface {
   team_members: boolean;
   // Tidlly: how many members besides the owner (-1 or unset = unlimited)
   team_members_count?: number;
+  // Tidlly: workspaces one subscription covers, counting the first (unset =
+  // 1, UNLIMITED = no limit). The extra ones share its channels and credits.
+  workspaces?: number;
   community_features: boolean;
   featured_by_gitroom: boolean;
   ai: boolean;

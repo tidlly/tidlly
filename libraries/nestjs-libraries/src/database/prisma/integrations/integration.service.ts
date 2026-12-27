@@ -11,7 +11,7 @@ import {
   AnalyticsData,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
-import { Integration, Organization } from '@prisma/client';
+import { Integration, Organization, Prisma } from '@prisma/client';
 import { NotificationService } from '@gitroom/nestjs-libraries/database/prisma/notifications/notification.service';
 import dayjs from 'dayjs';
 import { timer } from '@gitroom/helpers/utils/timer';
@@ -206,6 +206,11 @@ export class IntegrationService {
 
   getIntegrationsList(org: string) {
     return this._integrationRepository.getIntegrationsList(org);
+  }
+
+  // Channels across the workspaces sharing one plan's channel limit
+  countChannels(orgIds: string[], where: Prisma.IntegrationWhereInput = {}) {
+    return this._integrationRepository.countChannels(orgIds, where);
   }
 
   getChannelHealth(org: string, includeDeleted = false) {
@@ -464,11 +469,18 @@ export class IntegrationService {
   }
 
   // `totalChannels` null: no channel limit (AccessService.channelLimit)
-  async enableChannel(org: string, totalChannels: number | null, id: string) {
-    const integrations = (
-      await this._integrationRepository.getIntegrationsList(org)
-    ).filter((f) => !f.disabled);
-    if (totalChannels !== null && integrations.length >= totalChannels) {
+  // `workspaceIds`: every workspace sharing the plan's channel limit
+  async enableChannel(
+    org: string,
+    totalChannels: number | null,
+    id: string,
+    workspaceIds: string[] = [org]
+  ) {
+    const enabled = await this._integrationRepository.countChannels(
+      workspaceIds,
+      { disabled: false }
+    );
+    if (totalChannels !== null && enabled >= totalChannels) {
       throw new Error('You have reached the maximum number of channels');
     }
 

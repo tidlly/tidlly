@@ -530,7 +530,9 @@ export class IntegrationsController {
       org.id,
       // @ts-ignore
       await this._access.channelLimit(org),
-      id
+      id,
+      // the plan's channels are shared by all of its workspaces
+      (await this._access.workspaceFamily(org.id)).ids
     );
   }
 

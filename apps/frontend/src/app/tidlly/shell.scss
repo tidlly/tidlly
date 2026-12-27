@@ -309,6 +309,18 @@ html[dir='rtl'] .tdw-acct-menu.tdw-side-switch-menu {
   }
 }
 
+// "New workspace": a dashed tile the size of the small workspace tiles
+.tdw-side-switch-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px dashed var(--tdw-input);
+  color: var(--tdw-muted-foreground);
+}
+
 .tdw-side-switch-text {
   flex: 1;
   min-width: 0;

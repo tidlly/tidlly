@@ -32,6 +32,8 @@ const toData = (body: PlanDto) => ({
   teamMembers: body.teamMembers,
   postsPerMonth: body.postsPerMonth,
   aiCredits: body.aiCredits,
+  // undefined leaves the stored value as it is (older clients)
+  workspaces: body.workspaces,
   features: body.features,
   providerPriceIdMonthly: body.providerPriceIdMonthly ?? null,
   providerPriceIdYearly: body.providerPriceIdYearly ?? null,

@@ -137,12 +137,17 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     !user.freePlan &&
     isGeneral &&
     billingEnabled &&
-    !user.billingExempt;
+    !user.billingExempt &&
+    // Tidlly: a workspace created from another one never buys a plan of its
+    // own; Billing there leads to the workspace that pays
+    !user.parentWorkspaceId;
   // ...and so does a new workspace right after sign-up while its free trial
   // runs without a card (until it pays or picks "Maybe later"), or while it
   // is on the free plan (until it pays or continues on Free)
   const firstBilling = useFirstBilling(
-    billingEnabled && !user?.billingExempt ? user : undefined,
+    billingEnabled && !user?.billingExempt && !user?.parentWorkspaceId
+      ? user
+      : undefined,
     needsPlan
   );
 

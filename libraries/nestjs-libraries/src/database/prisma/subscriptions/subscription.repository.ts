@@ -276,15 +276,17 @@ export class SubscriptionRepository {
     });
   }
 
+  // `organizationId`: one workspace, or every workspace sharing a plan
   async getCreditsFrom(
-    organizationId: string,
+    organizationId: string | string[],
     from: dayjs.Dayjs,
     type = 'ai_images'
   ) {
-    const load = await this._credits.model.credits.groupBy({
-      by: ['organizationId'],
+    const load = await this._credits.model.credits.aggregate({
       where: {
-        organizationId,
+        organizationId: Array.isArray(organizationId)
+          ? { in: organizationId }
+          : organizationId,
         type,
         createdAt: {
           gte: from.toDate(),
@@ -295,7 +297,7 @@ export class SubscriptionRepository {
       },
     });
 
-    return load?.[0]?._sum?.credits || 0;
+    return load?._sum?.credits || 0;
   }
 
   async useCredit<T>(

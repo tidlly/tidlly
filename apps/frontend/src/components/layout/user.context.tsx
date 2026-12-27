@@ -40,6 +40,10 @@ export const UserContext = createContext<
 
 // Tidlly free launch (GET /user/self, additive)
 export interface TidllyAccess {
+  // a workspace created from another one runs on that one's plan (null: its
+  // own), and is paused while the plan doesn't cover it
+  parentWorkspaceId?: string | null;
+  workspacePaused?: boolean;
   // Stripe keys set and payments switched on in /admin
   paymentsEnabled?: boolean;
   // created before the free plan started: full access, no plan needed

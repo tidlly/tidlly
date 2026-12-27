@@ -118,14 +118,25 @@ export class PermissionsService {
           }
         }
 
-        const totalChannels = (
-          await this._integrationService.getIntegrationsList(orgId)
-        ).filter((f) => !f.refreshNeeded).length;
+        // Tidlly: the workspaces created from one share its plan's channels,
+        // counted together against its subscription (AccessService)
+        const family = await this._access.workspaceFamily(orgId);
+        const [totalChannels, billing] = await Promise.all([
+          this._integrationService.countChannels(family.ids, {
+            refreshNeeded: false,
+          }),
+          family.billingId === orgId
+            ? subscription
+            : this._subscriptionService.getSubscriptionByOrganizationId(
+                family.billingId
+              ),
+        ]);
+        const limit = await this._access.channelLimitFor(
+          access,
+          billing?.totalChannels
+        );
 
-        if (
-          (options.channel && options.channel > totalChannels) ||
-          (subscription?.totalChannels || 0) > totalChannels
-        ) {
+        if (limit === null || limit > totalChannels) {
           can(action, section);
           continue;
         }

@@ -58,6 +58,8 @@ export interface PublicPlan {
   teamMembers: number;
   postsPerMonth: number;
   aiCredits: number;
+  // Workspaces one subscription covers, counting the first (-1 unlimited)
+  workspaces: number;
   // Generated from the plan's limits, in a fixed order so plans compare line
   // by line; `features` is the same list in English plus the admin's extras.
   featureItems: PlanFeatureItem[];
@@ -125,6 +127,8 @@ const featureText = (item: PlanFeatureItem) => {
       return `${count('post', 'posts')} per month`;
     case 'team':
       return count('team member', 'team members');
+    case 'workspaces':
+      return count('workspace', 'workspaces');
     case 'ai_writing':
       return 'AI auto-complete and copilots';
     case 'ai_images':
@@ -154,6 +158,10 @@ const featureItemsFor = (
   if (plan.teamMembers !== 0) {
     items.push({ key: 'team', value: plan.teamMembers });
   }
+  // Only plans that cover more than one workspace say so
+  if (plan.workspaces !== 1) {
+    items.push({ key: 'workspaces', value: plan.workspaces });
+  }
   if (values.ai && on.ai) {
     items.push({ key: 'ai_writing' });
     if (values.image_generator) {
@@ -175,7 +183,7 @@ const featureItemsFor = (
 type PlanLimits = Pick<
   Plan,
   'monthlyPriceUsd' | 'yearlyPriceUsd' | 'channels' | 'teamMembers' | 'postsPerMonth' | 'aiCredits'
-> & { webhooks?: number | null };
+> & { webhooks?: number | null; workspaces?: number };
 
 // Overlay one DB plan onto the static upstream entry for its tier. Fields the plan
 // does not model (videos, clipping…) keep upstream's values. Every Tidlly plan
@@ -187,7 +195,7 @@ const overlay = (
   ...base,
   month_price: plan.monthlyPriceUsd,
   year_price: plan.yearlyPriceUsd,
-  channel: plan.channels,
+  channel: plan.channels < 0 ? UNLIMITED : plan.channels,
   team_members: plan.teamMembers !== 0,
   team_members_count: plan.teamMembers,
   posts_per_month: plan.postsPerMonth < 0 ? UNLIMITED : plan.postsPerMonth,
@@ -196,6 +204,12 @@ const overlay = (
   image_generation_count:
     plan.aiCredits < 0 ? UNLIMITED : plan.aiCredits,
   autoPost: true,
+  workspaces:
+    plan.workspaces === undefined
+      ? base.workspaces
+      : plan.workspaces < 0
+      ? UNLIMITED
+      : plan.workspaces,
   webhooks:
     plan.webhooks === undefined || plan.webhooks === null
       ? base.webhooks
@@ -272,6 +286,10 @@ const LIMITS: Array<{
     lower: (n, c) => n.image_generation_count < c.image_generation_count,
   },
   { label: 'webhooks', lower: (n, c) => n.webhooks < c.webhooks },
+  {
+    label: 'workspaces',
+    lower: (n, c) => (n.workspaces ?? 1) < (c.workspaces ?? 1),
+  },
 ];
 
 @Injectable()
@@ -452,6 +470,7 @@ export class PlansService {
         teamMembers: p.teamMembers,
         postsPerMonth: p.postsPerMonth,
         aiCredits: p.aiCredits,
+        workspaces: p.workspaces,
         featureItems,
         extraFeatures,
         features: [...featureItems.map(featureText), ...extraFeatures],
@@ -569,8 +588,9 @@ export class PlansService {
   }
 
   // Paying workspaces must never lose limits because of a plan change: their
-  // tier's limits apply to them at once (team members, AI) or at the next Stripe
-  // renewal (channels). Refuse any change that would make the effective limits
+  // tier's limits apply to them at once (team members, AI, and channels when
+  // raised: AccessService.channelLimitFor reads the higher of the stored
+  // limit and the plan's). Refuse any change that would make the effective limits
   // of a tier lower while subscriptions exist on it. Raising is always allowed.
   private async assertNoLowerLimits(
     tier: SubscriptionTier,

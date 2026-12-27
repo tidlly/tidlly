@@ -3404,5 +3404,22 @@
   "tdw_renews_yearly": "Renews every year",
   "tdw_renews_monthly": "Renews every month",
   "tdw_ai_credits_lead_short": "Used by writing, the AI agent and images.",
-  "tdw_back_to_plan": "Back to your plan"
+  "tdw_back_to_plan": "Back to your plan",
+  "tdw_new_workspace": "New workspace",
+  "tdw_new_workspace_desc": "A separate space for a brand or client, with its own channels, posts and team. It uses your plan, so its channels and AI credits count toward the plan’s limits.",
+  "tdw_create_workspace": "Create workspace",
+  "tdw_workspace_name": "Workspace name",
+  "tdw_workspace_name_placeholder": "e.g. Acme Coffee",
+  "tdw_workspace_name_required": "Give the workspace a name.",
+  "tdw_workspace_create_failed": "The workspace could not be created. Try again.",
+  "tdw_workspaces_used": "{{used}} of {{limit}} on your plan",
+  "tdw_more_workspaces": "Get more workspaces",
+  "tdw_plan_feature_workspaces": "{{n}} workspaces",
+  "tdw_plan_feature_workspaces_unlimited": "Unlimited workspaces",
+  "tdw_parent_plan_title": "This workspace uses {{name}}’s plan",
+  "tdw_parent_plan_title_other": "This workspace uses another workspace’s plan",
+  "tdw_parent_plan_desc": "Its channels and AI credits count toward that plan’s limits. The plan, payment method and invoices are managed from the workspace that pays.",
+  "tdw_parent_plan_go": "Go to {{name}}",
+  "tdw_parent_plan_paused_title": "This workspace is paused",
+  "tdw_parent_plan_paused_desc": "The plan of the workspace that pays doesn’t include it right now, so it can’t post. Upgrade or renew that plan and it picks up where it left off."
 }
