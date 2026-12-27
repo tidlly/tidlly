@@ -150,10 +150,21 @@ export class AccessService implements OnModuleInit {
   }
 
   // The workspace whose plan applies to this one (itself, or the workspace it
-  // was created from) and every workspace sharing that plan's channels and
-  // AI credits
-  workspaceFamily(organizationId: string) {
-    return this._repository.getWorkspaceFamily(organizationId);
+  // was created from) and the workspaces sharing that plan's channels and
+  // allowances: the ones the plan covers (a paused one counts for nothing)
+  async workspaceFamily(organizationId: string) {
+    const billingId = await this._repository.getBillingWorkspaceId(
+      organizationId
+    );
+    const [children, access] = await Promise.all([
+      this._repository.listChildWorkspaces(billingId),
+      this.forOrganizationId(billingId),
+    ]);
+    const covered = access ? await this.coveredChildren(access) : 0;
+    return {
+      billingId,
+      ids: [billingId, ...children.slice(0, covered).map((c) => c.id)],
+    };
   }
 
   // Only the workspace whose plan applies (its subscription and AI credits)
@@ -161,9 +172,9 @@ export class AccessService implements OnModuleInit {
     return this._repository.getBillingWorkspaceId(organizationId);
   }
 
-  // Active channels across all of a plan's workspaces
+  // Active channels across the workspaces a plan covers
   async sharedChannelsUsed(organizationId: string) {
-    const family = await this._repository.getWorkspaceFamily(organizationId);
+    const family = await this.workspaceFamily(organizationId);
     return this._repository.countEnabledChannels(family.ids);
   }
 
@@ -178,20 +189,28 @@ export class AccessService implements OnModuleInit {
     return (await this._plans.getPricing())[tier]?.workspaces ?? 1;
   }
 
-  // Whether a workspace's plan covers the workspace created `rank`-th from
-  // it (0 = the first): the oldest ones first, up to the plan's number
-  private async coversWorkspace(access: OrganizationAccess, rank: number) {
+  // How many of the workspaces created from a workspace its plan covers,
+  // the oldest first (Infinity = all): its number of workspaces minus the
+  // paying one. Without a plan none, unless nothing is limited on this server
+  // (no Stripe).
+  private async coveredChildren(access: OrganizationAccess) {
     if (access.waitlisted) {
-      return false;
+      return 0;
     }
     if (access.mode === 'early') {
-      return true;
+      return stripeConfigured() ? 0 : Infinity;
     }
     if (access.mode !== 'plan') {
-      return false;
+      return 0;
     }
     const limit = await this.workspacesOf(access.tier);
-    return limit >= UNLIMITED || rank < limit - 1;
+    return limit >= UNLIMITED ? Infinity : Math.max(0, limit - 1);
+  }
+
+  // Whether a workspace's plan covers the workspace created `rank`-th from
+  // it (0 = the first)
+  private async coversWorkspace(access: OrganizationAccess, rank: number) {
+    return rank < (await this.coveredChildren(access));
   }
 
   async forOrganizationId(id: string): Promise<OrganizationAccess | null> {
@@ -272,7 +291,7 @@ export class AccessService implements OnModuleInit {
     if (limit === null) {
       return 10000;
     }
-    const family = await this._repository.getWorkspaceFamily(org.id);
+    const family = await this.workspaceFamily(org.id);
     if (family.ids.length < 2) {
       return limit;
     }

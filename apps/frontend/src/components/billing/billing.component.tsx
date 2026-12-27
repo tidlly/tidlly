@@ -16,7 +16,7 @@ export const BillingComponent = () => {
     useOrganizations();
   const list: { id: string; name: string; parentId?: string | null }[] =
     Array.isArray(organizations) ? organizations : [];
-  const parentId = list.find((o) => o.id === user?.orgId)?.parentId;
+  const parentId = user?.parentWorkspaceId;
   const load = useCallback(async (path: string) => {
     return await (await fetch(path)).json();
   }, []);

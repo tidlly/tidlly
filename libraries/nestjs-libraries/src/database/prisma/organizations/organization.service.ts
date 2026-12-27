@@ -33,7 +33,7 @@ export class OrganizationService {
   // admin of the workspace that pays. Business and Agency plans cover more
   // than one (Plan.workspaces); without Stripe nothing is limited.
   async workspaceAllowance(userId: string, orgId: string) {
-    const { billingId } = await this._access.workspaceFamily(orgId);
+    const billingId = await this._access.billingWorkspaceId(orgId);
     const [access, children, orgs, channelsUsed] = await Promise.all([
       this._access.forOrganizationId(billingId),
       this._organizationRepository.countChildWorkspaces(billingId),

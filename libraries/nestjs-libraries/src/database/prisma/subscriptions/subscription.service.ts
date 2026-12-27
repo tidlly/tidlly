@@ -66,6 +66,15 @@ export class SubscriptionService {
     isTrailing: boolean;
     subscription?: { status?: string | null } | null;
   }): Promise<boolean> {
+    // Tidlly: a workspace created from another one is on a trial while the
+    // workspace that pays is (it never has a trial of its own)
+    const billingId = await this._access.billingWorkspaceId(org.id);
+    if (billingId !== org.id) {
+      const payer = await this._organizationService.getOrgById(billingId);
+      return payer
+        ? this.isOnTrial({ id: payer.id, isTrailing: payer.isTrailing })
+        : false;
+    }
     if (!org.isTrailing) {
       return false;
     }
@@ -702,6 +711,13 @@ export class SubscriptionService {
     const access = await this._access.forOrganizationId(organizationId);
     if (!access || access.mode === 'early') {
       return false;
+    }
+    // a workspace the plan doesn't cover never spends the plan's credits
+    if (access.paused) {
+      throw new SubscriptionException({
+        action: AuthorizationActions.Create,
+        section: Sections.AI,
+      });
     }
     if (access.mode === 'free' && !access.freePlan?.aiCredits) {
       throw new SubscriptionException({

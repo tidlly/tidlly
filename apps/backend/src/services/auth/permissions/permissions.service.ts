@@ -70,8 +70,9 @@ export class PermissionsService {
 
     const access = await this._access.forOrganizationId(orgId);
 
-    // A waitlisted workspace can do nothing yet (app, API keys and MCP)
-    if (!access || access.waitlisted) {
+    // A waitlisted workspace can do nothing yet (app, API keys and MCP), nor
+    // can a workspace created from another one that the plan doesn't cover
+    if (!access || access.waitlisted || access.paused) {
       return build({
         detectSubjectType: (item) =>
           // eslint-disable-next-line @typescript-eslint/ban-ts-comment

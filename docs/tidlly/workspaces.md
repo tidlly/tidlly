@@ -41,13 +41,21 @@ Nothing is copied: the places that read a workspace's plan resolve the parent.
 - **Coverage**: a plan covers the oldest children first, up to `Plan.workspaces − 1`
   (`AccessService.coversWorkspace`, the child's rank from `AccessRepository.getOrganization`).
   A child the plan doesn't cover (cancelled, or downgraded below the number of
-  workspaces) is **paused**: mode `none` (no posting, no new channels, no API or MCP),
+  workspaces) is **paused**: mode `none` with `paused: true`, so `PermissionsService.check`
+  allows it nothing (like a waitlisted workspace), AI refuses it (`meterAi`), the public
+  API and `/mcp` refuse it (`PublicAuthMiddleware`, `resolveAuth` in `start.mcp.ts`),
   `subscription` loaded as `null` (`OrganizationService.withPlanCoverage`, applied to
   `req.org` in the auth middleware and to `getOrgByIdWithSubscription`), and
   `/user/self` reports `workspacePaused: true` with tier `FREE`. Nothing is deleted or
-  disabled for it; it resumes on its own when the plan covers it again.
-- **Channels** are counted across the whole family (`AccessService.workspaceFamily`:
-  the paying workspace and its children) against the plan's limit
+  disabled for it; it resumes on its own when the plan covers it again. Its channels
+  don't count toward the plan's limit while it is paused. Without Stripe (nothing
+  limited) every child is covered; an early-access parent with Stripe covers none.
+- **A deleted parent** leaves its children on their own (no parent plan).
+- **Trials**: a child is on a trial while the paying workspace is
+  (`SubscriptionService.isOnTrial`), so trial limits (videos, clipping, reused
+  channels) apply there too.
+- **Channels** are counted across the family (`AccessService.workspaceFamily`: the
+  paying workspace and the children its plan covers) against the plan's limit
   (`AccessService.channelLimitFor`: the higher of the paying workspace's
   `Subscription.totalChannels` and the plan's channels, so a raised plan applies at once
   without rewriting stored rows): in `PermissionsService.check` (connecting a channel) and
@@ -96,7 +104,9 @@ admin can add workspaces. With Stripe, a workspace without a paid or granted pla
 - The billing endpoints that buy something (`/billing/embedded`, `/billing/trial`,
   `/billing/trial/plan`, `/billing/subscribe`, `/billing/sync`, `POST /billing/ai-credits`)
   answer `400` in a child workspace (`BillingController.assertOwnPlan`). The app never
-  shows a child the first-billing screen (`/user/self.parentWorkspaceId`).
+  shows a child the first-billing screen (`/user/self.parentWorkspaceId`). A store
+  (RevenueCat) sync for a child is skipped and logged; the mobile app should hide
+  purchases when `parentWorkspaceId` is set.
 - The Billing page shows whose plan the workspace uses, or that it is paused, and a button
   to switch to the paying workspace (`tidlly/billing/parent.plan.tsx`).
 - If the paying workspace's subscription ends, its children pause (see Coverage).
@@ -118,3 +128,6 @@ workspaces today.
 
 - Two creations at the same moment can both pass the limit check (one workspace over).
 - The admin console lists child workspaces as workspaces without a plan.
+- After an upgrade, channels disabled in children by a downgrade stay off until someone
+  turns them back on (the paying workspace's come back on their own).
+- The upgrade paywall's "N of M channels" counts the current workspace only.

@@ -16,6 +16,7 @@ import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id'
 // (it has none), so every limit read from `subscription` is the plan's
 export const PARENT_SUBSCRIPTION = {
   select: {
+    deletedAt: true,
     subscription: {
       select: {
         subscriptionTier: true,
@@ -29,15 +30,18 @@ export const PARENT_SUBSCRIPTION = {
   },
 } as const;
 export const onParentPlan = <
-  T extends { subscription?: unknown; parent?: { subscription: unknown } | null }
+  T extends {
+    subscription?: unknown;
+    parent?: { subscription: unknown; deletedAt: Date | null } | null;
+  }
 >({
   parent,
   ...org
 }: T) =>
-  (parent ? { ...org, subscription: parent.subscription } : org) as Omit<
-    T,
-    'parent'
-  >;
+  // a deleted parent leaves the workspace on its own
+  (parent && !parent.deletedAt
+    ? { ...org, subscription: parent.subscription }
+    : org) as Omit<T, 'parent'>;
 
 @Injectable()
 export class OrganizationRepository {

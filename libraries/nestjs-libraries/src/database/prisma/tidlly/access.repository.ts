@@ -82,14 +82,6 @@ export class AccessRepository {
     });
   }
 
-  // That workspace and every workspace sharing its plan's channels and AI
-  // credits
-  async getWorkspaceFamily(id: string) {
-    const billingId = await this.getBillingWorkspaceId(id);
-    const children = await this.listChildWorkspaces(billingId);
-    return { billingId, ids: [billingId, ...children.map((c) => c.id)] };
-  }
-
   // Active channels across workspaces (one plan's shared channel limit)
   countEnabledChannels(orgIds: string[]) {
     return this._integration.model.integration.count({
