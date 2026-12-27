@@ -326,7 +326,7 @@
   .tdw-sub-bill { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
   .tdw-sub-founder { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 600; }
   .tdw-sub-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-  .tdw-sub-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-8); margin: 0; padding-top: var(--space-6); border-top: 1px solid var(--border); }
+  .tdw-sub-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-6) var(--space-8); margin: 0; padding-top: var(--space-6); border-top: 1px solid var(--border); }
   .tdw-sub-stat { align-content: start; }
   .tdw-sub-stat-label { margin: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
   .tdw-sub-stat-body { display: grid; gap: 8px; margin: 0; }

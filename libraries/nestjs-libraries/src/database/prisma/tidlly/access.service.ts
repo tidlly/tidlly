@@ -161,6 +161,12 @@ export class AccessService implements OnModuleInit {
     return this._repository.getBillingWorkspaceId(organizationId);
   }
 
+  // Active channels across all of a plan's workspaces
+  async sharedChannelsUsed(organizationId: string) {
+    const family = await this._repository.getWorkspaceFamily(organizationId);
+    return this._repository.countEnabledChannels(family.ids);
+  }
+
   // The workspaces created from a workspace, oldest first
   childWorkspaces(parentId: string) {
     return this._repository.listChildWorkspaces(parentId);

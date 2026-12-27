@@ -51,7 +51,7 @@ import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics'
 import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 
 // What each plan card in "Change plan" compares at a glance
-const CARD_ROWS = ['channels', 'team', 'ai_images'];
+const CARD_ROWS = ['channels', 'team', 'workspaces', 'ai_images'];
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';

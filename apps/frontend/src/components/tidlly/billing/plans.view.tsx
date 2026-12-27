@@ -43,6 +43,8 @@ export const usePlanFeatureText = () => {
       case 'workspaces':
         return unlimited
           ? t('tdw_plan_feature_workspaces_unlimited', 'Unlimited workspaces')
+          : n === 1
+          ? t('tdw_plan_feature_workspace_one', '1 workspace')
           : t('tdw_plan_feature_workspaces', '{{n}} workspaces', { n });
       case 'ai_writing':
         return t(
@@ -203,7 +205,10 @@ export const PlanCard: FC<{
       {note ? <div className="tdw-plan-note">{note}</div> : null}
       <ul className="tdw-plan-features">
         {rows.map((key) => {
-          const item = plan.featureItems.find((i) => i.key === key);
+          // a plan that doesn't list workspaces covers one
+          const item =
+            plan.featureItems.find((i) => i.key === key) ||
+            (key === 'workspaces' ? { key, value: 1 } : undefined);
           return item ? (
             <li key={key}>
               <Icon name="check" size={16} />

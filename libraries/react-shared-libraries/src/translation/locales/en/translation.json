@@ -3421,5 +3421,8 @@
   "tdw_parent_plan_desc": "Its channels and AI credits count toward that plan’s limits. The plan, payment method and invoices are managed from the workspace that pays.",
   "tdw_parent_plan_go": "Go to {{name}}",
   "tdw_parent_plan_paused_title": "This workspace is paused",
-  "tdw_parent_plan_paused_desc": "The plan of the workspace that pays doesn’t include it right now, so it can’t post. Upgrade or renew that plan and it picks up where it left off."
+  "tdw_parent_plan_paused_desc": "The plan of the workspace that pays doesn’t include it right now, so it can’t post. Upgrade or renew that plan and it picks up where it left off.",
+  "tdw_workspaces": "Workspaces",
+  "tdw_workspaces_share_plan": "They share this plan’s channels and AI credits",
+  "tdw_plan_feature_workspace_one": "1 workspace"
 }

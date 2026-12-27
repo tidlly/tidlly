@@ -26,6 +26,7 @@ import {
   PriceAmount,
 } from '@gitroom/frontend/components/tidlly/billing/pricing';
 import { planPrice } from '@gitroom/frontend/components/tidlly/billing/plans.view';
+import { useWorkspaceAllowance } from '@gitroom/frontend/components/tidlly/shell/workspace.create';
 
 const useJson = () => {
   const fetch = useFetch();
@@ -144,8 +145,12 @@ export const CurrentPlanSummary: FC<{
   footer?: ReactNode;
 }> = ({ plan, period, amount, status, endsAt, actions, footer }) => {
   const t = useT();
-  const channels = useChannelsUsed();
+  const ownChannels = useChannelsUsed();
   const team = useTeamUsed(plan.teamMembers !== 0);
+  // a plan that covers more workspaces shares its channels between them
+  const { data: allowance } = useWorkspaceAllowance();
+  const channels = allowance ? allowance.channelsUsed : ownChannels;
+  const workspaces = allowance && allowance.limit !== 1 ? allowance : null;
   const { data: renewal, error: renewalError } = useRenewal();
 
   const monthly = amount ?? planPrice(plan, period);
@@ -270,6 +275,27 @@ export const CurrentPlanSummary: FC<{
               : t('tdw_besides_you', 'Besides you')
           }
         />
+        {workspaces ? (
+          <PlanStat
+            label={t('tdw_workspaces', 'Workspaces')}
+            used={workspaces.used}
+            limit={workspaces.limit}
+            value={
+              <>
+                <RollingNumber value={workspaces.used} rollIn />
+                <span className="tdw-sub-stat-of">
+                  {workspaces.limit < 0
+                    ? t('tdw_no_limit', 'No limit')
+                    : t('tdw_usage_of', 'of {{n}}', { n: workspaces.limit })}
+                </span>
+              </>
+            }
+            caption={t(
+              'tdw_workspaces_share_plan',
+              'They share this plan’s channels and AI credits'
+            )}
+          />
+        ) : null}
         {next || nextLoading ? (
           <PlanStat
             label={next?.label || t('tdw_next_payment', 'Next payment')}

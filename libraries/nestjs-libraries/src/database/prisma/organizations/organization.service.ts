@@ -34,10 +34,11 @@ export class OrganizationService {
   // than one (Plan.workspaces); without Stripe nothing is limited.
   async workspaceAllowance(userId: string, orgId: string) {
     const { billingId } = await this._access.workspaceFamily(orgId);
-    const [access, children, orgs] = await Promise.all([
+    const [access, children, orgs, channelsUsed] = await Promise.all([
       this._access.forOrganizationId(billingId),
       this._organizationRepository.countChildWorkspaces(billingId),
       this._organizationRepository.getOrgsByUserId(userId),
+      this._access.sharedChannelsUsed(billingId),
     ]);
     const membership = orgs.find((o) => o.id === billingId)?.users[0];
     const admin =
@@ -61,6 +62,8 @@ export class OrganizationService {
       limit: unlimited ? -1 : limit,
       admin,
       canCreate: admin && (unlimited || used < limit),
+      // active channels across all of them (the plan's channel limit)
+      channelsUsed,
     };
   }
 

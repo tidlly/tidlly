@@ -19,6 +19,8 @@ export interface WorkspaceAllowance {
   limit: number;
   admin: boolean;
   canCreate: boolean;
+  // active channels across all of the plan's workspaces
+  channelsUsed: number;
 }
 
 export const useWorkspaceAllowance = () => {
