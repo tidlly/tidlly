@@ -207,7 +207,11 @@ export const PlanCard: FC<{
           ) : (
             <li key={key} className="is-off">
               <Icon name="minus" size={16} />
-              <span>{t('tdw_not_included', 'Not included')}</span>
+              <span>
+                {key === 'team'
+                  ? t('tdw_plan_feature_team_none', 'No team members')
+                  : t('tdw_not_included', 'Not included')}
+              </span>
             </li>
           );
         })}
