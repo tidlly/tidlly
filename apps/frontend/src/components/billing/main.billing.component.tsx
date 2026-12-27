@@ -50,8 +50,9 @@ import { newDayjs } from '@gitroom/frontend/components/layout/set.timezone';
 import { useDubClickId } from '@gitroom/frontend/components/layout/dubAnalytics';
 import { useMetaCookies } from '@gitroom/frontend/components/layout/facebook.component';
 
-// What each plan card in "Change plan" compares at a glance
-const CARD_ROWS = ['channels', 'team', 'workspaces', 'ai_images'];
+// What each plan card in "Change plan" compares at a glance, as on the plan
+// step
+const CARD_ROWS = ['channels', 'posts', 'team', 'workspaces', 'ai_images'];
 
 type SubscriptionWithPlatform = Subscription & {
   platform?: 'web' | 'mobile';

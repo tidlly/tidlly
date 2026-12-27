@@ -2,8 +2,8 @@
 
 // "Change plan" on Billing for a subscribed workspace: the page switches from
 // the plan summary to the plan cards (with the Monthly / Yearly switch) and
-// back. The plan in use is ringed, and no other plan is pushed. What each
-// card's action does stays in MainBillingComponent (planAction).
+// back. The cards are Billing's original ones (PlanCard). What each card's
+// action does stays in MainBillingComponent (planAction).
 import React, { FC, ReactNode, useEffect, useRef } from 'react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { PublicPlan } from '@gitroom/frontend/components/tidlly/instance/instance.settings';
@@ -96,8 +96,7 @@ export const ChangePlanView: FC<{
           return (
             <PlanCard
               key={plan.key}
-              // the plan in use leads here, not the most popular one
-              plan={{ ...plan, mostPopular: false }}
+              plan={plan}
               period={period}
               rows={rows}
               current={current}
