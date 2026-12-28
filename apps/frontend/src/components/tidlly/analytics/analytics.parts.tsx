@@ -1,14 +1,18 @@
 'use client';
 
-import { FC, ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { FC, ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { orderBy } from 'lodash';
 import { motion, motionValue, useTransform } from 'motion/react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import {
+  Button,
+  Drawer,
   Icon,
   IconButton,
   SegmentedControl,
+  Tabs,
   Skeleton,
   cx,
 } from '@gitroom/frontend/components/tidlly/ui';
@@ -24,12 +28,15 @@ import {
   summarise,
   todayYmd,
   ChannelPostItem,
+  InsightShare,
   formatSeriesValue,
+  usePostInsights,
   useChannelAnalytics,
   useFormatters,
   useReconnectChannel,
 } from './analytics.hooks';
 import { DateRangePicker } from './analytics.range';
+import { TidllyChart } from './analytics.chart';
 import {
   RollingValue,
   SPRING,
@@ -685,15 +692,17 @@ const reachOf = (post: ChannelPostItem) => {
 };
 
 export const ChannelPostsCard: FC<{
+  channelId: string;
   posts: ChannelPostItem[];
   loading?: boolean;
   capped?: boolean;
   // when the network was last read
   updatedAt?: string;
-}> = ({ posts, loading, capped, updatedAt }) => {
+}> = ({ channelId, posts, loading, capped, updatedAt }) => {
   const t = useT();
   const fmt = useFormatters();
   const [sort, setSort] = useState<'newest' | 'reach'>('newest');
+  const [open, setOpen] = useState<ChannelPostItem | undefined>();
   const [all, setAll] = useState(false);
   const sorted = useMemo(
     () =>
@@ -756,6 +765,15 @@ export const ChannelPostsCard: FC<{
           <ul className="tdw-an-cp">
             {shown.map((post) => (
               <li key={post.id} className="tdw-an-cp-row">
+                {/* the whole row opens the post's detail; its link sits above */}
+                <button
+                  type="button"
+                  className="tdw-an-cp-open"
+                  aria-label={t('tdw_an_pi_open', 'Open the insights of the post from {{when}}', {
+                    when: fmt.dateTime(post.publishedAt),
+                  })}
+                  onClick={() => setOpen(post)}
+                />
                 <span className="tdw-an-cp-thumb" aria-hidden="true">
                   {post.thumbnail ? (
                     <img src={post.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
@@ -828,6 +846,290 @@ export const ChannelPostsCard: FC<{
       ) : (
         <p className="tdw-an-muted">{t('tdw_an_no_posts_title', 'Nothing published in this period')}</p>
       )}
+      <PostInsightsPanel
+        channelId={channelId}
+        post={open}
+        onClose={() => setOpen(undefined)}
+      />
     </section>
+  );
+};
+
+/* PostInsightsPanel: one post's detail in a side panel, like the networks'
+   own post insights: its picture and link, then Overview (the headline
+   numbers, how long people watched, where views came from), Engagement
+   (every count) and Audience (countries, ages, genders). Each part shows
+   only what the network shares with apps, and says so otherwise. */
+const WATCH_LABELS = [
+  'views',
+  'video views',
+  'plays',
+  'impressions',
+  'reach',
+  'minutes watched',
+  'average seconds watched',
+  'average percentage watched',
+  'full video watched rate',
+  'skip rate',
+];
+
+const ShareBars: FC<{ title: ReactNode; shares: InsightShare[] }> = ({
+  title,
+  shares,
+}) => {
+  const { i18n } = useTranslation();
+  const regions = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([i18n.resolvedLanguage || 'en'], { type: 'region' });
+    } catch (e) {
+      return undefined;
+    }
+  }, [i18n.resolvedLanguage]);
+  const fmt = useFormatters();
+  const top = Math.max(...shares.map((s) => s.value), 1);
+  return (
+    <section className="tdw-an-pi-block">
+      <h4 className="tdw-an-card-title">{title}</h4>
+      <ul className="tdw-an-bars">
+        {shares.map((share) => (
+          <li key={share.label} className="tdw-an-bar">
+            <div className="tdw-an-bar-body">
+              <div className="tdw-an-bar-top">
+                <span className="tdw-an-bar-name" dir="auto">
+                  {(share.country && regions?.of(share.country)) || share.label}
+                </span>
+                <span className="tdw-an-bar-n">{fmt.percent(share.value)}</span>
+              </div>
+              <span className="tdw-an-bar-track" aria-hidden="true">
+                <span
+                  className="tdw-an-bar-fill"
+                  style={{ width: `${Math.min(100, (share.value / top) * 100)}%` }}
+                />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+export const PostInsightsPanel: FC<{
+  channelId: string;
+  post?: ChannelPostItem;
+  onClose: () => void;
+}> = ({ channelId, post: opened, onClose }) => {
+  const t = useT();
+  const fmt = useFormatters();
+  // the last post opened stays while the panel slides out
+  const [last, setLast] = useState(opened);
+  const [tab, setTab] = useState<'overview' | 'engagement' | 'audience'>('overview');
+  useEffect(() => {
+    if (opened) {
+      setLast(opened);
+      setTab('overview');
+    }
+  }, [opened]);
+  const post = opened || last;
+  const insights = usePostInsights(channelId, post?.id);
+  const data = insights.data;
+  // the post's numbers from its list, each replaced by the panel's read
+  // where it has it, then the panel's others
+  const metrics = useMemo(() => {
+    const name = (m: AnalyticsSeries) => m.label.trim().toLowerCase();
+    const read = new Map((data?.metrics || []).map((m) => [name(m), m]));
+    const listed = (post?.metrics || []).map((m) => read.get(name(m)) || m);
+    const shown = new Set(listed.map(name));
+    return [...listed, ...(data?.metrics || []).filter((m) => !shown.has(name(m)))];
+  }, [data?.metrics, post?.metrics]);
+  // the watch numbers first, then the others up to four
+  const watched = metrics.filter((m) =>
+    WATCH_LABELS.includes(m.label.trim().toLowerCase())
+  );
+  const headline =
+    watched.length >= 4
+      ? watched
+      : [...watched, ...metrics.filter((m) => !watched.includes(m))].slice(0, 4);
+  const retentionPoints = useMemo(
+    () =>
+      (data?.retention || []).map((point) => ({
+        label: data?.retentionShare
+          ? `${Math.round(point.at * 100)}%`
+          : fmt.seconds(point.at),
+        value: point.value,
+      })),
+    [data?.retention, data?.retentionShare, fmt]
+  );
+  const formatPercent = useCallback((v: number) => fmt.percent(v), [fmt]);
+  const genderNames: Record<string, string> = {
+    Female: t('tdw_an_pi_female', 'Female'),
+    Male: t('tdw_an_pi_male', 'Male'),
+    Unknown: t('tdw_an_pi_unknown', 'Unknown'),
+  };
+  const audience = [
+    [t('tdw_an_pi_followers', 'Followers and others'), data?.followers],
+    [t('tdw_an_pi_countries', 'Countries'), data?.countries],
+    [t('tdw_an_pi_regions', 'Regions'), data?.regions],
+    // youngest first, as the networks list them
+    [
+      t('tdw_an_pi_ages', 'Ages'),
+      orderBy(data?.ages || [], (share) => parseInt(share.label, 10) || 0),
+    ],
+    [
+      t('tdw_an_pi_genders', 'Genders'),
+      (data?.genders || []).map((share) => ({
+        ...share,
+        label: genderNames[share.label] || share.label,
+      })),
+    ],
+  ].filter(([, shares]) => (shares as InsightShare[] | undefined)?.length) as [
+    string,
+    InsightShare[]
+  ][];
+  const loading = insights.isLoading && !data;
+  const failed = !!insights.error && !data;
+  const value = (m: (typeof metrics)[number]) =>
+    formatSeriesValue(m, summarise(m).value, fmt, true);
+
+  return (
+    <Drawer
+      open={!!opened}
+      onClose={onClose}
+      size="lg"
+      title={t('tdw_an_pi_title', 'Post insights')}
+      description={post ? fmt.dateTime(post.publishedAt) : undefined}
+    >
+      {post ? (
+        <div className="tdw-ui tdw-an-scope tdw-an-pi">
+          <div className="tdw-an-pi-hero">
+            <span className="tdw-an-pi-thumb">
+              {post.thumbnail ? (
+                <img src={post.thumbnail} alt="" referrerPolicy="no-referrer" />
+              ) : (
+                <Icon name={post.video ? 'play' : 'file-text'} size={28} />
+              )}
+            </span>
+            <div className="tdw-an-pi-copy">
+              {post.fromTidlly ? (
+                <span className="tdw-an-cp-badge">{t('tdw_an_cp_from_tidlly', 'Sent from Tidlly')}</span>
+              ) : null}
+              <p className="tdw-an-pi-text" dir="auto">
+                {post.text || t('tdw_an_no_text', 'Media post')}
+              </p>
+              {post.url ? (
+                <a className="tdw-an-link" href={post.url} target="_blank" rel="noopener noreferrer">
+                  {t('tdw_an_open_post', 'Open the post on the network')}
+                  <Icon name="external-link" size={13} />
+                </a>
+              ) : null}
+            </div>
+          </div>
+
+          <Tabs
+            tabs={[
+              { value: 'overview', label: t('tdw_an_pi_overview', 'Overview') },
+              { value: 'engagement', label: t('tdw_an_pi_engagement', 'Engagement') },
+              { value: 'audience', label: t('tdw_an_pi_audience', 'Audience') },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+
+          {loading ? (
+            <div className="tdw-an-pi-block" aria-hidden="true">
+              <Skeleton width="100%" height={72} radius={12} />
+              <Skeleton width="100%" height={180} radius={12} className="mt-[12px]" />
+            </div>
+          ) : failed ? (
+            <div className="tdw-an-pi-block tdw-an-pi-failed">
+              <p className="tdw-an-muted">
+                {t('tdw_an_pi_failed', "Couldn't load this post's insights. Try again in a few minutes.")}
+              </p>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon="refresh-cw"
+                loading={insights.isValidating}
+                onClick={() => insights.mutate()}
+              >
+                {t('tdw_try_again', 'Try again')}
+              </Button>
+            </div>
+          ) : tab === 'overview' ? (
+            <>
+              {headline.length ? (
+                <div className="tdw-an-pi-stats">
+                  {headline.map((m) => (
+                    <div key={m.label} className="tdw-an-pi-stat">
+                      <span className="tdw-an-ct-label" dir="auto">{m.label}</span>
+                      <span className="tdw-an-pi-value">{value(m)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              {retentionPoints.length > 1 ? (
+                <section className="tdw-an-pi-block">
+                  <h4 className="tdw-an-card-title">
+                    {t('tdw_an_pi_retention', 'How long people watched')}
+                  </h4>
+                  <TidllyChart
+                    points={retentionPoints}
+                    format={formatPercent}
+                    label={t('tdw_an_pi_retention', 'How long people watched')}
+                    height={200}
+                  />
+                </section>
+              ) : null}
+              {data?.sources?.length ? (
+                <ShareBars title={t('tdw_an_pi_sources', 'Where views came from')} shares={data.sources} />
+              ) : null}
+              {post.video && retentionPoints.length < 2 && !data?.sources?.length ? (
+                <p className="tdw-an-muted tdw-an-pi-block">
+                  {data?.retention
+                    ? t('tdw_an_pi_not_yet', 'No watch data yet: the network shares it a day or two after posting.')
+                    : t('tdw_an_pi_no_watch', "This network doesn't share how long people watched or where views came from with apps.")}
+                </p>
+              ) : null}
+              {!headline.length && !post.video ? (
+                <p className="tdw-an-muted tdw-an-pi-block">
+                  {t('tdw_an_cp_no_numbers', 'The network keeps no numbers for this post')}
+                </p>
+              ) : null}
+            </>
+          ) : tab === 'engagement' ? (
+            metrics.length ? (
+              <ul className="tdw-an-pi-list">
+                {metrics.map((m) => (
+                  <li key={m.label}>
+                    <span dir="auto">{m.label}</span>
+                    <b>{value(m)}</b>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="tdw-an-muted tdw-an-pi-block">
+                {t('tdw_an_cp_no_numbers', 'The network keeps no numbers for this post')}
+              </p>
+            )
+          ) : audience.length ? (
+            <>
+              {data?.audienceScope === 'account' ? (
+                <p className="tdw-an-note">
+                  <Icon name="info" size={14} />
+                  {t('tdw_an_pi_account', "Your account's followers: this network doesn't split one post's audience for apps.")}
+                </p>
+              ) : null}
+              {audience.map(([title, shares]) => (
+                <ShareBars key={title} title={title} shares={shares} />
+              ))}
+            </>
+          ) : (
+            <p className="tdw-an-muted tdw-an-pi-block">
+              {t('tdw_an_pi_no_audience', "This network doesn't share who watched with apps.")}
+            </p>
+          )}
+        </div>
+      ) : null}
+    </Drawer>
   );
 };

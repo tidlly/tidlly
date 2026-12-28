@@ -75,6 +75,31 @@ export interface IAuthenticator {
     integration: Integration,
     since: Date
   ): Promise<ChannelPost[]>; // The channel's own posts on the network published since `since`, newest first, whoever posted them (from Tidlly or in the app), with their lifetime numbers; at most CHANNEL_POSTS_CAP
+  postInsights?(
+    integration: Integration,
+    postId: string
+  ): Promise<PostInsights>; // One post's full numbers for its detail view: its counts and, where the network shares them, how long people watched, where views came from and who watched (without it, the view shows postAnalytics)
+}
+
+// A share of a post's views or viewers, in percent (0-100)
+export interface InsightShare {
+  label: string; // As the network names it (a source, an age group, a gender)
+  value: number;
+  country?: string; // ISO 3166 code, for a country (the client names it in the reader's language)
+}
+
+// One post's detail: its numbers, and the breakdowns its network shares
+export interface PostInsights {
+  metrics: AnalyticsData[]; // Lifetime numbers, the labels postAnalytics uses
+  retention?: Array<{ at: number; value: number }>; // Viewers still watching (percent) at `at`: seconds into the video, or a 0-1 share of it with retentionShare. Left out where the network doesn't share it; empty when it has none yet
+  retentionShare?: boolean;
+  sources?: InsightShare[]; // Where views came from
+  countries?: InsightShare[];
+  regions?: InsightShare[]; // Regions or cities, for a network that doesn't split by country
+  ages?: InsightShare[];
+  genders?: InsightShare[];
+  followers?: InsightShare[]; // Followers and everyone else
+  audienceScope?: 'post' | 'account'; // account: the account's followers, as the network doesn't split one post's audience
 }
 
 // The most posts channelPosts reads for one channel: enough for a busy

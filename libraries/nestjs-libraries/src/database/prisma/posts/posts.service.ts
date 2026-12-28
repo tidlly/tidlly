@@ -51,6 +51,7 @@ import {
   AutomationWebhookRequest,
   CHANNEL_POSTS_CAP,
   ChannelPost,
+  PostInsights,
   ProviderWebhookEvent,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
@@ -835,17 +836,12 @@ export class PostsService {
       : reading;
   }
 
-  // The network's list for one channel, with a fresh token (as
-  // checkPostAnalytics), retried once after a refresh
-  private async readChannelPosts(
+  // A channel and its provider, with a fresh token (as checkPostAnalytics)
+  private async channelWithToken(
     orgId: string,
     integrationId: string,
-    since: Date,
     forceRefresh = false
-  ): Promise<{
-    capped: boolean;
-    posts: (ChannelPost & { fromTidlly: boolean })[];
-  }> {
+  ) {
     const integration = await this._integrationService.getIntegrationById(
       orgId,
       integrationId
@@ -855,7 +851,16 @@ export class PostsService {
           integration.providerIdentifier
         )
       : undefined;
-    if (!integration || !provider?.channelPosts) {
+    // a paused, deleted or reconnect-needed channel isn't read (as the
+    // channels channelPosts lists)
+    if (
+      !integration ||
+      !provider ||
+      integration.deletedAt ||
+      integration.disabled ||
+      integration.refreshNeeded ||
+      integration.inBetweenSteps
+    ) {
       throw new Error('channel not found');
     }
 
@@ -868,6 +873,28 @@ export class PostsService {
       if (provider.refreshWait) {
         await timer(10000);
       }
+    }
+
+    return { integration, provider };
+  }
+
+  // The network's list for one channel, retried once after a token refresh
+  private async readChannelPosts(
+    orgId: string,
+    integrationId: string,
+    since: Date,
+    forceRefresh = false
+  ): Promise<{
+    capped: boolean;
+    posts: (ChannelPost & { fromTidlly: boolean })[];
+  }> {
+    const { integration, provider } = await this.channelWithToken(
+      orgId,
+      integrationId,
+      forceRefresh
+    );
+    if (!provider.channelPosts) {
+      throw new Error('channel lists no posts');
     }
 
     try {
@@ -894,6 +921,71 @@ export class PostsService {
       }
       throw e;
     }
+  }
+
+  // One post's detail (a channel's post from the network, by its network
+  // id): the provider's postInsights. A network without it answers no extra
+  // numbers (the post's list already has them) without asking it. Kept six
+  // hours (as channel analytics); no numbers are asked again in 10 minutes.
+  // A read past 20 seconds is `failed` and kept when it ends.
+  async channelPostInsights(
+    orgId: string,
+    integrationId: string,
+    postId: string
+  ): Promise<PostInsights & { failed?: boolean }> {
+    const key = `integration:${orgId}:${integrationId}:post-insights:${postId}`;
+    const kept = await ioRedis.get(key).catch((): null => null);
+    if (kept) {
+      return JSON.parse(kept);
+    }
+
+    const read = async (forceRefresh = false): Promise<PostInsights> => {
+      const { integration, provider } = await this.channelWithToken(
+        orgId,
+        integrationId,
+        forceRefresh
+      );
+      if (!provider.postInsights) {
+        return { metrics: [] };
+      }
+      try {
+        return await provider.postInsights(integration, postId);
+      } catch (e) {
+        // Retry once with a refreshed token
+        if (e instanceof RefreshToken && !forceRefresh) {
+          return read(true);
+        }
+        throw e;
+      }
+    };
+
+    const reading = read()
+      .then(async (insights) => {
+        await ioRedis
+          .set(
+            key,
+            JSON.stringify(insights),
+            'EX',
+            insights.metrics?.length
+              ? Number(process.env.ANALYTICS_CACHE_SECONDS) || 21600
+              : 600
+          )
+          .catch((): null => null);
+        return insights as PostInsights & { failed?: boolean };
+      })
+      .catch((e) => {
+        console.warn('Post insights unavailable:', {
+          integrationId,
+          postId,
+          error: (e as Error)?.message || e,
+        });
+        return { metrics: [], failed: true };
+      });
+
+    return Promise.race([
+      reading,
+      timer(20000).then(() => ({ metrics: [], failed: true })),
+    ]);
   }
 
   async getStatistics(orgId: string, id: string) {

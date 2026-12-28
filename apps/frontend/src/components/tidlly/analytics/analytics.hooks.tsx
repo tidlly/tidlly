@@ -47,6 +47,34 @@ export interface ChannelPostItem {
   unmeasured?: boolean;
 }
 
+// A share of a post's views or viewers, in percent
+export interface InsightShare {
+  label: string;
+  value: number;
+  // ISO code, for a country: named in the reader's language
+  country?: string;
+}
+
+// One post's detail: its numbers and what its network shares about it
+export interface PostInsightsData {
+  metrics: AnalyticsSeries[];
+  // viewers still watching (percent) at `at`: seconds in, or a 0-1 share of
+  // the video with retentionShare. Missing where the network doesn't share
+  // it, empty when it has none yet
+  retention?: Array<{ at: number; value: number }>;
+  retentionShare?: boolean;
+  sources?: InsightShare[];
+  countries?: InsightShare[];
+  // regions or cities, for a network that doesn't split by country
+  regions?: InsightShare[];
+  ages?: InsightShare[];
+  genders?: InsightShare[];
+  followers?: InsightShare[];
+  // account: the account's followers, not this post's viewers
+  audienceScope?: 'post' | 'account';
+  failed?: boolean;
+}
+
 export interface ChannelPostsSummary {
   window: number;
   // the most posts read for one channel
@@ -640,6 +668,32 @@ export const useChannelPosts = (
     revalidateOnMount: true,
     onSuccess: (data) => writeKept(name, data),
   });
+};
+
+// One post's detail for its panel, kept six hours on the server. A failed
+// read is an error (not kept as data), asked again with the panel's retry
+export const usePostInsights = (
+  channelId: string | undefined,
+  postId: string | undefined
+) => {
+  const fetch = useFetch();
+  const load = useCallback(async (path: string) => {
+    const res = await fetch(path);
+    const data = res.ok ? ((await res.json()) as PostInsightsData) : undefined;
+    if (!data || data.failed) {
+      throw new Error('post insights unavailable');
+    }
+    return data;
+  }, []);
+  const params =
+    channelId && postId
+      ? new URLSearchParams({ integration: channelId, post: postId }).toString()
+      : '';
+  return useSWR<PostInsightsData>(
+    params ? `/analytics/channel-posts/insights?${params}` : null,
+    load,
+    swrOptions
+  );
 };
 
 // "Reconnect" sends the user through the network's OAuth again (same request
