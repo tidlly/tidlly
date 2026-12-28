@@ -434,17 +434,19 @@ export const TidllyAnalytics: FC = () => {
     };
   }, [dates, publishedTotal, days]);
 
-  // Tidlly's counts show first; the channels' lists, slower, update them
-  const loadingPosts = published.isLoading;
+  // Tidlly's counts show first; the channels' lists, slower, update them. A
+  // kept answer (from the last visit) shows while the fresh one loads.
+  const loadingPosts = published.isLoading && !published.data;
   // this channel's posts are read from its network
   const listsPosts = !!channel && !!channelPosts.data?.channels.some(
     (list) => list.integration === channel.id && !list.failed
   );
   const tileScope = selectedId || 'all';
-  const loadingNetwork = networkData && analytics.isLoading;
+  const loadingNetwork = networkData && analytics.isLoading && !analytics.data;
   // a network tile's change needs the previous period too: the tile waits for
   // both, so its number and its change roll together
-  const loadingChange = networkData && analyticsBefore.isLoading;
+  const loadingChange =
+    networkData && analyticsBefore.isLoading && !analyticsBefore.data;
   const hasExport =
     (series.length > 0 || dates.length > 0) && !loadingPosts && !loadingNetwork;
 
@@ -827,6 +829,11 @@ export const TidllyAnalytics: FC = () => {
               key={channel!.id}
               posts={counted.channelPosts}
               capped={counted.capped}
+              updatedAt={
+                channelPosts.data?.channels.find(
+                  (list) => list.integration === channel!.id
+                )?.updatedAt
+              }
             />
           ) : (
             <section className="tdw-an-card">

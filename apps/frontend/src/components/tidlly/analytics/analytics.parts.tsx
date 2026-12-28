@@ -688,7 +688,9 @@ export const ChannelPostsCard: FC<{
   posts: ChannelPostItem[];
   loading?: boolean;
   capped?: boolean;
-}> = ({ posts, loading, capped }) => {
+  // when the network was last read
+  updatedAt?: string;
+}> = ({ posts, loading, capped, updatedAt }) => {
   const t = useT();
   const fmt = useFormatters();
   const [sort, setSort] = useState<'newest' | 'reach'>('newest');
@@ -715,6 +717,14 @@ export const ChannelPostsCard: FC<{
               : t('tdw_an_cp_sub', '{{n}} in this period, from Tidlly or posted in the app', {
                   n: posts.length,
                 })}
+            {updatedAt ? (
+              <>
+                {' · '}
+                {t('tdw_an_cp_updated', 'Updated {{when}}', {
+                  when: fmt.dateTime(updatedAt),
+                })}
+              </>
+            ) : null}
           </div>
         </div>
         <SegmentedControl

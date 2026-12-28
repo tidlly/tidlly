@@ -74,6 +74,10 @@ import {
   SubscriptionException,
 } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
+// A channel's posts list is read from its network at most once a day
+const CHANNEL_POSTS_FRESH_SECONDS =
+  Number(process.env.CHANNEL_POSTS_CACHE_SECONDS) || 24 * 60 * 60;
+
 // Tidlly analytics (getPublishedPostsSummary): the longest range, the most
 // dated rows and the newest posts with text one request returns
 const PUBLISHED_MAX_DAYS = 366;
@@ -551,6 +555,16 @@ export class PostsService {
       return [];
     }
 
+    // kept an hour for a post out less than a day (its numbers move fast),
+    // half a day after: the statistics and the mobile feed ask often
+    const cacheKey = `integration:${orgId}:${post.id}:${date}`;
+    const kept = forceRefresh
+      ? null
+      : await ioRedis.get(cacheKey).catch((): null => null);
+    if (kept) {
+      return JSON.parse(kept);
+    }
+
     const getIntegration = post.integration!;
 
     if (
@@ -578,13 +592,6 @@ export class PostsService {
       }
     }
 
-    // const getIntegrationData = await ioRedis.get(
-    //   `integration:${orgId}:${post.id}:${date}`
-    // );
-    // if (getIntegrationData) {
-    //   return JSON.parse(getIntegrationData);
-    // }
-
     try {
       const { releaseId } = await this.resolveRelease(orgId, post);
 
@@ -594,14 +601,14 @@ export class PostsService {
         releaseId,
         date
       );
-      await ioRedis.set(
-        `integration:${orgId}:${post.id}:${date}`,
-        JSON.stringify(loadAnalytics),
-        'EX',
-        !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
-          ? 1
-          : 3600
-      );
+      await ioRedis
+        .set(
+          cacheKey,
+          JSON.stringify(loadAnalytics),
+          'EX',
+          dayjs().diff(dayjs(post.publishDate), 'hour') < 24 ? 3600 : 43200
+        )
+        .catch((): null => null);
       return loadAnalytics;
     } catch (e) {
       // Retry once with a refreshed token
@@ -651,10 +658,10 @@ export class PostsService {
     return { window, cap: CHANNEL_POSTS_CAP, channels: result };
   }
 
-  // One channel's posts: the network's list (cached), plus its posts sent
-  // from Tidlly the list didn't return (a story, past the cap, sent within
-  // the hour), read fresh each time. Any failure, or a read past 20 seconds,
-  // is `failed` and asked again in 10 minutes.
+  // One channel's posts: the network's list, read at most once a day (kept
+  // a week: a list older than a day shows as it is while one read refreshes
+  // it in the background), plus its posts sent from Tidlly the list didn't
+  // return (a story, past the cap, sent since), read fresh each time.
   private async channelPostsFor(
     orgId: string,
     integrationId: string,
@@ -663,6 +670,7 @@ export class PostsService {
     integration: string;
     capped: boolean;
     failed?: boolean;
+    updatedAt?: string;
     posts: (ChannelPost & { fromTidlly: boolean })[];
   }> {
     const failed = {
@@ -675,40 +683,21 @@ export class PostsService {
 
     try {
       const key = `integration:${orgId}:${integrationId}:channel-posts:${window}`;
-      const kept = await ioRedis.get(key).catch((): null => null);
-      const listed: {
+      const raw = await ioRedis.get(key).catch((): null => null);
+      const kept: {
+        at: number;
         capped: boolean;
-        failed?: boolean;
         posts: (ChannelPost & { fromTidlly: boolean })[];
-      } = kept
-        ? JSON.parse(kept)
-        : await Promise.race([
-            this.readChannelPosts(orgId, integrationId, since),
-            timer(20000).then(() => {
-              throw new Error('timed out');
-            }),
-          ]).catch(async (e) => {
-            console.warn('Channel posts unavailable:', {
-              integrationId,
-              error: (e as Error)?.message || e,
-            });
-            return failed;
-          });
-      if (!kept) {
-        await ioRedis
-          .set(
-            key,
-            JSON.stringify(listed),
-            'EX',
-            listed.failed
-              ? 600
-              : !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
-              ? 1
-              : 3600
-          )
-          .catch((): null => null);
+      } | null = raw ? JSON.parse(raw) : null;
+      if (kept && Date.now() - kept.at > CHANNEL_POSTS_FRESH_SECONDS * 1000) {
+        this.refreshChannelPosts(orgId, integrationId, since, key).catch(
+          () => undefined
+        );
       }
-      if (listed.failed) {
+      const listed =
+        kept ||
+        (await this.refreshChannelPosts(orgId, integrationId, since, key));
+      if (!listed) {
         return failed;
       }
 
@@ -726,6 +715,7 @@ export class PostsService {
       return {
         integration: integrationId,
         capped: listed.capped,
+        updatedAt: new Date(listed.at).toISOString(),
         posts: [
           ...listed.posts,
           ...missing.map((post) => ({
@@ -745,6 +735,40 @@ export class PostsService {
         error: (e as Error)?.message || e,
       });
       return failed;
+    }
+  }
+
+  // Reads one channel's list from its network and keeps it for a week. One
+  // read at a time per channel (a lock); a failed or slow read (20 seconds)
+  // keeps what was kept and the lock holds the next try for 30 minutes.
+  private async refreshChannelPosts(
+    orgId: string,
+    integrationId: string,
+    since: Date,
+    key: string
+  ) {
+    if (!(await ioRedis.set(`${key}:reading`, '1', 'EX', 1800, 'NX'))) {
+      return null;
+    }
+    try {
+      const read = await Promise.race([
+        this.readChannelPosts(orgId, integrationId, since),
+        timer(20000).then(() => {
+          throw new Error('timed out');
+        }),
+      ]);
+      const kept = { at: Date.now(), ...read };
+      await ioRedis
+        .set(key, JSON.stringify(kept), 'EX', 7 * 24 * 60 * 60)
+        .catch((): null => null);
+      await ioRedis.del(`${key}:reading`).catch((): null => null);
+      return kept;
+    } catch (e) {
+      console.warn('Channel posts unavailable:', {
+        integrationId,
+        error: (e as Error)?.message || e,
+      });
+      return null;
     }
   }
 

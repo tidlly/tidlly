@@ -20,6 +20,7 @@ import {
   ValidityMedia,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
 import dayjs from 'dayjs';
+import { chunk } from 'lodash';
 import { Tool } from '@gitroom/nestjs-libraries/integrations/tool.decorator';
 import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
 import { hasExtension } from '@gitroom/helpers/utils/has.extension';
@@ -698,18 +699,23 @@ export class PinterestProvider
       percentageChange: 0,
       data: [{ total: String(total), date: today }],
     });
-    let videos = 0;
+    const isVideo = (pin: any) =>
+      String(pin.media?.media_type || '').includes('video');
+    // a video Pin's watch time for the newest 10 only: requests each, four
+    // Pins at a time
+    const watched = new Set(
+      pins.filter(isVideo).slice(0, 10).map((pin) => pin.id)
+    );
 
-    const result: ChannelPost[] = [];
-    for (const pin of pins) {
+    const read = async (pin: any): Promise<ChannelPost> => {
       const media = pin.media || {};
       // a carousel or multi-video Pin carries its media in items
       const first = media.items?.[0] || {};
       const images = media.images || first.images || {};
-      const video = String(media.media_type || '').includes('video');
+      const video = isVideo(pin);
       const numbers =
         pin.pin_metrics?.lifetime_metrics || pin.pin_metrics?.['90d'] || {};
-      result.push({
+      return {
         id: pin.id,
         url: `https://www.pinterest.com/pin/${pin.id}/`,
         text: pin.title || pin.description || undefined,
@@ -737,7 +743,7 @@ export class PinterestProvider
           ...(numbers.comment !== undefined
             ? [metric('Comments', Number(numbers.comment) || 0)]
             : []),
-          ...(video && videos++ < 10
+          ...(watched.has(pin.id)
             ? await this.videoWatchTime(
                 integration.token,
                 pin.id,
@@ -746,7 +752,12 @@ export class PinterestProvider
               )
             : []),
         ],
-      });
+      };
+    };
+
+    const result: ChannelPost[] = [];
+    for (const batch of chunk(pins, 4)) {
+      result.push(...(await Promise.all(batch.map(read))));
     }
 
     return result;

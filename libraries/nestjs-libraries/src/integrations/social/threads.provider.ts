@@ -913,9 +913,8 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     }
     posts.splice(CHANNEL_POSTS_CAP);
 
-    const result: ChannelPost[] = [];
-    for (const [index, post] of posts.entries()) {
-      result.push({
+    // numbers for the newest 20 only: a request each, four posts at a time
+    const read = async (post: any, index: number): Promise<ChannelPost> => ({
         ...(index < 20 ? {} : { unmeasured: true }),
         id: post.id,
         url: post.permalink || undefined,
@@ -933,6 +932,15 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
               )
             : [],
       });
+
+    const result: ChannelPost[] = [];
+    for (const batch of chunk(
+      posts.map((post, index) => ({ post, index })),
+      4
+    )) {
+      result.push(
+        ...(await Promise.all(batch.map(({ post, index }) => read(post, index))))
+      );
     }
 
     return result;

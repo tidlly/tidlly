@@ -14,6 +14,7 @@ import {
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import dayjs from 'dayjs';
+import { chunk } from 'lodash';
 import {
   BadBody,
   RefreshToken,
@@ -1444,16 +1445,24 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       percentageChange: 0,
       data: [{ total: String(total), date: today }],
     });
-    let videos = 0;
+    const videoOf = (post: any) => {
+      const attachment = post.attachments?.data?.[0];
+      return /video|reel/i.test(attachment?.media_type || '')
+        ? String(attachment?.target?.id || '') || undefined
+        : undefined;
+    };
+    // views and watch time for the newest videos only: requests each, four
+    // posts at a time
+    const watched = new Set(
+      posts.map(videoOf).filter(Boolean).slice(0, 15) as string[]
+    );
 
-    const result: ChannelPost[] = [];
-    for (const post of posts) {
+    const read = async (post: any): Promise<ChannelPost> => {
       const attachment = post.attachments?.data?.[0];
       const video = /video|reel/i.test(attachment?.media_type || '');
-      const videoId = video ? attachment?.target?.id : undefined;
-      // views and watch time for the newest videos only: a request each
+      const videoId = videoOf(post);
       const watch =
-        videoId && videos++ < 15
+        videoId && watched.has(videoId)
           ? (
               await this.videoPostAnalytics(integration.token, videoId, today)
             ).filter((item) =>
@@ -1466,7 +1475,7 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
             )
           : [];
 
-      result.push({
+      return {
         id: post.id,
         ...(videoId ? { ids: [String(videoId)] } : {}),
         url: post.permalink_url || undefined,
@@ -1480,7 +1489,12 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
           metric('Comments', Number(post.comments?.summary?.total_count) || 0),
           metric('Shares', Number(post.shares?.count) || 0),
         ],
-      });
+      };
+    };
+
+    const result: ChannelPost[] = [];
+    for (const batch of chunk(posts, 4)) {
+      result.push(...(await Promise.all(batch.map(read))));
     }
 
     return result;

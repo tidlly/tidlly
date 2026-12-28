@@ -14,6 +14,7 @@ import {
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import { timer } from '@gitroom/helpers/utils/timer';
 import dayjs from 'dayjs';
+import { chunk } from 'lodash';
 import {
   BadBody,
   Disconnect,
@@ -1734,8 +1735,9 @@ export class InstagramProvider
       }
     };
 
-    const result: ChannelPost[] = [];
-    for (const [index, item] of media.entries()) {
+    // views and reach for the newest 20 only: requests each, four posts at a
+    // time
+    const read = async (item: any, index: number): Promise<ChannelPost> => {
       const reel = item.media_product_type === 'REELS';
       const numbers =
         index < 20
@@ -1755,7 +1757,7 @@ export class InstagramProvider
         (numbers.ig_reels_video_view_total_time || 0) / 60000
       );
 
-      result.push({
+      return {
         id: item.id,
         url: item.permalink || undefined,
         text: item.caption || undefined,
@@ -1774,7 +1776,17 @@ export class InstagramProvider
           ...(seconds ? [metric('Average Seconds Watched', seconds)] : []),
           ...(minutes ? [metric('Minutes Watched', minutes)] : []),
         ],
-      });
+      };
+    };
+
+    const result: ChannelPost[] = [];
+    for (const batch of chunk(
+      media.map((item, index) => ({ item, index })),
+      4
+    )) {
+      result.push(
+        ...(await Promise.all(batch.map(({ item, index }) => read(item, index))))
+      );
     }
 
     return result;

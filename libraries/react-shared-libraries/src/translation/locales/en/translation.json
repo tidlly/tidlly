@@ -2028,6 +2028,7 @@
   "tdw_an_no_posts_body_all": "Posts on your channels show up here with a link to each one, whether sent from Tidlly or posted in the apps.",
   "tdw_an_cp_title": "Posts on the channel",
   "tdw_an_cp_sub": "{{n}} in this period, from Tidlly or posted in the app",
+  "tdw_an_cp_updated": "Updated {{when}}",
   "tdw_an_cp_sub_capped": "Its latest {{n}} posts, from Tidlly or posted in the app",
   "tdw_an_cp_sort": "Sort posts",
   "tdw_an_cp_newest": "Newest",
