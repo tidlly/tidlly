@@ -627,8 +627,10 @@ export class LinkedinPageProvider
 
   // A video post's views and how long people watched it, over its life
   // (videoAnalytics, r_organization_social; LinkedIn keeps them six months).
-  // Only video posts are ugcPosts, so the others ask nothing. Each type is its
-  // own request and a failure returns nothing, so the counts above stay.
+  // videoAnalytics only takes ugcPosts (video posts are), so shares ask
+  // nothing; a ugcPost without video answers no views and adds nothing. Each
+  // type is its own request and a failure returns nothing, so the counts
+  // above stay.
   // Watch time is in milliseconds, for plays of 3 seconds or more (LinkedIn's
   // "Watch time").
   private async videoWatchTime(
@@ -641,7 +643,7 @@ export class LinkedinPageProvider
 
     const read = async (type: string) => {
       try {
-        const { elements } = await (
+        const { elements, message, status } = await (
           await fetch(
             `https://api.linkedin.com/rest/videoAnalytics?q=entity&entity=${encodeURIComponent(
               postId
@@ -655,6 +657,14 @@ export class LinkedinPageProvider
             }
           )
         ).json();
+        if (!elements) {
+          console.warn('LinkedIn video watch time unavailable:', {
+            postId,
+            type,
+            status,
+            message,
+          });
+        }
         return Number(elements?.[0]?.value) || 0;
       } catch (err) {
         console.warn('LinkedIn video watch time unavailable:', {

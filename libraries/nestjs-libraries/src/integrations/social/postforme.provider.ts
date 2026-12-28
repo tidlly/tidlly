@@ -44,8 +44,11 @@ const NO_LINK_URL = 'https://www.tiktok.com/';
 // A webhook result may come a day after the post was created
 const POST_MAP_SECONDS = 3 * 24 * 60 * 60;
 // a post's numbers are kept an hour: the API allows 40 calls a minute for the
-// whole project, and the feed and the statistics ask for them often
+// whole project (publishing included), and the feed and the statistics ask
+// for them often. No numbers (an account without `feeds`, a read that failed,
+// a post just out) are asked again sooner.
 const POST_METRICS_SECONDS = 60 * 60;
+const NO_METRICS_SECONDS = 10 * 60;
 
 // Shared by the TikTok channels that post through Post for Me
 // (postforme.dev): customers connect through Post for Me's TikTok apps and the
@@ -742,6 +745,20 @@ export abstract class PostForMeProvider extends SocialAbstract {
       return undefined;
     }
 
+    // TikTok gives no public link to a private post
+    const noLink = () =>
+      settings?.content_posting_method !== 'UPLOAD' &&
+      ['SELF_ONLY', 'MUTUAL_FOLLOW_FRIENDS'].includes(settings?.privacy_level)
+        ? { unavailable: true as const }
+        : undefined;
+
+    // a post read without a link (private, or a draft in the TikTok app) is
+    // read again in an hour, not on every statistics view or feed card
+    const noLinkKey = `postforme:nolink:${releaseId}`;
+    if (await ioRedis.get(noLinkKey).catch((): null => null)) {
+      return noLink();
+    }
+
     const result = await this.readResult(releaseId, integration);
     const url = result?.platform_data?.url;
     const publicPostId = this.tiktokId(url);
@@ -749,15 +766,12 @@ export abstract class PostForMeProvider extends SocialAbstract {
       return { postId: publicPostId, releaseURL: url };
     }
 
-    // TikTok gives no public link to a private post
-    if (
-      settings?.content_posting_method !== 'UPLOAD' &&
-      ['SELF_ONLY', 'MUTUAL_FOLLOW_FRIENDS'].includes(settings?.privacy_level)
-    ) {
-      return { unavailable: true as const };
+    if (result) {
+      await ioRedis
+        .set(noLinkKey, '1', 'EX', POST_METRICS_SECONDS)
+        .catch((): null => null);
     }
-
-    return undefined;
+    return noLink();
   }
 
   analyticsDays() {
@@ -768,13 +782,19 @@ export abstract class PostForMeProvider extends SocialAbstract {
   // by TikTok's id for it (our releaseId). TikTok Business sends the most,
   // watch times in seconds; TikTok sends views, likes, comments and shares
   // under other names. An account connected before it granted `feeds` gets
-  // none until it reconnects. A filter that matches nothing returns the whole
-  // feed, so only an item with this id counts.
+  // none until it reconnects. Only an item with this id counts: the docs
+  // don't say what an unmatched platform_post_id filter returns.
   async postAnalytics(
     integrationId: string,
     accessToken: string,
     postId: string
   ): Promise<AnalyticsData[]> {
+    // a private post or a draft keeps Post for Me's own id: TikTok has no
+    // public numbers for it
+    if (!/^\d+$/.test(postId || '')) {
+      return [];
+    }
+
     const key = `postforme:metrics:${integrationId}:${postId}`;
     const kept = await ioRedis.get(key).catch((): null => null);
     if (kept) {
@@ -786,12 +806,9 @@ export abstract class PostForMeProvider extends SocialAbstract {
         integrationId
       )}?expand=metrics&limit=1&platform_post_id=${encodeURIComponent(postId)}`
     );
-    if (!feed) {
-      return [];
-    }
 
     const metrics =
-      (feed.data || []).find(
+      (feed?.data || []).find(
         (item: any) => String(item?.platform_post_id) === String(postId)
       )?.metrics || {};
     const today = dayjs().format('YYYY-MM-DD');
@@ -814,11 +831,7 @@ export abstract class PostForMeProvider extends SocialAbstract {
         'Minutes Watched',
         Math.round((Number(metrics.total_time_watched) || 0) / 60) || undefined,
       ],
-      [
-        'Full Video Watched Rate',
-        count(metrics.full_video_watched_rate),
-        true,
-      ],
+      ['Full Video Watched Rate', count(metrics.full_video_watched_rate), true],
     ];
     const result: AnalyticsData[] = rows
       .filter(([, value]) => value !== undefined && Number.isFinite(value))
@@ -830,7 +843,12 @@ export abstract class PostForMeProvider extends SocialAbstract {
       }));
 
     await ioRedis
-      .set(key, JSON.stringify(result), 'EX', POST_METRICS_SECONDS)
+      .set(
+        key,
+        JSON.stringify(result),
+        'EX',
+        result.length ? POST_METRICS_SECONDS : NO_METRICS_SECONDS
+      )
       .catch((): null => null);
     return result;
   }
