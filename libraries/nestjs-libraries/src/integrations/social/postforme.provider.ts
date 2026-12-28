@@ -903,7 +903,16 @@ export abstract class PostForMeProvider extends SocialAbstract {
         'Minutes Watched',
         Math.round((Number(metrics.total_time_watched) || 0) / 60) || undefined,
       ],
-      ['Full Video Watched Rate', count(metrics.full_video_watched_rate), true],
+      // a 0-1 share (0.0118 is 1.18%), though the docs call it a percentage:
+      // sent as a percentage so every client shows it right
+      [
+        'Full Video Watched Rate',
+        metrics.full_video_watched_rate === undefined ||
+        metrics.full_video_watched_rate === null
+          ? undefined
+          : Math.round(Number(metrics.full_video_watched_rate) * 10000) / 100,
+        true,
+      ],
     ];
     return rows
       .filter(([, value]) => value !== undefined && Number.isFinite(value))
