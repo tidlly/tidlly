@@ -1506,11 +1506,87 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
         }
       }
 
-      return result;
+      return [
+        ...result,
+        ...(await this.videoWatchTime(accessToken, videoId, today)),
+      ];
     } catch (err) {
       console.error('Error fetching Facebook video post analytics:', err);
       return [];
     }
+  }
+
+  // How long people watched a video or reel, over its life, in milliseconds.
+  // Videos answer the total_video_* pair, reels the post_video_* pair. Each
+  // pair is asked on its own: one metric Graph doesn't accept fails the whole
+  // request, and neither the counts above nor the other pair may go with it.
+  private async videoWatchTime(
+    accessToken: string,
+    videoId: string,
+    today: string
+  ): Promise<AnalyticsData[]> {
+    const pairs = [
+      ['total_video_avg_time_watched', 'total_video_view_total_time'],
+      ['post_video_avg_time_watched', 'post_video_view_time'],
+    ];
+
+    for (const [averageMetric, totalMetric] of pairs) {
+      try {
+        const { data, error } = await (
+          await fetch(
+            `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${videoId}/video_insights?metric=${averageMetric},${totalMetric}&access_token=${accessToken}`
+          )
+        ).json();
+
+        if (error) {
+          if (!/nonexisting field/i.test(error.message || '')) {
+            console.warn('Facebook video watch time unavailable:', {
+              videoId,
+              error,
+            });
+          }
+          continue;
+        }
+
+        const result: AnalyticsData[] = [];
+        for (const metric of data || []) {
+          const value = Number(metric.values?.[0]?.value) || 0;
+          let label = '';
+          let total = 0;
+
+          switch (metric.name) {
+            case averageMetric:
+              label = 'Average Seconds Watched';
+              total = Math.round(value / 1000);
+              break;
+            case totalMetric:
+              label = 'Minutes Watched';
+              total = Math.round(value / 60000);
+              break;
+          }
+
+          if (label && total) {
+            result.push({
+              label,
+              percentageChange: 0,
+              data: [{ total: String(total), date: today }],
+            });
+          }
+        }
+
+        // a video answers one pair: the first with numbers is it
+        if (result.length) {
+          return result;
+        }
+      } catch (err) {
+        console.warn('Facebook video watch time unavailable:', {
+          videoId,
+          err,
+        });
+      }
+    }
+
+    return [];
   }
 
   // Meta automation helpers, shared with the Instagram providers
