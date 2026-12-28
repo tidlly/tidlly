@@ -909,7 +909,8 @@ export abstract class PostForMeProvider extends SocialAbstract {
         (item: any) => String(item?.platform_post_id) === String(postId)
       )?.metrics || {};
 
-    // a list's label is its one text field (impression_source, country…)
+    // a list's label is its one text field (impression_source, country…),
+    // without TikTok's suffixes (male_vv, follower_percent)
     const shares = (list: any): InsightShare[] => {
       const items = (Array.isArray(list) ? list : []).filter((item: any) =>
         Number.isFinite(Number(item?.percentage))
@@ -924,7 +925,12 @@ export abstract class PostForMeProvider extends SocialAbstract {
           )?.[1] || ''
         );
         return {
-          label: capitalize(label.replace(/_/g, ' ').toLowerCase()),
+          label: capitalize(
+            label
+              .replace(/_(vv|percent)$/i, '')
+              .replace(/_/g, ' ')
+              .toLowerCase()
+          ),
           value: Math.round(Number(item.percentage) * scale * 10) / 10,
           ...(/^[A-Z]{2}$/.test(label) ? { country: label } : {}),
         };
@@ -941,6 +947,9 @@ export abstract class PostForMeProvider extends SocialAbstract {
       ? 100
       : 1;
 
+    // followers vs others and new vs returning viewers come in one list
+    const types = shares(metrics.audience_types);
+
     return {
       metrics: this.feedMetrics(metrics),
       retention: retention.map((point: any) => ({
@@ -950,7 +959,18 @@ export abstract class PostForMeProvider extends SocialAbstract {
       sources: shares(metrics.impression_sources),
       countries: shares(metrics.audience_countries),
       genders: shares(metrics.audience_genders),
-      followers: shares(metrics.audience_types),
+      followers: types
+        .filter((share) => /follower/i.test(share.label))
+        .map((share) => ({
+          ...share,
+          label: /non/i.test(share.label) ? 'Non-followers' : 'Followers',
+        })),
+      viewers: types
+        .filter((share) => /viewer/i.test(share.label))
+        .map((share) => ({
+          ...share,
+          label: /new/i.test(share.label) ? 'New viewers' : 'Returning viewers',
+        })),
       audienceScope: 'post',
     };
   }

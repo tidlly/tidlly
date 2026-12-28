@@ -99,6 +99,7 @@ export interface PostInsights {
   ages?: InsightShare[];
   genders?: InsightShare[];
   followers?: InsightShare[]; // Followers and everyone else
+  viewers?: InsightShare[]; // New and returning viewers
   audienceScope?: 'post' | 'account'; // account: the account's followers, as the network doesn't split one post's audience
 }
 
