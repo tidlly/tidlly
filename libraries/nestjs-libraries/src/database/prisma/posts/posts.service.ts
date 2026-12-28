@@ -19,7 +19,7 @@ import {
 import { GetPostsDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.dto';
 import { GetPostsListDto } from '@gitroom/nestjs-libraries/dtos/posts/get.posts.list.dto';
 import { GetPublishedPostsDto } from '@gitroom/nestjs-libraries/dtos/analytics/get.published.posts.dto';
-import { capitalize, groupBy, shuffle, uniqBy } from 'lodash';
+import { capitalize, chunk, groupBy, shuffle, uniqBy } from 'lodash';
 import { v4 as uuidv4 } from 'uuid';
 import { CreateGeneratedPostsDto } from '@gitroom/nestjs-libraries/dtos/generator/create.generated.posts.dto';
 import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/integrations/integration.service';
@@ -556,8 +556,10 @@ export class PostsService {
     }
 
     // kept an hour for a post out less than a day (its numbers move fast),
-    // half a day after: the statistics and the mobile feed ask often
-    const cacheKey = `integration:${orgId}:${post.id}:${date}`;
+    // half a day after: the statistics and the mobile feed ask often. No
+    // numbers (a read that failed, a post just out) are asked again in 10
+    // minutes
+    const cacheKey = `integration:${orgId}:${post.id}:${post.releaseId}:${date}`;
     const kept = forceRefresh
       ? null
       : await ioRedis.get(cacheKey).catch((): null => null);
@@ -606,7 +608,11 @@ export class PostsService {
           cacheKey,
           JSON.stringify(loadAnalytics),
           'EX',
-          dayjs().diff(dayjs(post.publishDate), 'hour') < 24 ? 3600 : 43200
+          !loadAnalytics?.length
+            ? 600
+            : dayjs().diff(dayjs(post.publishDate), 'hour') < 24
+            ? 3600
+            : 43200
         )
         .catch((): null => null);
       return loadAnalytics;
@@ -624,8 +630,8 @@ export class PostsService {
   // The channels' own posts on the networks, whoever posted them, each with
   // its lifetime numbers and whether it was sent from Tidlly: what the
   // analytics Overview counts, so posts made in the apps count too. Read for
-  // a 30, 90 or 365-day window (every range inside shares one read) and kept
-  // an hour; never stored as posts. Channels whose network can't list its
+  // a 30, 90 or 365-day window (every range inside shares one read) at most
+  // once a day; never stored as posts. Channels whose network can't list its
   // posts are left out, and the client counts their Tidlly posts instead.
   async channelPosts(orgId: string, days: number, integrationId?: string) {
     const window = days <= 30 ? 30 : days <= 90 ? 90 : 365;
@@ -645,27 +651,43 @@ export class PostsService {
 
     // a few channels at a time: each read is several requests to its network
     const result: Awaited<ReturnType<PostsService['channelPostsFor']>>[] = [];
+    const stale: string[] = [];
     for (let i = 0; i < channels.length; i += 4) {
       result.push(
         ...(await Promise.all(
           channels
             .slice(i, i + 4)
-            .map((channel) => this.channelPostsFor(orgId, channel.id, window))
+            .map((channel) =>
+              this.channelPostsFor(orgId, channel.id, window, stale)
+            )
         ))
       );
+    }
+
+    // lists older than a day were shown as they are: read again behind, a
+    // few channels at a time as well
+    if (stale.length) {
+      (async () => {
+        for (const batch of chunk(stale, 4)) {
+          await Promise.all(
+            batch.map((id) => this.refreshChannelPosts(orgId, id, window))
+          );
+        }
+      })().catch(() => undefined);
     }
 
     return { window, cap: CHANNEL_POSTS_CAP, channels: result };
   }
 
   // One channel's posts: the network's list, read at most once a day (kept
-  // a week: a list older than a day shows as it is while one read refreshes
-  // it in the background), plus its posts sent from Tidlly the list didn't
-  // return (a story, past the cap, sent since), read fresh each time.
+  // a week: a list older than a day shows as it is and joins `stale`, read
+  // again behind), plus its posts sent from Tidlly the list didn't return (a
+  // story, past the cap, sent since), read fresh each time.
   private async channelPostsFor(
     orgId: string,
     integrationId: string,
-    window: number
+    window: number,
+    stale: string[]
   ): Promise<{
     integration: string;
     capped: boolean;
@@ -682,21 +704,14 @@ export class PostsService {
     const since = dayjs().subtract(window, 'day').toDate();
 
     try {
-      const key = `integration:${orgId}:${integrationId}:channel-posts:${window}`;
-      const raw = await ioRedis.get(key).catch((): null => null);
-      const kept: {
-        at: number;
-        capped: boolean;
-        posts: (ChannelPost & { fromTidlly: boolean })[];
-      } | null = raw ? JSON.parse(raw) : null;
+      const kept = await this.keptChannelPosts(orgId, integrationId, window);
       if (kept && Date.now() - kept.at > CHANNEL_POSTS_FRESH_SECONDS * 1000) {
-        this.refreshChannelPosts(orgId, integrationId, since, key).catch(
-          () => undefined
-        );
+        stale.push(integrationId);
       }
+      // a first read waits up to 20 seconds (the rest is kept when it ends)
       const listed =
         kept ||
-        (await this.refreshChannelPosts(orgId, integrationId, since, key));
+        (await this.refreshChannelPosts(orgId, integrationId, window, 20000));
       if (!listed) {
         return failed;
       }
@@ -738,38 +753,86 @@ export class PostsService {
     }
   }
 
-  // Reads one channel's list from its network and keeps it for a week. One
-  // read at a time per channel (a lock); a failed or slow read (20 seconds)
-  // keeps what was kept and the lock holds the next try for 30 minutes.
+  private channelPostsKey(
+    orgId: string,
+    integrationId: string,
+    window: number
+  ) {
+    return `integration:${orgId}:${integrationId}:channel-posts:${window}`;
+  }
+
+  private async keptChannelPosts(
+    orgId: string,
+    integrationId: string,
+    window: number
+  ): Promise<{
+    at: number;
+    capped: boolean;
+    posts: (ChannelPost & { fromTidlly: boolean })[];
+  } | null> {
+    const raw = await ioRedis
+      .get(this.channelPostsKey(orgId, integrationId, window))
+      .catch((): null => null);
+    const kept = raw ? JSON.parse(raw) : null;
+    // a list kept before it carried its read time is read again
+    return typeof kept?.at === 'number' ? kept : null;
+  }
+
+  // Reads one channel's list from its network and keeps it for a week, one
+  // read at a time per channel (a lock). With `wait`, answers within that
+  // many milliseconds: the read goes on and keeps its list when it ends, and
+  // a read already running is waited for. A failed read keeps what was kept
+  // and is tried again in 10 minutes.
   private async refreshChannelPosts(
     orgId: string,
     integrationId: string,
-    since: Date,
-    key: string
-  ) {
-    if (!(await ioRedis.set(`${key}:reading`, '1', 'EX', 1800, 'NX'))) {
+    window: number,
+    wait?: number
+  ): ReturnType<PostsService['keptChannelPosts']> {
+    const key = this.channelPostsKey(orgId, integrationId, window);
+    const lock = `${key}:reading`;
+    if (
+      !(await ioRedis.set(lock, '1', 'EX', 1800, 'NX').catch((): null => null))
+    ) {
+      for (let waited = 0; wait && waited < wait; waited += 1000) {
+        await timer(1000);
+        const kept = await this.keptChannelPosts(orgId, integrationId, window);
+        if (kept) {
+          return kept;
+        }
+        // the running read failed, or ended without a list
+        if ((await ioRedis.get(lock).catch((): null => null)) !== '1') {
+          return null;
+        }
+      }
       return null;
     }
-    try {
-      const read = await Promise.race([
-        this.readChannelPosts(orgId, integrationId, since),
-        timer(20000).then(() => {
-          throw new Error('timed out');
-        }),
-      ]);
-      const kept = { at: Date.now(), ...read };
-      await ioRedis
-        .set(key, JSON.stringify(kept), 'EX', 7 * 24 * 60 * 60)
-        .catch((): null => null);
-      await ioRedis.del(`${key}:reading`).catch((): null => null);
-      return kept;
-    } catch (e) {
-      console.warn('Channel posts unavailable:', {
-        integrationId,
-        error: (e as Error)?.message || e,
+
+    const reading = this.readChannelPosts(
+      orgId,
+      integrationId,
+      dayjs().subtract(window, 'day').toDate()
+    )
+      .then(async (read) => {
+        const kept = { at: Date.now(), ...read };
+        await ioRedis
+          .set(key, JSON.stringify(kept), 'EX', 7 * 24 * 60 * 60)
+          .catch((): null => null);
+        await ioRedis.del(lock).catch((): null => null);
+        return kept;
+      })
+      .catch(async (e) => {
+        console.warn('Channel posts unavailable:', {
+          integrationId,
+          error: (e as Error)?.message || e,
+        });
+        await ioRedis.set(lock, 'failed', 'EX', 600).catch((): null => null);
+        return null;
       });
-      return null;
-    }
+
+    return wait
+      ? Promise.race([reading, timer(wait).then((): null => null)])
+      : reading;
   }
 
   // The network's list for one channel, with a fresh token (as

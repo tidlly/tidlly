@@ -915,23 +915,23 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
 
     // numbers for the newest 20 only: a request each, four posts at a time
     const read = async (post: any, index: number): Promise<ChannelPost> => ({
-        ...(index < 20 ? {} : { unmeasured: true }),
-        id: post.id,
-        url: post.permalink || undefined,
-        text: post.text || undefined,
-        thumbnail: post.thumbnail_url || post.media_url || undefined,
-        publishedAt: dayjs(post.timestamp).toISOString(),
-        video: post.media_type === 'VIDEO',
-        metrics:
-          index < 20
-            ? await this.postAnalytics(
-                integration.internalId,
-                integration.token,
-                post.id,
-                30
-              )
-            : [],
-      });
+      ...(index < 20 ? {} : { unmeasured: true }),
+      id: post.id,
+      url: post.permalink || undefined,
+      text: post.text || undefined,
+      thumbnail: post.thumbnail_url || post.media_url || undefined,
+      publishedAt: dayjs(post.timestamp).toISOString(),
+      video: post.media_type === 'VIDEO',
+      metrics:
+        index < 20
+          ? await this.postAnalytics(
+              integration.internalId,
+              integration.token,
+              post.id,
+              30
+            )
+          : [],
+    });
 
     const result: ChannelPost[] = [];
     for (const batch of chunk(
@@ -939,7 +939,9 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
       4
     )) {
       result.push(
-        ...(await Promise.all(batch.map(({ post, index }) => read(post, index))))
+        ...(await Promise.all(
+          batch.map(({ post, index }) => read(post, index))
+        ))
       );
     }
 

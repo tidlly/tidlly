@@ -51,6 +51,8 @@ const POST_MAP_SECONDS = 3 * 24 * 60 * 60;
 // a post just out) are asked again sooner.
 const POST_METRICS_SECONDS = 6 * 60 * 60;
 const NO_METRICS_SECONDS = 10 * 60;
+// a post without a public link (private, or a draft in the TikTok app)
+const NO_LINK_SECONDS = 60 * 60;
 
 // Shared by the TikTok channels that post through Post for Me
 // (postforme.dev): customers connect through Post for Me's TikTok apps and the
@@ -770,7 +772,7 @@ export abstract class PostForMeProvider extends SocialAbstract {
 
     if (result) {
       await ioRedis
-        .set(noLinkKey, '1', 'EX', POST_METRICS_SECONDS)
+        .set(noLinkKey, '1', 'EX', NO_LINK_SECONDS)
         .catch((): null => null);
     }
     return noLink();

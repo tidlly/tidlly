@@ -1785,7 +1785,9 @@ export class InstagramProvider
       4
     )) {
       result.push(
-        ...(await Promise.all(batch.map(({ item, index }) => read(item, index))))
+        ...(await Promise.all(
+          batch.map(({ item, index }) => read(item, index))
+        ))
       );
     }
 

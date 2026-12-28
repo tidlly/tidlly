@@ -484,21 +484,49 @@ const swrOptions = {
 // loads (SWR's fallbackData, revalidated on mount)
 const KEPT_PREFIX = 'tdw-an:';
 const KEPT_MS = 24 * 60 * 60 * 1000;
+// a larger answer (a big agency's posts) is not kept: the page's storage is
+// shared with the rest of the app
+const KEPT_MAX_LENGTH = 500_000;
 
 const keptName = (orgId: string | undefined, key: string | null) =>
   orgId && key ? `${KEPT_PREFIX}${orgId}:${key}` : null;
 
+// Removes the kept answers: all of them (on logout), or those older than a
+// day
+export const forgetKeptAnalytics = (expiredOnly = false) => {
+  try {
+    Object.keys(window.localStorage)
+      .filter((k) => k.startsWith(KEPT_PREFIX))
+      .forEach((k) => {
+        if (expiredOnly) {
+          try {
+            const at = JSON.parse(window.localStorage.getItem(k) || '{}').at;
+            if (Date.now() - at < KEPT_MS) return;
+          } catch (e) {
+            // unreadable: removed
+          }
+        }
+        window.localStorage.removeItem(k);
+      });
+  } catch (e) {
+    // no storage
+  }
+};
+
 const writeKept = (name: string | null, data: unknown) => {
   if (!name) return;
   const value = JSON.stringify({ at: Date.now(), data });
+  forgetKeptAnalytics(true);
   try {
+    if (value.length > KEPT_MAX_LENGTH) {
+      window.localStorage.removeItem(name);
+      return;
+    }
     window.localStorage.setItem(name, value);
   } catch (e) {
     // storage full: drop the kept answers and keep this one
+    forgetKeptAnalytics();
     try {
-      Object.keys(window.localStorage)
-        .filter((k) => k.startsWith(KEPT_PREFIX))
-        .forEach((k) => window.localStorage.removeItem(k));
       window.localStorage.setItem(name, value);
     } catch (err) {
       // no storage: nothing is kept
@@ -583,7 +611,7 @@ export const usePublishedPosts = (
 
 // The channels' own posts on the networks from `days` ago (one channel, or
 // every channel that can list them), for the analytics counts and the
-// channel's posts list. Read for a 30, 90 or 365-day window and kept an hour
+// channel's posts list. Read for a 30, 90 or 365-day window at most once a day
 // on the server.
 export const useChannelPosts = (
   days: number,
