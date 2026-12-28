@@ -730,9 +730,80 @@ export class PinterestProvider
         }
       }
 
-      return result;
+      return [
+        ...result,
+        ...(await this.videoWatchTime(accessToken, postId, since, today)),
+      ];
     } catch (err) {
       console.error('Error fetching Pinterest post analytics:', err);
+      return [];
+    }
+  }
+
+  // A video Pin's views and how long people watched it, over the same 90
+  // days. Asked on its own so a Pin without video can't fail the counts
+  // above; a Pin nobody played shows nothing. Watch times are in
+  // milliseconds (Pinterest's examples: VIDEO_AVG_WATCH_TIME 2507.75).
+  private async videoWatchTime(
+    accessToken: string,
+    pinId: string,
+    since: string,
+    today: string
+  ): Promise<AnalyticsData[]> {
+    try {
+      const data = await (
+        await fetch(
+          `https://api.pinterest.com/v5/pins/${pinId}/analytics?start_date=${since}&end_date=${today}&metric_types=VIDEO_MRC_VIEW,VIDEO_AVG_WATCH_TIME,VIDEO_V50_WATCH_TIME`,
+          {
+            method: 'GET',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json',
+            },
+          }
+        )
+      ).json();
+
+      const metrics = data?.all?.summary_metrics;
+      const views = Number(metrics?.VIDEO_MRC_VIEW) || 0;
+      if (!views) {
+        return [];
+      }
+
+      const average = Math.round(
+        (Number(metrics.VIDEO_AVG_WATCH_TIME) || 0) / 1000
+      );
+      const minutes = Math.round(
+        (Number(metrics.VIDEO_V50_WATCH_TIME) || 0) / 60000
+      );
+
+      return [
+        {
+          label: 'Video Views',
+          percentageChange: 0,
+          data: [{ total: String(views), date: today }],
+        },
+        ...(average
+          ? [
+              {
+                label: 'Average Seconds Watched',
+                percentageChange: 0,
+                data: [{ total: String(average), date: today }],
+              },
+            ]
+          : []),
+        ...(minutes
+          ? [
+              {
+                label: 'Minutes Watched',
+                percentageChange: 0,
+                data: [{ total: String(minutes), date: today }],
+              },
+            ]
+          : []),
+      ];
+    } catch (err) {
+      console.warn('Pinterest video watch time unavailable:', { pinId, err });
       return [];
     }
   }

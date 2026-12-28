@@ -1161,7 +1161,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     const today = dayjs().format('YYYY-MM-DD');
 
     try {
-      const { client, youtube } = clientAndYoutube();
+      const { client, youtube, youtubeAnalytics } = clientAndYoutube();
       client.setCredentials({ access_token: accessToken });
       const youtubeClient = youtube(client);
 
@@ -1212,7 +1212,15 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
         });
       }
 
-      return result;
+      return [
+        ...result,
+        ...(await this.videoWatchTime(
+          youtubeAnalytics(client),
+          postId,
+          video.snippet?.publishedAt,
+          today
+        )),
+      ];
     } catch (err: any) {
       // Expired or revoked token, checkPostAnalytics refreshes it and retries once
       if (err?.response?.status === 401) {
@@ -1226,6 +1234,70 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
         'Error fetching YouTube post analytics:',
         err?.message || err
       );
+      return [];
+    }
+  }
+
+  // How long people watched one video over its whole life (YouTube Analytics,
+  // the yt-analytics.readonly scope every channel already granted). Asked on
+  // its own, so a failure here keeps the counts postAnalytics already has.
+  // YouTube Analytics lags a day or two, so a new video has none yet.
+  private async videoWatchTime(
+    analytics: ReturnType<typeof google.youtubeAnalytics>,
+    videoId: string,
+    publishedAt: string | null | undefined,
+    today: string
+  ): Promise<AnalyticsData[]> {
+    try {
+      const { data } = await analytics.reports.query({
+        ids: 'channel==MINE',
+        filters: `video==${videoId}`,
+        // a day early: YouTube counts days in Pacific time
+        startDate: dayjs(publishedAt || undefined)
+          .subtract(1, 'day')
+          .format('YYYY-MM-DD'),
+        endDate: today,
+        metrics:
+          'estimatedMinutesWatched,averageViewDuration,averageViewPercentage',
+      });
+      const row = data?.rows?.[0];
+      const columns = data?.columnHeaders?.map((p) => p.name) || [];
+      const value = (name: string) => Number(row?.[columns.indexOf(name)]) || 0;
+
+      const result: AnalyticsData[] = [];
+      const minutes = Math.round(value('estimatedMinutesWatched'));
+      // averageViewDuration is in seconds
+      const seconds = Math.round(value('averageViewDuration'));
+      const percentage = value('averageViewPercentage');
+
+      if (minutes) {
+        result.push({
+          label: 'Minutes Watched',
+          percentageChange: 0,
+          data: [{ total: String(minutes), date: today }],
+        });
+      }
+      if (seconds) {
+        result.push({
+          label: 'Average Seconds Watched',
+          percentageChange: 0,
+          data: [{ total: String(seconds), date: today }],
+        });
+      }
+      if (percentage) {
+        result.push({
+          label: 'Average Percentage Watched',
+          percentageChange: 0,
+          average: true,
+          data: [{ total: String(percentage), date: today }],
+        });
+      }
+      return result;
+    } catch (err: any) {
+      console.warn('YouTube video watch time unavailable:', {
+        videoId,
+        error: err?.message || err,
+      });
       return [];
     }
   }
