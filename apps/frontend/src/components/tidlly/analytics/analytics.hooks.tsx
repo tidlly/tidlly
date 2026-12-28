@@ -20,8 +20,43 @@ import { rememberConnectCallback } from '@gitroom/frontend/components/launches/h
 export interface AnalyticsSeries {
   label: string;
   data: Array<{ total: number; date: string }>;
+  // averaged instead of summed, shown with a %
   average?: boolean;
+  // 0-1 values, shown as percentages
+  ratio?: boolean;
+  // averaged, shown as a duration instead of a % (YouTube's average view)
+  unit?: 'seconds';
+  // an average per view: days without views (0) are left out of it
+  perView?: boolean;
   percentageChange?: number;
+}
+
+// A post on the channel itself, read from the network (posted from Tidlly or
+// in the app), with its lifetime numbers
+export interface ChannelPostItem {
+  id: string;
+  url?: string;
+  text?: string;
+  thumbnail?: string;
+  publishedAt: string;
+  video?: boolean;
+  metrics: AnalyticsSeries[];
+  fromTidlly: boolean;
+  // its numbers weren't read (only the newest posts are), not that it has none
+  unmeasured?: boolean;
+}
+
+export interface ChannelPostsSummary {
+  window: number;
+  // the most posts read for one channel
+  cap: number;
+  channels: Array<{
+    integration: string;
+    // at the cap: older posts in the window weren't read
+    capped: boolean;
+    failed?: boolean;
+    posts: ChannelPostItem[];
+  }>;
 }
 
 export interface AnalyticsChannel {
@@ -154,6 +189,11 @@ export const useFormatters = () => {
       compact: (v: number) =>
         Math.abs(v) < 10000 ? number.format(Math.round(v)) : short.format(v),
       percent: (v: number) => `${decimal.format(v)}%`,
+      // "0:46", "1:13": digits only, so it reads the same in Arabic
+      seconds: (v: number) => {
+        const s = Math.max(0, Math.round(v));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+      },
       // YYYY-MM-DD (as the networks send it) to "3 Oct"
       day: (ymd: string) => (valid(ymd) ? day.format(ymdDate(ymd)) : ymd),
       // "Thursday, 3 October 2026", for screen readers
@@ -339,15 +379,39 @@ export const cropSeries = (
   };
 };
 
-// A network series: its total (or average for rates) and its points
+// A network series: its total (or average for rates and durations) and its
+// points. An average per view skips days without views: a day nobody
+// watched reports 0, not a short view.
 export const summarise = (series: AnalyticsSeries) => {
   const values = series.data.map((p) => Number(p.total) || 0);
-  const sum = values.reduce((a, b) => a + b, 0);
+  const counted = series.perView ? values.filter((v) => v !== 0) : values;
+  const sum = counted.reduce((a, b) => a + b, 0);
   return {
     values,
-    value: series.average ? sum / (values.length || 1) : sum,
+    value:
+      series.average || series.unit === 'seconds'
+        ? sum / (counted.length || 1)
+        : sum,
   };
 };
+
+type Formatters = ReturnType<typeof useFormatters>;
+
+// A series' value as it reads: a duration, a percentage (0-1 ratios times
+// 100) or a count, short ("29.4K") where space is tight
+export const formatSeriesValue = (
+  series: Pick<AnalyticsSeries, 'average' | 'ratio' | 'unit'>,
+  value: number,
+  fmt: Formatters,
+  compact = false
+) =>
+  series.unit === 'seconds'
+    ? fmt.seconds(value)
+    : series.average || series.ratio
+    ? fmt.percent(series.ratio ? value * 100 : value)
+    : compact
+    ? fmt.compact(value)
+    : fmt.count(value);
 
 // What a network sent for `requestDays` days, fitted to the range: daily
 // series cropped to it. A one-total series covers the whole request up to
@@ -452,6 +516,34 @@ export const usePublishedPosts = (
   }).toString();
   return useSWR<PublishedSummary>(
     enabled ? `/analytics/posts/published?${params}` : null,
+    load,
+    swrOptions
+  );
+};
+
+// The channels' own posts on the networks from `days` ago (one channel, or
+// every channel that can list them), for the analytics counts and the
+// channel's posts list. Read for a 30, 90 or 365-day window and kept an hour
+// on the server.
+export const useChannelPosts = (
+  days: number,
+  channelId: string | undefined,
+  enabled = true
+) => {
+  const fetch = useFetch();
+  const load = useCallback(async (path: string) => {
+    const res = await fetch(path);
+    if (!res.ok) {
+      throw new Error('channel posts unavailable');
+    }
+    return (await res.json()) as ChannelPostsSummary;
+  }, []);
+  const params = new URLSearchParams({
+    days: String(days),
+    ...(channelId ? { integration: channelId } : {}),
+  }).toString();
+  return useSWR<ChannelPostsSummary>(
+    enabled ? `/analytics/channel-posts?${params}` : null,
     load,
     swrOptions
   );

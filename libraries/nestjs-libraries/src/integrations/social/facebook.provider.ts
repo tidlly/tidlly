@@ -2,6 +2,8 @@ import {
   AnalyticsBreakdown,
   AnalyticsData,
   AuthTokenDetails,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   AutomationComment,
   AutomationEvent,
   AutomationWebhookRequest,
@@ -14,6 +16,7 @@ import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id'
 import dayjs from 'dayjs';
 import {
   BadBody,
+  RefreshToken,
   SocialAbstract,
   ValidityMedia,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
@@ -1403,6 +1406,84 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       console.error('Error fetching Facebook post analytics:', err);
       return [];
     }
+  }
+
+  // The Page's own posts since a day (posted from Tidlly or on Facebook),
+  // newest first: reactions, comments and shares come with the list; a video
+  // post also gets its views and watch time (videoPostAnalytics, for the
+  // newest ones). Feed posts are `{page}_{post}`, the id Tidlly keeps for
+  // them; a video or reel sent from Tidlly is kept by its video id, carried in
+  // `ids`.
+  async channelPosts(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]> {
+    const posts: any[] = [];
+    let next: string | undefined = `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${
+      integration.internalId
+    }/published_posts?fields=${encodeURIComponent(
+      'id,message,created_time,permalink_url,full_picture,attachments{media_type,target{id}},reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),shares'
+    )}&since=${dayjs(since).unix()}&limit=50&access_token=${integration.token}`;
+
+    while (next && posts.length < CHANNEL_POSTS_CAP) {
+      const { data, paging, error } = await (await fetch(next)).json();
+      if (error) {
+        if (error.code === 190) {
+          throw new RefreshToken(this.identifier, JSON.stringify(error), '{}');
+        }
+        throw new Error(error.message || 'Facebook published_posts failed');
+      }
+      posts.push(...(data || []));
+      next = data?.length ? paging?.next : undefined;
+    }
+    posts.splice(CHANNEL_POSTS_CAP);
+
+    const today = dayjs().format('YYYY-MM-DD');
+    const metric = (label: string, total: number) => ({
+      label,
+      percentageChange: 0,
+      data: [{ total: String(total), date: today }],
+    });
+    let videos = 0;
+
+    const result: ChannelPost[] = [];
+    for (const post of posts) {
+      const attachment = post.attachments?.data?.[0];
+      const video = /video|reel/i.test(attachment?.media_type || '');
+      const videoId = video ? attachment?.target?.id : undefined;
+      // views and watch time for the newest videos only: a request each
+      const watch =
+        videoId && videos++ < 15
+          ? (
+              await this.videoPostAnalytics(integration.token, videoId, today)
+            ).filter((item) =>
+              [
+                'Views',
+                'Plays',
+                'Average Seconds Watched',
+                'Minutes Watched',
+              ].includes(item.label)
+            )
+          : [];
+
+      result.push({
+        id: post.id,
+        ...(videoId ? { ids: [String(videoId)] } : {}),
+        url: post.permalink_url || undefined,
+        text: post.message || undefined,
+        thumbnail: post.full_picture || undefined,
+        publishedAt: dayjs(post.created_time).toISOString(),
+        video,
+        metrics: [
+          ...watch,
+          metric('Reactions', Number(post.reactions?.summary?.total_count) || 0),
+          metric('Comments', Number(post.comments?.summary?.total_count) || 0),
+          metric('Shares', Number(post.shares?.count) || 0),
+        ],
+      });
+    }
+
+    return result;
   }
 
   // Video/reel posts store a bare video id whose node has no `insights` edge; their

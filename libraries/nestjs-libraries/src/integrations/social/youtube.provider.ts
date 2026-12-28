@@ -1,6 +1,8 @@
 import { brandNameFromEnv } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 import {
   AnalyticsData,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   AuthTokenDetails,
   PendingCheckResponse,
   PostDetails,
@@ -1104,6 +1106,8 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       acc.push({
         label: 'Average View Duration',
         average: true,
+        unit: 'seconds',
+        perView: true,
         data: mappedData?.map((p: any) => ({
           total: p.averageViewDuration,
           date: p.day,
@@ -1113,6 +1117,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       acc.push({
         label: 'Average View Percentage',
         average: true,
+        perView: true,
         data: mappedData?.map((p: any) => ({
           total: p.averageViewPercentage,
           date: p.day,
@@ -1235,6 +1240,178 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
         err?.message || err
       );
       return [];
+    }
+  }
+
+  // The channel's own videos (its uploads playlist, newest first) since a
+  // day, posted from Tidlly or in YouTube, with their numbers: counts for 50
+  // videos a request, and watch time for all of them in one YouTube Analytics
+  // report by video. A failed report keeps the counts.
+  async channelPosts(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]> {
+    const { client, youtube, youtubeAnalytics } = clientAndYoutube();
+    client.setCredentials({ access_token: integration.token });
+    const youtubeClient = youtube(client);
+
+    try {
+      const channel = await youtubeClient.channels.list({
+        part: ['contentDetails'],
+        mine: true,
+      });
+      const uploads =
+        channel.data.items?.[0]?.contentDetails?.relatedPlaylists?.uploads;
+      if (!uploads) {
+        return [];
+      }
+
+      const videos: { id: string; title: string; thumbnail?: string; at: string }[] =
+        [];
+      let pageToken: string | undefined;
+      do {
+        const { data } = await youtubeClient.playlistItems.list({
+          part: ['snippet', 'contentDetails', 'status'],
+          playlistId: uploads,
+          maxResults: 50,
+          pageToken,
+        });
+        pageToken = data.nextPageToken || undefined;
+        for (const item of data.items || []) {
+          const id = item.contentDetails?.videoId;
+          const at =
+            item.contentDetails?.videoPublishedAt || item.snippet?.publishedAt;
+          if (!id || !at) continue;
+          // the playlist runs in upload order: an upload older than the day
+          // ends it (one published long after its upload is missed)
+          if (dayjs(item.snippet?.publishedAt || at).isBefore(since)) {
+            pageToken = undefined;
+            break;
+          }
+          // drafts and scheduled videos aren't out yet
+          if (item.status?.privacyStatus === 'private') continue;
+          videos.push({
+            id,
+            title: item.snippet?.title || '',
+            thumbnail:
+              item.snippet?.thumbnails?.medium?.url ||
+              item.snippet?.thumbnails?.default?.url ||
+              undefined,
+            at,
+          });
+        }
+      } while (pageToken && videos.length < CHANNEL_POSTS_CAP);
+      videos.splice(CHANNEL_POSTS_CAP);
+      if (!videos.length) {
+        return [];
+      }
+
+      const today = dayjs().format('YYYY-MM-DD');
+      const stats: Record<string, any> = {};
+      for (let i = 0; i < videos.length; i += 50) {
+        const { data } = await youtubeClient.videos.list({
+          part: ['statistics'],
+          id: videos.slice(i, i + 50).map((video) => video.id),
+        });
+        for (const item of data.items || []) {
+          stats[item.id!] = item.statistics || {};
+        }
+      }
+
+      const watched: Record<string, Record<string, number>> = {};
+      try {
+        const { data } = await youtubeAnalytics(client).reports.query({
+          ids: 'channel==MINE',
+          // a day early: YouTube counts days in Pacific time
+          startDate: dayjs(videos[videos.length - 1].at)
+            .subtract(1, 'day')
+            .format('YYYY-MM-DD'),
+          endDate: today,
+          dimensions: 'video',
+          filters: `video==${videos.map((video) => video.id).join(',')}`,
+          metrics:
+            'estimatedMinutesWatched,averageViewDuration,averageViewPercentage',
+          sort: '-estimatedMinutesWatched',
+          maxResults: 200,
+        });
+        const columns = data?.columnHeaders?.map((p) => p.name!) || [];
+        for (const row of data?.rows || []) {
+          watched[row[0]] = Object.fromEntries(
+            columns.map((name, index) => [name, Number(row[index]) || 0])
+          );
+        }
+      } catch (err: any) {
+        console.warn('YouTube channel watch time unavailable:', {
+          channel: integration.internalId,
+          error: err?.message || err,
+        });
+        // the report by video refused: the newest 10, one report each
+        for (const video of videos.slice(0, 10)) {
+          const rows = await this.videoWatchTime(
+            youtubeAnalytics(client),
+            video.id,
+            video.at,
+            today
+          );
+          const value = (label: string) =>
+            Number(rows.find((row) => row.label === label)?.data[0]?.total) ||
+            0;
+          watched[video.id] = {
+            estimatedMinutesWatched: value('Minutes Watched'),
+            averageViewDuration: value('Average Seconds Watched'),
+            averageViewPercentage: value('Average Percentage Watched'),
+          };
+        }
+      }
+
+      const metric = (label: string, total: number, average?: boolean) => ({
+        label,
+        percentageChange: 0,
+        ...(average ? { average } : {}),
+        data: [{ total: String(total), date: today }],
+      });
+
+      return videos.map((video) => {
+        const count = stats[video.id] || {};
+        const watch = watched[video.id] || {};
+        const minutes = Math.round(watch.estimatedMinutesWatched || 0);
+        const seconds = Math.round(watch.averageViewDuration || 0);
+        const percentage = watch.averageViewPercentage || 0;
+        return {
+          id: video.id,
+          url: `https://www.youtube.com/watch?v=${video.id}`,
+          text: video.title,
+          thumbnail: video.thumbnail,
+          publishedAt: dayjs(video.at).toISOString(),
+          video: true,
+          metrics: [
+            ...(count.viewCount !== undefined
+              ? [metric('Views', Number(count.viewCount))]
+              : []),
+            ...(count.likeCount !== undefined
+              ? [metric('Likes', Number(count.likeCount))]
+              : []),
+            ...(count.commentCount !== undefined
+              ? [metric('Comments', Number(count.commentCount))]
+              : []),
+            ...(minutes ? [metric('Minutes Watched', minutes)] : []),
+            ...(seconds ? [metric('Average Seconds Watched', seconds)] : []),
+            ...(percentage
+              ? [metric('Average Percentage Watched', percentage, true)]
+              : []),
+          ],
+        };
+      });
+    } catch (err: any) {
+      // Expired or revoked token: the service refreshes it and retries once
+      if (err?.response?.status === 401) {
+        throw new RefreshToken(
+          this.identifier,
+          JSON.stringify(err.response.data || {}),
+          '{}'
+        );
+      }
+      throw err;
     }
   }
 

@@ -1,5 +1,7 @@
 import {
   AnalyticsData,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   AuthTokenDetails,
   PendingCheckResponse,
   PostDetails,
@@ -11,6 +13,7 @@ import { timer } from '@gitroom/helpers/utils/timer';
 import dayjs from 'dayjs';
 import {
   BadBody,
+  RefreshToken,
   SocialAbstract,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
 import { capitalize, chunk } from 'lodash';
@@ -878,6 +881,61 @@ export class ThreadsProvider extends SocialAbstract implements SocialProvider {
     }
 
     return false;
+  }
+
+  // The profile's own threads since a day (posted from Tidlly or in
+  // Threads), newest first; each one's numbers are postAnalytics (a request),
+  // for the newest 20 only. Replies aren't in the list.
+  async channelPosts(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]> {
+    const posts: any[] = [];
+    let next: string | undefined = `https://graph.threads.net/v1.0/${
+      integration.internalId
+    }/threads?fields=${encodeURIComponent(
+      'id,text,media_type,thumbnail_url,media_url,permalink,timestamp'
+    )}&since=${dayjs(since).unix()}&limit=50&access_token=${integration.token}`;
+
+    while (next && posts.length < CHANNEL_POSTS_CAP) {
+      const { data, paging, error } = await (await fetch(next)).json();
+      if (error) {
+        if (error.code === 190) {
+          throw new RefreshToken(this.identifier, JSON.stringify(error), '{}');
+        }
+        throw new Error(error.message || 'Threads list failed');
+      }
+      // a repost of someone else's thread isn't the profile's post
+      posts.push(
+        ...(data || []).filter((post: any) => post.media_type !== 'REPOST_FACADE')
+      );
+      next = data?.length ? paging?.next : undefined;
+    }
+    posts.splice(CHANNEL_POSTS_CAP);
+
+    const result: ChannelPost[] = [];
+    for (const [index, post] of posts.entries()) {
+      result.push({
+        ...(index < 20 ? {} : { unmeasured: true }),
+        id: post.id,
+        url: post.permalink || undefined,
+        text: post.text || undefined,
+        thumbnail: post.thumbnail_url || post.media_url || undefined,
+        publishedAt: dayjs(post.timestamp).toISOString(),
+        video: post.media_type === 'VIDEO',
+        metrics:
+          index < 20
+            ? await this.postAnalytics(
+                integration.internalId,
+                integration.token,
+                post.id,
+                30
+              )
+            : [],
+      });
+    }
+
+    return result;
   }
 
   async postAnalytics(

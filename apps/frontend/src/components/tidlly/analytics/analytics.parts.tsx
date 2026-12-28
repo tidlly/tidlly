@@ -23,6 +23,8 @@ import {
   seriesInRange,
   summarise,
   todayYmd,
+  ChannelPostItem,
+  formatSeriesValue,
   useChannelAnalytics,
   useFormatters,
   useReconnectChannel,
@@ -370,7 +372,7 @@ export const ChannelList: FC<{
             {t('tdw_an_all_channels', 'All channels')}
           </span>
           <span className="tdw-an-status">
-            {t('tdw_an_published_from_tidlly', 'Published from Tidlly')}
+            {t('tdw_an_all_channels_sub', 'Every post and number')}
           </span>
         </span>
       </button>
@@ -582,7 +584,7 @@ const TotalsRow: FC<{
         <TotalsCell
           key={s.label + i}
           label={s.label}
-          value={s.average ? fmt.percent(value) : fmt.compact(value)}
+          value={formatSeriesValue(s, value, fmt, true)}
         />
       );
     });
@@ -663,6 +665,159 @@ export const ChannelTotals: FC<{
           />
         ))}
       </ul>
+    </section>
+  );
+};
+
+/* ChannelPostsCard: the channel's own posts on its network in the range,
+   whoever posted them, with their lifetime numbers: what "old videos" a
+   channel has and how each did. Newest first or most viewed first (the
+   first reach number the network sends); a post sent from Tidlly says so.
+   The first 20 show until "Show all". */
+const CHANNEL_POSTS_SHOWN = 20;
+const REACH_LABELS = ['views', 'video views', 'plays', 'impressions', 'reach'];
+
+const reachOf = (post: ChannelPostItem) => {
+  const metric = REACH_LABELS.map((label) =>
+    post.metrics.find((m) => m.label.toLowerCase() === label)
+  ).find(Boolean);
+  return metric ? summarise(metric).value : -1;
+};
+
+export const ChannelPostsCard: FC<{
+  posts: ChannelPostItem[];
+  loading?: boolean;
+  capped?: boolean;
+}> = ({ posts, loading, capped }) => {
+  const t = useT();
+  const fmt = useFormatters();
+  const [sort, setSort] = useState<'newest' | 'reach'>('newest');
+  const [all, setAll] = useState(false);
+  const sorted = useMemo(
+    () =>
+      sort === 'reach'
+        ? orderBy(posts, [reachOf, 'publishedAt'], ['desc', 'desc'])
+        : orderBy(posts, 'publishedAt', 'desc'),
+    [posts, sort]
+  );
+  const shown = all ? sorted : sorted.slice(0, CHANNEL_POSTS_SHOWN);
+
+  return (
+    <section className="tdw-an-card">
+      <header className="tdw-an-card-h">
+        <div>
+          <h3 className="tdw-an-card-title">{t('tdw_an_cp_title', 'Posts on the channel')}</h3>
+          <div className="tdw-an-card-sub">
+            {capped
+              ? t('tdw_an_cp_sub_capped', 'Its latest {{n}} posts, from Tidlly or posted in the app', {
+                  n: posts.length,
+                })
+              : t('tdw_an_cp_sub', '{{n}} in this period, from Tidlly or posted in the app', {
+                  n: posts.length,
+                })}
+          </div>
+        </div>
+        <SegmentedControl
+          size="sm"
+          label={t('tdw_an_cp_sort', 'Sort posts')}
+          options={[
+            { value: 'newest', label: t('tdw_an_cp_newest', 'Newest') },
+            { value: 'reach', label: t('tdw_an_cp_most_viewed', 'Most viewed') },
+          ]}
+          value={sort}
+          onChange={(v) => setSort(v as 'newest' | 'reach')}
+        />
+      </header>
+      {loading ? (
+        <ul className="tdw-an-cp" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="tdw-an-cp-row">
+              <Skeleton width={56} height={56} radius={10} />
+              <div className="tdw-an-cp-copy">
+                <Skeleton width={120} height={11} />
+                <Skeleton width="80%" height={13} className="mt-[8px]" />
+                <Skeleton width={200} height={11} className="mt-[8px]" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : shown.length ? (
+        <>
+          <ul className="tdw-an-cp">
+            {shown.map((post) => (
+              <li key={post.id} className="tdw-an-cp-row">
+                <span className="tdw-an-cp-thumb" aria-hidden="true">
+                  {post.thumbnail ? (
+                    <img src={post.thumbnail} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                  ) : (
+                    <Icon name={post.video ? 'play' : 'file-text'} size={18} />
+                  )}
+                  {post.video && post.thumbnail ? (
+                    <span className="tdw-an-cp-play">
+                      <Icon name="play" size={12} />
+                    </span>
+                  ) : null}
+                </span>
+                <div className="tdw-an-cp-copy">
+                  <div className="tdw-an-post-meta">
+                    <time dateTime={post.publishedAt}>{fmt.dateTime(post.publishedAt)}</time>
+                    {post.fromTidlly ? (
+                      <span className="tdw-an-cp-badge">{t('tdw_an_cp_from_tidlly', 'Sent from Tidlly')}</span>
+                    ) : null}
+                  </div>
+                  <p className="tdw-an-post-text" dir="auto">
+                    {post.text || t('tdw_an_no_text', 'Media post')}
+                  </p>
+                  {post.metrics.length ? (
+                    <div className="tdw-an-cp-metrics">
+                      {post.metrics.slice(0, 6).map((m) => (
+                        <span key={m.label} className="tdw-an-cp-metric">
+                          <b>{formatSeriesValue(m, summarise(m).value, fmt, true)}</b>
+                          <span dir="auto">{m.label}</span>
+                        </span>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="tdw-an-cp-metrics">
+                      {post.unmeasured
+                        ? t('tdw_an_cp_not_read', 'Numbers are read for its newest posts only')
+                        : t('tdw_an_cp_no_numbers', 'The network keeps no numbers for this post')}
+                    </div>
+                  )}
+                </div>
+                {post.url ? (
+                  <a
+                    className="tdw-an-post-open"
+                    href={post.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${t('tdw_an_open_post', 'Open the post on the network')}, ${fmt.dateTime(post.publishedAt)}`}
+                    title={t('tdw_an_open_post', 'Open the post on the network')}
+                  >
+                    <Icon name="external-link" size={15} />
+                  </a>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {sorted.length > CHANNEL_POSTS_SHOWN ? (
+            <div className="tdw-an-ct-more">
+              <button
+                type="button"
+                className="tdw-an-link"
+                aria-expanded={all}
+                onClick={() => setAll(!all)}
+              >
+                {all
+                  ? t('tdw_an_ct_fewer', 'Show fewer')
+                  : t('tdw_an_cp_all', 'Show all {{count}} posts', { count: sorted.length })}
+              </button>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <p className="tdw-an-muted">{t('tdw_an_no_posts_title', 'Nothing published in this period')}</p>
+      )}
     </section>
   );
 };

@@ -213,6 +213,37 @@
   }
   .tdw-an-ct-go { color: var(--muted-foreground); }
 
+  // ── A channel's posts on its network ─────────────────────────────────────
+  .tdw-an-cp { display: grid; margin: 0; padding: 0; list-style: none; }
+  .tdw-an-cp-row {
+    display: flex; align-items: flex-start; gap: 12px; padding: 12px 0;
+    & + .tdw-an-cp-row { border-top: 1px solid var(--border); }
+  }
+  .tdw-an-cp-thumb {
+    position: relative; display: grid; place-items: center; flex: none; width: 56px; height: 56px;
+    border-radius: 10px; overflow: hidden; background: var(--muted); color: var(--muted-foreground);
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  .tdw-an-cp-play {
+    position: absolute; inset-inline-end: 4px; bottom: 4px; display: grid; place-items: center;
+    width: 20px; height: 20px; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff;
+  }
+  .tdw-an-cp-copy { flex: 1; min-width: 0; }
+  .tdw-an-cp-badge {
+    display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; color: var(--primary); background: var(--primary-soft);
+  }
+  .tdw-an-cp-metrics {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--muted-foreground);
+    b { margin-inline-end: 4px; font-weight: 650; color: var(--foreground); font-variant-numeric: tabular-nums; }
+  }
+  .tdw-an-cp-metric { white-space: nowrap; }
+  .tdw-an-ct-more {
+    display: flex; justify-content: center; margin-top: 8px;
+    .tdw-an-link { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tdw-an-link:focus-visible { box-shadow: 0 0 0 2px var(--ring); border-radius: 4px; }
+  }
+
   // ── Responsive ────────────────────────────────────────────────────────────
   @media (max-width: 1280px) {
     .tdw-an-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -267,9 +298,11 @@
   // digits stay left to right inside an Arabic line, and the track clips the
   // drum to about one line (its edges fade)
   .tdw-an-roll { position: relative; display: inline-flex; direction: ltr; unicode-bidi: isolate; }
+  // the drum's spare digits stay out of a copy: the number copied is the
+  // screen-reader text beside it
   .tdw-an-roll-track {
     position: relative; display: inline-flex; align-items: center; height: 1.32em; margin-block: -0.16em;
-    line-height: 1; overflow: clip;
+    line-height: 1; overflow: clip; -webkit-user-select: none; user-select: none;
     -webkit-mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
     mask-image: linear-gradient(transparent, #000 20%, #000 80%, transparent);
   }

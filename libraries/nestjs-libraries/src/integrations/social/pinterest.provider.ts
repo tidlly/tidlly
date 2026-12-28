@@ -1,5 +1,7 @@
 import {
   AnalyticsData,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   AuthTokenDetails,
   PendingCheckResponse,
   PostDetails,
@@ -655,6 +657,99 @@ export class PinterestProvider
         { label: 'Saves', aggregation: 'sum', data: [] as any[] },
       ]
     );
+  }
+
+  // The account's own Pins since a day (posted from Tidlly or on Pinterest,
+  // not repins of others), newest first, with their numbers in the list
+  // (`pin_metrics`: lifetime, or the last 90 days); a video Pin's views and
+  // watch time are requests each, for the newest 10.
+  async channelPosts(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]> {
+    const pins: any[] = [];
+    let bookmark: string | undefined;
+    do {
+      const response = await fetch(
+        `https://api.pinterest.com/v5/pins?page_size=50&pin_filter=exclude_repins&pin_metrics=true${
+          bookmark ? `&bookmark=${encodeURIComponent(bookmark)}` : ''
+        }`,
+        { headers: { Authorization: `Bearer ${integration.token}` } }
+      );
+      if (response.status === 401) {
+        throw new RefreshToken(this.identifier, await response.text(), '{}');
+      }
+      const { items, bookmark: nextBookmark, message } = await response.json();
+      if (!items) {
+        throw new Error(message || 'Pinterest pins failed');
+      }
+      const page = items.filter(
+        (pin: any) => !dayjs(pin.created_at).isBefore(since)
+      );
+      pins.push(...page);
+      bookmark = page.length === items.length ? nextBookmark : undefined;
+    } while (bookmark && pins.length < CHANNEL_POSTS_CAP);
+    pins.splice(CHANNEL_POSTS_CAP);
+
+    const today = dayjs().format('YYYY-MM-DD');
+    const since90 = dayjs().subtract(89, 'day').format('YYYY-MM-DD');
+    const metric = (label: string, total: number) => ({
+      label,
+      percentageChange: 0,
+      data: [{ total: String(total), date: today }],
+    });
+    let videos = 0;
+
+    const result: ChannelPost[] = [];
+    for (const pin of pins) {
+      const media = pin.media || {};
+      // a carousel or multi-video Pin carries its media in items
+      const first = media.items?.[0] || {};
+      const images = media.images || first.images || {};
+      const video = String(media.media_type || '').includes('video');
+      const numbers =
+        pin.pin_metrics?.lifetime_metrics || pin.pin_metrics?.['90d'] || {};
+      result.push({
+        id: pin.id,
+        url: `https://www.pinterest.com/pin/${pin.id}/`,
+        text: pin.title || pin.description || undefined,
+        thumbnail:
+          media.cover_image_url ||
+          first.cover_image_url ||
+          images['400x300']?.url ||
+          images['600x']?.url ||
+          undefined,
+        publishedAt: dayjs(pin.created_at).toISOString(),
+        video,
+        metrics: [
+          ...(numbers.impression !== undefined
+            ? [metric('Impressions', Number(numbers.impression) || 0)]
+            : []),
+          ...(numbers.pin_click !== undefined
+            ? [metric('Pin Clicks', Number(numbers.pin_click) || 0)]
+            : []),
+          ...(numbers.clickthrough !== undefined
+            ? [metric('Outbound Clicks', Number(numbers.clickthrough) || 0)]
+            : []),
+          ...(numbers.reaction !== undefined
+            ? [metric('Reactions', Number(numbers.reaction) || 0)]
+            : []),
+          ...(numbers.comment !== undefined
+            ? [metric('Comments', Number(numbers.comment) || 0)]
+            : []),
+          ...(video && videos++ < 10
+            ? await this.videoWatchTime(
+                integration.token,
+                pin.id,
+                since90,
+                today
+              )
+            : []),
+        ],
+      });
+    }
+
+    return result;
   }
 
   async postAnalytics(

@@ -344,6 +344,14 @@ export class InstagramStandaloneProvider
     );
   }
 
+  async channelPosts(integration: Integration, since: Date) {
+    return instagramProvider.channelPosts(
+      integration,
+      since,
+      'graph.instagram.com'
+    );
+  }
+
   async postAnalytics(
     integrationId: string,
     accessToken: string,

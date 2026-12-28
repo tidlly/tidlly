@@ -49,6 +49,8 @@ import {
 import {
   AnalyticsData,
   AutomationWebhookRequest,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   ProviderWebhookEvent,
   SocialProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
@@ -610,6 +612,201 @@ export class PostsService {
     }
 
     return [];
+  }
+
+  // The channels' own posts on the networks, whoever posted them, each with
+  // its lifetime numbers and whether it was sent from Tidlly: what the
+  // analytics Overview counts, so posts made in the apps count too. Read for
+  // a 30, 90 or 365-day window (every range inside shares one read) and kept
+  // an hour; never stored as posts. Channels whose network can't list its
+  // posts are left out, and the client counts their Tidlly posts instead.
+  async channelPosts(orgId: string, days: number, integrationId?: string) {
+    const window = days <= 30 ? 30 : days <= 90 ? 90 : 365;
+    const channels = (
+      await this._integrationService.getIntegrationsList(orgId)
+    ).filter(
+      (channel) =>
+        channel.type === 'social' &&
+        !channel.disabled &&
+        !channel.refreshNeeded &&
+        !channel.inBetweenSteps &&
+        (!integrationId || channel.id === integrationId) &&
+        !!this._integrationManager.getSocialIntegration(
+          channel.providerIdentifier
+        )?.channelPosts
+    );
+
+    // a few channels at a time: each read is several requests to its network
+    const result: Awaited<ReturnType<PostsService['channelPostsFor']>>[] = [];
+    for (let i = 0; i < channels.length; i += 4) {
+      result.push(
+        ...(await Promise.all(
+          channels
+            .slice(i, i + 4)
+            .map((channel) => this.channelPostsFor(orgId, channel.id, window))
+        ))
+      );
+    }
+
+    return { window, cap: CHANNEL_POSTS_CAP, channels: result };
+  }
+
+  // One channel's posts: the network's list (cached), plus its posts sent
+  // from Tidlly the list didn't return (a story, past the cap, sent within
+  // the hour), read fresh each time. Any failure, or a read past 20 seconds,
+  // is `failed` and asked again in 10 minutes.
+  private async channelPostsFor(
+    orgId: string,
+    integrationId: string,
+    window: number
+  ): Promise<{
+    integration: string;
+    capped: boolean;
+    failed?: boolean;
+    posts: (ChannelPost & { fromTidlly: boolean })[];
+  }> {
+    const failed = {
+      integration: integrationId,
+      capped: false,
+      failed: true,
+      posts: [] as [],
+    };
+    const since = dayjs().subtract(window, 'day').toDate();
+
+    try {
+      const key = `integration:${orgId}:${integrationId}:channel-posts:${window}`;
+      const kept = await ioRedis.get(key).catch((): null => null);
+      const listed: {
+        capped: boolean;
+        failed?: boolean;
+        posts: (ChannelPost & { fromTidlly: boolean })[];
+      } = kept
+        ? JSON.parse(kept)
+        : await Promise.race([
+            this.readChannelPosts(orgId, integrationId, since),
+            timer(20000).then(() => {
+              throw new Error('timed out');
+            }),
+          ]).catch(async (e) => {
+            console.warn('Channel posts unavailable:', {
+              integrationId,
+              error: (e as Error)?.message || e,
+            });
+            return failed;
+          });
+      if (!kept) {
+        await ioRedis
+          .set(
+            key,
+            JSON.stringify(listed),
+            'EX',
+            listed.failed
+              ? 600
+              : !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
+              ? 1
+              : 3600
+          )
+          .catch((): null => null);
+      }
+      if (listed.failed) {
+        return failed;
+      }
+
+      const known = new Set(
+        listed.posts.flatMap((post) => [post.id, ...(post.ids || [])])
+      );
+      const missing = (
+        await this._postRepository.getChannelReleases(
+          orgId,
+          integrationId,
+          since
+        )
+      ).filter((post) => !known.has(post.releaseId!));
+
+      return {
+        integration: integrationId,
+        capped: listed.capped,
+        posts: [
+          ...listed.posts,
+          ...missing.map((post) => ({
+            id: post.releaseId!,
+            url: post.releaseURL || undefined,
+            text: postContentPlainText(post.content).trim().slice(0, 280),
+            publishedAt: post.publishDate.toISOString(),
+            metrics: [],
+            unmeasured: true,
+            fromTidlly: true,
+          })),
+        ].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)),
+      };
+    } catch (e) {
+      console.warn('Channel posts unavailable:', {
+        integrationId,
+        error: (e as Error)?.message || e,
+      });
+      return failed;
+    }
+  }
+
+  // The network's list for one channel, with a fresh token (as
+  // checkPostAnalytics), retried once after a refresh
+  private async readChannelPosts(
+    orgId: string,
+    integrationId: string,
+    since: Date,
+    forceRefresh = false
+  ): Promise<{
+    capped: boolean;
+    posts: (ChannelPost & { fromTidlly: boolean })[];
+  }> {
+    const integration = await this._integrationService.getIntegrationById(
+      orgId,
+      integrationId
+    );
+    const provider = integration
+      ? this._integrationManager.getSocialIntegration(
+          integration.providerIdentifier
+        )
+      : undefined;
+    if (!integration || !provider?.channelPosts) {
+      throw new Error('channel not found');
+    }
+
+    if (dayjs(integration.tokenExpiration).isBefore(dayjs()) || forceRefresh) {
+      const data = await this._refreshIntegrationService.refresh(integration);
+      if (!data || !data.accessToken) {
+        throw new Error('token refresh failed');
+      }
+      integration.token = data.accessToken;
+      if (provider.refreshWait) {
+        await timer(10000);
+      }
+    }
+
+    try {
+      const posts = await provider.channelPosts(integration, since);
+      const sent = new Set(
+        await this._postRepository.releasedIds(
+          orgId,
+          integrationId,
+          posts.flatMap((post) => [post.id, ...(post.ids || [])])
+        )
+      );
+      return {
+        capped: posts.length >= CHANNEL_POSTS_CAP,
+        posts: posts.map((post) => ({
+          ...post,
+          text: post.text?.trim().slice(0, 280),
+          fromTidlly: [post.id, ...(post.ids || [])].some((id) => sent.has(id)),
+        })),
+      };
+    } catch (e) {
+      // Retry once with a refreshed token
+      if (e instanceof RefreshToken && !forceRefresh) {
+        return this.readChannelPosts(orgId, integrationId, since, true);
+      }
+      throw e;
+    }
   }
 
   async getStatistics(orgId: string, id: string) {
