@@ -434,9 +434,14 @@ export const TidllyAnalytics: FC = () => {
     };
   }, [dates, publishedTotal, days]);
 
-  // Tidlly's counts show first; the channels' lists, slower, update them. A
-  // kept answer (from the last visit) shows while the fresh one loads.
-  const loadingPosts = published.isLoading && !published.data;
+  // The counts wait for the channel list and, where the networks list their
+  // posts, for those lists (read at most once a day on the server): counting
+  // Tidlly's posts alone would show 0 for posts made in the apps. A kept
+  // answer (from the last visit) shows while the fresh one loads.
+  const loadingPosts =
+    (published.isLoading && !published.data) ||
+    channelsLoading ||
+    (channelPosts.isLoading && !channelPosts.data);
   // this channel's posts are read from its network
   const listsPosts = !!channel && !!channelPosts.data?.channels.some(
     (list) => list.integration === channel.id && !list.failed
