@@ -1,6 +1,8 @@
 import {
   AnalyticsData,
   AuthTokenDetails,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   PostDetails,
   PostResponse,
   SocialProvider,
@@ -16,7 +18,10 @@ import { Plug } from '@gitroom/helpers/decorators/plug.decorator';
 import { timer } from '@gitroom/helpers/utils/timer';
 import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
 import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
-import { BadBody } from '@gitroom/nestjs-libraries/integrations/social.abstract';
+import {
+  BadBody,
+  RefreshToken,
+} from '@gitroom/nestjs-libraries/integrations/social.abstract';
 
 @Rules(
   'LinkedIn can have maximum one attachment when selecting video, when choosing a carousel on LinkedIn minimum amount of attachment must be two, and only pictures, if uploading a video, LinkedIn can have only one attachment'
@@ -623,6 +628,147 @@ export class LinkedinPageProvider
       ...result,
       ...(await this.videoWatchTime(accessToken, postId)),
     ] as any;
+  }
+
+  // The Page's own posts since a day (posted from Tidlly or on LinkedIn),
+  // newest first (the posts finder by author): every post's numbers in one
+  // share statistics request, and a video post's views and watch time
+  // (videoWatchTime, for the newest ones). Their urn is the id Tidlly keeps.
+  async channelPosts(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]> {
+    const headers = {
+      Authorization: `Bearer ${integration.token}`,
+      'LinkedIn-Version': LINKEDIN_API_VERSION,
+      'X-Restli-Protocol-Version': '2.0.0',
+      'X-RestLi-Method': 'FINDER',
+    };
+    const author = encodeURIComponent(
+      `urn:li:organization:${integration.internalId}`
+    );
+    // A page can hold fewer than asked while more follow: only an empty page
+    // or an older post ends it. Drafts and dark posts (not in the feed) don't
+    // count.
+    const posts: any[] = [];
+    let older = false;
+    for (
+      let start = 0;
+      !older && posts.length < CHANNEL_POSTS_CAP && start < 500;
+      start += 50
+    ) {
+      const response = await fetch(
+        `https://api.linkedin.com/rest/posts?author=${author}&q=author&count=50&start=${start}&sortBy=CREATED`,
+        { headers }
+      );
+      if (response.status === 401) {
+        throw new RefreshToken(this.identifier, await response.text(), '{}');
+      }
+      const { elements, message } = await response.json();
+      if (!elements) {
+        throw new Error(message || 'LinkedIn posts failed');
+      }
+      if (!elements.length) {
+        break;
+      }
+      for (const post of elements) {
+        if (dayjs(post.publishedAt || post.createdAt).isBefore(since)) {
+          older = true;
+          break;
+        }
+        if (
+          post.lifecycleState === 'PUBLISHED' &&
+          post.distribution?.feedDistribution !== 'NONE'
+        ) {
+          posts.push(post);
+        }
+      }
+    }
+    posts.splice(CHANNEL_POSTS_CAP);
+    if (!posts.length) {
+      return [];
+    }
+
+    // shares and ugcPosts are asked by their own parameter, all at once
+    const list = (type: string) =>
+      posts
+        .filter((post) => post.id.startsWith(`urn:li:${type}:`))
+        .map((post) => encodeURIComponent(post.id))
+        .join(',');
+    const shares = list('share');
+    const ugcPosts = list('ugcPost');
+    const stats: Record<string, PostShareStatElement['totalShareStatistics']> =
+      {};
+    try {
+      const { elements } = await (
+        await fetch(
+          `https://api.linkedin.com/v2/organizationalEntityShareStatistics?q=organizationalEntity&organizationalEntity=${author}${
+            shares ? `&shares=List(${shares})` : ''
+          }${ugcPosts ? `&ugcPosts=List(${ugcPosts})` : ''}`,
+          {
+            headers: {
+              Authorization: `Bearer ${integration.token}`,
+              'LinkedIn-Version': LINKEDIN_API_VERSION,
+              'X-Restli-Protocol-Version': '2.0.0',
+            },
+          }
+        )
+      ).json();
+      for (const element of elements || []) {
+        const id = element.share || element.ugcPost;
+        if (id && element.totalShareStatistics) {
+          stats[id] = element.totalShareStatistics;
+        }
+      }
+    } catch (err) {
+      console.warn('LinkedIn channel post statistics unavailable:', {
+        organization: integration.internalId,
+        err,
+      });
+    }
+
+    const today = dayjs().format('YYYY-MM-DD');
+    const metric = (label: string, total: number, ratio?: boolean) => ({
+      label,
+      percentageChange: 0,
+      ...(ratio ? { average: true, ratio: true } : {}),
+      data: [{ total: String(total), date: today }],
+    });
+    let videos = 0;
+
+    const result: ChannelPost[] = [];
+    for (const post of posts) {
+      const video = String(post.content?.media?.id || '').startsWith(
+        'urn:li:video:'
+      );
+      const count = stats[post.id];
+      result.push({
+        id: post.id,
+        url: `https://www.linkedin.com/feed/update/${post.id}`,
+        text: post.commentary || undefined,
+        publishedAt: dayjs(post.publishedAt || post.createdAt).toISOString(),
+        video,
+        metrics: [
+          ...(count
+            ? [
+                metric('Impressions', count.impressionCount || 0),
+                metric('Clicks', count.clickCount || 0),
+                metric('Likes', count.likeCount || 0),
+                metric('Comments', count.commentCount || 0),
+                metric('Shares', count.shareCount || 0),
+                // engagement is a 0-1 ratio
+                metric('Engagement', count.engagement || 0, true),
+              ]
+            : []),
+          // views and watch time for the newest videos only: requests each
+          ...(video && videos++ < 10
+            ? await this.videoWatchTime(integration.token, post.id)
+            : []),
+        ],
+      });
+    }
+
+    return result;
   }
 
   // A video post's views and how long people watched it, over its life

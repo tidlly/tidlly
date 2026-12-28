@@ -1,5 +1,7 @@
 import {
   AnalyticsData,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   AuthTokenDetails,
   AutomationComment,
   AutomationEvent,
@@ -15,6 +17,7 @@ import dayjs from 'dayjs';
 import {
   BadBody,
   Disconnect,
+  RefreshToken,
   SocialAbstract,
   ValidityMedia,
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
@@ -1672,6 +1675,109 @@ export class InstagramProvider
       duration: audio.duration_in_ms || 0,
       previewUrl: audio.download_url || '',
     }));
+  }
+
+  // The account's own posts since a day (posted from Tidlly or in
+  // Instagram), newest first: likes and comments come with the list; views
+  // and reach (and a reel's watch time) are a request each, for the newest 20
+  // only. Stories aren't in the media list.
+  async channelPosts(
+    integration: Integration,
+    since: Date,
+    type = 'graph.facebook.com'
+  ): Promise<ChannelPost[]> {
+    const [accessToken] = integration.token.split('___');
+    const media: any[] = [];
+    let next: string | undefined = `https://${type}/${META_GRAPH_API_VERSION}/${
+      integration.internalId
+    }/media?fields=${encodeURIComponent(
+      'id,caption,media_type,media_product_type,thumbnail_url,media_url,permalink,timestamp,like_count,comments_count'
+    )}&limit=50&access_token=${accessToken}`;
+
+    while (next && media.length < CHANNEL_POSTS_CAP) {
+      const { data, paging, error } = await (await fetch(next)).json();
+      if (error) {
+        if (error.code === 190) {
+          throw new RefreshToken(this.identifier, JSON.stringify(error), '{}');
+        }
+        throw new Error(error.message || 'Instagram media failed');
+      }
+      const page = (data || []).filter(
+        (item: any) => !dayjs(item.timestamp).isBefore(since)
+      );
+      media.push(...page);
+      next = page.length === (data || []).length ? paging?.next : undefined;
+    }
+    media.splice(CHANNEL_POSTS_CAP);
+
+    const today = dayjs().format('YYYY-MM-DD');
+    const metric = (label: string, total: number) => ({
+      label,
+      percentageChange: 0,
+      data: [{ total: String(total), date: today }],
+    });
+    const insights = async (id: string, metrics: string) => {
+      try {
+        const { data } = await (
+          await fetch(
+            `https://${type}/${META_GRAPH_API_VERSION}/${id}/insights?metric=${metrics}&access_token=${accessToken}`
+          )
+        ).json();
+        return Object.fromEntries(
+          (data || []).map((item: any) => [
+            item.name,
+            Number(item.values?.[0]?.value ?? item.total_value?.value) || 0,
+          ])
+        ) as Record<string, number>;
+      } catch (err) {
+        return {} as Record<string, number>;
+      }
+    };
+
+    const result: ChannelPost[] = [];
+    for (const [index, item] of media.entries()) {
+      const reel = item.media_product_type === 'REELS';
+      const numbers =
+        index < 20
+          ? {
+              ...(await insights(item.id, 'views,reach')),
+              ...(reel
+                ? await insights(
+                    item.id,
+                    'ig_reels_avg_watch_time,ig_reels_video_view_total_time'
+                  )
+                : {}),
+            }
+          : {};
+      // watch times come in milliseconds
+      const seconds = Math.round((numbers.ig_reels_avg_watch_time || 0) / 1000);
+      const minutes = Math.round(
+        (numbers.ig_reels_video_view_total_time || 0) / 60000
+      );
+
+      result.push({
+        id: item.id,
+        url: item.permalink || undefined,
+        text: item.caption || undefined,
+        // media_url is the video itself for a video
+        thumbnail:
+          item.thumbnail_url ||
+          (item.media_type === 'IMAGE' ? item.media_url : undefined),
+        publishedAt: dayjs(item.timestamp).toISOString(),
+        video: item.media_type === 'VIDEO' || reel,
+        ...(index < 20 ? {} : { unmeasured: true }),
+        metrics: [
+          ...(numbers.views !== undefined ? [metric('Views', numbers.views)] : []),
+          ...(numbers.reach !== undefined ? [metric('Reach', numbers.reach)] : []),
+          metric('Likes', Number(item.like_count) || 0),
+          metric('Comments', Number(item.comments_count) || 0),
+          ...(seconds ? [metric('Average Seconds Watched', seconds)] : []),
+          ...(minutes ? [metric('Minutes Watched', minutes)] : []),
+        ],
+      });
+    }
+
+    return result;
   }
 
   async postAnalytics(

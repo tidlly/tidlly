@@ -71,6 +71,27 @@ export interface IAuthenticator {
     id: string,
     accessToken: string
   ): Promise<{ id: string; url: string }[]>;
+  channelPosts?(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]>; // The channel's own posts on the network published since `since`, newest first, whoever posted them (from Tidlly or in the app), with their lifetime numbers; at most CHANNEL_POSTS_CAP
+}
+
+// The most posts channelPosts reads for one channel: enough for a busy
+// channel's 90 days, bounded so one read stays a few requests
+export const CHANNEL_POSTS_CAP = 100;
+
+// A post on the channel itself, read from the network
+export interface ChannelPost {
+  id: string; // The network's id for it
+  ids?: string[]; // Other ids the network gives the same post (a Facebook video post's video id): how a post sent from Tidlly is recognised
+  url?: string;
+  text?: string;
+  thumbnail?: string;
+  publishedAt: string; // ISO date
+  video?: boolean;
+  metrics: AnalyticsData[]; // Lifetime numbers, with the labels postAnalytics uses; empty when the network keeps none for it
+  unmeasured?: boolean; // Its numbers weren't read (only the newest posts are asked, a request each), not that the network has none
 }
 
 export interface AnalyticsBreakdown {
@@ -84,6 +105,8 @@ export interface AnalyticsData {
   percentageChange: number;
   average?: boolean; // averaged instead of summed, and shown with a %
   ratio?: boolean; // The values are 0-1 ratios, shown as percentages
+  unit?: 'seconds'; // Averaged like `average`, shown as a duration instead of a % (clients that don't know it keep reading `average`)
+  perView?: boolean; // An average per view (YouTube's view duration and percentage): days without views report 0 and are left out of the period's average
   notDaily?: boolean; // The points are not one per day (e.g. a start and an end value): the period total is shown, never charted
   aggregation?: 'sum' | 'average' | 'latest'; // How the daily points make the period value: sum (default), average (daily unique counts like reach) or latest (levels like total followers)
   breakdowns?: AnalyticsBreakdown[]; // The metric split by a dimension (content type, reaction...), shown inside its card

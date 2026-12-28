@@ -66,6 +66,12 @@ The selected channel lives in the address bar (`?channel=ID`, `useAnalyticsChann
 <ChannelTotals channels={channels} rangesFor={rangesFor} range={range} posts={{ [channelId]: 12 }} onSelect={setSelectedId} />
 ```
 
+### Channel posts (`GET /analytics/channel-posts`, `ChannelPostsCard`)
+
+Each channel's own posts read from its network, whoever posted them (from Tidlly or in the app), with their lifetime numbers: the optional provider method `channelPosts(integration, since)`, implemented for YouTube, Facebook, Instagram (both), LinkedIn Page, Threads, Pinterest and TikTok through Post for Me. `PostsService.channelPosts` reads them for a 30, 90 or 365-day window, at most 100 a channel (`CHANNEL_POSTS_CAP`), four channels at a time with 20 seconds each, and keeps each list an hour in Redis (a failed read 10 minutes). Posts are never stored. A post sent from Tidlly is recognised by its `releaseId` (a Facebook video post also by its video id, a Post for Me post by its own id), and posts sent from Tidlly that a list missed (a story, past the cap, within the hour) are added from our posts.
+
+The Overview counts these lists for the channels that have them (its tiles, chart, Channel totals and By network), and Tidlly's published posts for the others. A list stopped at its cap marks the range ("Up to 100 recent posts a channel"), and the change is left out when the previous period isn't fully known. On a channel's page, `ChannelPostsCard` lists its posts in the range: thumbnail, text, date, numbers (newest or most viewed first), a "Sent from Tidlly" badge, and the posts whose numbers weren't read (only the newest are asked, a request each) say so.
+
 ### `ChatThreadList` (`agent.workspace.tsx`)
 
 New chat, search and the saved chats. Used in the desktop rail and in the phone sheet (`TidllySheet`).
@@ -116,3 +122,4 @@ The empty-chat greeting: it tells the user to pick channels in the panel (on the
 - Rename and delete chats: the backend has no endpoints for them.
 - Deltas for network metrics only show when the network reports `percentageChange`; Postiz's providers mostly send 0, so most tiles show none.
 - One grand total across networks on "All channels": each network names and counts its numbers differently (views, impressions, unique viewers), so Channel totals shows each channel's own numbers instead of adding them up.
+- Channel posts on X (each request is billed) and native TikTok (`video.list` isn't approved yet).

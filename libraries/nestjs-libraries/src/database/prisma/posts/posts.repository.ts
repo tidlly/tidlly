@@ -57,6 +57,25 @@ export class PostsRepository {
       : post;
   }
 
+  // Which of these network ids are posts the workspace sent from Tidlly on
+  // this channel (channel posts read from the network carry them)
+  async releasedIds(orgId: string, integrationId: string, ids: string[]) {
+    if (!ids.length) {
+      return [];
+    }
+    return (
+      await this._post.model.post.findMany({
+        where: {
+          organizationId: orgId,
+          integrationId,
+          deletedAt: null,
+          releaseId: { in: ids },
+        },
+        select: { releaseId: true },
+      })
+    ).map((post) => post.releaseId!);
+  }
+
   searchForMissingThreeHoursPosts() {
     return this._post.model.post.findMany({
       where: {
@@ -518,6 +537,25 @@ export class PostsRepository {
         ...(integrationId ? { id: integrationId } : {}),
       },
     };
+  }
+
+  // a channel's posts sent from Tidlly since a day, with their network ids
+  // (channel posts add the ones the network's list didn't return)
+  getChannelReleases(orgId: string, integrationId: string, from: Date) {
+    return this._post.model.post.findMany({
+      where: {
+        ...this.publishedWhere(orgId, from, new Date(), integrationId),
+        releaseId: { not: null },
+      },
+      orderBy: { publishDate: 'desc' },
+      take: 200,
+      select: {
+        releaseId: true,
+        releaseURL: true,
+        publishDate: true,
+        content: true,
+      },
+    });
   }
 
   getPublishedPosts(

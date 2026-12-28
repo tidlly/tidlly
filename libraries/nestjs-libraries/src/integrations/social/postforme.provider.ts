@@ -1,6 +1,8 @@
 import {
   AnalyticsData,
   AuthTokenDetails,
+  CHANNEL_POSTS_CAP,
+  ChannelPost,
   AuthUrlContext,
   AutomationWebhookRequest,
   ClientInformation,
@@ -807,10 +809,80 @@ export abstract class PostForMeProvider extends SocialAbstract {
       )}?expand=metrics&limit=1&platform_post_id=${encodeURIComponent(postId)}`
     );
 
-    const metrics =
+    const result = this.feedMetrics(
       (feed?.data || []).find(
         (item: any) => String(item?.platform_post_id) === String(postId)
-      )?.metrics || {};
+      )?.metrics
+    );
+
+    await ioRedis
+      .set(
+        key,
+        JSON.stringify(result),
+        'EX',
+        result.length ? POST_METRICS_SECONDS : NO_METRICS_SECONDS
+      )
+      .catch((): null => null);
+    return result;
+  }
+
+  // The account's own posts on TikTok (any posted through Post for Me or in
+  // the app), newest first, each with its numbers: feed reads with
+  // `expand=metrics` (a page can hold fewer than asked, the next one is
+  // `meta.cursor`), three pages at most for the shared quota. An account
+  // without `feeds` lists its posts without numbers. A failed read throws, so
+  // it isn't taken for an empty account.
+  async channelPosts(
+    integration: Integration,
+    since: Date
+  ): Promise<ChannelPost[]> {
+    const items: any[] = [];
+    let cursor: string | undefined;
+    for (let page = 0; page < 3 && items.length < CHANNEL_POSTS_CAP; page++) {
+      const feed = await this.read(
+        `/social-account-feeds/${encodeURIComponent(
+          integration.internalId
+        )}?expand=metrics&limit=${CHANNEL_POSTS_CAP}${
+          cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''
+        }`
+      );
+      if (!feed) {
+        throw new Error('Post for Me feed unavailable');
+      }
+      const data = (feed.data || []).filter(
+        (item: any) => item?.platform_post_id && item?.posted_at
+      );
+      const recent = data.filter(
+        (item: any) => !dayjs(item.posted_at).isBefore(since)
+      );
+      items.push(...recent);
+      cursor = recent.length === data.length ? feed.meta?.cursor : undefined;
+      if (!cursor) {
+        break;
+      }
+    }
+
+    return items.slice(0, CHANNEL_POSTS_CAP).map((item: any) => {
+      const media = item.media?.[0] || {};
+      return {
+        id: String(item.platform_post_id),
+        // a post not yet resolved keeps Post for Me's id with us
+        ...(item.social_post_id ? { ids: [String(item.social_post_id)] } : {}),
+        url: item.platform_url || undefined,
+        text: item.caption || undefined,
+        thumbnail: media.thumbnail_url || undefined,
+        publishedAt: dayjs(item.posted_at).toISOString(),
+        // a video comes with a cover image
+        video: hasExtension(media.url, 'mp4') || !!media.thumbnail_url,
+        metrics: this.feedMetrics(item.metrics),
+      };
+    });
+  }
+
+  // A feed item's numbers: TikTok Business sends the most, watch times in
+  // seconds; TikTok sends views, likes, comments and shares under other names
+  private feedMetrics(metrics: any = {}): AnalyticsData[] {
+    metrics = metrics || {};
     const today = dayjs().format('YYYY-MM-DD');
     const count = (value: unknown) =>
       value === undefined || value === null || value === ''
@@ -833,7 +905,7 @@ export abstract class PostForMeProvider extends SocialAbstract {
       ],
       ['Full Video Watched Rate', count(metrics.full_video_watched_rate), true],
     ];
-    const result: AnalyticsData[] = rows
+    return rows
       .filter(([, value]) => value !== undefined && Number.isFinite(value))
       .map(([label, value, average]) => ({
         label,
@@ -841,16 +913,6 @@ export abstract class PostForMeProvider extends SocialAbstract {
         ...(average ? { average } : {}),
         data: [{ total: String(value), date: today }],
       }));
-
-    await ioRedis
-      .set(
-        key,
-        JSON.stringify(result),
-        'EX',
-        result.length ? POST_METRICS_SECONDS : NO_METRICS_SECONDS
-      )
-      .catch((): null => null);
-    return result;
   }
 
   // Post-For-Me-Webhook-Secret carries the webhook's secret itself. Without a

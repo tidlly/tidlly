@@ -19,6 +19,7 @@ import {
 import { TidllyChart, ChartPoint } from './analytics.chart';
 import {
   ChannelList,
+  ChannelPostsCard,
   ChannelTotals,
   ChartCard,
   KpiTile,
@@ -29,6 +30,7 @@ import {
   AnalyticsChannel,
   AnalyticsSeries,
   DayRange,
+  ChannelPostItem,
   PublishedDate,
   PublishedPost,
   YMD,
@@ -48,6 +50,8 @@ import {
   useChannelAnalytics,
   useFormatters,
   usePublishedPosts,
+  useChannelPosts,
+  formatSeriesValue,
   useReconnectChannel,
 } from './analytics.hooks';
 import { useAddProvider } from '@gitroom/frontend/components/launches/add.provider.component';
@@ -229,6 +233,23 @@ export const TidllyAnalytics: FC = () => {
     postsWindow.to,
     !waitingForChannel
   );
+  // the channels' own posts on the networks (sent from Tidlly or posted in
+  // the apps), back to the previous period for the change, in the server's
+  // 30, 90 or 365-day windows (so ranges share one read); a range older than
+  // a year counts Tidlly posts only
+  const postsDays = Math.min(previousDays, 365);
+  const channelPosts = useChannelPosts(
+    postsDays <= 30 ? 30 : postsDays <= 90 ? 90 : 365,
+    channel?.id,
+    !waitingForChannel && daysBack(range.from, today) <= 365
+  );
+  const previousWindow = useMemo(
+    () => ({
+      from: dayjs(previous.from).startOf('day').toISOString(),
+      to: dayjs(previous.to).endOf('day').toISOString(),
+    }),
+    [previous]
+  );
 
   const rawSeries = analytics.data || NO_SERIES;
   const { series, totalsOnly } = useMemo(
@@ -253,8 +274,93 @@ export const TidllyAnalytics: FC = () => {
       : null;
   };
 
-  const posts = published.data?.posts || NO_POSTS;
-  const dates = published.data?.published || NO_DATES;
+  // Every post on the channels in the range: a channel whose network lists
+  // its posts counts them all (what it sent from Tidlly is among them, and
+  // the server adds any its list missed), the others count their Tidlly
+  // posts. A list stopped at its cap covers back to its oldest post: a range
+  // past that is marked, and a previous period past it, or Tidlly posts on
+  // channels that can't list, leave the change out.
+  const counted = useMemo(() => {
+    const byId = keyBy(channels, 'id');
+    const lists = (channelPosts.data?.channels || []).filter(
+      (list) => !list.failed && byId[list.integration]
+    );
+    const listed = new Set(lists.map((list) => list.integration));
+    const within = (at: string, window: { from: string; to: string }) =>
+      at >= window.from && at <= window.to;
+    const covers = (list: (typeof lists)[number], from: string) =>
+      !list.capped ||
+      (list.posts.length > 0 && list.posts[list.posts.length - 1].publishedAt <= from);
+    const network = lists.flatMap((list) =>
+      list.posts.map((post) => ({ post, channel: byId[list.integration] }))
+    );
+    const current = network.filter(({ post }) => within(post.publishedAt, postsWindow));
+    const tidllyDates = (published.data?.published || NO_DATES).filter(
+      (p) => !listed.has(p.integration.id)
+    );
+    const tidllyPosts = (published.data?.posts || NO_POSTS).filter(
+      (p) => !listed.has(p.integration.id)
+    );
+    if (!listed.size) {
+      return {
+        listing: false,
+        dates: published.data?.published || NO_DATES,
+        posts: published.data?.posts || NO_POSTS,
+        total: published.data?.total ?? 0,
+        previous: published.data?.previous ?? null,
+        capped: false,
+        channelPosts: [] as ChannelPostItem[],
+      };
+    }
+    const dates: PublishedDate[] = orderBy(
+      [
+        ...tidllyDates,
+        ...current.map(({ post, channel: c }) => ({
+          publishDate: post.publishedAt,
+          integration: { id: c.id, name: c.name, providerIdentifier: c.identifier },
+        })),
+      ],
+      'publishDate',
+      'desc'
+    );
+    const before = network.filter(({ post }) => within(post.publishedAt, previousWindow));
+    // Tidlly published more before than the lists hold: some went out on
+    // channels that can't list, whose previous period isn't known here
+    const tidllyBefore = before.filter(({ post }) => post.fromTidlly).length;
+    const previousKnown =
+      !tidllyDates.length &&
+      (published.data?.previous ?? 0) <= tidllyBefore &&
+      lists.every((list) => covers(list, previousWindow.from));
+    return {
+      listing: true,
+      dates,
+      posts: orderBy(
+        [
+          ...tidllyPosts,
+          ...current.map(({ post, channel: c }) => ({
+            id: `${c.id}:${post.id}`,
+            publishDate: post.publishedAt,
+            releaseURL: post.url || null,
+            excerpt: post.text || '',
+            integration: {
+              id: c.id,
+              name: c.name,
+              picture: c.picture,
+              providerIdentifier: c.identifier,
+            },
+          })),
+        ],
+        'publishDate',
+        'desc'
+      ) as PublishedPost[],
+      total: dates.length,
+      previous: previousKnown ? before.length : null,
+      capped: lists.some((list) => !covers(list, postsWindow.from)),
+      channelPosts: current.map(({ post }) => post),
+    };
+  }, [channels, channelPosts.data, published.data, postsWindow, previousWindow]);
+  const posts = counted.posts;
+  const dates = counted.dates;
   const buckets = useMemo(() => bucketPosts(dates, range), [dates, range]);
   const weekly = days > 45;
 
@@ -271,7 +377,12 @@ export const TidllyAnalytics: FC = () => {
   );
 
   const formatCount = useCallback((v: number) => fmt.count(v), [fmt]);
-  const formatPercent = useCallback((v: number) => fmt.percent(v), [fmt]);
+  // one formatter per series, kept between renders (a chart redraws when its
+  // formatter changes)
+  const seriesFormats = useMemo(
+    () => series.map((s) => (v: number) => formatSeriesValue(s, v, fmt)),
+    [series, fmt]
+  );
 
   const exportCsv = useCallback(() => {
     const csvDates = uniq([
@@ -300,10 +411,9 @@ export const TidllyAnalytics: FC = () => {
   }, [series, buckets, dates, weekly, channel, range, t]);
 
   // ── Tiles ───────────────────────────────────────────────────────────────
-  const publishedTotal = published.data?.total ?? 0;
-  const publishedDelta = published.data
-    ? percentChange(publishedTotal, published.data.previous)
-    : null;
+  const publishedTotal = counted.total;
+  const publishedDelta =
+    counted.previous === null ? null : percentChange(publishedTotal, counted.previous);
   const deltaLabel = t('tdw_an_vs_previous_days', 'vs the {{days}} days before', {
     days,
   });
@@ -324,7 +434,12 @@ export const TidllyAnalytics: FC = () => {
     };
   }, [dates, publishedTotal, days]);
 
+  // Tidlly's counts show first; the channels' lists, slower, update them
   const loadingPosts = published.isLoading;
+  // this channel's posts are read from its network
+  const listsPosts = !!channel && !!channelPosts.data?.channels.some(
+    (list) => list.integration === channel.id && !list.failed
+  );
   const tileScope = selectedId || 'all';
   const loadingNetwork = networkData && analytics.isLoading;
   // a network tile's change needs the previous period too: the tile waits for
@@ -336,9 +451,13 @@ export const TidllyAnalytics: FC = () => {
   // ── Header ──────────────────────────────────────────────────────────────
   const title = channel ? channel.name : t('tdw_an_overview', 'Overview');
   const subtitle = channel
-    ? networkData
+    ? listsPosts
+      ? t('tdw_an_sub_channel_posts', "The network's numbers and every post on the channel.")
+      : networkData
       ? t('tdw_an_sub_channel', "The network's numbers and what you published.")
       : t('tdw_an_sub_posts', 'What you published from Tidlly.')
+    : counted.listing
+    ? t('tdw_an_sub_all_posts', 'Everything posted on your channels, from Tidlly or in the apps, and how each did.')
     : t('tdw_an_sub_all', 'What you published from Tidlly, and how each channel did.');
 
   if (waitingForChannel) {
@@ -545,6 +664,13 @@ export const TidllyAnalytics: FC = () => {
             value={fmt.count(publishedTotal)}
             delta={publishedDelta}
             deltaLabel={deltaLabel}
+            hint={
+              counted.capped
+                ? t('tdw_an_capped', 'Up to {{n}} recent posts a channel', {
+                    n: channelPosts.data?.cap,
+                  })
+                : undefined
+            }
             trend={buckets.map((b) => b.total)}
             loading={loadingPosts}
           />
@@ -560,10 +686,14 @@ export const TidllyAnalytics: FC = () => {
                   <KpiTile
                     key={`${tileScope}-${i}`}
                     label={s.label}
-                    value={s.average ? fmt.percent(value) : fmt.count(value)}
+                    value={formatSeriesValue(s, value, fmt)}
                     delta={seriesDelta(s)}
                     deltaLabel={deltaLabel}
-                    hint={s.average ? t('tdw_an_average', 'Average for the period') : undefined}
+                    hint={
+                      s.average || s.ratio || s.unit
+                        ? t('tdw_an_average', 'Average for the period')
+                        : undefined
+                    }
                     trend={values}
                     loading={loadingChange}
                   />
@@ -677,11 +807,11 @@ export const TidllyAnalytics: FC = () => {
                   <ChartCard
                     key={s.label + i}
                     title={s.label}
-                    total={s.average ? fmt.percent(value) : fmt.count(value)}
+                    total={formatSeriesValue(s, value, fmt)}
                   >
                     <TidllyChart
                       points={seriesPoints[i]}
-                      format={s.average ? formatPercent : formatCount}
+                      format={seriesFormats[i]}
                       label={s.label}
                     />
                   </ChartCard>
@@ -692,53 +822,65 @@ export const TidllyAnalytics: FC = () => {
 
         {/* Posts and the per-network breakdown */}
         <div className={cx('tdw-an-bottom', !channel && 'has-side')}>
-          <section className="tdw-an-card">
-            <header className="tdw-an-card-h">
-              <div>
-                <h3 className="tdw-an-card-title">
-                  {t('tdw_an_published_posts', 'Published in this period')}
-                </h3>
-                <div className="tdw-an-card-sub">
-                  {posts.length < publishedTotal
-                    ? t('tdw_an_latest_of', 'Latest {{n}} of {{total}}', {
-                        n: Math.min(8, posts.length),
-                        total: fmt.count(publishedTotal),
-                      })
-                    : t('tdw_an_newest_first', 'Newest first')}
+          {listsPosts ? (
+            <ChannelPostsCard
+              key={channel!.id}
+              posts={counted.channelPosts}
+              capped={counted.capped}
+            />
+          ) : (
+            <section className="tdw-an-card">
+              <header className="tdw-an-card-h">
+                <div>
+                  <h3 className="tdw-an-card-title">
+                    {t('tdw_an_published_posts', 'Published in this period')}
+                  </h3>
+                  <div className="tdw-an-card-sub">
+                    {posts.length < publishedTotal
+                      ? t('tdw_an_latest_of', 'Latest {{n}} of {{total}}', {
+                          n: Math.min(8, posts.length),
+                          total: fmt.count(publishedTotal),
+                        })
+                      : t('tdw_an_newest_first', 'Newest first')}
+                  </div>
                 </div>
-              </div>
-              <Link className="tdw-an-link" href="/launches">
-                {t('tdw_an_open_calendar', 'Open the calendar')}
-                <Icon name="arrow-right" size={13} className="tdw-flip" />
-              </Link>
-            </header>
-            {loadingPosts ? (
-              <ul className="tdw-an-posts" aria-hidden="true">
-                {[0, 1, 2].map((i) => (
-                  <li key={i} className="tdw-an-post">
-                    <Skeleton width={30} height={30} radius={15} />
-                    <div className="tdw-an-post-copy">
-                      <Skeleton width={140} height={11} />
-                      <Skeleton width="90%" height={13} className="mt-[8px]" />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : posts.length ? (
-              <ul className="tdw-an-posts">
-                {posts.slice(0, 8).map((post) => (
-                  <PostRow key={post.id} post={post} when={fmt.dateTime(post.publishDate)} t={t} />
-                ))}
-              </ul>
-            ) : (
-              <TidllyEmptyState
-                size="sm"
-                icon="drafts"
-                title={t('tdw_an_no_posts_title', 'Nothing published in this period')}
-                body={t('tdw_an_no_posts_body', 'Posts you publish from Tidlly show up here with a link to the live post.')}
-              />
-            )}
-          </section>
+                <Link className="tdw-an-link" href="/launches">
+                  {t('tdw_an_open_calendar', 'Open the calendar')}
+                  <Icon name="arrow-right" size={13} className="tdw-flip" />
+                </Link>
+              </header>
+              {loadingPosts ? (
+                <ul className="tdw-an-posts" aria-hidden="true">
+                  {[0, 1, 2].map((i) => (
+                    <li key={i} className="tdw-an-post">
+                      <Skeleton width={30} height={30} radius={15} />
+                      <div className="tdw-an-post-copy">
+                        <Skeleton width={140} height={11} />
+                        <Skeleton width="90%" height={13} className="mt-[8px]" />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : posts.length ? (
+                <ul className="tdw-an-posts">
+                  {posts.slice(0, 8).map((post) => (
+                    <PostRow key={post.id} post={post} when={fmt.dateTime(post.publishDate)} t={t} />
+                  ))}
+                </ul>
+              ) : (
+                <TidllyEmptyState
+                  size="sm"
+                  icon="drafts"
+                  title={t('tdw_an_no_posts_title', 'Nothing published in this period')}
+                  body={
+                  counted.listing
+                    ? t('tdw_an_no_posts_body_all', 'Posts on your channels show up here with a link to each one, whether sent from Tidlly or posted in the apps.')
+                    : t('tdw_an_no_posts_body', 'Posts you publish from Tidlly show up here with a link to the live post.')
+                }
+                />
+              )}
+            </section>
+          )}
 
           {!channel ? (
             <section className="tdw-an-card">
