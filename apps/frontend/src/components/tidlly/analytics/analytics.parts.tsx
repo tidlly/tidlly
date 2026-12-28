@@ -961,27 +961,39 @@ export const PostInsightsPanel: FC<{
     [data?.retention, data?.retentionShare, fmt]
   );
   const formatPercent = useCallback((v: number) => fmt.percent(v), [fmt]);
-  const genderNames: Record<string, string> = {
+  // the names the networks share in English, in the reader's language
+  const names: Record<string, string> = {
     Female: t('tdw_an_pi_female', 'Female'),
     Male: t('tdw_an_pi_male', 'Male'),
+    Other: t('tdw_an_pi_other', 'Other'),
     Unknown: t('tdw_an_pi_unknown', 'Unknown'),
+    Followers: t('tdw_an_pi_follower', 'Followers'),
+    'Non-followers': t('tdw_an_pi_non_follower', 'Non-followers'),
+    'New viewers': t('tdw_an_pi_new_viewer', 'New viewers'),
+    'Returning viewers': t('tdw_an_pi_returning_viewer', 'Returning viewers'),
   };
+  // the largest first, without the empty ones
+  const tidy = (shares: InsightShare[] | undefined) =>
+    orderBy(
+      (shares || []).filter((share) => share.value > 0),
+      'value',
+      'desc'
+    ).map((share) => ({ ...share, label: names[share.label] || share.label }));
+  const sources = tidy(data?.sources);
   const audience = [
-    [t('tdw_an_pi_followers', 'Followers and others'), data?.followers],
-    [t('tdw_an_pi_countries', 'Countries'), data?.countries],
-    [t('tdw_an_pi_regions', 'Regions'), data?.regions],
+    [t('tdw_an_pi_followers', 'Followers and others'), tidy(data?.followers)],
+    [t('tdw_an_pi_viewers', 'New and returning viewers'), tidy(data?.viewers)],
+    [t('tdw_an_pi_countries', 'Countries'), tidy(data?.countries)],
+    [t('tdw_an_pi_regions', 'Regions'), tidy(data?.regions)],
     // youngest first, as the networks list them
     [
       t('tdw_an_pi_ages', 'Ages'),
-      orderBy(data?.ages || [], (share) => parseInt(share.label, 10) || 0),
+      orderBy(
+        (data?.ages || []).filter((share) => share.value > 0),
+        (share) => parseInt(share.label, 10) || 0
+      ),
     ],
-    [
-      t('tdw_an_pi_genders', 'Genders'),
-      (data?.genders || []).map((share) => ({
-        ...share,
-        label: genderNames[share.label] || share.label,
-      })),
-    ],
+    [t('tdw_an_pi_genders', 'Genders'), tidy(data?.genders)],
   ].filter(([, shares]) => (shares as InsightShare[] | undefined)?.length) as [
     string,
     InsightShare[]
@@ -1080,10 +1092,10 @@ export const PostInsightsPanel: FC<{
                   />
                 </section>
               ) : null}
-              {data?.sources?.length ? (
-                <ShareBars title={t('tdw_an_pi_sources', 'Where views came from')} shares={data.sources} />
+              {sources.length ? (
+                <ShareBars title={t('tdw_an_pi_sources', 'Where views came from')} shares={sources} />
               ) : null}
-              {post.video && retentionPoints.length < 2 && !data?.sources?.length ? (
+              {post.video && retentionPoints.length < 2 && !sources.length ? (
                 <p className="tdw-an-muted tdw-an-pi-block">
                   {data?.retention
                     ? t('tdw_an_pi_not_yet', 'No watch data yet: the network shares it a day or two after posting.')
@@ -1125,7 +1137,9 @@ export const PostInsightsPanel: FC<{
             </>
           ) : (
             <p className="tdw-an-muted tdw-an-pi-block">
-              {t('tdw_an_pi_no_audience', "This network doesn't share who watched with apps.")}
+              {data?.audienceScope === 'account'
+                ? t('tdw_an_pi_no_followers', "Your followers' breakdown isn't available yet: the network shares it once an account has enough followers.")
+                : t('tdw_an_pi_no_audience', "This network doesn't share who watched with apps.")}
             </p>
           )}
         </div>

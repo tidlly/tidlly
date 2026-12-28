@@ -70,6 +70,7 @@ export interface PostInsightsData {
   ages?: InsightShare[];
   genders?: InsightShare[];
   followers?: InsightShare[];
+  viewers?: InsightShare[];
   // account: the account's followers, not this post's viewers
   audienceScope?: 'post' | 'account';
   failed?: boolean;
