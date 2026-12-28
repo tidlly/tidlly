@@ -1,9 +1,9 @@
 'use client';
 
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useMemo, useRef } from 'react';
 import Link from 'next/link';
 import dayjs from 'dayjs';
-import { groupBy, keyBy, orderBy, uniq } from 'lodash';
+import { groupBy, keyBy, mapValues, orderBy, uniq } from 'lodash';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
@@ -19,6 +19,7 @@ import {
 import { TidllyChart, ChartPoint } from './analytics.chart';
 import {
   ChannelList,
+  ChannelTotals,
   ChartCard,
   KpiTile,
   RangePicker,
@@ -28,18 +29,19 @@ import {
   AnalyticsChannel,
   AnalyticsSeries,
   DayRange,
-  OWN_DATA_MAX_DAYS,
   PublishedDate,
   PublishedPost,
   YMD,
-  clampRange,
   cropSeries,
+  dataWindow,
   daysBack,
   isPeriodTotal,
-  lastDays,
   previousRange,
   rangeLength,
+  seriesInRange,
+  summarise,
   todayYmd,
+  useAnalyticsChannel,
   useAnalyticsChannels,
   useAnalyticsRange,
   useAnalyticsRanges,
@@ -64,18 +66,9 @@ type T = ReturnType<typeof useT>;
 const DEFAULT_PRESETS = [7, 30, 90];
 // stable empty lists, so memos don't rerun while data loads
 const NO_SERIES: AnalyticsSeries[] = [];
+const NO_RANGES: number[] = [];
 const NO_POSTS: PublishedPost[] = [];
 const NO_DATES: PublishedDate[] = [];
-
-// A network series: its total (or average for rates) and its points
-const summarise = (series: AnalyticsSeries) => {
-  const values = series.data.map((p) => Number(p.total) || 0);
-  const sum = values.reduce((a, b) => a + b, 0);
-  return {
-    values,
-    value: series.average ? sum / (values.length || 1) : sum,
-  };
-};
 
 // Published posts per local day (or per 7 days from FROM, for long ranges),
 // oldest first; same window the backend counted
@@ -170,33 +163,45 @@ export const TidllyAnalytics: FC = () => {
   const reconnect = useReconnectChannel();
   const { channels, isLoading: channelsLoading } = useAnalyticsChannels();
 
-  const [selectedId, setSelectedId] = useState<string | undefined>();
+  const [selectedId, setSelectedId] = useAnalyticsChannel();
   const [requested, setRange] = useAnalyticsRange();
 
   const channel = channels.find((c) => c.id === selectedId);
-  // a removed channel falls back to the overview
+  // a removed channel (or an old link) falls back to the overview
   useEffect(() => {
-    if (selectedId && !channelsLoading && !channel) {
-      setSelectedId(undefined);
+    if (selectedId && !channelsLoading && channels.length && !channel) {
+      setSelectedId(undefined, true);
     }
-  }, [selectedId, channel, channelsLoading]);
+  }, [selectedId, channel, channels.length, channelsLoading, setSelectedId]);
+  // another channel starts at the top of the page, wherever it was picked
+  const mainRef = useRef<HTMLDivElement>(null);
+  const shownId = useRef(selectedId);
+  useEffect(() => {
+    if (shownId.current !== selectedId) {
+      shownId.current = selectedId;
+      const main = mainRef.current;
+      // the column scrolls on its own on wide screens; on phones the page does
+      main?.scrollTo({ top: 0 });
+      if (main && main.getBoundingClientRect().top < 0) {
+        main.parentElement?.scrollIntoView({ block: 'start' });
+      }
+    }
+  }, [selectedId]);
 
   const ranges = channel ? rangesFor(channel.identifier) : [];
   const status = channel ? channelStatus(channel, ranges.length > 0) : 'none';
   const networkData = !!channel && status === 'ok';
   const presets = networkData ? ranges : DEFAULT_PRESETS;
-  const maxDays = networkData ? Math.max(...ranges) : OWN_DATA_MAX_DAYS;
   const today = todayYmd();
-  // a network keeps its last `maxDays` days; Tidlly's posts go back as far as needed
-  const min = networkData ? lastDays(maxDays, today).from : undefined;
-  // the range shown: the one asked for, inside what this view can load
-  const range = useMemo(
-    () => clampRange(requested, maxDays, min, today),
-    [requested, maxDays, min, today]
+  // the range shown: the one asked for, inside what this view can load (a
+  // network keeps its last few days; Tidlly's posts go back as far as needed)
+  const viewRanges = networkData ? ranges : NO_RANGES;
+  const { maxDays, min, range, requestDays } = useMemo(
+    () => dataWindow(requested, viewRanges, today),
+    [requested, viewRanges, today]
   );
   const days = rangeLength(range);
   const previous = useMemo(() => previousRange(range), [range]);
-  const requestDays = daysBack(range.from, today);
   const previousDays = daysBack(previous.from, today);
 
   const analytics = useChannelAnalytics(
@@ -215,28 +220,21 @@ export const TidllyAnalytics: FC = () => {
     }),
     [range]
   );
-  const published = usePublishedPosts(channel?.id, postsWindow.from, postsWindow.to);
+  // a link to a channel (?channel=) waits for the channel list, rather than
+  // loading and showing the overview first
+  const waitingForChannel = !!selectedId && channelsLoading;
+  const published = usePublishedPosts(
+    channel?.id,
+    postsWindow.from,
+    postsWindow.to,
+    !waitingForChannel
+  );
 
-  // Daily series cropped to the range. A one-total series covers the whole
-  // request up to today, so it only matches a range that ends today. "Today"
-  // alone is a 1-day request: nothing to crop.
   const rawSeries = analytics.data || NO_SERIES;
-  const { series, totalsOnly } = useMemo(() => {
-    const shown: AnalyticsSeries[] = [];
-    const hidden: string[] = [];
-    rawSeries.forEach((s) => {
-      if (requestDays === 1) {
-        shown.push(s);
-      } else if (!isPeriodTotal(s, requestDays, today)) {
-        shown.push(cropSeries(s, range, today));
-      } else if (range.to === today) {
-        shown.push(s);
-      } else {
-        hidden.push(s.label);
-      }
-    });
-    return { series: shown, totalsOnly: hidden };
-  }, [rawSeries, requestDays, range, today]);
+  const { series, totalsOnly } = useMemo(
+    () => seriesInRange(rawSeries, requestDays, range, today),
+    [rawSeries, requestDays, range, today]
+  );
   // the same daily series over the previous period, by label
   const before = useMemo(
     () =>
@@ -318,6 +316,7 @@ export const TidllyAnalytics: FC = () => {
       'desc'
     );
     return {
+      postsByChannel: mapValues(byChannel, (list) => list.length),
       activeChannels: Object.keys(byChannel).length,
       perWeek: (publishedTotal / days) * 7,
       topNetwork: byNetwork[0],
@@ -340,7 +339,31 @@ export const TidllyAnalytics: FC = () => {
     ? networkData
       ? t('tdw_an_sub_channel', "The network's numbers and what you published.")
       : t('tdw_an_sub_posts', 'What you published from Tidlly.')
-    : t('tdw_an_sub_all', 'Everything you published from Tidlly, across channels.');
+    : t('tdw_an_sub_all', 'What you published from Tidlly, and how each channel did.');
+
+  if (waitingForChannel) {
+    return (
+      <TidllyScope className="tdw-an-scope">
+        <aside className="tdw-an-side">
+          <ChannelList
+            channels={channels}
+            selected={selectedId}
+            onSelect={setSelectedId}
+            rangesFor={rangesFor}
+            loading
+          />
+        </aside>
+        <div className="tdw-an-main" ref={mainRef} aria-busy="true">
+          <Skeleton width={240} height={36} />
+          <div className="tdw-an-tiles">
+            {[0, 1, 2, 3].map((i) => (
+              <KpiTile key={i} label="" value="" loading />
+            ))}
+          </div>
+        </div>
+      </TidllyScope>
+    );
+  }
 
   if (!channelsLoading && !channels.length) {
     return (
@@ -374,7 +397,7 @@ export const TidllyAnalytics: FC = () => {
         />
       </aside>
 
-      <div className="tdw-an-main">
+      <div className="tdw-an-main" ref={mainRef}>
         <header className="tdw-an-head">
           <div className="tdw-an-head-copy">
             <div className="tdw-an-eyebrow">
@@ -607,6 +630,18 @@ export const TidllyAnalytics: FC = () => {
               { metrics: totalsOnly.join(', ') }
             )}
           </p>
+        ) : null}
+
+        {/* Every channel's own numbers, so the overview needs no clicking through */}
+        {!channel && channels.length ? (
+          <ChannelTotals
+            channels={channels}
+            rangesFor={rangesFor}
+            range={range}
+            posts={overviewTiles.postsByChannel}
+            postsLoading={loadingPosts}
+            onSelect={setSelectedId}
+          />
         ) : null}
 
         {/* Charts */}

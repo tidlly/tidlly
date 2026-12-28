@@ -80,6 +80,13 @@ const ANALYTICS_RANGES: Record<string, number[]> = {
   x: [7, 30, 90],
 };
 
+// Networks that bill each analytics request (X charges per post it reads).
+// The Overview's channel totals load these when asked, once per range, not on
+// every visit; a channel's own view loads them as before.
+const BILLED_ANALYTICS = ['x'];
+export const loadsOnRequest = (identifier: string) =>
+  BILLED_ANALYTICS.includes(identifier);
+
 // Tidlly's own data (posts published) goes back as far as the user wants, up
 // to this many days at a time (the published-posts endpoint allows 366)
 export const OWN_DATA_MAX_DAYS = 365;
@@ -116,6 +123,9 @@ export const useFormatters = () => {
     const date = (options: Intl.DateTimeFormatOptions) =>
       safe((l) => new Intl.DateTimeFormat(l, { ...options, timeZone: 'UTC' }));
     const number = safe((l) => new Intl.NumberFormat(l));
+    const short = safe(
+      (l) => new Intl.NumberFormat(l, { notation: 'compact', maximumSignificantDigits: 3 })
+    );
     const decimal = safe(
       (l) => new Intl.NumberFormat(l, { maximumFractionDigits: 1 })
     );
@@ -140,6 +150,9 @@ export const useFormatters = () => {
       decimal:
         decimal.formatToParts(1.5).find((p) => p.type === 'decimal')?.value || '.',
       count: (v: number) => number.format(Math.round(v)),
+      // "318K", "1.25M" for small spaces; whole numbers below 10,000
+      compact: (v: number) =>
+        Math.abs(v) < 10000 ? number.format(Math.round(v)) : short.format(v),
       percent: (v: number) => `${decimal.format(v)}%`,
       // YYYY-MM-DD (as the networks send it) to "3 Oct"
       day: (ymd: string) => (valid(ymd) ? day.format(ymdDate(ymd)) : ymd),
@@ -227,6 +240,22 @@ export const clampRange = (
   return { from, to };
 };
 
+// What a view can load of the range asked: a network keeps its last
+// max(ranges) days, Tidlly's own posts go back OWN_DATA_MAX_DAYS at a time (no
+// ranges). `requestDays` is the `date=N` that reaches the range's first day.
+// The channel view and the Overview's channel totals both use this, so they
+// send the same request (one cache entry) for the same range.
+export const dataWindow = (
+  requested: DayRange,
+  ranges: number[],
+  today = todayYmd()
+) => {
+  const maxDays = ranges.length ? Math.max(...ranges) : OWN_DATA_MAX_DAYS;
+  const min = ranges.length ? lastDays(maxDays, today).from : undefined;
+  const range = clampRange(requested, maxDays, min, today);
+  return { maxDays, min, range, requestDays: daysBack(range.from, today) };
+};
+
 // The range in the address bar (?from=YYYY-MM-DD&to=YYYY-MM-DD), so refresh,
 // back and shared links keep it; the last 30 days without one
 export const useAnalyticsRange = () => {
@@ -244,6 +273,33 @@ export const useAnalyticsRange = () => {
     window.history.pushState(null, '', `?${query.toString()}`);
   }, []);
   return [range, setRange] as const;
+};
+
+// The channel in the address bar (?channel=ID), like the range: refresh, back
+// and shared links keep it; the overview without one. `replace` corrects the
+// address (a channel that's gone) without adding a step to back.
+export const useAnalyticsChannel = () => {
+  const params = useSearchParams();
+  const selected = params?.get('channel') || undefined;
+  const setSelected = useCallback((id?: string, replace = false) => {
+    const query = new URLSearchParams(window.location.search);
+    if ((query.get('channel') || undefined) === id) {
+      return;
+    }
+    if (id) {
+      query.set('channel', id);
+    } else {
+      query.delete('channel');
+    }
+    const search = query.toString();
+    const url = search ? `?${search}` : window.location.pathname;
+    if (replace) {
+      window.history.replaceState(null, '', url);
+    } else {
+      window.history.pushState(null, '', url);
+    }
+  }, []);
+  return [selected, setSelected] as const;
 };
 
 // Networks date points with the server's clock, which can be a day ahead of or
@@ -281,6 +337,42 @@ export const cropSeries = (
     ...series,
     data: series.data.filter((p) => p.date >= range.from && p.date <= to),
   };
+};
+
+// A network series: its total (or average for rates) and its points
+export const summarise = (series: AnalyticsSeries) => {
+  const values = series.data.map((p) => Number(p.total) || 0);
+  const sum = values.reduce((a, b) => a + b, 0);
+  return {
+    values,
+    value: series.average ? sum / (values.length || 1) : sum,
+  };
+};
+
+// What a network sent for `requestDays` days, fitted to the range: daily
+// series cropped to it. A one-total series covers the whole request up to
+// today, so it only matches a range that ends today; the others are listed in
+// `totalsOnly` by label. "Today" alone is a 1-day request: nothing to crop.
+export const seriesInRange = (
+  raw: AnalyticsSeries[],
+  requestDays: number,
+  range: DayRange,
+  today = todayYmd()
+) => {
+  const series: AnalyticsSeries[] = [];
+  const totalsOnly: string[] = [];
+  raw.forEach((s) => {
+    if (requestDays === 1) {
+      series.push(s);
+    } else if (!isPeriodTotal(s, requestDays, today)) {
+      series.push(cropSeries(s, range, today));
+    } else if (range.to === today) {
+      series.push(s);
+    } else {
+      totalsOnly.push(s.label);
+    }
+  });
+  return { series, totalsOnly };
 };
 
 export const useAnalyticsRanges = () => {
@@ -342,7 +434,8 @@ export const useChannelAnalytics = (channelId?: string, days?: number) => {
 export const usePublishedPosts = (
   channelId: string | undefined,
   from: string,
-  to: string
+  to: string,
+  enabled = true
 ) => {
   const fetch = useFetch();
   const load = useCallback(async (path: string) => {
@@ -358,7 +451,7 @@ export const usePublishedPosts = (
     ...(channelId ? { integration: channelId } : {}),
   }).toString();
   return useSWR<PublishedSummary>(
-    `/analytics/posts/published?${params}`,
+    enabled ? `/analytics/posts/published?${params}` : null,
     load,
     swrOptions
   );
