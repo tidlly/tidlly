@@ -56,6 +56,16 @@ Segmented "last N days" presets plus the FROM–TO date range picker (`analytics
 
 "All channels" plus each channel with its network mark and status: up to N days, posts only, reconnect needed, finish setup, disabled. On phones it becomes a scrolling row of chips.
 
+### `ChannelTotals` (`analytics.parts.tsx`)
+
+The Overview's "Channel totals" card: one row per channel, every channel listed, with the posts published in the range and the network's first three numbers for it (the same series, in the same order, that the channel view puts on its tiles; compact: "29.4K", "318K"). A row opens its channel. Each row makes the channel view's own request (`dataWindow` in `analytics.hooks.tsx` gives both the same `/analytics/:id?date=N`, so the SWR cache and the backend's one-hour cache are shared), with the range cut to what the network keeps: "Network numbers from Nov 29" under the name when it is shorter (the Posts cell keeps the whole range), "It only keeps its last 30 days" when none of it is left. Only channels that can report load (not disabled, waiting on setup, needing a reconnect, or on a network without an API); the others say why in one quiet line. A row loads once it scrolls near the screen (IntersectionObserver, as the media library's next page), so a workspace with many channels doesn't call every network at once. Networks in `BILLED_ANALYTICS` (`analytics.hooks.tsx`, X today: it bills each request) wait for "Show numbers", asked once per range. No previous-period request is made here.
+
+The selected channel lives in the address bar (`?channel=ID`, `useAnalyticsChannel`), next to `from` and `to`: refresh, back and shared links keep it, and an unknown id falls back to the Overview.
+
+```tsx
+<ChannelTotals channels={channels} rangesFor={rangesFor} range={range} posts={{ [channelId]: 12 }} onSelect={setSelectedId} />
+```
+
 ### `ChatThreadList` (`agent.workspace.tsx`)
 
 New chat, search and the saved chats. Used in the desktop rail and in the phone sheet (`TidllySheet`).
@@ -95,6 +105,8 @@ The empty-chat greeting: it tells the user to pick channels in the panel (on the
 | Analytics | Network returned `[]` | Postiz's "needs to be refreshed" message with Refresh Channel. |
 | Analytics | Request failed | "Couldn't load … analytics" with Try again and Reconnect. |
 | Analytics | Loading | Skeleton tiles and charts. |
+| Analytics (Channel totals) | Network with one total per request (TikTok, followers) and a range that doesn't end today | "Its totals show when the range ends today". |
+| Analytics (Channel totals) | Request failed / returned `[]` | "Couldn't load its numbers" with Try again / "Refresh the channel to see its numbers". |
 | Agent | No OpenAI key (`ai.available` false) | Channels and chats as usual; the conversation shows "AI isn't configured" (admins also see the three steps to turn it on) above a disabled composer. |
 | Agent | Empty chat | Greeting and suggested prompts. |
 | Agent | Running | "Thinking…", the send button becomes Stop, tool cards spin until done. |
@@ -103,4 +115,4 @@ The empty-chat greeting: it tells the user to pick channels in the panel (on the
 
 - Rename and delete chats: the backend has no endpoints for them.
 - Deltas for network metrics only show when the network reports `percentageChange`; Postiz's providers mostly send 0, so most tiles show none.
-- A per-network breakdown of network metrics on "All channels" (it would call every network's API); the breakdown counts posts published from Tadween.
+- One grand total across networks on "All channels": each network names and counts its numbers differently (views, impressions, unique viewers), so Channel totals shows each channel's own numbers instead of adding them up.

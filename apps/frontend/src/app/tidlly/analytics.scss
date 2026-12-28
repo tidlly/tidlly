@@ -8,6 +8,9 @@
 @keyframes tdw-an-in {
   from { opacity: 0; transform: translateY(8px); }
 }
+@keyframes tdw-an-spin {
+  to { transform: rotate(360deg); }
+}
 
 .tdw-ui.tdw-an-scope {
   --an-ring: 0 0 0 1px color-mix(in srgb, var(--foreground) 6%, transparent);
@@ -172,6 +175,44 @@
   .tdw-an-bar-fill { display: block; height: 100%; border-radius: 3px; background: var(--primary); transform-origin: left; animation: tdw-an-grow 700ms var(--ease-spring) both; }
   html[dir='rtl'] & .tdw-an-bar-fill { transform-origin: right; }
 
+  // ── Channel totals (Overview) ─────────────────────────────────────────────
+  // one row per channel: who, then posts and the network's first three numbers
+  // in fixed columns, so the same column lines up from row to row
+  .tdw-an-ct { display: grid; margin: 0 -8px; padding: 0; list-style: none; }
+  .tdw-an-ct-row {
+    position: relative; display: grid; align-items: center; gap: 12px 16px;
+    grid-template-columns: minmax(170px, 1.3fr) minmax(0, 3fr) 16px;
+    min-height: 60px; padding: 10px 8px; border-radius: 12px;
+    transition: background-color 160ms ease;
+    & + .tdw-an-ct-row::before { content: ''; position: absolute; top: 0; inset-inline: 8px; height: 1px; background: var(--border); }
+    &:hover { background: var(--accent); }
+    &:hover::before, &:hover + .tdw-an-ct-row::before { opacity: 0; }
+    &.is-muted .tdw-an-ch-av, &.is-muted .tdw-an-ch-name { opacity: 0.55; }
+  }
+  // the whole row opens the channel; its own text buttons sit above that
+  .tdw-an-ct-open {
+    display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0;
+    border: 0; background: none; color: var(--foreground); font: inherit; text-align: start; cursor: pointer;
+    &::after { content: ''; position: absolute; inset: 0; border-radius: 12px; }
+    &:focus-visible { outline: none; }
+    &:focus-visible::after { outline: 2px solid var(--ring); outline-offset: -2px; }
+  }
+  .tdw-an-ct-numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+  .tdw-an-ct-cell { display: grid; align-content: start; min-width: 0; }
+  .tdw-an-ct-label { font-size: 12px; line-height: 16px; color: var(--muted-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html[dir='rtl'] & .tdw-an-ct-label { text-align: right; }
+  .tdw-an-ct-value { font-size: 16px; line-height: 22px; font-weight: 650; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  // no numbers: one quiet line where they would be
+  .tdw-an-ct-note { grid-column: span 3; display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground); }
+  // its action: a small icon button above the row's own click
+  .tdw-an-ct-icon {
+    position: relative; z-index: 1; flex: none; margin-block: -4px; color: var(--muted-foreground);
+    &:hover { color: var(--primary); }
+    &:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+    &[aria-busy='true'] { cursor: progress; svg { animation: tdw-an-spin 900ms linear infinite; } }
+  }
+  .tdw-an-ct-go { color: var(--muted-foreground); }
+
   // ── Responsive ────────────────────────────────────────────────────────────
   @media (max-width: 1280px) {
     .tdw-an-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -187,11 +228,18 @@
     .tdw-an-ch { width: auto; flex: none; min-height: 44px; padding: 6px 12px 6px 8px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--border); }
     .tdw-an-ch.is-active { box-shadow: inset 0 0 0 1px var(--primary); }
     .tdw-an-ch-name { max-width: 150px; }
+    .tdw-an-ct-row .tdw-an-ch-name { max-width: none; }
     .tdw-an-ch-sep { display: none; }
     .tdw-an-ch .tdw-an-status { display: none; }
     .tdw-an-ch-all { width: 28px; height: 28px; border-radius: 50%; }
     .tdw-an-main { padding: 20px 16px 40px; gap: 16px; overflow: visible; }
     .tdw-an-title { font-size: 26px; }
+  }
+  @media (max-width: 760px) {
+    // the channel on its own line, its numbers in two columns below
+    .tdw-an-ct-row { grid-template-columns: minmax(0, 1fr) 16px; }
+    .tdw-an-ct-numbers { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline-start: 44px; }
+    .tdw-an-ct-note { grid-column: 1 / -1; }
   }
   @media (max-width: 560px) {
     .tdw-an-tiles { gap: 10px; }
@@ -206,7 +254,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tdw-an-main > *, .tdw-an-bar-fill { animation: none; }
+    .tdw-an-main > *, .tdw-an-bar-fill, .tdw-an-ct-icon svg { animation: none; }
   }
 }
 

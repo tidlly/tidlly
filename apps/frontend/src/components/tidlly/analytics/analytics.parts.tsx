@@ -1,22 +1,31 @@
 'use client';
 
-import { FC, ReactNode, useEffect, useId, useState } from 'react';
+import { FC, ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { orderBy } from 'lodash';
 import { motion, motionValue, useTransform } from 'motion/react';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import {
   Icon,
+  IconButton,
   SegmentedControl,
   Skeleton,
   cx,
 } from '@gitroom/frontend/components/tidlly/ui';
 import {
   AnalyticsChannel,
+  AnalyticsSeries,
   DayRange,
+  dataWindow,
   lastDays,
+  loadsOnRequest,
   rangeLength,
+  seriesInRange,
+  summarise,
   todayYmd,
+  useChannelAnalytics,
   useFormatters,
+  useReconnectChannel,
 } from './analytics.hooks';
 import { DateRangePicker } from './analytics.range';
 import {
@@ -407,5 +416,253 @@ export const ChannelList: FC<{
             );
           })}
     </nav>
+  );
+};
+
+/* ChannelTotals: every channel's own numbers for the range on one card, so the
+   Overview answers "how did each channel do" without opening each one. A row
+   shows the posts published plus the network's first three numbers, the same
+   ones its channel view puts on its tiles, and opens that view. Unlike the
+   parts above, each row loads its channel, once it scrolls near the screen:
+   the channel view's own request (dataWindow, so the cache is shared), cut to
+   what the network keeps. */
+const TOTALS_METRICS = 3;
+const NO_SERIES: AnalyticsSeries[] = [];
+
+const TotalsCell: FC<{ label: ReactNode; value?: ReactNode; loading?: boolean }> = ({
+  label,
+  value,
+  loading,
+}) => (
+  <div className="tdw-an-ct-cell">
+    {/* network labels are English: cut at their end in Arabic too */}
+    <span className="tdw-an-ct-label" dir="auto">
+      {loading ? <Skeleton width={56} height={10} /> : label}
+    </span>
+    <span className="tdw-an-ct-value">
+      {loading ? <Skeleton width={44} height={16} className="mt-[4px]" /> : value}
+    </span>
+  </div>
+);
+
+// what a row says where the network's numbers go, when it can't show them
+const TotalsNote: FC<{ action?: ReactNode; children?: ReactNode }> = ({
+  action,
+  children,
+}) => (
+  <div className="tdw-an-ct-note">
+    {children ? <span>{children}</span> : null}
+    {action}
+  </div>
+);
+
+const TotalsRow: FC<{
+  channel: AnalyticsChannel;
+  ranges: number[];
+  range: DayRange;
+  posts: number;
+  postsLoading?: boolean;
+  onOpen: () => void;
+}> = ({ channel, ranges, range, posts, postsLoading, onOpen }) => {
+  const t = useT();
+  const fmt = useFormatters();
+  const reconnect = useReconnectChannel();
+  const nameId = useId();
+  const today = todayYmd();
+  const status = channelStatus(channel, ranges.length > 0);
+  const own = useMemo(() => dataWindow(range, ranges, today), [range, ranges, today]);
+  // the network still keeps some of the range (a range before its oldest day
+  // has nothing); a cut range starts at its oldest day
+  const reaches = status === 'ok' && !!own.min && range.to >= own.min;
+  const partial = own.range.from !== range.from || own.range.to !== range.to;
+
+  // a long list only loads the rows that come near the screen
+  const rowRef = useRef<HTMLLIElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    if (seen || !reaches || !rowRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) setSeen(true);
+      },
+      { rootMargin: '200px' }
+    );
+    observer.observe(rowRef.current);
+    return () => observer.disconnect();
+  }, [seen, reaches]);
+
+  // a billed network loads once asked, for that range only
+  const [asked, setAsked] = useState<number[]>([]);
+  const waiting =
+    reaches && loadsOnRequest(channel.identifier) && !asked.includes(own.requestDays);
+  const analytics = useChannelAnalytics(
+    reaches && seen && !waiting ? channel.id : undefined,
+    own.requestDays
+  );
+  const raw = analytics.data || NO_SERIES;
+  const { series } = useMemo(
+    () => seriesInRange(raw, own.requestDays, own.range, today),
+    [raw, own, today]
+  );
+
+  // an icon button in the row (its name in the tooltip), above the row's own click
+  const action = (icon: 'eye' | 'plug' | 'refresh-cw', label: string, onClick: () => void, busy?: boolean) => (
+    <IconButton
+      icon={icon}
+      label={label}
+      size="sm"
+      className="tdw-an-ct-icon"
+      aria-describedby={nameId}
+      aria-busy={busy || undefined}
+      onClick={busy ? undefined : onClick}
+    />
+  );
+  const reconnectAction = action('plug', t('tdw_an_reconnect', 'Reconnect channel'), () =>
+    reconnect(channel)
+  );
+
+  let numbers: ReactNode;
+  if (status === 'reconnect') {
+    numbers = (
+      <TotalsNote action={reconnectAction}>
+        {t('tdw_an_ct_reconnect', 'Reconnect it to see its numbers')}
+      </TotalsNote>
+    );
+  } else if (status === 'disabled') {
+    numbers = <TotalsNote>{t('tdw_an_ct_disabled', 'Enable it to see its numbers')}</TotalsNote>;
+  } else if (status === 'setup') {
+    numbers = <TotalsNote>{t('tdw_an_ct_setup', 'Finish its setup to see its numbers')}</TotalsNote>;
+  } else if (status === 'none') {
+    numbers = <TotalsNote>{t('tdw_an_ct_none', "This network doesn't share numbers")}</TotalsNote>;
+  } else if (!reaches) {
+    numbers = (
+      <TotalsNote>
+        {t('tdw_an_ct_outside', 'It only keeps its last {{days}} days', { days: own.maxDays })}
+      </TotalsNote>
+    );
+  } else if (waiting) {
+    numbers = (
+      <TotalsNote
+        action={action('eye', t('tdw_an_ct_load', 'Show numbers'), () =>
+          setAsked((list) => [...list, own.requestDays])
+        )}
+      >
+        {t('tdw_an_ct_waiting', 'Its numbers load when you ask')}
+      </TotalsNote>
+    );
+  } else if (analytics.error) {
+    numbers = (
+      <TotalsNote
+        action={action(
+          'refresh-cw',
+          t('tdw_an_try_again', 'Try again'),
+          () => analytics.mutate(),
+          analytics.isValidating
+        )}
+      >
+        {t('tdw_an_ct_error', "Couldn't load its numbers")}
+      </TotalsNote>
+    );
+  } else if (!analytics.data) {
+    numbers = Array.from({ length: TOTALS_METRICS }, (_, i) => (
+      <TotalsCell key={i} label="" loading />
+    ));
+  } else if (!raw.length) {
+    numbers = (
+      <TotalsNote action={reconnectAction}>
+        {t('tdw_an_ct_refresh', 'Refresh the channel to see its numbers')}
+      </TotalsNote>
+    );
+  } else if (!series.length) {
+    numbers = <TotalsNote>{t('tdw_an_ct_totals_today', 'Its totals show when the range ends today')}</TotalsNote>;
+  } else {
+    numbers = series.slice(0, TOTALS_METRICS).map((s, i) => {
+      const { value } = summarise(s);
+      return (
+        <TotalsCell
+          key={s.label + i}
+          label={s.label}
+          value={s.average ? fmt.percent(value) : fmt.compact(value)}
+        />
+      );
+    });
+  }
+
+  return (
+    <li ref={rowRef} className={cx('tdw-an-ct-row', status === 'disabled' && 'is-muted')}>
+      <button type="button" className="tdw-an-ct-open" onClick={onOpen}>
+        <TidllyChannelAvatar integration={channel} size={32} className="tdw-an-ch-av" />
+        <span className="tdw-an-ch-copy">
+          <span className="tdw-an-ch-name" id={nameId}>
+            <bdi>{channel.name}</bdi>
+          </span>
+          {reaches && partial ? (
+            <span className="tdw-an-status">
+              {t('tdw_an_ct_partial', 'Network numbers from {{date}}', {
+                date: fmt.day(own.range.from),
+              })}
+            </span>
+          ) : (
+            <StatusLine status={status} maxDays={own.maxDays} />
+          )}
+        </span>
+      </button>
+      <div className="tdw-an-ct-numbers">
+        <TotalsCell
+          label={t('tdw_an_ct_posts', 'Posts')}
+          value={fmt.count(posts)}
+          loading={postsLoading}
+        />
+        {numbers}
+      </div>
+      <Icon name="chevron-right" size={16} className="tdw-an-ct-go tdw-flip" />
+    </li>
+  );
+};
+
+export const ChannelTotals: FC<{
+  channels: AnalyticsChannel[];
+  rangesFor: (identifier: string) => number[];
+  range: DayRange;
+  // posts published in the range, by channel id
+  posts: Record<string, number>;
+  postsLoading?: boolean;
+  onSelect: (id: string) => void;
+}> = ({ channels, rangesFor, range, posts, postsLoading, onSelect }) => {
+  const t = useT();
+  // channels with network numbers first, each group in the channel list's order
+  const sorted = useMemo(
+    () =>
+      orderBy(
+        channels,
+        (c) => (channelStatus(c, rangesFor(c.identifier).length > 0) === 'ok' ? 0 : 1),
+        'asc'
+      ),
+    [channels, rangesFor]
+  );
+  return (
+    <section className="tdw-an-card">
+      <header className="tdw-an-card-h">
+        <div>
+          <h3 className="tdw-an-card-title">{t('tdw_an_ct_title', 'Channel totals')}</h3>
+          <div className="tdw-an-card-sub">
+            {t('tdw_an_ct_sub', "Each channel's own numbers for this period. Open one for its charts.")}
+          </div>
+        </div>
+      </header>
+      <ul className="tdw-an-ct">
+        {sorted.map((channel) => (
+          <TotalsRow
+            key={channel.id}
+            channel={channel}
+            ranges={rangesFor(channel.identifier)}
+            range={range}
+            posts={posts[channel.id] || 0}
+            postsLoading={postsLoading}
+            onOpen={() => onSelect(channel.id)}
+          />
+        ))}
+      </ul>
+    </section>
   );
 };
