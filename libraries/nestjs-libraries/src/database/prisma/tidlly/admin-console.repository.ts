@@ -157,6 +157,32 @@ export class AdminConsoleRepository {
     };
   }
 
+  // What was created between two moments: users, workspaces and
+  // subscriptions (a cancelled subscription's row is gone, so only the ones
+  // still there count)
+  async growth(from: Date, to: Date) {
+    const createdAt = { gte: from, lte: to };
+    const [users, organizations, subscriptions] = await Promise.all([
+      this._user.model.user.count({ where: { deletedAt: null, createdAt } }),
+      this._organization.model.organization.count({
+        where: { deletedAt: null, createdAt },
+      }),
+      this._subscription.model.subscription.count({
+        where: { deletedAt: null, createdAt },
+      }),
+    ]);
+
+    return { users, organizations, subscriptions };
+  }
+
+  // When each user of a range signed up (the service counts them per day)
+  signups(from: Date, to: Date) {
+    return this._user.model.user.findMany({
+      where: { deletedAt: null, createdAt: { gte: from, lte: to } },
+      select: { createdAt: true },
+    });
+  }
+
   // "About you" answers: users per source, role and goal, and the latest
   // answers that carry free text or a company
   async onboarding(latest: number) {

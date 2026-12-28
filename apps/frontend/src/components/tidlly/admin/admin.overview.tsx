@@ -17,12 +17,14 @@ import {
   Tabs,
 } from './ui';
 import { AdminPage } from './admin.shell';
+import { PeriodBar, previousRange, usePeriod } from './admin.period';
 import {
   date,
   ONBOARDING_LABEL,
   platformName,
   AdminStatsBlock,
   TIER_LABEL,
+  useAdminGrowth,
   useAdminOnboarding,
   useAdminOverview,
   useAdminPlans,
@@ -186,14 +188,8 @@ const NeedsAttention = ({
   );
 };
 
-const day = (daysAgo: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() - daysAgo);
-  return d.toISOString().slice(0, 10);
-};
-
 // Change against the period before, in percent (null when there is nothing to compare).
-const change = (now?: number, before?: number) =>
+const compare = (now?: number, before?: number) =>
   now === undefined || before === undefined || !before ? null : ((now - before) / before) * 100;
 
 const SERIES = ['var(--adm-chart-1)', 'var(--adm-chart-2)', 'var(--adm-chart-3)', 'var(--adm-chart-4)', 'var(--adm-chart-5)'];
@@ -244,6 +240,51 @@ const PlatformBars = ({
   );
 };
 
+const shortDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// New users, one bar per day of the period.
+const SignupBars = ({
+  days,
+  phrase,
+  loading,
+}: {
+  days?: { day: string; users: number }[];
+  // "in the last 30 days"
+  phrase: string;
+  loading: boolean;
+}) => {
+  const rows = useMemo(() => (days || []).map((r) => ({ name: shortDay(r.day), count: r.users })), [days]);
+  const config: ChartConfig = { count: { label: 'New users', color: 'var(--adm-chart-1)' } };
+  return (
+    <Section
+      title="New users per day"
+      description={`Sign-ups ${phrase}.`}
+      action={
+        <LinkButton href="/admin/users?sort=createdAt&order=desc" size="sm" variant="ghost" iconEnd="arrow-right">
+          Users
+        </LinkButton>
+      }
+    >
+      {loading ? (
+        <div className="h-[240px] animate-pulse rounded-[8px] bg-adm-muted motion-reduce:animate-none" />
+      ) : rows.some((r) => r.count) ? (
+        <ChartContainer config={config}>
+          <BarChart data={rows} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>
+            <CartesianGrid vertical={false} />
+            <XAxis dataKey="name" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
+            <YAxis tickLine={false} axisLine={false} allowDecimals={false} width={44} />
+            <Tooltip cursor={{ radius: 4 }} content={<ChartTooltipContent config={config} />} />
+            <Bar dataKey="count" fill="var(--color-count)" radius={[4, 4, 0, 0]} maxBarSize={48} />
+          </BarChart>
+        </ChartContainer>
+      ) : (
+        <div className="grid h-[240px] place-items-center text-[13px] text-adm-muted-foreground">No one signed up {phrase}.</div>
+      )}
+    </Section>
+  );
+};
+
 // Workspaces by plan: a ring with the total in the middle and a legend.
 const PlanRing = ({
   slices,
@@ -259,7 +300,7 @@ const PlanRing = ({
   return (
     <Section
       title="Workspaces by plan"
-      description="Paid tiers and workspaces without a plan."
+      description="Right now: paid tiers and workspaces without a plan."
       action={
         <LinkButton href="/admin/organizations" size="sm" variant="ghost" iconEnd="arrow-right">
           Subscribers
@@ -307,9 +348,15 @@ export const AdminOverviewPage = () => {
   const { data, error, isLoading } = useAdminOverview();
   const { data: settings } = useAdminSettings();
   const { data: plans } = useAdminPlans();
-  // The last 30 days, and the 30 before them for the trend.
-  const recent = useAdminStats(day(30), day(0));
-  const earlier = useAdminStats(day(61), day(31));
+  // The chosen period, and the equal one before it for the trend.
+  const period = usePeriod();
+  const { range, phrase } = period;
+  const before = previousRange(range);
+  const recent = useAdminStats(range.from, range.to);
+  const earlier = useAdminStats(before.from, before.to);
+  const growth = useAdminGrowth(range.from, range.to);
+  // today is still running: against the whole of yesterday every number would show a drop
+  const change = (now?: number, earlierCount?: number) => (period.preset === 'today' ? null : compare(now, earlierCount));
   const [tab, setTab] = useState<OverviewTab>('summary');
 
   const featuresOff = settings
@@ -347,102 +394,113 @@ export const AdminOverviewPage = () => {
         <OnboardingBreakdown />
       ) : (
         <>
+          {/* one period for the whole page; each tile's hint carries the total */}
+          <PeriodBar period={period} />
+
+          {recent.error ? (
+            <Banner tone="error" title="Couldn’t load the posts and channels.">
+              {recent.error.message}
+            </Banner>
+          ) : null}
+
+          {growth.error ? (
+            <Banner tone="error" title="Couldn’t load the new sign-ups.">
+              {growth.error.message}
+            </Banner>
+          ) : null}
+
           <div className="grid grid-cols-4 gap-[12px] tablet:grid-cols-2">
             <StatTile
-              loading={isLoading}
-              icon="users"
-              label="Users"
-              meter={data?.users ? 1 - (data.inactiveUsers || 0) / data.users : null}
-              value={n(data?.users)}
-              hint={data?.inactiveUsers ? `${n(data.inactiveUsers)} not activated` : 'All activated'}
-              href="/admin/users"
+              loading={growth.isLoading}
+              icon="user-plus"
+              label="New users"
+              value={n(growth.data?.users)}
+              trend={change(growth.data?.users, growth.data?.previous.users)}
+              hint={data ? `${n(data.users)} in total` : undefined}
+              href="/admin/users?sort=createdAt&order=desc"
             />
             <StatTile
-              loading={isLoading}
+              loading={growth.isLoading}
               icon="building-2"
-              label="Workspaces"
-              meter={data?.organizations ? paid / data.organizations : null}
-              value={n(data?.organizations)}
-              hint={`${n(paid)} on a paid plan`}
+              label="New workspaces"
+              value={n(growth.data?.organizations)}
+              trend={change(growth.data?.organizations, growth.data?.previous.organizations)}
+              hint={data ? `${n(data.organizations)} in total` : undefined}
+              href="/admin/organizations?sort=createdAt&order=desc"
+            />
+            <StatTile
+              loading={growth.isLoading}
+              icon="credit-card"
+              label="New subscriptions"
+              value={n(growth.data?.subscriptions)}
+              hint={data ? `${n(paid)} on a paid plan now` : undefined}
               href="/admin/organizations"
             />
             <StatTile
-              loading={isLoading}
-              icon="plug"
-              label="Connected channels"
-              meter={data?.channels ? 1 - (data.refreshNeeded || 0) / data.channels : null}
-              value={n(data?.channels)}
-              hint={data?.refreshNeeded ? `${n(data.refreshNeeded)} need reconnecting` : 'All connected'}
-              href="/admin/channels"
-            />
-            <StatTile
               loading={recent.isLoading}
-              icon="send"
-              label="Posts, last 30 days"
-              value={n(recent.data?.posts.total)}
-              trend={change(recent.data?.posts.total, earlier.data?.posts.total)}
-              hint={`${n(data?.scheduled)} scheduled`}
-              href="/admin/stats"
+              icon="plug"
+              label="Channels connected"
+              value={n(recent.data?.connected.total)}
+              trend={change(recent.data?.connected.total, earlier.data?.connected.total)}
+              hint={data ? `${n(data.channels)} in total` : undefined}
+              href="/admin/channels"
             />
           </div>
 
           <div className="grid grid-cols-3 gap-[12px] tablet:grid-cols-1">
             <div className="col-span-2 tablet:col-span-1">
-              <PlatformBars
-                title="Posts by platform"
-                description="Published in the last 30 days."
-                block={recent.data?.posts}
-                loading={recent.isLoading}
-                color="var(--adm-chart-1)"
-                empty="No posts in the last 30 days."
-              />
+              <SignupBars days={growth.data?.days} phrase={phrase} loading={growth.isLoading} />
             </div>
             <PlanRing slices={slices} total={data?.organizations || 0} loading={isLoading} />
           </div>
 
-          <div className="grid grid-cols-3 gap-[12px] tablet:grid-cols-1">
+          <div className="grid grid-cols-2 gap-[12px] mobile:grid-cols-1">
             <StatTile
-              loading={isLoading}
-              icon="circle-check"
-              label="Published, last 24 hours"
-              value={n(data?.published24h)}
-            />
-            <StatTile
-              loading={isLoading}
-              icon="triangle-alert"
-              label="Failed, last 24 hours"
-              value={n(data?.failed24h)}
-              tone={data?.failed24h ? 'bad' : 'neutral'}
-              hint={data?.failed24h ? 'Open post errors' : 'No failures'}
-              href="/admin/errors"
+              loading={recent.isLoading}
+              icon="send"
+              label="Posts published"
+              value={n(recent.data?.posts.total)}
+              trend={change(recent.data?.posts.total, earlier.data?.posts.total)}
+              hint={data ? `${n(data.scheduled)} scheduled` : undefined}
+              href="/admin/stats"
             />
             <StatTile
               loading={recent.isLoading}
               icon="circle-x"
-              label="Errors, last 30 days"
+              label="Errors"
               trendDownIsGood
               value={n(recent.data?.errors.total)}
               trend={change(recent.data?.errors.total, earlier.data?.errors.total)}
+              tone={recent.data?.errors.total ? 'bad' : 'neutral'}
               href="/admin/errors"
             />
           </div>
 
+          <PlatformBars
+            title="Posts by platform"
+            description={`Published ${phrase}.`}
+            block={recent.data?.posts}
+            loading={recent.isLoading}
+            color="var(--adm-chart-1)"
+            empty={`No posts ${phrase}.`}
+          />
+
           <div className="grid grid-cols-2 gap-[12px] tablet:grid-cols-1">
             <PlatformBars
               title="Connected channels"
-              description="Channels connected in the last 30 days, by platform."
+              description={`Channels connected ${phrase}, by platform.`}
               block={recent.data?.connected}
               loading={recent.isLoading}
               color="var(--adm-chart-1)"
-              empty="No channels connected in the last 30 days."
+              empty={`No channels connected ${phrase}.`}
             />
             <PlatformBars
               title="Errors by platform"
-              description="Failed publishes in the last 30 days."
+              description={`Failed publishes ${phrase}.`}
               block={recent.data?.errors}
               loading={recent.isLoading}
               color="var(--adm-chart-1)"
-              empty="No errors in the last 30 days."
+              empty={`No errors ${phrase}.`}
             />
           </div>
 
