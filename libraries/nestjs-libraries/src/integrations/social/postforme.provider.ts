@@ -1,4 +1,5 @@
 import {
+  AnalyticsData,
   AuthTokenDetails,
   AuthUrlContext,
   AutomationWebhookRequest,
@@ -42,6 +43,9 @@ const NO_LINK_URL = 'https://www.tiktok.com/';
 
 // A webhook result may come a day after the post was created
 const POST_MAP_SECONDS = 3 * 24 * 60 * 60;
+// a post's numbers are kept an hour: the API allows 40 calls a minute for the
+// whole project, and the feed and the statistics ask for them often
+const POST_METRICS_SECONDS = 60 * 60;
 
 // Shared by the TikTok channels that post through Post for Me
 // (postforme.dev): customers connect through Post for Me's TikTok apps and the
@@ -231,6 +235,8 @@ export abstract class PostForMeProvider extends SocialAbstract {
       body: JSON.stringify({
         platform: this.platform,
         external_id: context.organizationId,
+        // feeds: a post's numbers (postAnalytics). Posts only is the default
+        permissions: ['posts', 'feeds'],
       }),
     });
 
@@ -756,6 +762,77 @@ export abstract class PostForMeProvider extends SocialAbstract {
 
   analyticsDays() {
     return [];
+  }
+
+  // A published post's numbers, from its account's feed (`expand=metrics`),
+  // by TikTok's id for it (our releaseId). TikTok Business sends the most,
+  // watch times in seconds; TikTok sends views, likes, comments and shares
+  // under other names. An account connected before it granted `feeds` gets
+  // none until it reconnects. A filter that matches nothing returns the whole
+  // feed, so only an item with this id counts.
+  async postAnalytics(
+    integrationId: string,
+    accessToken: string,
+    postId: string
+  ): Promise<AnalyticsData[]> {
+    const key = `postforme:metrics:${integrationId}:${postId}`;
+    const kept = await ioRedis.get(key).catch((): null => null);
+    if (kept) {
+      return this.parse(kept) || [];
+    }
+
+    const feed = await this.read(
+      `/social-account-feeds/${encodeURIComponent(
+        integrationId
+      )}?expand=metrics&limit=1&platform_post_id=${encodeURIComponent(postId)}`
+    );
+    if (!feed) {
+      return [];
+    }
+
+    const metrics =
+      (feed.data || []).find(
+        (item: any) => String(item?.platform_post_id) === String(postId)
+      )?.metrics || {};
+    const today = dayjs().format('YYYY-MM-DD');
+    const count = (value: unknown) =>
+      value === undefined || value === null || value === ''
+        ? undefined
+        : Number(value);
+    const rows: Array<[string, number | undefined, boolean?]> = [
+      ['Views', count(metrics.video_views ?? metrics.view_count)],
+      ['Reach', count(metrics.reach)],
+      ['Likes', count(metrics.likes ?? metrics.like_count)],
+      ['Comments', count(metrics.comments ?? metrics.comment_count)],
+      ['Shares', count(metrics.shares ?? metrics.share_count)],
+      // watch times come in seconds, shown only when there are some
+      [
+        'Average Seconds Watched',
+        Math.round(Number(metrics.average_time_watched) || 0) || undefined,
+      ],
+      [
+        'Minutes Watched',
+        Math.round((Number(metrics.total_time_watched) || 0) / 60) || undefined,
+      ],
+      [
+        'Full Video Watched Rate',
+        count(metrics.full_video_watched_rate),
+        true,
+      ],
+    ];
+    const result: AnalyticsData[] = rows
+      .filter(([, value]) => value !== undefined && Number.isFinite(value))
+      .map(([label, value, average]) => ({
+        label,
+        percentageChange: 0,
+        ...(average ? { average } : {}),
+        data: [{ total: String(value), date: today }],
+      }));
+
+    await ioRedis
+      .set(key, JSON.stringify(result), 'EX', POST_METRICS_SECONDS)
+      .catch((): null => null);
+    return result;
   }
 
   // Post-For-Me-Webhook-Secret carries the webhook's secret itself. Without a

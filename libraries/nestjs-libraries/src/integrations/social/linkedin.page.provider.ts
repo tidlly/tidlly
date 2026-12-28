@@ -619,7 +619,87 @@ export class LinkedinPageProvider
         ...(label === 'Engagement' ? { average: true, ratio: true } : {}),
       }));
 
-    return result as any;
+    return [
+      ...result,
+      ...(await this.videoWatchTime(accessToken, postId)),
+    ] as any;
+  }
+
+  // A video post's views and how long people watched it, over its life
+  // (videoAnalytics, r_organization_social; LinkedIn keeps them six months).
+  // Only video posts are ugcPosts, so the others ask nothing. Each type is its
+  // own request and a failure returns nothing, so the counts above stay.
+  // Watch time is in milliseconds, for plays of 3 seconds or more (LinkedIn's
+  // "Watch time").
+  private async videoWatchTime(
+    accessToken: string,
+    postId: string
+  ): Promise<AnalyticsData[]> {
+    if (!postId.startsWith('urn:li:ugcPost:')) {
+      return [];
+    }
+
+    const read = async (type: string) => {
+      try {
+        const { elements } = await (
+          await fetch(
+            `https://api.linkedin.com/rest/videoAnalytics?q=entity&entity=${encodeURIComponent(
+              postId
+            )}&type=${type}&aggregation=ALL`,
+            {
+              headers: {
+                Authorization: `Bearer ${accessToken}`,
+                'LinkedIn-Version': LINKEDIN_API_VERSION,
+                'X-Restli-Protocol-Version': '2.0.0',
+              },
+            }
+          )
+        ).json();
+        return Number(elements?.[0]?.value) || 0;
+      } catch (err) {
+        console.warn('LinkedIn video watch time unavailable:', {
+          postId,
+          type,
+          err,
+        });
+        return 0;
+      }
+    };
+
+    const views = await read('VIDEO_VIEW');
+    if (!views) {
+      return [];
+    }
+    const watched = await read('TIME_WATCHED_FOR_VIDEO_VIEWS');
+    const today = dayjs().format('YYYY-MM-DD');
+    const average = Math.round(watched / views / 1000);
+    const minutes = Math.round(watched / 60000);
+
+    return [
+      {
+        label: 'Video Views',
+        percentageChange: 0,
+        data: [{ total: String(views), date: today }],
+      },
+      ...(average
+        ? [
+            {
+              label: 'Average Seconds Watched',
+              percentageChange: 0,
+              data: [{ total: String(average), date: today }],
+            },
+          ]
+        : []),
+      ...(minutes
+        ? [
+            {
+              label: 'Minutes Watched',
+              percentageChange: 0,
+              data: [{ total: String(minutes), date: today }],
+            },
+          ]
+        : []),
+    ];
   }
 
   @Plug({
