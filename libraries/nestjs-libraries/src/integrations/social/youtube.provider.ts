@@ -3,6 +3,8 @@ import {
   AnalyticsData,
   CHANNEL_POSTS_CAP,
   ChannelPost,
+  InsightShare,
+  PostInsights,
   AuthTokenDetails,
   PendingCheckResponse,
   PostDetails,
@@ -25,11 +27,39 @@ import {
 } from '@gitroom/nestjs-libraries/integrations/social.abstract';
 import * as process from 'node:process';
 import dayjs from 'dayjs';
+import { capitalize } from 'lodash';
 import { createReadStream, statSync } from 'fs';
 import { getSsrfSafeDispatcher } from '@gitroom/nestjs-libraries/dtos/webhooks/ssrf.safe.dispatcher';
 import { setHeartbeatDetails } from '@gitroom/nestjs-libraries/temporal/temporal.heartbeat';
 import { Rules } from '@gitroom/nestjs-libraries/chat/rules.description.decorator';
 import { DashboardFunction } from '@gitroom/nestjs-libraries/integrations/dashboard.function.decorator';
+
+// YouTube Analytics' traffic source types, as YouTube Studio names them
+const YOUTUBE_SOURCES: Record<string, string> = {
+  YT_SEARCH: 'YouTube search',
+  RELATED_VIDEO: 'Suggested videos',
+  SUBSCRIBER: 'Browse features',
+  SHORTS: 'Shorts feed',
+  SHORTS_CONTENT_LINKS: 'Shorts content links',
+  EXT_URL: 'External',
+  NO_LINK_OTHER: 'Direct or unknown',
+  NO_LINK_EMBEDDED: 'Embedded players',
+  PLAYLIST: 'Playlists',
+  YT_PLAYLIST_PAGE: 'Playlist pages',
+  YT_CHANNEL: 'Channel pages',
+  YT_OTHER_PAGE: 'Other YouTube features',
+  NOTIFICATION: 'Notifications',
+  END_SCREEN: 'End screens',
+  ANNOTATION: 'Cards',
+  CAMPAIGN_CARD: 'Campaign cards',
+  HASHTAGS: 'Hashtag pages',
+  SOUND_PAGE: 'Sound pages',
+  VIDEO_REMIXES: 'Remixes',
+  LIVE_REDIRECT: 'Live redirects',
+  PRODUCT_PAGE: 'Product pages',
+  ADVERTISING: 'Ads',
+  PROMOTED: 'Promoted',
+};
 
 const clientAndYoutube = () => {
   const client = new google.auth.OAuth2({
@@ -1413,6 +1443,111 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
       }
       throw err;
     }
+  }
+
+  // One video's detail: its numbers (postAnalytics) and, from YouTube
+  // Analytics over its life, how long people watched (audience retention by
+  // share of the video), where views came from, the top countries, and the
+  // viewers' ages and genders. Each report is asked on its own and a refused
+  // one is left out. YouTube Analytics lags a day or two.
+  async postInsights(
+    integration: Integration,
+    videoId: string
+  ): Promise<PostInsights> {
+    const { client, youtubeAnalytics } = clientAndYoutube();
+    client.setCredentials({ access_token: integration.token });
+    const analytics = youtubeAnalytics(client);
+    const report = async (query: Record<string, any>) => {
+      try {
+        const { data } = await analytics.reports.query({
+          ids: 'channel==MINE',
+          // a video's whole life: YouTube keeps data from the channel's start
+          startDate: '2006-01-01',
+          endDate: dayjs().format('YYYY-MM-DD'),
+          filters: `video==${videoId}`,
+          ...query,
+        });
+        return (data?.rows || []) as any[][];
+      } catch (err: any) {
+        console.warn('YouTube video report unavailable:', {
+          videoId,
+          dimensions: query.dimensions,
+          error: err?.message || err,
+        });
+        return [];
+      }
+    };
+    const shares = (rows: any[][], label: (key: string) => string) => {
+      const total = rows.reduce((sum, row) => sum + (Number(row[1]) || 0), 0);
+      return total
+        ? rows.map((row) => ({
+            label: label(String(row[0])),
+            value: Math.round(((Number(row[1]) || 0) / total) * 1000) / 10,
+          }))
+        : [];
+    };
+
+    const [metrics, retention, sources, countries, demographics] =
+      await Promise.all([
+        this.postAnalytics(
+          integration.internalId,
+          integration.token,
+          videoId,
+          30
+        ),
+        report({
+          dimensions: 'elapsedVideoTimeRatio',
+          metrics: 'audienceWatchRatio',
+        }),
+        report({
+          dimensions: 'insightTrafficSourceType',
+          metrics: 'views',
+          sort: '-views',
+        }),
+        // every country: the shares are of all views, the top ten shown
+        report({
+          dimensions: 'country',
+          metrics: 'views',
+          sort: '-views',
+          maxResults: 250,
+        }),
+        report({ dimensions: 'ageGroup,gender', metrics: 'viewerPercentage' }),
+      ]);
+
+    // viewerPercentage is split by age and gender at once: each is the sum
+    const sum = (index: number, label: (key: string) => string) =>
+      Object.entries(
+        demographics.reduce((all, row) => {
+          all[row[index]] = (all[row[index]] || 0) + (Number(row[2]) || 0);
+          return all;
+        }, {} as Record<string, number>)
+      ).map(([key, value]) => ({
+        label: label(key),
+        value: Math.round(value * 10) / 10,
+      }));
+
+    return {
+      metrics,
+      // a share of viewers still watching, more than 100% where people rewatch
+      retention: retention.map((row) => ({
+        at: Number(row[0]) || 0,
+        value: Math.round((Number(row[1]) || 0) * 1000) / 10,
+      })),
+      retentionShare: true,
+      sources: shares(
+        sources,
+        (key) =>
+          YOUTUBE_SOURCES[key] ||
+          capitalize(key.replace(/_/g, ' ').toLowerCase())
+      ),
+      countries: shares(countries, (key) => key)
+        .slice(0, 10)
+        .map((share): InsightShare => ({ ...share, country: share.label })),
+      // age13-17 … age65-
+      ages: sum(0, (key) => key.replace('age', '').replace(/-$/, '+')),
+      genders: sum(1, (key) => capitalize(key.replace(/_/g, ' '))),
+      audienceScope: 'post',
+    };
   }
 
   // How long people watched one video over its whole life (YouTube Analytics,

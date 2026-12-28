@@ -2,6 +2,8 @@ import {
   AnalyticsData,
   CHANNEL_POSTS_CAP,
   ChannelPost,
+  InsightShare,
+  PostInsights,
   AuthTokenDetails,
   AutomationComment,
   AutomationEvent,
@@ -15,6 +17,7 @@ import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id'
 import { timer } from '@gitroom/helpers/utils/timer';
 import dayjs from 'dayjs';
 import { chunk } from 'lodash';
+import { ioRedis } from '@gitroom/nestjs-libraries/redis/redis.service';
 import {
   BadBody,
   Disconnect,
@@ -1676,6 +1679,80 @@ export class InstagramProvider
       duration: audio.duration_in_ms || 0,
       previewUrl: audio.download_url || '',
     }));
+  }
+
+  // One post's detail: its numbers (postAnalytics, a reel's watch time and
+  // skip rate included) and the account's followers by country, age and
+  // gender: Instagram doesn't split one post's audience, retention or view
+  // sources for apps.
+  async postInsights(
+    integration: Integration,
+    postId: string,
+    type = 'graph.facebook.com'
+  ): Promise<PostInsights> {
+    const [accessToken] = integration.token.split('___');
+    // the account's followers, the same for every post: kept a day
+    const followers = async (breakdown: string): Promise<InsightShare[]> => {
+      const key = `instagram:followers:${integration.internalId}:${breakdown}`;
+      const kept = await ioRedis.get(key).catch((): null => null);
+      if (kept) {
+        return JSON.parse(kept);
+      }
+      try {
+        const { data } = await (
+          await fetch(
+            `https://${type}/${META_GRAPH_API_VERSION}/${integration.internalId}/insights?metric=follower_demographics&period=lifetime&metric_type=total_value&breakdown=${breakdown}&access_token=${accessToken}`
+          )
+        ).json();
+        const results: any[] =
+          data?.[0]?.total_value?.breakdowns?.[0]?.results || [];
+        const total = results.reduce(
+          (sum, result) => sum + (Number(result.value) || 0),
+          0
+        );
+        const shares: InsightShare[] = total
+          ? results
+              .map((result) => ({
+                key: String(result.dimension_values?.[0] || ''),
+                value: Number(result.value) || 0,
+              }))
+              .sort((a, b) => b.value - a.value)
+              .slice(0, 10)
+              .map(({ key, value }) => ({
+                label:
+                  breakdown === 'gender'
+                    ? { F: 'Female', M: 'Male', U: 'Unknown' }[key] || key
+                    : key,
+                value: Math.round((value / total) * 1000) / 10,
+                ...(breakdown === 'country' ? { country: key } : {}),
+              }))
+          : [];
+        if (shares.length) {
+          await ioRedis
+            .set(key, JSON.stringify(shares), 'EX', 24 * 60 * 60)
+            .catch((): null => null);
+        }
+        return shares;
+      } catch (err) {
+        return [];
+      }
+    };
+
+    const [metrics, countries, ages, genders] = await Promise.all([
+      this.postAnalytics(
+        integration.internalId,
+        integration.token,
+        postId,
+        30,
+        integration,
+        type
+      ),
+      followers('country'),
+      followers('age'),
+      followers('gender'),
+    ]);
+
+    return { metrics, countries, ages, genders, audienceScope: 'account' };
   }
 
   // The account's own posts since a day (posted from Tidlly or in

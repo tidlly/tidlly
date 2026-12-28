@@ -4,6 +4,8 @@ import {
   AuthTokenDetails,
   CHANNEL_POSTS_CAP,
   ChannelPost,
+  InsightShare,
+  PostInsights,
   AutomationComment,
   AutomationEvent,
   AutomationWebhookRequest,
@@ -1407,6 +1409,139 @@ export class FacebookProvider extends SocialAbstract implements SocialProvider {
       console.error('Error fetching Facebook post analytics:', err);
       return [];
     }
+  }
+
+  // One post's detail: its numbers (postAnalytics) and, for a video or reel,
+  // how long people watched (the retention graph: shares of the video) and
+  // who watched (viewing time by age and gender, and by region). A feed post
+  // with a video reads it through its attachment. Each is asked on its own.
+  async postInsights(
+    integration: Integration,
+    postId: string
+  ): Promise<PostInsights> {
+    const token = integration.token;
+    const graph = async (path: string) => {
+      try {
+        const { data, error } = await (
+          await fetch(
+            `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${path}${
+              path.includes('?') ? '&' : '?'
+            }access_token=${token}`
+          )
+        ).json();
+        return error ? undefined : data;
+      } catch (err) {
+        return undefined;
+      }
+    };
+
+    // a feed post (`{page}_{post}`) with a video: its video, from the
+    // attachment (the post object itself, not an edge's data)
+    let videoId = postId.includes('_') ? undefined : postId;
+    if (!videoId) {
+      const { attachments, error } = await fetch(
+        `https://graph.facebook.com/${META_GRAPH_API_VERSION}/${postId}?fields=${encodeURIComponent(
+          'attachments{media_type,target{id}}'
+        )}&access_token=${token}`
+      )
+        .then((res) => res.json())
+        .catch((): any => ({}));
+      // an expired token is refreshed (as channelPosts); any other failure
+      // reads the post as one without a video
+      if (error?.code === 190) {
+        throw new RefreshToken(this.identifier, JSON.stringify(error), '{}');
+      }
+      const attachment = attachments?.data?.[0];
+      if (/video|reel/i.test(attachment?.media_type || '')) {
+        videoId = attachment?.target?.id;
+      }
+    }
+
+    const metrics = await this.postAnalytics(
+      integration.internalId,
+      token,
+      videoId || postId,
+      30
+    );
+    if (!videoId) {
+      return { metrics };
+    }
+
+    const value = (data: any, name: string) =>
+      (data || []).find((metric: any) => metric.name === name)?.values?.[0]
+        ?.value;
+    const shares = (byKey: Record<string, number> | undefined) => {
+      const entries = Object.entries(byKey || {}).map(
+        ([key, amount]) => [key, Number(amount) || 0] as const
+      );
+      const total = entries.reduce((sum, [, amount]) => sum + amount, 0);
+      return total
+        ? entries
+            .sort((a, b) => b[1] - a[1])
+            .map(([label, amount]) => ({
+              label,
+              value: Math.round((amount / total) * 1000) / 10,
+            }))
+        : [];
+    };
+
+    const [videoRetention, reelRetention, ageGender, regions] =
+      await Promise.all([
+        graph(`${videoId}/video_insights?metric=total_video_retention_graph`),
+        graph(`${videoId}/video_insights?metric=post_video_retention_graph`),
+        graph(
+          `${videoId}/video_insights?metric=total_video_view_time_by_age_bucket_and_gender`
+        ),
+        graph(
+          `${videoId}/video_insights?metric=total_video_view_time_by_region_id`
+        ),
+      ]);
+    // shares of viewers still watching across the video, 0-1 by interval
+    const graphPoints: Record<string, number> =
+      value(videoRetention, 'total_video_retention_graph') ||
+      value(reelRetention, 'post_video_retention_graph') ||
+      {};
+    const keys = Object.keys(graphPoints)
+      .map(Number)
+      .filter((key) => Number.isFinite(key))
+      .sort((a, b) => a - b);
+    const last = keys[keys.length - 1] || 1;
+
+    // viewing time by "F.25-34": split into ages and genders
+    const byAgeGender: Record<string, number> =
+      value(ageGender, 'total_video_view_time_by_age_bucket_and_gender') || {};
+    const sumBy = (part: 0 | 1) =>
+      Object.entries(byAgeGender).reduce((all, [key, amount]) => {
+        const name = key.split('.')[part] || key;
+        all[name] = (all[name] || 0) + (Number(amount) || 0);
+        return all;
+      }, {} as Record<string, number>);
+    const genderNames: Record<string, string> = {
+      F: 'Female',
+      M: 'Male',
+      U: 'Unknown',
+    };
+
+    return {
+      metrics,
+      retention: keys.map((key) => ({
+        at: key / last,
+        value: Math.round((Number(graphPoints[String(key)]) || 0) * 1000) / 10,
+      })),
+      retentionShare: true,
+      // regions (a city or state and its country), by watch time
+      regions: shares(
+        value(regions, 'total_video_view_time_by_region_id')
+      ).slice(0, 10),
+      ages: shares(sumBy(1)),
+      genders: shares(sumBy(0)).map(
+        (share): InsightShare => ({
+          ...share,
+          label: genderNames[share.label] || share.label,
+        })
+      ),
+      audienceScope: 'post',
+    };
   }
 
   // The Page's own posts since a day (posted from Tidlly or on Facebook),

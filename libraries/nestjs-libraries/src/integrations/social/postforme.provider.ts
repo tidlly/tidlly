@@ -3,6 +3,8 @@ import {
   AuthTokenDetails,
   CHANNEL_POSTS_CAP,
   ChannelPost,
+  InsightShare,
+  PostInsights,
   AuthUrlContext,
   AutomationWebhookRequest,
   ClientInformation,
@@ -12,6 +14,7 @@ import {
   WebhookDelivery,
 } from '@gitroom/nestjs-libraries/integrations/social/social.integrations.interface';
 import dayjs from 'dayjs';
+import { capitalize } from 'lodash';
 import { createHash, timingSafeEqual } from 'crypto';
 import { makeSecureId } from '@gitroom/nestjs-libraries/services/make.secure.id';
 import { makeId } from '@gitroom/nestjs-libraries/services/make.is';
@@ -879,6 +882,77 @@ export abstract class PostForMeProvider extends SocialAbstract {
         metrics: this.feedMetrics(item.metrics),
       };
     });
+  }
+
+  // One post's detail from its feed item: its numbers and, from TikTok
+  // Business, how long people watched (retention by second), where views
+  // came from, and its audience (countries, genders, types). Shares come as
+  // 0-1 or as percentages; both read as percentages.
+  async postInsights(
+    integration: Integration,
+    postId: string
+  ): Promise<PostInsights> {
+    // a private post or a draft keeps Post for Me's own id
+    if (!/^\d+$/.test(postId || '')) {
+      return { metrics: [] };
+    }
+    const feed = await this.read(
+      `/social-account-feeds/${encodeURIComponent(
+        integration.internalId
+      )}?expand=metrics&limit=1&platform_post_id=${encodeURIComponent(postId)}`
+    );
+    if (!feed) {
+      throw new Error('Post for Me feed unavailable');
+    }
+    const metrics =
+      (feed.data || []).find(
+        (item: any) => String(item?.platform_post_id) === String(postId)
+      )?.metrics || {};
+
+    // a list's label is its one text field (impression_source, country…)
+    const shares = (list: any): InsightShare[] => {
+      const items = (Array.isArray(list) ? list : []).filter((item: any) =>
+        Number.isFinite(Number(item?.percentage))
+      );
+      const scale = items.every((item: any) => Number(item.percentage) <= 1)
+        ? 100
+        : 1;
+      return items.map((item: any) => {
+        const label = String(
+          Object.entries(item).find(
+            ([key, value]) => key !== 'percentage' && typeof value === 'string'
+          )?.[1] || ''
+        );
+        return {
+          label: capitalize(label.replace(/_/g, ' ').toLowerCase()),
+          value: Math.round(Number(item.percentage) * scale * 10) / 10,
+          ...(/^[A-Z]{2}$/.test(label) ? { country: label } : {}),
+        };
+      });
+    };
+    const retention = (
+      Array.isArray(metrics.video_view_retention)
+        ? metrics.video_view_retention
+        : []
+    ).filter((point: any) => Number.isFinite(Number(point?.percentage)));
+    const retentionScale = retention.every(
+      (point: any) => Number(point.percentage) <= 1
+    )
+      ? 100
+      : 1;
+
+    return {
+      metrics: this.feedMetrics(metrics),
+      retention: retention.map((point: any) => ({
+        at: Number(point.second) || 0,
+        value: Math.round(Number(point.percentage) * retentionScale * 10) / 10,
+      })),
+      sources: shares(metrics.impression_sources),
+      countries: shares(metrics.audience_countries),
+      genders: shares(metrics.audience_genders),
+      followers: shares(metrics.audience_types),
+      audienceScope: 'post',
+    };
   }
 
   // A feed item's numbers: TikTok Business sends the most, watch times in

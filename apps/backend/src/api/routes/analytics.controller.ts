@@ -6,6 +6,7 @@ import { IntegrationService } from '@gitroom/nestjs-libraries/database/prisma/in
 import { PostsService } from '@gitroom/nestjs-libraries/database/prisma/posts/posts.service';
 import { GetPublishedPostsDto } from '@gitroom/nestjs-libraries/dtos/analytics/get.published.posts.dto';
 import { GetChannelPostsDto } from '@gitroom/nestjs-libraries/dtos/analytics/get.channel.posts.dto';
+import { GetPostInsightsDto } from '@gitroom/nestjs-libraries/dtos/analytics/get.post.insights.dto';
 
 @ApiTags('Analytics')
 @Controller('/analytics')
@@ -32,6 +33,18 @@ export class AnalyticsController {
       org.id,
       query.days,
       query.integration
+    );
+  }
+
+  @Get('/channel-posts/insights')
+  async getChannelPostInsights(
+    @GetOrgFromRequest() org: Organization,
+    @Query() query: GetPostInsightsDto
+  ) {
+    return this._postsService.channelPostInsights(
+      org.id,
+      query.integration,
+      query.post
     );
   }
 

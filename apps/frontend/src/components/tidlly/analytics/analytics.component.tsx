@@ -832,6 +832,7 @@ export const TidllyAnalytics: FC = () => {
           {listsPosts ? (
             <ChannelPostsCard
               key={channel!.id}
+              channelId={channel!.id}
               posts={counted.channelPosts}
               capped={counted.capped}
               updatedAt={

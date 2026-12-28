@@ -216,8 +216,48 @@
   // ── A channel's posts on its network ─────────────────────────────────────
   .tdw-an-cp { display: grid; margin: 0; padding: 0; list-style: none; }
   .tdw-an-cp-row {
-    display: flex; align-items: flex-start; gap: 12px; padding: 12px 0;
+    position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 12px 8px; margin: 0 -8px;
+    border-radius: 12px; transition: background-color 160ms ease;
     & + .tdw-an-cp-row { border-top: 1px solid var(--border); }
+    &:hover { background: var(--accent); }
+    .tdw-an-post-open { position: relative; z-index: 2; }
+  }
+  // the whole row opens the post's insights (above its picture and text);
+  // its link sits above
+  .tdw-an-cp-open {
+    position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer;
+    &:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ring); }
+  }
+
+  // ── A post's insights (in the side panel) ────────────────────────────────
+  &.tdw-an-pi { display: grid; gap: 18px; background: transparent; }
+  .tdw-an-pi-hero { display: flex; gap: 16px; align-items: flex-start; }
+  .tdw-an-pi-thumb {
+    display: grid; place-items: center; flex: none; width: 120px; aspect-ratio: 9 / 12; border-radius: 14px; overflow: hidden;
+    background: var(--muted); color: var(--muted-foreground);
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+  .tdw-an-pi-copy {
+    display: grid; gap: 8px; align-content: start; justify-items: start; min-width: 0;
+    .tdw-an-pi-text { justify-self: stretch; }
+  }
+  .tdw-an-pi-text {
+    margin: 0; font-size: 14px; line-height: 20px; color: var(--foreground);
+    display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line;
+  }
+  .tdw-an-pi-block { display: grid; gap: 10px; margin: 0; }
+  .tdw-an-pi-failed { justify-items: start; }
+  .tdw-an-pi-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .tdw-an-pi-stat {
+    display: grid; gap: 2px; align-content: space-between; padding: 12px 14px; border-radius: 14px; background: var(--muted); min-width: 0;
+    .tdw-an-ct-label { white-space: normal; overflow: visible; text-overflow: clip; }
+  }
+  .tdw-an-pi-value { font-size: 20px; line-height: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tdw-an-pi-list {
+    display: grid; margin: 0; padding: 0; list-style: none;
+    li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: 14px; }
+    li + li { border-top: 1px solid var(--border); }
+    b { font-weight: 650; font-variant-numeric: tabular-nums; }
   }
   .tdw-an-cp-thumb {
     position: relative; display: grid; place-items: center; flex: none; width: 56px; height: 56px;
