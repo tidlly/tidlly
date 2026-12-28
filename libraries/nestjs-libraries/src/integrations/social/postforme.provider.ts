@@ -45,12 +45,14 @@ const NO_LINK_URL = 'https://www.tiktok.com/';
 
 // A webhook result may come a day after the post was created
 const POST_MAP_SECONDS = 3 * 24 * 60 * 60;
-// a post's numbers are kept an hour: the API allows 40 calls a minute for the
+// a post's numbers are kept six hours: the API allows 40 calls a minute for the
 // whole project (publishing included), and the feed and the statistics ask
 // for them often. No numbers (an account without `feeds`, a read that failed,
 // a post just out) are asked again sooner.
-const POST_METRICS_SECONDS = 60 * 60;
+const POST_METRICS_SECONDS = 6 * 60 * 60;
 const NO_METRICS_SECONDS = 10 * 60;
+// a post without a public link (private, or a draft in the TikTok app)
+const NO_LINK_SECONDS = 60 * 60;
 
 // Shared by the TikTok channels that post through Post for Me
 // (postforme.dev): customers connect through Post for Me's TikTok apps and the
@@ -770,7 +772,7 @@ export abstract class PostForMeProvider extends SocialAbstract {
 
     if (result) {
       await ioRedis
-        .set(noLinkKey, '1', 'EX', POST_METRICS_SECONDS)
+        .set(noLinkKey, '1', 'EX', NO_LINK_SECONDS)
         .catch((): null => null);
     }
     return noLink();

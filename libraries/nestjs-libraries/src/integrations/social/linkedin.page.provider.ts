@@ -13,6 +13,7 @@ import {
   LinkedinProvider,
 } from '@gitroom/nestjs-libraries/integrations/social/linkedin.provider';
 import dayjs from 'dayjs';
+import { chunk } from 'lodash';
 import { Integration } from '@prisma/client';
 import { Plug } from '@gitroom/helpers/decorators/plug.decorator';
 import { timer } from '@gitroom/helpers/utils/timer';
@@ -734,15 +735,18 @@ export class LinkedinPageProvider
       ...(ratio ? { average: true, ratio: true } : {}),
       data: [{ total: String(total), date: today }],
     });
-    let videos = 0;
+    const isVideo = (post: any) =>
+      String(post.content?.media?.id || '').startsWith('urn:li:video:');
+    // views and watch time for the newest videos only: requests each, four
+    // posts at a time
+    const watched = new Set(
+      posts.filter(isVideo).slice(0, 10).map((post) => post.id)
+    );
 
-    const result: ChannelPost[] = [];
-    for (const post of posts) {
-      const video = String(post.content?.media?.id || '').startsWith(
-        'urn:li:video:'
-      );
+    const read = async (post: any): Promise<ChannelPost> => {
+      const video = isVideo(post);
       const count = stats[post.id];
-      result.push({
+      return {
         id: post.id,
         url: `https://www.linkedin.com/feed/update/${post.id}`,
         text: post.commentary || undefined,
@@ -760,14 +764,17 @@ export class LinkedinPageProvider
                 metric('Engagement', count.engagement || 0, true),
               ]
             : []),
-          // views and watch time for the newest videos only: requests each
-          ...(video && videos++ < 10
+          ...(watched.has(post.id)
             ? await this.videoWatchTime(integration.token, post.id)
             : []),
         ],
-      });
-    }
+      };
+    };
 
+    const result: ChannelPost[] = [];
+    for (const batch of chunk(posts, 4)) {
+      result.push(...(await Promise.all(batch.map(read))));
+    }
     return result;
   }
 

@@ -8,6 +8,7 @@ import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { resetPostHog } from '@gitroom/react/helpers/posthog';
 import { Button } from '@gitroom/frontend/components/tidlly/ui';
+import { forgetKeptAnalytics } from '@gitroom/frontend/components/tidlly/analytics/analytics.hooks';
 export const LogoutComponent: FC<{
   isIcon?: boolean;
   // the kit's small button with its label (the onboarding top bar)
@@ -35,6 +36,8 @@ export const LogoutComponent: FC<{
         });
       }
       resetPostHog();
+      // the analytics kept in this browser leave with the account
+      forgetKeptAnalytics();
       window.location.href = '/';
     }
   }, []);

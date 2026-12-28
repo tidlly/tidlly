@@ -647,9 +647,12 @@ export class IntegrationService {
           `integration:${org.id}:${integration}:${days}`,
           JSON.stringify(loadAnalytics),
           'EX',
-          !process.env.NODE_ENV || process.env.NODE_ENV === 'development'
-            ? 1
-            : 3600
+          // six hours: the networks update most numbers once a day. No
+          // numbers (a read that failed, a channel just connected) are asked
+          // again in 10 minutes
+          loadAnalytics?.length
+            ? Number(process.env.ANALYTICS_CACHE_SECONDS) || 21600
+            : 600
         );
         return loadAnalytics;
       } catch (e) {

@@ -11,6 +11,7 @@ import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useIntegrationList } from '@gitroom/frontend/components/launches/helpers/use.integration.list';
 import { isUSCitizen } from '@gitroom/frontend/components/launches/helpers/isuscitizen.utils';
 import { rememberConnectCallback } from '@gitroom/frontend/components/launches/helpers/connect.callback';
+import { useUser } from '@gitroom/frontend/components/layout/user.context';
 
 // Data for the Tidlly analytics page. Every request is one upstream already
 // serves: /integrations/list (the calendar's channel list), /analytics/:id (the
@@ -55,6 +56,8 @@ export interface ChannelPostsSummary {
     // at the cap: older posts in the window weren't read
     capped: boolean;
     failed?: boolean;
+    // when the network was last read (at most once a day)
+    updatedAt?: string;
     posts: ChannelPostItem[];
   }>;
 }
@@ -476,6 +479,81 @@ const swrOptions = {
   shouldRetryOnError: false,
 };
 
+// The last answer to an analytics request, kept in this browser for a day,
+// per workspace: reopening Analytics shows it at once while the fresh answer
+// loads (SWR's fallbackData, revalidated on mount)
+const KEPT_PREFIX = 'tdw-an:';
+const KEPT_MS = 24 * 60 * 60 * 1000;
+// a larger answer (a big agency's posts) is not kept: the page's storage is
+// shared with the rest of the app
+const KEPT_MAX_LENGTH = 500_000;
+
+const keptName = (orgId: string | undefined, key: string | null) =>
+  orgId && key ? `${KEPT_PREFIX}${orgId}:${key}` : null;
+
+// Removes the kept answers: all of them (on logout), or those older than a
+// day
+export const forgetKeptAnalytics = (expiredOnly = false) => {
+  try {
+    Object.keys(window.localStorage)
+      .filter((k) => k.startsWith(KEPT_PREFIX))
+      .forEach((k) => {
+        if (expiredOnly) {
+          try {
+            const at = JSON.parse(window.localStorage.getItem(k) || '{}').at;
+            if (Date.now() - at < KEPT_MS) return;
+          } catch (e) {
+            // unreadable: removed
+          }
+        }
+        window.localStorage.removeItem(k);
+      });
+  } catch (e) {
+    // no storage
+  }
+};
+
+const writeKept = (name: string | null, data: unknown) => {
+  if (!name) return;
+  const value = JSON.stringify({ at: Date.now(), data });
+  forgetKeptAnalytics(true);
+  try {
+    if (value.length > KEPT_MAX_LENGTH) {
+      window.localStorage.removeItem(name);
+      return;
+    }
+    window.localStorage.setItem(name, value);
+  } catch (e) {
+    // storage full: drop the kept answers and keep this one
+    forgetKeptAnalytics();
+    try {
+      window.localStorage.setItem(name, value);
+    } catch (err) {
+      // no storage: nothing is kept
+    }
+  }
+};
+
+// The kept answer for a request, read after mount (the server render has
+// none), and only for the request it was kept for
+const useKept = <T,>(name: string | null) => {
+  const [kept, setKept] = useState<{ name: string | null; data?: T }>({
+    name: null,
+  });
+  useEffect(() => {
+    let data: T | undefined;
+    try {
+      const raw = name ? window.localStorage.getItem(name) : null;
+      const parsed = raw ? JSON.parse(raw) : null;
+      data = parsed && Date.now() - parsed.at < KEPT_MS ? parsed.data : undefined;
+    } catch (e) {
+      data = undefined;
+    }
+    setKept({ name, data });
+  }, [name]);
+  return kept.name === name ? kept.data : undefined;
+};
+
 // The network's numbers for the last `days` days, today included (no channel
 // or no days = don't load)
 export const useChannelAnalytics = (channelId?: string, days?: number) => {
@@ -487,11 +565,16 @@ export const useChannelAnalytics = (channelId?: string, days?: number) => {
     }
     return (await res.json()) as AnalyticsSeries[];
   }, []);
-  return useSWR<AnalyticsSeries[]>(
-    channelId && days ? `/analytics/${channelId}?date=${days}` : null,
-    load,
-    swrOptions
-  );
+  const key = channelId && days ? `/analytics/${channelId}?date=${days}` : null;
+  const user = useUser();
+  const name = keptName(user?.orgId, key);
+  const kept = useKept<AnalyticsSeries[]>(name);
+  return useSWR<AnalyticsSeries[]>(key, load, {
+    ...swrOptions,
+    fallbackData: kept,
+    revalidateOnMount: true,
+    onSuccess: (data) => writeKept(name, data),
+  });
 };
 
 // Posts published from Tidlly between two ISO dates (all channels when no channel)
@@ -514,16 +597,21 @@ export const usePublishedPosts = (
     to,
     ...(channelId ? { integration: channelId } : {}),
   }).toString();
-  return useSWR<PublishedSummary>(
-    enabled ? `/analytics/posts/published?${params}` : null,
-    load,
-    swrOptions
-  );
+  const key = enabled ? `/analytics/posts/published?${params}` : null;
+  const user = useUser();
+  const name = keptName(user?.orgId, key);
+  const kept = useKept<PublishedSummary>(name);
+  return useSWR<PublishedSummary>(key, load, {
+    ...swrOptions,
+    fallbackData: kept,
+    revalidateOnMount: true,
+    onSuccess: (data) => writeKept(name, data),
+  });
 };
 
 // The channels' own posts on the networks from `days` ago (one channel, or
 // every channel that can list them), for the analytics counts and the
-// channel's posts list. Read for a 30, 90 or 365-day window and kept an hour
+// channel's posts list. Read for a 30, 90 or 365-day window at most once a day
 // on the server.
 export const useChannelPosts = (
   days: number,
@@ -542,11 +630,16 @@ export const useChannelPosts = (
     days: String(days),
     ...(channelId ? { integration: channelId } : {}),
   }).toString();
-  return useSWR<ChannelPostsSummary>(
-    enabled ? `/analytics/channel-posts?${params}` : null,
-    load,
-    swrOptions
-  );
+  const key = enabled ? `/analytics/channel-posts?${params}` : null;
+  const user = useUser();
+  const name = keptName(user?.orgId, key);
+  const kept = useKept<ChannelPostsSummary>(name);
+  return useSWR<ChannelPostsSummary>(key, load, {
+    ...swrOptions,
+    fallbackData: kept,
+    revalidateOnMount: true,
+    onSuccess: (data) => writeKept(name, data),
+  });
 };
 
 // "Reconnect" sends the user through the network's OAuth again (same request
