@@ -27,6 +27,20 @@ import {
   SALES_ALERT_MAX_HOURS,
 } from '@gitroom/nestjs-libraries/database/prisma/tidlly/tidlly.defaults';
 
+// ── Overview ─────────────────────────────────────────────────────────────────
+// The Overview's period: two YYYY-MM-DD days (default: the last 30 days)
+export class AdminGrowthQueryDto {
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsISO8601({ strict: true })
+  from?: string;
+
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  @IsISO8601({ strict: true })
+  to?: string;
+}
+
 // ── Registration and features ────────────────────────────────────────────────
 export class RegistrationSettingsDto {
   @IsDefined()

@@ -452,6 +452,23 @@ const useAdminQuery = <T,>(path: string | null, keep = false) => {
 export const useAdminOverview = () =>
   useAdminQuery<AdminOverview>('/admin/console/overview');
 
+// What was created inside a range of days, in the equal range before it, and
+// the sign-ups per day
+export interface AdminGrowth {
+  from: string;
+  to: string;
+  users: number;
+  organizations: number;
+  // the ones still there: a cancelled subscription's row is gone
+  subscriptions: number;
+  previous: { users: number; organizations: number; subscriptions: number };
+  days: { day: string; users: number }[];
+}
+
+// `from` and `to` are YYYY-MM-DD days.
+export const useAdminGrowth = (from: string, to: string) =>
+  useAdminQuery<AdminGrowth>(`/admin/console/growth?from=${from}&to=${to}`);
+
 export const useAdminOnboarding = () =>
   useAdminQuery<AdminOnboarding>('/admin/console/onboarding');
 

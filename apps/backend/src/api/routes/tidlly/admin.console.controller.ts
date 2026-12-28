@@ -24,6 +24,7 @@ import { AdminConsoleService } from '@gitroom/nestjs-libraries/database/prisma/t
 import { ProviderCredentialsService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/provider-credentials.service';
 import {
   AccessSettingsDto,
+  AdminGrowthQueryDto,
   AdminOrgTierDto,
   AdminUserActivationDto,
   BrandingSettingsDto,
@@ -99,6 +100,13 @@ export class AdminConsoleController {
   @Get('/overview')
   overview() {
     return this._console.overview();
+  }
+
+  // New users, workspaces and subscriptions inside a date range, against the
+  // equal range before it, and the sign-ups per day
+  @Get('/growth')
+  growth(@Query() query: AdminGrowthQueryDto) {
+    return this._console.growth(query);
   }
 
   // "About you" onboarding answers: counts and the latest free-text ones

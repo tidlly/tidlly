@@ -81,14 +81,14 @@ Data: `admin.api.tsx` has one TanStack Query hook per resource (`useAdminQuery`,
 
 | Page | List | Row opens |
 | --- | --- | --- |
-| Overview | stat tiles, subscriptions per tier | links to Subscribers, Channels, Errors |
+| Overview | the period switch on top (`admin.period.tsx`: `usePeriod` + `PeriodBar`, shared with Usage stats; opens on the last 30 days) and the tiles and charts follow it: new users, new workspaces and new subscriptions with the change against the equal range before (`GET /admin/console/growth?from&to`), channels connected, posts and errors (from `GET /admin/stats`), new users per day and the per-platform charts. Each tile's hint carries the current total; Workspaces by plan and Needs attention show the current state. No change is shown for Today or for new subscriptions (a cancelled subscription's row is deleted) | links to Users and Subscribers (newest first), Channels, Errors, Usage stats |
 | Subscribers `/admin/organizations` | server DataTable, filters Plan / Status, sort by workspace, plan, cancel date, channels, members, created; bulk copy owner emails / ids; CSV | workspace drawer |
 | Users | server DataTable, filters Status / Role, sort by name, email, last seen, joined; bulk activate / deactivate; CSV | user drawer (workspaces, change plan, impersonate, activate) |
 | Channels | client DataTable (order matters, 30-odd rows), filters Show (focus networks / all), Status, In Add channel; order arrows are disabled while filtered | keys drawer |
 | Plans | client DataTable | plan dialog |
 | Features, Branding | forms (unchanged) | |
 | Post errors | server DataTable over Postiz's `GET /admin/errors` (search = user email, filters Platform / unknown first) | error drawer with the provider response and "Copy debug code" |
-| Usage stats | `admin.stats.tsx` over Postiz's `GET /admin/stats`: period switch (opens on the last 30 days, custom from/to with the kit's `DatePicker`, `admin/ui/date-picker.tsx`, never a native date input), four totals, one client DataTable with a row per platform and a column per count, and two small tables (post source, connected apps). Upstream's `components/admin/admin-stats.component.tsx` is no longer mounted | |
+| Usage stats | `admin.stats.tsx` over Postiz's `GET /admin/stats`: period switch (`PeriodBar` from `admin.period.tsx`; opens on the last 30 days, custom from/to with the kit's `DatePicker`, `admin/ui/date-picker.tsx`, never a native date input), four totals, one client DataTable with a row per platform and a column per count, and two small tables (post source, connected apps). Upstream's `components/admin/admin-stats.component.tsx` is no longer mounted | |
 | API | backend URL, Swagger, MCP (copy buttons), public API / webhooks state, the console endpoints grouped by area with a search and a method filter. The list is static (`AREAS` in `admin.api.page.tsx`): add a row when a route is added to `AdminConsoleController` | |
 | Telegram alerts | Telegram header card (status, bot, test message, chat ID), events grouped Customers / Billing / Reports; the two follow-up delays sit inside their event rows | |
 

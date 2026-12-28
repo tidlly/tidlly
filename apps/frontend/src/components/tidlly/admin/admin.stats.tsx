@@ -9,50 +9,18 @@ import {
   DataColumn,
   DataTable,
   Section,
-  SegmentedControl,
   StatTile,
   Switch,
   Table,
 } from './ui';
-import { DatePicker } from './ui/date-picker';
 import { AdminPage } from './admin.shell';
-import { AdminStatsBlock, date, platformName, useAdminStats } from './admin.api';
+import { PeriodBar, usePeriod } from './admin.period';
+import { AdminStatsBlock, platformName, useAdminStats } from './admin.api';
 
 const n = (v?: number) => (v ?? 0).toLocaleString('en-US');
 
 // "1 channel", "2 channels"
 const some = (v: number | undefined, one: string) => `${n(v)} ${one}${(v ?? 0) === 1 ? '' : 's'}`;
-
-// the browser's own calendar day, not UTC's
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-
-const daysAgo = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() - days);
-  return iso(d);
-};
-
-const startOfMonth = () => {
-  const d = new Date();
-  d.setDate(1);
-  return iso(d);
-};
-
-type Preset = 'today' | '7' | '30' | 'month' | 'custom';
-
-const PRESETS: { value: Preset; label: React.ReactNode }[] = [
-  { value: 'today', label: 'Today' },
-  { value: '7', label: <bdi>7 days</bdi> },
-  { value: '30', label: <bdi>30 days</bdi> },
-  { value: 'month', label: 'This month' },
-  { value: 'custom', label: 'Custom' },
-];
-
-const presetRange = (preset: Preset) => ({
-  from: preset === 'today' ? daysAgo(0) : preset === '7' ? daysAgo(7) : preset === 'month' ? startOfMonth() : daysAgo(30),
-  to: daysAgo(0),
-});
 
 // The per-platform blocks, one column each.
 const METRICS = [
@@ -164,22 +132,10 @@ const Shares = ({
 };
 
 export const AdminStatsPage = () => {
-  const [preset, setPreset] = useState<Preset>('30');
-  const [range, setRange] = useState(presetRange('30'));
-  const [from, setFrom] = useState(range.from);
-  const [to, setTo] = useState(range.to);
+  const period = usePeriod();
+  const { range } = period;
   const [unknownOnly, setUnknownOnly] = useState(false);
   const { data, error, isLoading, refetch } = useAdminStats(range.from, range.to, unknownOnly);
-
-  const choose = (next: Preset) => {
-    setPreset(next);
-    if (next === 'custom') {
-      setFrom(range.from);
-      setTo(range.to);
-      return;
-    }
-    setRange(presetRange(next));
-  };
 
   // One row per platform that shows up in any of the blocks.
   const rows = useMemo(() => {
@@ -204,32 +160,9 @@ export const AdminStatsPage = () => {
     return [...all.values()].sort((a, b) => b.posts - a.posts || a.provider.localeCompare(b.provider));
   }, [data]);
 
-  const invalid = !from || !to || from > to;
-
   return (
     <AdminPage title="Usage stats">
-      <div className="flex flex-wrap items-center gap-x-[16px] gap-y-[10px]">
-        <SegmentedControl label="Period" options={PRESETS} value={preset} onChange={choose} />
-        {preset === 'custom' ? (
-          <form
-            className="flex flex-wrap items-center gap-[8px]"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!invalid) setRange({ from, to });
-            }}
-          >
-            <DatePicker label="From" value={from} max={to} today={daysAgo(0)} onChange={setFrom} />
-            <span className="text-adm-muted-foreground">to</span>
-            <DatePicker label="To" value={to} min={from} max={daysAgo(0)} today={daysAgo(0)} onChange={setTo} />
-            <Button type="submit" disabled={invalid || (from === range.from && to === range.to)}>
-              Apply
-            </Button>
-          </form>
-        ) : null}
-        <span className="time ms-auto text-[13px] text-adm-muted-foreground">
-          {range.from === range.to ? date(range.from) : `${date(range.from)} to ${date(range.to)}`}
-        </span>
-      </div>
+      <PeriodBar period={period} />
 
       {error ? (
         <Banner

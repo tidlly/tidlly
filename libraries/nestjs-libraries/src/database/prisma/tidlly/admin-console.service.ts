@@ -12,11 +12,15 @@ import {
   AdminUsersQueryDto,
   OrganizationStatus,
 } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.list.dto';
+import { AdminGrowthQueryDto } from '@gitroom/nestjs-libraries/dtos/tidlly/admin.console.dto';
 import { Prisma } from '@prisma/client';
+import dayjs from 'dayjs';
 import { isEmail } from 'class-validator';
 import { mcpClientFromRequest } from '@gitroom/helpers/utils/mcp.client.match';
 
 const PAGE_SIZE = 20;
+// The most days the Overview lists one by one
+const GROWTH_MAX_DAYS = 365;
 
 // Sortable columns per list. Anything else falls back to the first entry.
 const USER_SORT: Record<
@@ -100,6 +104,48 @@ export class AdminConsoleService {
 
   onboarding() {
     return this._repository.onboarding(20);
+  }
+
+  // The range is whole days, as /admin/stats reads them; the range before it
+  // has the same number of days and ends the day before `from`.
+  async growth(query: AdminGrowthQueryDto) {
+    const last = query.to ? dayjs(query.to) : dayjs();
+    const first = query.from ? dayjs(query.from) : last.subtract(29, 'day');
+    // a range given backwards is read the other way round
+    const from = (first.isAfter(last) ? last : first).startOf('day');
+    const to = (first.isAfter(last) ? first : last).endOf('day');
+    const length = to.diff(from, 'day') + 1;
+    const before = from.subtract(length, 'day');
+
+    const [current, previous, signups] = await Promise.all([
+      this._repository.growth(from.toDate(), to.toDate()),
+      this._repository.growth(
+        before.toDate(),
+        from.subtract(1, 'millisecond').toDate()
+      ),
+      this._repository.signups(from.toDate(), to.toDate()),
+    ]);
+
+    // the counts cover the whole range; the per-day list its last year at most
+    const listed = Math.min(length, GROWTH_MAX_DAYS);
+    const days = new Map<string, number>();
+    for (let i = listed - 1; i >= 0; i--) {
+      days.set(to.subtract(i, 'day').format('YYYY-MM-DD'), 0);
+    }
+    for (const user of signups) {
+      const day = dayjs(user.createdAt).format('YYYY-MM-DD');
+      if (days.has(day)) {
+        days.set(day, days.get(day)! + 1);
+      }
+    }
+
+    return {
+      from: from.format('YYYY-MM-DD'),
+      to: to.format('YYYY-MM-DD'),
+      ...current,
+      previous,
+      days: [...days.entries()].map(([day, users]) => ({ day, users })),
+    };
   }
 
   async listUsers(query: AdminUsersQueryDto) {

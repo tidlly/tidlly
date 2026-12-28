@@ -26,6 +26,7 @@ const AREAS: { name: string; icon: IconName; endpoints: Endpoint[] }[] = [
     icon: 'layout-grid',
     endpoints: [
       { method: 'GET', path: '/admin/console/overview', purpose: 'Counts for the Overview page' },
+      { method: 'GET', path: '/admin/console/growth', purpose: 'New users, workspaces and subscriptions in a date range (from, to)' },
       { method: 'GET', path: '/admin/console/onboarding', purpose: 'Onboarding answers and the latest written ones' },
       { method: 'GET', path: '/admin/stats', purpose: 'Usage stats in a date range (from, to, unknownOnly)' },
     ],
