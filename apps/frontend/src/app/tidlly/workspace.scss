@@ -1347,10 +1347,106 @@ html[dir='rtl'] .tdw-chip-card {
   line-height: 1.4;
   overflow-wrap: anywhere;
 
-  svg {
+  > svg {
     flex: none;
     margin-top: 1px;
   }
+
+  > div {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    min-width: 0;
+  }
+}
+
+// The verify guide's button under a failed post's reason: the hover card, the
+// board card and Today's Needs attention (workspace/verify.guide.tsx)
+.tdw-verify-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tdw-destructive) 14%, var(--tdw-card));
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--tdw-destructive) 22%, var(--tdw-card));
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--tdw-ring);
+    outline-offset: 2px;
+  }
+}
+
+// A verify guide's steps (new-launch/providers/verify-guide), in the kit Dialog
+.tdw-verify-steps {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tdw-verify-step {
+  display: flex;
+  gap: 12px;
+  min-width: 0;
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--tdw-foreground);
+    overflow-wrap: anywhere;
+  }
+}
+
+// "Don't remind me" sits at the start of the footer, away from the actions
+.tdw-ui .pz-dialog-foot .tdw-verify-mute {
+  margin-inline-end: auto;
+}
+
+// Phones: one full-width button per row, the main action first and "Don't
+// remind me" last
+@media (max-width: 640px) {
+  .tdw-ui .pz-dialog-foot:has(.tdw-verify-mute) {
+    flex-wrap: wrap;
+
+    > * {
+      flex: 1 1 100%;
+    }
+
+    > .pz-btn-primary {
+      order: -1;
+    }
+  }
+
+  .tdw-ui .pz-dialog-foot .tdw-verify-mute {
+    order: 1;
+    margin-inline-end: 0;
+  }
+}
+
+.tdw-verify-step-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--tdw-primary-soft);
+  color: var(--tdw-primary);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 // About eight lines, then it scrolls and fades out at the bottom

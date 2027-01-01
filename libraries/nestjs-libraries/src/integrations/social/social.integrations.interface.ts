@@ -79,6 +79,7 @@ export interface IAuthenticator {
     integration: Integration,
     postId: string
   ): Promise<PostInsights>; // One post's full numbers for its detail view: its counts and, where the network shares them, how long people watched, where views came from and who watched (without it, the view shows postAnalytics)
+  postErrorCode?(error: string): 'verify-account' | undefined; // Which guide in the app explains a failed post's error, given the text handleErrors gave: 'verify-account' when the account has to be verified on the network first
 }
 
 // A share of a post's views or viewers, in percent (0-100)

@@ -112,8 +112,8 @@ export class NotificationService {
   }
 
   // The in-app list. Every notification keeps its original `content` and gets
-  // what it is about (kind, network, link) plus the post and channel it names,
-  // found with three batched queries for the whole page.
+  // what it is about (kind, network, link, a guide's errorCode) plus the post
+  // and channel it names, found with three batched queries for the whole page.
   async getNotifications(organizationId: string, userId: string) {
     const { lastReadNotifications, notifications } =
       await this._notificationRepository.getNotifications(
@@ -200,6 +200,13 @@ export class NotificationService {
           const channel =
             post?.integration ||
             this.namedChannel(providerChannels, kind, channelName);
+          // the app opens the provider's guide for this error (postErrorCode)
+          const errorCode =
+            kind === 'failed' && provider && reason
+              ? this._integrationManager
+                  .getSocialIntegration(provider)
+                  ?.postErrorCode?.(reason)
+              : undefined;
 
           return {
             ...notification,
@@ -214,6 +221,7 @@ export class NotificationService {
               : {}),
             ...(link ? { link } : {}),
             ...(reason ? { reason } : {}),
+            ...(errorCode ? { errorCode } : {}),
             ...(post
               ? {
                   post: {

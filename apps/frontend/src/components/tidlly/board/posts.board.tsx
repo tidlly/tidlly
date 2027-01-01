@@ -41,6 +41,7 @@ import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.stat
 import { Icon } from '@gitroom/frontend/components/tidlly/ui';
 import { ChipAction } from '@gitroom/frontend/components/tidlly/workspace/chip.more.menu';
 import { usePostErrorText } from '@gitroom/frontend/components/tidlly/workspace/chip.preview';
+import { hasVerifyGuide, showVerifyGuide } from '@gitroom/frontend/components/tidlly/workspace/verify.guide';
 import { Board, BoardItem, BoardLane, BoardTone } from '@gitroom/frontend/components/tidlly/board/board';
 import { BoardCard } from '@gitroom/frontend/components/tidlly/board/board.card';
 import { BoardFilter, BoardToolbar } from '@gitroom/frontend/components/tidlly/board/board.toolbar';
@@ -297,6 +298,9 @@ export const PostsBoard: FC = () => {
     const tone = laneOf(card);
     const perPost = card.posts.length > 1;
     const name = (post: BoardPost) => (perPost ? ` · ${post.integration.name}` : '');
+    // the guide follows the error the card shows (the first post with one)
+    const shownError = card.posts.find((p) => errorText(p));
+    const guidePost = hasVerifyGuide(shownError) ? shownError : undefined;
     const statsActions = card.posts.flatMap((post): ChipAction[] => {
       const list: ChipAction[] = [];
       if (canOpenPost(post)) {
@@ -346,6 +350,12 @@ export const PostsBoard: FC = () => {
         tags={tags}
         customer={customerOf(first.integration.id)}
         error={tone === 'failed' ? card.posts.map((p) => errorText(p)).find(Boolean) || undefined : undefined}
+        errorAction={tone === 'failed' && guidePost ? {
+          key: 'verify-guide',
+          icon: <Icon name="badge-check" size={12} />,
+          label: t('tdw_verify_guide_button', 'How to verify'),
+          onClick: () => showVerifyGuide(guidePost),
+        } : undefined}
         badge={showBadge ? <CreationMethodBadge creationMethod={first.creationMethod} ringColor="var(--tdw-card)" /> : undefined}
         quickActions={[edit, preview, duplicate, remove]}
         actions={[edit, preview, duplicate, ...statsActions, ...debug, remove]}

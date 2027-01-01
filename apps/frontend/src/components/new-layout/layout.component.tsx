@@ -34,6 +34,7 @@ import { ShowPostSelector } from '@gitroom/frontend/components/post-url-selector
 import { NewSubscription } from '@gitroom/frontend/components/layout/new.subscription';
 import { Support } from '@gitroom/frontend/components/layout/support';
 import { ContinueProvider } from '@gitroom/frontend/components/layout/continue.provider';
+import { VerifyGuideHost } from '@gitroom/frontend/components/tidlly/workspace/verify.guide.host';
 import { ContextWrapper } from '@gitroom/frontend/components/layout/user.context';
 import { AiProvider } from '@gitroom/frontend/components/tidlly/instance/ai.guard';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
@@ -199,6 +200,8 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <NewSubscription />
             <PaywallModal />
             <ContinueProvider />
+            {/* the failed-post verify guide and its reminder, once the app shows */}
+            {firstBilling.show ? null : <VerifyGuideHost />}
             {/* Upstream's onboarding modal (?onboarding=true), once the app shows */}
             {firstBilling.show ? null : <Onboarding />}
             <div
