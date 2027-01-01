@@ -66,6 +66,7 @@ import {
   TidllyScope,
 } from '@gitroom/frontend/components/tidlly/ui';
 import { ChipPreview } from '@gitroom/frontend/components/tidlly/workspace/chip.preview';
+import { hasVerifyGuide, showVerifyGuide } from '@gitroom/frontend/components/tidlly/workspace/verify.guide';
 import { TidllyAvatarImage } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import { dustAway } from '@gitroom/frontend/components/tidlly/ui/dust';
 
@@ -1220,6 +1221,16 @@ const CalendarItem: FC<{
         stateKey={stateKey}
         onEdit={editPost}
         actions={actions}
+        errorAction={
+          state === 'ERROR' && hasVerifyGuide(post)
+            ? {
+                key: 'verify-guide',
+                icon: <Icon name="badge-check" size={14} />,
+                label: t('tdw_verify_guide_button', 'How to verify'),
+                onClick: () => showVerifyGuide(post),
+              }
+            : undefined
+        }
       />
       {state === 'ERROR' && (
         <div

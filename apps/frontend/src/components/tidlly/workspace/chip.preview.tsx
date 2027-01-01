@@ -66,7 +66,9 @@ export const ChipPreview: FC<{
   stateKey: 'scheduled' | 'published' | 'failed' | 'draft';
   onEdit: () => void;
   actions: ChipAction[];
-}> = ({ anchor, post, stateKey, onEdit, actions }) => {
+  // a button under the failure reason (the verify guide, verify.guide.tsx)
+  errorAction?: ChipAction;
+}> = ({ anchor, post, stateKey, onEdit, actions, errorAction }) => {
   const t = useT();
   const errorText = usePostErrorText();
   const card = useRef<HTMLDivElement>(null);
@@ -219,7 +221,15 @@ export const ChipPreview: FC<{
       {stateKey === 'failed' && (
         <div className="tdw-chip-card-error" role="note">
           <Icon name="triangle-alert" size={14} />
-          <span>{errorText(post) || t('tdw_ws_failed_unknown', 'Publishing failed. Open the post to try again.')}</span>
+          <div>
+            <span>{errorText(post) || t('tdw_ws_failed_unknown', 'Publishing failed. Open the post to try again.')}</span>
+            {errorAction ? (
+              <button type="button" className="tdw-verify-act" onClick={run(errorAction.onClick)}>
+                {errorAction.icon}
+                {errorAction.label}
+              </button>
+            ) : null}
+          </div>
         </div>
       )}
       <p className="tdw-chip-card-text" dir="auto" tabIndex={text.length > 280 ? 0 : -1}>

@@ -17,6 +17,7 @@ import { useFeatures } from '@gitroom/frontend/components/tidlly/instance/instan
 import { TidllyEmptyState } from '@gitroom/frontend/components/tidlly/empty.state';
 import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import { usePostErrorText } from '@gitroom/frontend/components/tidlly/workspace/chip.preview';
+import { hasVerifyGuide, showVerifyGuide } from '@gitroom/frontend/components/tidlly/workspace/verify.guide';
 import {
   Button,
   Icon,
@@ -488,6 +489,12 @@ const Attention: FC<{
               <div>
                 <b dir="auto">{textOf(p) || p.integration?.name}</b>
                 <span dir="auto">{errorText(p) || t('today_failed_generic', 'Publishing to {{name}} failed.', { name: p.integration?.name, interpolation: { escapeValue: false } })}</span>
+                {hasVerifyGuide(p) ? (
+                  <button type="button" className="tdw-verify-act" onClick={() => showVerifyGuide(p)}>
+                    <Icon name="badge-check" size={13} />
+                    {t('tdw_verify_guide_button', 'How to verify')}
+                  </button>
+                ) : null}
               </div>
               <Button size="sm" variant="secondary" onClick={onOpen(p)}>
                 {t('today_open', 'Open')}

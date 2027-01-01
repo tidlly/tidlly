@@ -518,9 +518,16 @@ html[dir='rtl'] .tdw-bcard {
   font-size: 12px;
   line-height: 16px;
 
-  svg {
+  > svg {
     flex: none;
     margin-top: 2px;
+  }
+
+  > div {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    min-width: 0;
   }
 
   span {
@@ -530,6 +537,7 @@ html[dir='rtl'] .tdw-bcard {
     -webkit-box-orient: vertical;
   }
 }
+
 
 .tdw-bcard-foot {
   display: flex;

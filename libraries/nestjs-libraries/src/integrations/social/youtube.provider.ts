@@ -61,6 +61,11 @@ const YOUTUBE_SOURCES: Record<string, string> = {
   PROMOTED: 'Promoted',
 };
 
+// YouTube refuses custom thumbnails (403 forbidden) until the channel is
+// phone-verified; postErrorCode points the app's verify guide at this text
+const VERIFY_THUMBNAIL_ERROR =
+  "Your video was uploaded to YouTube successfully, but we could not set the thumbnail: custom thumbnails require a phone-verified YouTube channel. Verify your channel at youtube.com/verify, and set this video's thumbnail manually in YouTube Studio.";
+
 const clientAndYoutube = () => {
   const client = new google.auth.OAuth2({
     clientId: process.env.YOUTUBE_CLIENT_ID,
@@ -285,8 +290,7 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     if (body.includes('youtube.thumbnail')) {
       return {
         type: 'bad-body',
-        value:
-          'Your video was uploaded to YouTube successfully, but we could not set the thumbnail: custom thumbnails require a phone-verified YouTube channel. Verify your channel at youtube.com/verify, and set this video\'s thumbnail manually in YouTube Studio.',
+        value: VERIFY_THUMBNAIL_ERROR,
       };
     }
 
@@ -306,6 +310,10 @@ export class YoutubeProvider extends SocialAbstract implements SocialProvider {
     }
 
     return undefined;
+  }
+
+  postErrorCode(error: string) {
+    return error === VERIFY_THUMBNAIL_ERROR ? ('verify-account' as const) : undefined;
   }
 
   refreshErrorMessage(err: any): string | undefined {

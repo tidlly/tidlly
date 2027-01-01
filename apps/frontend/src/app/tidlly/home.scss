@@ -182,6 +182,7 @@
   .tdw-attn-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--muted); }
   .tdw-attn-ico.is-bad { color: var(--destructive); background: color-mix(in oklab, var(--destructive) 12%, var(--card)); }
   .tdw-attn-ico.is-ok { color: var(--success); background: color-mix(in oklab, var(--success) 12%, var(--card)); }
+  .tdw-attn .tdw-verify-act { justify-self: start; margin-top: 6px; font-size: 12px; line-height: 16px; }
 
   .tdw-row {
     display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 8px; margin: 0 -8px; box-sizing: content-box;

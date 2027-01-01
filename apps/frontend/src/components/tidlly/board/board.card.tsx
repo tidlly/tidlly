@@ -53,6 +53,8 @@ export const BoardCard: FC<{
   tags?: BoardCardTag[];
   customer?: string;
   error?: string;
+  // a button under the error (the verify guide, workspace/verify.guide.tsx)
+  errorAction?: ChipAction;
   // Extra marks on the card (e.g. how the post was created)
   badge?: ReactNode;
   // Inline quick actions (shown on hover); `actions` all go in the ⋯ menu
@@ -72,6 +74,7 @@ export const BoardCard: FC<{
   tags = [],
   customer,
   error,
+  errorAction,
   badge,
   quickActions = [],
   actions,
@@ -119,10 +122,26 @@ export const BoardCard: FC<{
       </p>
 
       {tone === 'failed' && (
-        <p className="tdw-bcard-error" dir="auto">
+        <div className="tdw-bcard-error" dir="auto">
           <Icon name="triangle-alert" size={12} />
-          <span>{error || t('tdw_board_failed_generic', 'An error occurred while publishing this post')}</span>
-        </p>
+          <div>
+            <span>{error || t('tdw_board_failed_generic', 'An error occurred while publishing this post')}</span>
+            {errorAction ? (
+              <button
+                type="button"
+                className="tdw-verify-act"
+                onClick={(e) => {
+                  // the card itself opens the post
+                  e.stopPropagation();
+                  errorAction.onClick();
+                }}
+              >
+                {errorAction.icon}
+                {errorAction.label}
+              </button>
+            ) : null}
+          </div>
+        </div>
       )}
 
       {(!!tags.length || customer || badge) && (

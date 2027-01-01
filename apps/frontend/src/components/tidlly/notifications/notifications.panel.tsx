@@ -27,6 +27,11 @@ import {
 } from '@gitroom/frontend/components/tidlly/ui';
 import { TidllyChannelAvatar } from '@gitroom/frontend/components/tidlly/editor/channel.avatar';
 import {
+  GuidePost,
+  hasVerifyGuide,
+  showVerifyGuide,
+} from '@gitroom/frontend/components/tidlly/workspace/verify.guide';
+import {
   TidllySheet,
   usePhoneLayout,
 } from '@gitroom/frontend/components/tidlly/sheet/tidlly.sheet';
@@ -62,6 +67,8 @@ type NotificationItem = {
   providerIdentifier?: string;
   link?: string;
   reason?: string;
+  // 'verify-account': the error has a guide (workspace/verify.guide.tsx)
+  errorCode?: string;
   post?: {
     id: string;
     group: string;
@@ -77,6 +84,17 @@ type NotificationItem = {
     providerIdentifier: string;
   };
 };
+
+// what the verify guide needs from a failed notification
+const guidePost = (item: NotificationItem): GuidePost => ({
+  id: item.post?.id,
+  errorCode: item.errorCode,
+  integration: {
+    id: item.channel?.id,
+    name: item.channel?.name,
+    providerIdentifier: item.providerIdentifier,
+  },
+});
 
 type NotificationsList = {
   lastReadNotifications: string;
@@ -234,7 +252,8 @@ const NotificationRow: FC<{
   onEdit: (item: NotificationItem) => void;
   onReconnect: (integration: TodayIntegration) => void;
   onOpenChannels: () => void;
-}> = ({ item, unread, index, integration, onEdit, onReconnect, onOpenChannels }) => {
+  onGuide: (item: NotificationItem) => void;
+}> = ({ item, unread, index, integration, onEdit, onReconnect, onOpenChannels, onGuide }) => {
   const t = useT();
   const title = useTitle();
   const time = useTimeLabels();
@@ -348,6 +367,11 @@ const NotificationRow: FC<{
               {t('today_open_in_calendar', 'Open in calendar')}
             </Button>
           ) : null}
+          {item.kind === 'failed' && hasVerifyGuide(guidePost(item)) ? (
+            <Button size="sm" variant="primary" icon="badge-check" onClick={() => onGuide(item)}>
+              {t('tdw_verify_guide_button', 'How to verify')}
+            </Button>
+          ) : null}
           {item.post && item.kind !== 'published' ? (
             <Button size="sm" variant="secondary" icon="pencil" onClick={() => onEdit(item)}>
               {t('today_edit', 'Edit')}
@@ -459,6 +483,14 @@ const NotificationsBody: FC<{ onClose: () => void; phone: boolean }> = ({
     [edit, onClose]
   );
 
+  const onGuide = useCallback(
+    (item: NotificationItem) => {
+      onClose();
+      showVerifyGuide(guidePost(item));
+    },
+    [onClose]
+  );
+
   const onOpenChannels = useCallback(() => {
     onClose();
     router.push('/launches');
@@ -541,6 +573,7 @@ const NotificationsBody: FC<{ onClose: () => void; phone: boolean }> = ({
                     onEdit={onEdit}
                     onReconnect={onReconnect}
                     onOpenChannels={onOpenChannels}
+                    onGuide={onGuide}
                   />
                 ))}
               </ul>

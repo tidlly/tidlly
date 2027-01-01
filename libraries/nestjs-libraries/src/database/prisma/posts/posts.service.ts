@@ -1085,9 +1085,23 @@ export class PostsService {
     return this._postRepository.getPosts(orgId, query);
   }
 
+  // Tidlly: a failed post whose provider has a guide for its error gets that
+  // guide's code (postErrorCode), so the app can show a button that opens it.
+  // Only the app's calendar reads it; the public API keeps the fixed codes.
   async getPostsMinified(orgId: string, query: GetPostsDto) {
+    const posts = await this._postRepository.getPosts(orgId, query);
     return minifyPosts({
-      posts: await this._postRepository.getPosts(orgId, query),
+      posts: posts.map((post) =>
+        post.errorCode || !post.error
+          ? post
+          : {
+              ...post,
+              errorCode:
+                this._integrationManager
+                  .getSocialIntegration(post.integration?.providerIdentifier)
+                  ?.postErrorCode?.(post.error) || null,
+            }
+      ),
     });
   }
 
