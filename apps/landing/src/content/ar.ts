@@ -1,4 +1,4 @@
-import { COOKIE_SETTINGS_HREF, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { COOKIE_SETTINGS_HREF, DOCS_URL, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { aiClientsAr } from './aiClients.ar';
 import { channelsAr } from './channels.ar';
 import { compareAr } from './compare.ar';
@@ -44,6 +44,8 @@ export const ar: Dict = {
     agent: 'الوكيل الذكي',
     pricing: 'الأسعار',
     blog: 'المدونة',
+    docs: 'للمطورين',
+    docsFull: 'للمطورين (بالإنجليزية)',
     signIn: 'تسجيل الدخول',
     startTrial: 'ابدأ مجانًا',
     home: 'الصفحة الرئيسية لـ Tidlly',
@@ -707,6 +709,7 @@ export const ar: Dict = {
           { href: '/ar/compare', label: 'مقارنات' },
           { href: '/ar/resources', label: 'أدلة عملية' },
           { href: '/ar/blog', label: 'المدونة' },
+          { href: DOCS_URL, label: 'للمطورين (بالإنجليزية)' },
           { href: SIGN_UP_URL, label: 'ابدأ مجانًا' },
           { href: SIGN_IN_URL, label: 'تسجيل الدخول' },
         ],
