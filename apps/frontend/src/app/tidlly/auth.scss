@@ -166,39 +166,56 @@ body {
   }
 
   .tdw-auth-providers { display: grid; gap: 10px; }
+  // Every provider button takes the Claude button's shape (.claude-button
+  // below, Anthropic's CSS): the logo beside the name, centred together, the
+  // same size, corners, type and colours, so the stack reads as one set.
+  // Google keeps its own colours (.is-google).
   .tdw-auth-provider {
-    position: relative;
+    --tdw-auth-provider-fill: #FFFFFF;
+    --tdw-auth-provider-fill-hover: #F5F4ED;
+    --tdw-auth-provider-text: #141413;
+    --tdw-auth-provider-border: #87867F;
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: calc(10em / 14);
+    box-sizing: border-box;
     width: 100%;
-    height: 46px;
-    padding: 0 44px;
-    border-radius: 12px;
-    border: 1px solid var(--tdw-auth-field-border);
-    background: var(--tdw-card);
-    color: var(--tdw-foreground);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    min-height: calc(40em / 14);
+    padding: calc(8em / 14) calc(12em / 14);
+    border: 1px solid var(--tdw-auth-provider-border);
+    border-radius: calc(8em / 14);
+    background: var(--tdw-auth-provider-fill);
+    color: var(--tdw-auth-provider-text);
+    font: 500 1rem/1.4286 ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+      Roboto, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: normal;
     cursor: pointer;
-    transition: transform 100ms ease-out, background-color 180ms ease, border-color 180ms ease;
   }
-  .tdw-auth-provider:hover { background: var(--tdw-accent); border-color: color-mix(in oklab, var(--tdw-foreground) 24%, transparent); }
-  .tdw-auth-provider:active { transform: scale(0.98); }
+  .tdw-auth.dark .tdw-auth-provider {
+    --tdw-auth-provider-fill: #141413;
+    --tdw-auth-provider-fill-hover: #262624;
+    --tdw-auth-provider-text: #FAF9F5;
+    --tdw-auth-provider-border: #73726C;
+  }
+  .tdw-auth-provider:hover { background: var(--tdw-auth-provider-fill-hover); }
   .tdw-auth-provider-mark {
-    position: absolute;
-    inset-inline-start: 15px;
-    top: 50%;
     display: grid;
+    flex: none;
     place-items: center;
-    width: 20px;
-    height: 20px;
-    margin-top: -10px;
+    width: calc(20em / 14);
+    height: calc(20em / 14);
   }
-  .tdw-auth-provider-mark svg, .tdw-auth-provider-mark img { width: 20px; height: 20px; object-fit: contain; }
-  .tdw-auth-provider-label { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .tdw-auth-provider-mark svg, .tdw-auth-provider-mark img { width: 100%; height: 100%; object-fit: contain; }
+  .tdw-auth-provider-label { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  // More than three sign-in buttons (social.providers.tsx): all at the Claude
+  // button's default size (14px type, 40px tall; Anthropic allows changing
+  // its size), the same for every button so none is less prominent
+  .tdw-auth-providers.is-compact { gap: 8px; }
+  .tdw-auth-providers.is-compact > .tdw-auth-provider,
+  .tdw-auth-providers.is-compact > .claude-button,
+  .tdw-auth-providers.is-compact > .chatgpt-button { font-size: 0.875rem; }
 
   .tdw-auth-divider {
     display: flex;

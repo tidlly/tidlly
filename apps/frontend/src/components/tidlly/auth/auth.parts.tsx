@@ -89,9 +89,15 @@ export const AuthProviderButton: FC<{
   </button>
 );
 
-/* Vertical stack for the provider buttons */
-export const AuthProviders: FC<{ children: ReactNode }> = ({ children }) => (
-  <div className="tdw-auth-providers">{children}</div>
+/* Vertical stack for the provider buttons. compact: many of them, each a
+   little smaller */
+export const AuthProviders: FC<{ children: ReactNode; compact?: boolean }> = ({
+  children,
+  compact,
+}) => (
+  <div className={cx('tdw-auth-providers', compact && 'is-compact')}>
+    {children}
+  </div>
 );
 
 export const AuthDivider: FC = () => {
