@@ -451,6 +451,24 @@ export class NoAuthIntegrationsController {
           : undefined
       );
 
+    // The save keeps the stored name of a channel the workspace already had, so
+    // an account renamed on the network kept its old name after every reconnect.
+    // Take the name the network just gave. A name typed in Tidlly is customName
+    // and stays. A channel picked after login (the login account isn't the
+    // channel) or renamed through the platform (changeNickname) keeps its name.
+    if (
+      name &&
+      !integrationProvider.isBetweenSteps &&
+      !integrationProvider.changeNickname &&
+      createUpdate.name !== validName.trim()
+    ) {
+      await this._integrationService
+        .updateNameAndUrl(createUpdate.id, validName.trim(), '')
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+
     // a credential provider's state stays usable while the typed details are
     // wrong, and is used up by the connect that saved a channel
     if (integrationProvider.customFields) {
