@@ -48,9 +48,17 @@ export const SocialProviders = () => {
     return null;
   }
 
+  // More than three buttons: each a little smaller, so the stack stays
+  // lighter than the form. Never logos only: Google, Apple and OpenAI want
+  // their button as prominent as the others, and Claude's keeps its words.
+  const compact =
+    isGeneral &&
+    [google, claude, chatgpt, generic, apple, !!neynarClientId].filter(Boolean)
+      .length > 3;
+
   return (
     <>
-      <AuthProviders>
+      <AuthProviders compact={compact}>
         {!isGeneral ? (
           <GithubProvider />
         ) : (
