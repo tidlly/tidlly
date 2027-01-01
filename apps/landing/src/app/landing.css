@@ -269,7 +269,7 @@ a { color: var(--primary); text-underline-offset: 3px; }
 .pz-nav.is-open { background: var(--card); }
 .pz-nav-bar { display: flex; align-items: center; gap: 8px; height: var(--nav-h); }
 .pz-nav-links { position: relative; display: flex; align-items: center; gap: 2px; margin: 0; margin-inline-start: 24px; padding: 0; list-style: none; }
-.pz-nav-link { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; cursor: pointer; transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease; }
+.pz-nav-link { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--muted-foreground); text-decoration: none; white-space: nowrap; cursor: pointer; transition: color var(--duration-fast) ease, background-color var(--duration-fast) ease; }
 .pz-nav-link:hover, .pz-nav-dd:hover > .pz-nav-link, .pz-nav-dd:focus-within > .pz-nav-link, .pz-nav-link[aria-current] { color: var(--foreground); background: color-mix(in oklab, var(--foreground) 6%, transparent); }
 /* the bar's two buttons (not the phone menu's large ones, which are inside the header too) */
 .pz-nav-bar > .pz-btn { height: 36px; padding: 0 14px; }
@@ -1773,6 +1773,11 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
   .pz-nav-link { padding: 0 8px; }
   .pz-showcase .pz-callout.is-a { inset-inline-start: 12px; }
   .pz-showcase .pz-callout.is-b { inset-inline-end: 12px; }
+}
+/* The narrowest bar that still shows the links: less air, so all six stay on one line */
+@media (max-width: 1040px) {
+  .pz-nav-links { margin-inline-start: 10px; }
+  .pz-nav-link { padding: 0 5px; }
 }
 @media (min-width: 961px) {
   .pz-sheet { display: none; }

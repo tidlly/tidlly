@@ -733,6 +733,10 @@ export interface Dict {
     agent: string;
     pricing: string;
     blog: string;
+    /** The developer docs (DOCS_URL) in the bar. */
+    docs: string;
+    /** The same link where there is room to say that the docs are in English. */
+    docsFull: string;
     signIn: string;
     startTrial: string;
     home: string;

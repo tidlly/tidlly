@@ -1,4 +1,4 @@
-import { COOKIE_SETTINGS_HREF, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { COOKIE_SETTINGS_HREF, DOCS_URL, LEGAL, REFERRAL_PROGRAM, REFUND_MODE, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { aiClientsEn } from './aiClients.en';
 import { channelsEn } from './channels.en';
 import { compareEn } from './compare.en';
@@ -44,6 +44,8 @@ export const en: Dict = {
     agent: 'AI agent',
     pricing: 'Pricing',
     blog: 'Blog',
+    docs: 'API docs',
+    docsFull: 'API docs',
     signIn: 'Sign in',
     startTrial: 'Start for free',
     home: 'Tidlly home',
@@ -705,6 +707,7 @@ export const en: Dict = {
           { href: '/compare', label: 'Compare' },
           { href: '/resources', label: 'Guides' },
           { href: '/blog', label: 'Blog' },
+          { href: DOCS_URL, label: 'API docs' },
           { href: '/arabic-social-media-scheduler', label: 'Arabic social media scheduler' },
           { href: SIGN_UP_URL, label: 'Start for free' },
           { href: SIGN_IN_URL, label: 'Sign in' },

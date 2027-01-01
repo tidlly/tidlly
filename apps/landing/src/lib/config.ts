@@ -29,6 +29,8 @@ export const DOCS_PUBLIC_API_URL = API_URL || 'https://api.your-tidlly-domain';
     on a preview build to see where real logos and a quote will go. */
 export const SHOW_PROOF = process.env.NEXT_PUBLIC_SHOW_PROOF_PLACEHOLDERS === '1';
 
+/** The developer docs (apps/docs): a site of its own, in English only. */
+export const DOCS_URL = 'https://docs.tidlly.com';
 export const SIGN_UP_URL = `${APP_URL}/auth`;
 export const SIGN_IN_URL = `${APP_URL}/auth/login`;
 

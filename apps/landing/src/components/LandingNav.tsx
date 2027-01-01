@@ -1,5 +1,5 @@
 import type { Dict } from '@/content/types';
-import { REFERRAL_PROGRAM, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
+import { DOCS_URL, REFERRAL_PROGRAM, SIGN_IN_URL, SIGN_UP_URL } from '@/lib/config';
 import { FEATURES } from '@/lib/features';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, BLOG_LANGS, FEATURE_SLUGS, GUIDE_LANGS, PATHS, channelPath, clientHref, localePath } from '@/lib/routes';
 import { ALL_AI_CLIENTS } from '@/lib/aiClients';
@@ -26,8 +26,8 @@ function NavRow({ href, icon, title, blurb, current }: { href: string; icon: Ico
   );
 }
 
-/** The site bar: logo, then Features, Channels, AI agent, Pricing and Resources; each but Pricing
-    is a link to its page that also opens a panel on hover or keyboard focus, with no script
+/** The site bar: logo, then Features, Channels, AI agent, Pricing and Resources; then Docs; each but
+    Pricing and Docs is a link to its page that also opens a panel on hover or keyboard focus, with no script
     (Channels lists the networks customers can connect now, AI agent the agent's page and every AI
     tool, Resources Tidlly Partners when the program is on, the blog, guides, comparisons and the
     company pages). Then the language switch, theme, sign in and trial. Below 960px the links
@@ -207,6 +207,11 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
                 </div>
               </div>
             </li>
+            <li>
+              <a className="pz-nav-link" href={DOCS_URL} hrefLang="en" title={t.nav.docsFull === t.nav.docs ? undefined : t.nav.docsFull}>
+                {t.nav.docs}
+              </a>
+            </li>
           </ul>
         </nav>
         <span className="pz-grow" />
@@ -286,6 +291,12 @@ export async function LandingNav({ t, altHref, current }: { t: Dict; altHref: st
               </a>
             </li>
           ))}
+          <li>
+            <a className="pz-nav-item" href={DOCS_URL} hrefLang="en">
+              <Icon name="terminal" size={16} />
+              {t.nav.docsFull}
+            </a>
+          </li>
         </ul>
         {/* Small phones have no room for it in the bar */}
         <div className="pz-sheet-theme">
