@@ -114,6 +114,17 @@ const AREAS: { name: string; icon: IconName; endpoints: Endpoint[] }[] = [
       { method: 'POST', path: '/admin/console/payouts/:partnerId', purpose: 'Record a payout' },
     ],
   },
+  {
+    name: 'Website',
+    icon: 'file-text',
+    endpoints: [
+      { method: 'GET', path: '/admin/console/blog', purpose: 'Blog posts' },
+      { method: 'GET', path: '/admin/console/blog/:id', purpose: 'One post, for the editor' },
+      { method: 'POST', path: '/admin/console/blog', purpose: 'Write a post (draft, publish or schedule)' },
+      { method: 'PUT', path: '/admin/console/blog/:id', purpose: 'Save, publish, schedule or unpublish a post' },
+      { method: 'DELETE', path: '/admin/console/blog/:id', purpose: 'Delete a post' },
+    ],
+  },
 ];
 
 const FILTERS: { value: 'all' | Method; label: string }[] = [

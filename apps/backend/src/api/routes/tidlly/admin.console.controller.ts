@@ -62,6 +62,8 @@ import { paging } from '@gitroom/nestjs-libraries/database/prisma/tidlly/admin-c
 import { sessionCookieName } from '@gitroom/helpers/subdomain/subdomain.management';
 import { SalesAlertService } from '@gitroom/nestjs-libraries/track/sales.alert.service';
 import { AuthService } from '@gitroom/backend/services/auth/auth.service';
+import { BlogService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/blog.service';
+import { BlogPostDto } from '@gitroom/nestjs-libraries/dtos/tidlly/blog.dto';
 
 
 // Tidlly super-admin console. Every route is behind AuthMiddleware (listed in
@@ -79,7 +81,8 @@ export class AdminConsoleController {
     private _partners: PartnersService,
     private _access: AccessService,
     private _salesAlerts: SalesAlertService,
-    private _authService: AuthService
+    private _authService: AuthService,
+    private _blog: BlogService
   ) {}
 
   // While impersonating, `user` is the impersonated account; the admin is the
@@ -445,5 +448,40 @@ export class AdminConsoleController {
     @Body() body: AdminMarkPayoutDto
   ) {
     return this._partners.markPaid(this.adminId(req, user), partnerId, body);
+  }
+
+  // ── Website: blog posts (the landing site reads the live ones) ─────────────
+  @Get('/blog')
+  blogPosts() {
+    return this._blog.adminList();
+  }
+
+  @Get('/blog/:id')
+  blogPost(@Param('id') id: string) {
+    return this._blog.adminGet(id);
+  }
+
+  @Post('/blog')
+  createBlogPost(
+    @GetUserFromRequest() user: User,
+    @Req() req: Request,
+    @Body() body: BlogPostDto
+  ) {
+    return this._blog.create(this.adminId(req, user), body);
+  }
+
+  @Put('/blog/:id')
+  updateBlogPost(
+    @GetUserFromRequest() user: User,
+    @Req() req: Request,
+    @Param('id') id: string,
+    @Body() body: BlogPostDto
+  ) {
+    return this._blog.update(this.adminId(req, user), id, body);
+  }
+
+  @Delete('/blog/:id')
+  deleteBlogPost(@Param('id') id: string) {
+    return this._blog.remove(id);
   }
 }

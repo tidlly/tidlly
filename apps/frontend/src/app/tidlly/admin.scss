@@ -516,3 +516,244 @@ body:has(.adm-root) .tdw-acct-menu {
 .adm-portal .is-danger {
   color: var(--adm-destructive);
 }
+
+// ── Blog editor (components/tidlly/admin/admin.blog.editor.tsx) ─────────────
+// The writing canvas looks like the post page on the landing site (its cream
+// page, Bodoni headline and DM Sans text) in both themes, so what you write is
+// what readers see. An English post inside the Arabic app reads left to
+// right through global.scss's .lbox: a dir="ltr" attribute is flipped back
+// there.
+
+.tdw-blog-paper {
+  --paper: #faf6ee;
+  --paper-ink: #0c1415;
+  --paper-muted: #5b564c;
+  --paper-soft: #8a8477;
+  --paper-line: #e6dfcf;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: 14px;
+  padding: clamp(20px, 5vw, 56px) clamp(16px, 6vw, 72px) 40px;
+
+  ::placeholder {
+    color: var(--paper-soft);
+    opacity: 1;
+  }
+}
+
+.tdw-blog-column {
+  max-width: 720px;
+  margin-inline: auto;
+  display: grid;
+  gap: 18px;
+}
+
+.tdw-blog-h1,
+.tdw-blog-intro {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  resize: none;
+  outline: none;
+  padding: 0;
+  field-sizing: content;
+}
+
+.tdw-blog-h1 {
+  font-family: var(--font-bodoni, 'Bodoni Moda'), Didot, 'Times New Roman', serif;
+  font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.08;
+  letter-spacing: -0.01em;
+}
+
+.tdw-blog-paper[dir='rtl'] .tdw-blog-h1 {
+  font-family: var(--font-arabic), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tdw-blog-intro {
+  font-size: 19px;
+  line-height: 30px;
+  color: #4d4a44;
+}
+
+// global.scss styles every .ProseMirror for the post composer (Arial, short
+// images, small headings); the canvas reads like the site instead
+.tdw-blog-paper {
+  font-family: 'DM Sans', var(--font-arabic), system-ui, sans-serif;
+}
+
+.tdw-blog-paper .tdw-blog-prose.ProseMirror {
+  font-family: inherit;
+
+  // the page is the focus cue; the app's focus ring would box the whole body
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  img {
+    max-height: none;
+    margin: 0;
+    cursor: default;
+  }
+}
+
+.tdw-blog-paper[dir='rtl'] {
+  font-family: var(--font-arabic), 'DM Sans', system-ui, sans-serif;
+}
+
+// English section headings are Bodoni on the site (landing.css, .pz-legal-body h2)
+.tdw-blog-paper:not([dir='rtl']) .tdw-blog-prose h2 {
+  font-family: var(--font-bodoni, 'Bodoni Moda'), Didot, 'Times New Roman', serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.tdw-blog-paper .tdw-blog-prose {
+  outline: none;
+  font-size: 18px;
+  line-height: 30px;
+  min-height: 240px;
+
+  > * + * {
+    margin-top: 18px;
+  }
+
+  h2 {
+    font-size: 26px;
+    line-height: 34px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin-top: 36px;
+  }
+
+  h3 {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+    margin-top: 28px;
+  }
+
+  ul,
+  ol {
+    padding-inline-start: 26px;
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  li + li {
+    margin-top: 6px;
+  }
+
+  li > p {
+    margin: 0;
+  }
+
+  a {
+    color: #0e3b3f;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  blockquote {
+    border-inline-start: 3px solid #0e3b3f;
+    padding-inline-start: 18px;
+    color: #4d4a44;
+    font-style: italic;
+  }
+
+  code {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 0.88em;
+    background: #efe8d8;
+    border-radius: 4px;
+    padding: 1px 5px;
+  }
+
+  pre {
+    background: #142624;
+    color: #f2ede2;
+    border-radius: 10px;
+    padding: 16px 18px;
+    font-size: 14px;
+    line-height: 22px;
+    overflow-x: auto;
+    direction: ltr;
+
+    code {
+      background: none;
+      padding: 0;
+      color: inherit;
+    }
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--paper-line);
+    margin-block: 32px;
+  }
+
+  // empty-line hint from the Placeholder extension
+  .is-empty::before {
+    content: attr(data-placeholder);
+    float: inline-start;
+    height: 0;
+    pointer-events: none;
+    color: var(--paper-soft);
+  }
+
+  .ProseMirror-selectednode {
+    outline: none;
+  }
+}
+
+.tdw-blog-figure {
+  display: grid;
+  gap: 6px;
+  margin: 28px 0;
+}
+
+.tdw-blog-caption {
+  border: 0;
+  background: transparent;
+  outline: none;
+  text-align: center;
+  font-size: 14px;
+  color: var(--paper-muted);
+}
+
+.tdw-blog-alt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--paper-line);
+  background: #fff;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: var(--paper-muted);
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+    color: var(--paper-ink);
+  }
+
+  &.is-missing {
+    border-color: #f0b45a;
+    background: #fff7e8;
+    color: #b45309;
+  }
+}

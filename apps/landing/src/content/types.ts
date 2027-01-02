@@ -655,8 +655,19 @@ export interface GuidesDict {
   items: Record<string, GuideCopy>;
 }
 
+/** A database post's body: the admin editor's TipTap (ProseMirror) JSON. The page renders only
+    the node types and marks it knows (RichBody in pages.tsx) and drops the rest. */
+export interface BlogNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: BlogNode[];
+  text?: string;
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+}
+
 /** One blog post, written in one language (lib/posts.ts says which and when). Its sections
-    take the same parts as a guide's. */
+    take the same parts as a guide's. A database post (lib/blog.ts) has its body in `doc`
+    instead, and no sections. */
 export interface PostCopy {
   title: string;
   description: string;
@@ -670,8 +681,13 @@ export interface PostCopy {
   cover: string;
   /** What a reader should take away, before the sections. */
   takeaways?: string[];
+  /** Empty for a database post, whose body is `doc`. */
   sections: GuideCopy['sections'];
   faq?: Faq[];
+  doc?: BlogNode;
+  /** A database post's share title and description (Open Graph and X), which the admin can set
+      apart from the search ones; a code post shares its `title` and `description`. */
+  share?: { title: string; description: string };
 }
 
 export interface PostsDict {

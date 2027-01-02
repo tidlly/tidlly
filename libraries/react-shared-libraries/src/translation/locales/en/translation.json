@@ -1009,6 +1009,8 @@
   "tdw_admin_group_customers": "Customers",
   "tdw_admin_group_home": "Home",
   "tdw_admin_group_product": "Product",
+  "tdw_admin_group_website": "Website",
+  "tdw_admin_blog": "Blog",
   "tdw_admin_group_system": "System",
   "tdw_admin_impersonate": "Impersonate",
   "tdw_admin_impersonate_owner": "Impersonate owner",

@@ -14,6 +14,8 @@ import { PartnersRepository } from '@gitroom/nestjs-libraries/database/prisma/pa
 import { PartnersService } from '@gitroom/nestjs-libraries/database/prisma/partners/partners.service';
 import { AccessRepository } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.repository';
 import { AccessService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/access.service';
+import { BlogRepository } from '@gitroom/nestjs-libraries/database/prisma/tidlly/blog.repository';
+import { BlogService } from '@gitroom/nestjs-libraries/database/prisma/tidlly/blog.service';
 
 export const TIDLLY_DATABASE_PROVIDERS = [
   PlatformSettingsRepository,
@@ -30,4 +32,6 @@ export const TIDLLY_DATABASE_PROVIDERS = [
   PartnersService,
   AccessRepository,
   AccessService,
+  BlogRepository,
+  BlogService,
 ];
