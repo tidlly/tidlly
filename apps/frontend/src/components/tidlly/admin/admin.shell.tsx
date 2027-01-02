@@ -74,6 +74,11 @@ export const ADMIN_NAV: NavGroup[] = [
     ],
   },
   {
+    key: 'tdw_admin_group_website',
+    label: 'Website',
+    items: [{ href: '/admin/blog', key: 'tdw_admin_blog', label: 'Blog', icon: 'file-text' }],
+  },
+  {
     key: 'tdw_admin_group_system',
     label: 'System',
     items: [

@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react';
-import type { ArabicSchedulerCopy, ChannelCopy, Dict, GuideCopy, GuidesDict, Lang, LegalBlock, LegalSection, LegalValueKey, PostsDict } from '@/content/types';
+import { Fragment, type ReactNode } from 'react';
+import type { ArabicSchedulerCopy, BlogNode, ChannelCopy, Dict, GuideCopy, GuidesDict, Lang, LegalBlock, LegalSection, LegalValueKey, PostsDict } from '@/content/types';
 import { AI_CLIENTS, ALL_AI_CLIENTS, CLIENT_KINDS, KIND_ICON, MCP_ENDPOINTS, MCP_TOOLS, MORE_AI_CLIENTS, clientBySlug, type AiClientFacts, type ClientAuth, type ClientCode } from '@/lib/aiClients';
+import { postCard, px, webUrl, type BlogPost } from '@/lib/blog';
 import { CHANNELS, MORE_CHANNELS, OTHER_CHANNELS, channelBySlug, connectable, loadActiveProviders, networkBySlug, networkName, otherNetworks, type ChannelFacts } from '@/lib/channels';
 import { COMPARE_SIZES, COMPETITORS, competitorBySlug, theirPlan, type CompareSize, type CompetitorFacts } from '@/lib/compare';
 import { DOCS_API_URL, DOCS_PUBLIC_API_URL, FOUNDER, LEGAL, LEGAL_UPDATED, PARTNER_START_URL, POLICY_URLS, REFERRAL_BALANCE_TIMES, REFERRAL_PROGRAM, REFUND_MODE, SIGN_UP_URL, SOURCE_URL } from '@/lib/config';
@@ -8,7 +9,7 @@ import { FEATURES } from '@/lib/features';
 import { GUIDES, guideBySlug, guidesIn, withYear } from '@/lib/guides';
 import { aboutPage, article, breadcrumbs, faqPage, itemList, organization, softwareApplication, webPage, website } from '@/lib/jsonld';
 import { loadPricing, type PlanView, type Pricing } from '@/lib/plans';
-import { postBySlug, postsIn, type PostFacts } from '@/lib/posts';
+import type { PostFacts } from '@/lib/posts';
 import { ARABIC_SCHEDULER_LANGS, ARABIC_SCHEDULER_PATH, BLOG_LANGS, FEATURE_SLUGS, GUIDE_LANGS, LANGS, LEGAL_PAGES, PATHS, channelPath, clientPath, comparePath, guidePath, localePath, postPath, type LegalPageKey } from '@/lib/routes';
 import { CHANNEL_SHOT, CHANNEL_SHOT_SLUGS, channelShotSrc } from '@/lib/shots';
 import { CopyButton } from './CopyButton';
@@ -27,11 +28,12 @@ import { Shot } from './Shot';
 
 /** Every page: skip link, nav (with the same page in the other language), main, footer
     and the motion engine. `path` has no language prefix; `langs` lists the languages the page
-    exists in, and a page without a twin switches to the other language's home page. `intro`
-    plays the loading intro over the page (the home pages). */
-function Shell({ t, path, children, jsonLd, langs = LANGS, intro }: { t: Dict; path: string; children: ReactNode; jsonLd?: object[]; langs?: Lang[]; intro?: boolean }) {
+    exists in, and a page without a twin switches to the other language's home page, unless it
+    names its `twin` at another path (a database post's translation). `intro` plays the loading
+    intro over the page (the home pages). */
+function Shell({ t, path, children, jsonLd, langs = LANGS, intro, twin }: { t: Dict; path: string; children: ReactNode; jsonLd?: object[]; langs?: Lang[]; intro?: boolean; twin?: { lang: Lang; path: string } }) {
   const other = t.lang === 'ar' ? 'en' : 'ar';
-  const altHref = localePath(other, langs.includes(other) ? path : PATHS.home);
+  const altHref = twin?.lang === other ? localePath(other, twin.path) : localePath(other, langs.includes(other) ? path : PATHS.home);
   // Every page states which organization it belongs to (name, URL, logo and the brand's own
   // profiles), so search engines and AI assistants tie each page to Tidlly, not just the home page.
   // The site node names that organization as its publisher by @id, so each page's graph links to it.
@@ -2016,6 +2018,112 @@ function ArticleSections({ sections }: { sections: GuideCopy['sections'] }) {
   );
 }
 
+/** Anchors a post page already has, which a heading in a database post's body can't take. */
+const POST_PAGE_IDS = ['main', 'site-sheet', 'gtm', 'crisp-chat', 'pz-consent-bite', 'post-takeaways', 'post-toc', 'post-more', 'sources', 'sources-title', 'faq', 'faq-title', 'cta-title'];
+/** Links a database post may hold: the web, email and the site's own paths, with no spaces or
+    control characters anywhere (not //host, /\host, or a tab or line break that browsers drop to
+    read one). The API checks the same. */
+const SAFE_HREF = /^(https?:\/\/|mailto:|\/(?![/\\]))[^\u0000- ]*$/i;
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+/** The words of a node and everything in it. */
+const nodeText = (n: BlogNode): string => n.text ?? (n.content ?? []).map(nodeText).join('');
+/** Whether a paragraph holds anything to show; an empty one renders nothing. */
+const filled = (n: BlogNode): boolean => (n.type === 'text' ? !!n.text?.trim() : n.type === 'image' || !!n.content?.some(filled));
+
+/** A database post's h2s and h3s with their anchors, in reading order: the heading's Latin words
+    as a slug, or section-N (its place among the headings) when it has none, numbered on when the
+    anchor is taken. The body and the contents list both read it, so their links match. */
+function docHeadings(doc: BlogNode) {
+  const used = new Set(POST_PAGE_IDS);
+  const headings = new Map<BlogNode, { id: string; level: 2 | 3; text: string }>();
+  const walk = (node: BlogNode) => {
+    if (node.type !== 'heading') return node.content?.forEach(walk);
+    const text = nodeText(node).trim();
+    if (!text) return;
+    const slug = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 80).replace(/^-+|-+$/g, '');
+    const base = /[a-z]/.test(slug) ? slug : `section-${headings.size + 1}`;
+    let id = base;
+    for (let i = 2; used.has(id); i++) id = `${base}-${i}`;
+    used.add(id);
+    headings.set(node, { id, level: node.attrs?.level === 3 ? 3 : 2, text });
+  };
+  walk(doc);
+  return headings;
+}
+
+/** A run of text with its marks (bold, italic, code, a link); other marks are dropped. Links are
+    plain ones that open in the same tab. */
+function RichText({ node }: { node: BlogNode }) {
+  let out: ReactNode = node.text;
+  for (const mark of node.marks ?? []) {
+    if (mark.type === 'bold') out = <strong>{out}</strong>;
+    else if (mark.type === 'italic') out = <em>{out}</em>;
+    else if (mark.type === 'code') out = <code>{out}</code>;
+    else if (mark.type === 'link') {
+      const href = str(mark.attrs?.href).trim();
+      if (SAFE_HREF.test(href)) out = <a href={href}>{out}</a>;
+    }
+  }
+  return out;
+}
+
+/** A database post's body (the admin editor's document) in the guides' article markup. Only the
+    node types below are drawn, each as its own element, never as HTML; an unknown node shows its
+    children, or nothing. Pictures must be https; headings take their anchors from docHeadings. */
+function RichBody({ doc, headings }: { doc: BlogNode; headings: ReturnType<typeof docHeadings> }) {
+  const draw = (nodes: BlogNode[] = []) => nodes.map((n, i) => <Fragment key={i}>{node(n)}</Fragment>);
+  const node = (n: BlogNode): ReactNode => {
+    switch (n.type) {
+      case 'paragraph':
+        return filled(n) ? <p>{draw(n.content)}</p> : null;
+      case 'heading': {
+        const h = headings.get(n);
+        if (!h) return null;
+        const H = h.level === 3 ? 'h3' : 'h2';
+        return <H id={h.id}>{draw(n.content)}</H>;
+      }
+      case 'text':
+        return <RichText node={n} />;
+      case 'bulletList':
+        return <ul>{draw(n.content)}</ul>;
+      case 'orderedList': {
+        const start = px(n.attrs?.start);
+        return <ol start={start && start > 1 ? start : undefined}>{draw(n.content)}</ol>;
+      }
+      case 'listItem':
+        return <li>{draw(n.content)}</li>;
+      case 'blockquote':
+        return <blockquote>{draw(n.content)}</blockquote>;
+      case 'codeBlock':
+        return (
+          <pre dir="ltr">
+            <code>{nodeText(n)}</code>
+          </pre>
+        );
+      case 'horizontalRule':
+        return <hr />;
+      case 'hardBreak':
+        return <br />;
+      case 'image': {
+        const src = webUrl(n.attrs?.src, true);
+        if (!src) return null;
+        const caption = str(n.attrs?.caption).trim();
+        return (
+          <figure>
+            <img src={src} alt={str(n.attrs?.alt)} width={px(n.attrs?.width)} height={px(n.attrs?.height)} loading="lazy" decoding="async" />
+            {caption ? <figcaption>{caption}</figcaption> : null}
+          </figure>
+        );
+      }
+      // the document itself, and any node this page doesn't know
+      default:
+        return draw(n.content);
+    }
+  };
+  return node(doc);
+}
+
 /** The pages a guide or a blog post took its facts from, each with the date it was read
     (`checked` holds "{date}"). */
 function SourceList({ title, checked, sources, day }: { title: string; checked: string; sources: { label: string; url: string; checked: string }[]; day: (d: string) => string }) {
@@ -2143,15 +2251,22 @@ function PostByline({ t, b, post }: { t: Dict; b: PostsDict; post: PostFacts }) 
 
 /** A post's cover, drawn on the page in its colours (PostFacts.cover) with the copy's cover
     words, so an Arabic post's cover is in Arabic: the brand, the post's kind, the words set
-    large, and a week of tiles like the Open Graph cards'. Decorative; the title is in the text. */
-function PostCover({ t, b, post }: { t: Dict; b: PostsDict; post: PostFacts }) {
+    large, and a week of tiles like the Open Graph cards'. Decorative; the title is in the text.
+    A database post with its own picture shows that instead, in the same frame, with its alt
+    text; `lazy` for the cards further down a page. */
+function PostCover({ t, b, post, lazy }: { t: Dict; b: PostsDict; post: BlogPost; lazy?: boolean }) {
+  const { facts, copy } = post;
+  if (facts.coverImage) {
+    const { url, alt, width, height } = facts.coverImage;
+    return <img className="pz-cover is-image" src={url} alt={alt} width={width} height={height} loading={lazy ? 'lazy' : undefined} decoding="async" />;
+  }
   return (
-    <div className={cx('pz-cover', `is-${post.cover}`)} aria-hidden="true">
+    <div className={cx('pz-cover', `is-${facts.cover}`)} aria-hidden="true">
       <span className="pz-cover-brand">
         <Wordmark className="pz-cover-word" label={t.nav.crumbHome} />
       </span>
-      <span className="pz-cover-kind">{b.page.kinds[post.kind]}</span>
-      <strong className="pz-cover-words">{b.items[post.slug].cover}</strong>
+      <span className="pz-cover-kind">{b.page.kinds[facts.kind]}</span>
+      <strong className="pz-cover-words">{copy.cover}</strong>
       <span className="pz-cover-week">
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
           <i key={i} />
@@ -2164,19 +2279,19 @@ function PostCover({ t, b, post }: { t: Dict; b: PostsDict; post: PostFacts }) {
 /** A post's card on the blog: its cover, title, author line and excerpt; the title's link
     covers the card. `feature` lays the newest post out wide, cover beside the words, under the
     blog's "latest" label; its title is the h2 of its section, the others' sit under one. */
-function PostCard({ t, b, post, feature }: { t: Dict; b: PostsDict; post: PostFacts; feature?: boolean }) {
-  const copy = b.items[post.slug];
+function PostCard({ t, b, post, feature }: { t: Dict; b: PostsDict; post: BlogPost; feature?: boolean }) {
+  const { facts, copy } = post;
   const Title = feature ? 'h2' : 'h3';
   return (
     <article className={cx('pz-post-card', feature && 'is-feature')}>
-      <PostCover t={t} b={b} post={post} />
+      <PostCover t={t} b={b} post={post} lazy={!feature} />
       <div className="pz-post-text">
         {feature ? <span className="pz-post-latest">{b.index.latest}</span> : null}
         <Title className={feature ? 't-h2' : 't-h3'}>
-          <a href={localePath(t.lang, postPath(post.slug))}>{copy.h1}</a>
+          <a href={localePath(t.lang, postPath(facts.slug))}>{copy.h1}</a>
         </Title>
         {feature ? <p className="pz-muted">{copy.excerpt}</p> : null}
-        <PostByline t={t} b={b} post={post} />
+        <PostByline t={t} b={b} post={facts} />
         {feature ? null : <p className="pz-muted">{copy.excerpt}</p>}
       </div>
     </article>
@@ -2184,12 +2299,13 @@ function PostCard({ t, b, post, feature }: { t: Dict; b: PostsDict; post: PostFa
 }
 
 /** The blog for one language: the newest post wide, the others in a grid, then the guides in
-    that language. `b` is that language's posts copy, passed in like the guides'. */
-export function BlogIndexPage({ t, b, g }: { t: Dict; b: PostsDict; g: GuidesDict }) {
+    that language. `b` is that language's posts copy, passed in like the guides'; `posts` are its
+    posts, code and database, newest first (lib/blog.ts allPostsIn). */
+export function BlogIndexPage({ t, b, g, posts }: { t: Dict; b: PostsDict; g: GuidesDict; posts: BlogPost[] }) {
   const crumbs = trail(t, { name: b.page.crumb, href: localePath(t.lang, PATHS.blog) });
-  const [latest, ...rest] = postsIn(t.lang);
+  const [latest, ...rest] = posts;
   const guides = guidesIn(t.lang).slice(0, 6);
-  const listed = postsIn(t.lang).map((p) => ({ name: b.items[p.slug].h1, path: localePath(t.lang, postPath(p.slug)) }));
+  const listed = posts.map((p) => ({ name: p.copy.h1, path: localePath(t.lang, postPath(p.facts.slug)) }));
   return (
     <Shell t={t} path={PATHS.blog} langs={BLOG_LANGS} jsonLd={[itemList(listed), trailLd(crumbs)]}>
       <PageHead t={t} crumbs={crumbs} title={b.index.title} sub={b.index.sub} />
@@ -2208,7 +2324,7 @@ export function BlogIndexPage({ t, b, g }: { t: Dict; b: PostsDict; g: GuidesDic
             </h2>
             <ul className="pz-posts" data-stagger>
               {rest.map((post) => (
-                <li key={post.slug}>
+                <li key={post.facts.slug}>
                   <PostCard t={t} b={b} post={post} />
                 </li>
               ))}
@@ -2243,18 +2359,23 @@ export function BlogIndexPage({ t, b, g }: { t: Dict; b: PostsDict; g: GuidesDic
 }
 
 /** One blog post: its heading, author line and cover at the start of the reading column, then
-    the key takeaways, the sections and any sources; beside it, a card about Tidlly and the
-    contents, which stay in view as you read. Then its FAQ, and the other posts in its language. */
-export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }) {
-  const post = postBySlug(slug)!;
-  const copy = b.items[slug];
+    the key takeaways, the sections (or a database post's body) and any sources; beside it, a
+    card about Tidlly and the contents, which stay in view as you read. Then its FAQ, and the
+    other posts in its language (`posts`, newest first, as the blog lists them). */
+export function PostPage({ t, b, post, posts }: { t: Dict; b: PostsDict; post: BlogPost; posts: BlogPost[] }) {
+  const { facts, copy } = post;
+  const slug = facts.slug;
   const path = postPath(slug);
+  const twin = facts.translation && { lang: facts.translation.lang, path: postPath(facts.translation.slug) };
   const crumbs = trail(t, { name: b.page.crumb, href: localePath(t.lang, PATHS.blog) }, { name: copy.h1, href: localePath(t.lang, path) });
   const day = (d: string) => new Intl.DateTimeFormat(t.numberLocale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(d));
-  const others = postsIn(t.lang).filter((p) => p.slug !== slug).slice(0, 3);
-  const ld = article({ path: localePath(t.lang, path), headline: copy.h1, description: copy.description, lang: post.lang, published: post.published, updated: post.updated, image: `/og/post-${slug}.png`, type: 'BlogPosting', author: { name: FOUNDER, path: localePath(t.lang, PATHS.about) } });
+  const others = posts.filter((p) => p.facts.slug !== slug).slice(0, 3);
+  const headings = copy.doc ? docHeadings(copy.doc) : null;
+  // the contents list: a database post's h2s, or a code post's sections
+  const contents = headings ? [...headings.values()].filter((h) => h.level === 2).map((h) => ({ id: h.id, title: h.text })) : copy.sections.map((s) => ({ id: s.id, title: s.title }));
+  const ld = article({ path: localePath(t.lang, path), headline: copy.h1, description: copy.description, lang: facts.lang, published: facts.publishedAt ?? facts.published, updated: facts.updatedAt ?? facts.updated, image: facts.coverImage?.url ?? `/og/${postCard(facts)}.png`, type: 'BlogPosting', author: { name: FOUNDER, path: localePath(t.lang, PATHS.about) } });
   return (
-    <Shell t={t} path={path} langs={[post.lang]} jsonLd={[ld, ...(copy.faq ? [faqPage(copy.faq)] : []), trailLd(crumbs)]}>
+    <Shell t={t} path={path} langs={[facts.lang]} twin={twin} jsonLd={[ld, ...(copy.faq ? [faqPage(copy.faq)] : []), trailLd(crumbs)]}>
       <article>
         <div className="pz-container pz-post-layout">
           <div className="pz-post-main">
@@ -2273,13 +2394,13 @@ export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }
                 {copy.intro}
               </p>
               <div data-hero-in>
-                <PostByline t={t} b={b} post={post} />
+                <PostByline t={t} b={b} post={facts} />
               </div>
             </header>
             <div data-hero-in>
               <PostCover t={t} b={b} post={post} />
             </div>
-            {post.updated !== post.published ? <p className="pz-legal-updated">{b.page.updated.replace('{date}', day(post.updated))}</p> : null}
+            {facts.updated !== facts.published ? <p className="pz-legal-updated">{b.page.updated.replace('{date}', day(facts.updated))}</p> : null}
             {copy.takeaways ? (
               <section className="pz-post-takeaways" aria-labelledby="post-takeaways">
                 <h2 id="post-takeaways">{b.page.takeaways}</h2>
@@ -2287,8 +2408,8 @@ export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }
               </section>
             ) : null}
             <div className="pz-legal-body pz-post-body">
-              <ArticleSections sections={copy.sections} />
-              {post.sources?.length ? <SourceList title={b.page.sources} checked={b.page.checked} sources={post.sources} day={day} /> : null}
+              {copy.doc && headings ? <RichBody doc={copy.doc} headings={headings} /> : <ArticleSections sections={copy.sections} />}
+              {facts.sources?.length ? <SourceList title={b.page.sources} checked={b.page.checked} sources={facts.sources} day={day} /> : null}
             </div>
           </div>
           <aside className="pz-post-side" aria-label={b.page.pitch.title}>
@@ -2302,11 +2423,11 @@ export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }
                 <Icon name="arrow-right" className="pz-flip-rtl" />
               </a>
             </div>
-            {copy.sections.length > 2 ? (
+            {contents.length > 2 ? (
               <nav className="pz-post-toc" aria-labelledby="post-toc">
                 <h2 id="post-toc">{b.page.contents}</h2>
                 <ol>
-                  {copy.sections.map((s) => (
+                  {contents.map((s) => (
                     <li key={s.id}>
                       <a href={`#${s.id}`}>{s.title}</a>
                     </li>
@@ -2326,7 +2447,7 @@ export function PostPage({ t, b, slug }: { t: Dict; b: PostsDict; slug: string }
             </h2>
             <ul className="pz-posts">
               {others.map((p) => (
-                <li key={p.slug}>
+                <li key={p.facts.slug}>
                   <PostCard t={t} b={b} post={p} />
                 </li>
               ))}

@@ -60,6 +60,7 @@ import { OauthProvider } from '@gitroom/backend/services/auth/providers/oauth.pr
 import { StripeController } from '@gitroom/backend/api/routes/stripe.controller';
 import { AdminConsoleController } from '@gitroom/backend/api/routes/tidlly/admin.console.controller';
 import { InstanceController } from '@gitroom/backend/api/routes/tidlly/instance.controller';
+import { BlogController } from '@gitroom/backend/api/routes/tidlly/blog.controller';
 import { PartnersController } from '@gitroom/backend/api/routes/partners.controller';
 
 const authenticatedController = [
@@ -105,6 +106,7 @@ const authenticatedController = [
         EnterpriseController,
         NoAuthIntegrationsController,
         InstanceController,
+        BlogController,
         OAuthController,
         MediaWidgetController,
         ClippingWidgetController,

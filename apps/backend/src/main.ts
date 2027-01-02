@@ -85,6 +85,11 @@ async function start() {
     json({ limit: '50mb' })(req, res, next);
   });
 
+  // a long blog post's body (TipTap JSON) is over the 100kb default
+  app.use('/admin/console/blog', (req: any, res: any, next: any) => {
+    json({ limit: '5mb' })(req, res, next);
+  });
+
   app.use(cookieParser());
   app.use(compression());
   app.useGlobalFilters(new SubscriptionExceptionFilter());

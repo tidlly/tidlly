@@ -1,11 +1,12 @@
 // Tidlly typefaces (brand guide v1.0): DM Sans for the UI, IBM Plex Sans Arabic for Arabic,
 // Geist Mono kept for times and numbers. Bodoni Moda is the logo and landing-headline face;
-// the logo is outlined SVG, so the app does not load it. Exposed as CSS variables;
-// tidlly.scss and the Tailwind config read them.
+// the logo is outlined SVG, so the app loads it only for the admin blog editor's headline
+// (blogHeadlineFont), which shows a post as the landing site draws it. Exposed as CSS
+// variables; tidlly.scss and the Tailwind config read them.
 //
 // Every Arabic font-family in the app reads `--font-arabic`, so changing the Arabic face is
 // this one import. Only the `arabic` subset is loaded, so Latin text always stays on DM Sans.
-import { DM_Sans, Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Bodoni_Moda, DM_Sans, Geist_Mono, IBM_Plex_Sans_Arabic } from 'next/font/google';
 
 // `--font-ui` is "'DM Sans', 'DM Sans Fallback'" and that fallback is local Arial, which also
 // has Arabic glyphs. So every stack names 'DM Sans' first, then --font-arabic, then
@@ -22,3 +23,8 @@ const arabic = IBM_Plex_Sans_Arabic({
 export const tidllyFont = {
   className: `${ui.variable} ${geistMono.variable} ${arabic.variable} tdw-font`,
 };
+
+// Same face and axes as the landing site (apps/landing lib/fonts.ts)
+const bodoni = Bodoni_Moda({ subsets: ['latin'], axes: ['opsz'], variable: '--font-bodoni', display: 'swap', preload: false });
+
+export const blogHeadlineFont = { className: bodoni.variable };

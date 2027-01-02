@@ -1534,6 +1534,10 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-cover-week i { width: 5.4cqi; height: 3.6cqi; border-radius: 1cqi; background: var(--cover-tile); }
 .pz-cover-week i:nth-child(even) { background: var(--cover-tile-on); }
 .pz-cover-week i:nth-child(4) { background: #f2b54a; }
+/* A database post's own picture in the cover's frame (the same ratio, radius and shadow), cropped
+   to fill it. In the wide card it stretches to the height of the words beside it. */
+.pz-cover.is-image { display: block; width: 100%; height: auto; padding: 0; object-fit: cover; background: var(--muted); container-type: normal; }
+.pz-post-card.is-feature > .pz-cover.is-image { align-self: stretch; height: 100%; }
 
 /* A post: the reading column (heading, author line, cover, key takeaways, sections) and, beside
    it, a card about Tidlly and the contents, which stay in view while you read. */
@@ -1547,6 +1551,22 @@ a.pz-card:hover { box-shadow: var(--shadow-md); transform: translateY(-3px); }
 .pz-post-takeaways h2 { margin: 0 0 12px; font-size: 17px; line-height: 24px; font-weight: 600; }
 .pz-post-takeaways .pz-plan-list { font-size: 16px; line-height: 24px; }
 .pz-post-body { font-size: 18px; line-height: 30px; }
+/* A database post's body (RichBody): the editor's blocks sit flat in the column rather than in
+   sections, with sub-headings, quotes, code, rules, pictures and lists inside lists. */
+.pz-post-body > h2:not(:first-child) { margin-top: 40px; }
+.pz-post-body > :not(section) + section { margin-top: 40px; }
+.pz-post-body h3 { margin: 28px 0 10px; font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+.is-ar .pz-post-body h3 { font-family: var(--font-arabic); letter-spacing: 0; font-weight: 700; line-height: 1.5; }
+.pz-post-body li > p { margin: 0; }
+.pz-post-body li > p + p, .pz-post-body li > :is(ul, ol) { margin: 8px 0 0; }
+.pz-post-body blockquote { margin: 0 0 14px; padding-inline-start: 18px; border-inline-start: 3px solid var(--primary); color: var(--muted-foreground); }
+.pz-post-body blockquote > :last-child { margin-bottom: 0; }
+.pz-post-body :not(pre) > code { padding: 0.1em 0.35em; border-radius: 6px; background: var(--muted); font-family: var(--font-mono); font-size: 0.88em; }
+.pz-post-body pre { margin: 0 0 14px; padding: 16px 18px; overflow-x: auto; border-radius: var(--radius-lg); background: #111214; color: #e9e9ee; font-family: var(--font-mono); font-size: 14px; line-height: 22px; text-align: left; white-space: pre; overflow-wrap: normal; }
+.pz-post-body hr { margin: 32px 0; border: 0; border-top: 1px solid var(--border); }
+.pz-post-body figure { margin: 24px 0; }
+.pz-post-body figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); background: var(--muted); box-shadow: var(--shadow-sm); }
+.pz-post-body figcaption { margin-top: 10px; color: var(--muted-foreground); font-size: 14px; line-height: 20px; text-align: center; }
 .pz-post-side { position: sticky; top: calc(var(--nav-h) + 24px); display: grid; gap: 16px; max-height: calc(100dvh - var(--nav-h) - 48px); overflow-y: auto; }
 .pz-post-pitch { display: grid; justify-items: start; gap: 14px; padding: 26px 24px; border-radius: var(--radius-xl); background: linear-gradient(140deg, #0E3B3F 0%, #082527 100%); color: #FAF4E8; box-shadow: var(--shadow-md); }
 .pz-post-pitch .pz-mark { border-radius: 24%; }

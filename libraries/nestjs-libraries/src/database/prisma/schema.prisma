@@ -2253,4 +2253,57 @@ model ReferralClickDay {
   @@id([partnerId, day])
 }
 
+// Blog posts written in the admin console (Website › Blog) and shown on the
+// landing site next to the posts written in its code. A PUBLISHED post with a
+// future publishAt is scheduled: the public list only returns posts whose
+// publishAt has passed.
+enum BlogPostStatus {
+  DRAFT
+  PUBLISHED
+}
+
+model BlogPost {
+  id             String         @id @default(cuid())
+  /// Lowercase letters, digits and hyphens; fixed once the post is live
+  slug           String
+  /// en | ar
+  lang           String
+  /// news | article
+  kind           String         @default("article")
+  status         BlogPostStatus @default(DRAFT)
+  /// When it goes (or went) live; null while a draft
+  publishAt      DateTime?
+  h1             String
+  intro          String         @default("")
+  /// The body: a TipTap (ProseMirror) document, sanitized on save
+  content        Json
+  /// string[]
+  takeaways      Json
+  /// { title, content }[]
+  faq            Json
+  /// { label, url, checked }[]
+  sources        Json
+  /// { url, alt, width?, height? }; null = the drawn cover
+  coverImage     Json?
+  /// green | gold | ink, for the drawn cover
+  cover          String         @default("green")
+  coverText      String         @default("")
+  title          String         @default("")
+  description    String         @default("")
+  focusKeyphrase String         @default("")
+  canonicalUrl   String         @default("")
+  excerpt        String         @default("")
+  ogTitle        String         @default("")
+  ogDescription  String         @default("")
+  /// The same post in the other language
+  translationId  String?
+  createdById    String?
+  updatedById    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@unique([lang, slug])
+  @@index([status, publishAt])
+}
+
 // ─── end Tidlly ─────────────────────────────────────────────────────────────

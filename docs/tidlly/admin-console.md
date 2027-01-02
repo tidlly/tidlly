@@ -91,6 +91,7 @@ Data: `admin.api.tsx` has one TanStack Query hook per resource (`useAdminQuery`,
 | Usage stats | `admin.stats.tsx` over Postiz's `GET /admin/stats`: period switch (`PeriodBar` from `admin.period.tsx`; opens on the last 30 days, custom from/to with the kit's `DatePicker`, `admin/ui/date-picker.tsx`, never a native date input), four totals, one client DataTable with a row per platform and a column per count, and two small tables (post source, connected apps). Upstream's `components/admin/admin-stats.component.tsx` is no longer mounted | |
 | API | backend URL, Swagger, MCP (copy buttons), public API / webhooks state, the console endpoints grouped by area with a search and a method filter. The list is static (`AREAS` in `admin.api.page.tsx`): add a row when a route is added to `AdminConsoleController` | |
 | Telegram alerts | Telegram header card (status, bot, test message, chat ID), events grouped Customers / Billing / Reports; the two follow-up delays sit inside their event rows | |
+| Blog `/admin/blog` | client DataTable of the posts written here (cover thumbnail, language, kind, status Draft / Scheduled / Published, goes live, last edited), filters Language / Status; New post | the editor `/admin/blog/:id` (`/admin/blog/new` for a new post) |
 
 ### Subscribers
 
@@ -101,6 +102,16 @@ Status is derived from what Postiz stores, first match wins: no live `Subscripti
 The drawer shows the subscription (ids copyable), usage (channels, members, published this month / all time, scheduled, failed in 30 days), members (owner first, each with Impersonate) and channels (name, network, connected / needs reconnecting / disabled; never tokens). Actions: **Impersonate owner** (Postiz's `POST /user/impersonate` with the membership id) and **Change plan** (`PUT /admin/console/organizations/:id/tier`, which refuses Stripe-paying and lifetime workspaces). Refunds, coupons and cancelling stay in the app's Admin menu while impersonating, because they act on the current workspace through Stripe. Nothing on this page calls Stripe.
 
 Not stored, so not shown: the current period end (Stripe only) and subscription history.
+
+### Blog
+
+Website › Blog writes posts for the landing site's blog (the posts written in `apps/landing` code stay there and aren't listed).
+
+- **Editor** (`admin.blog.editor.tsx`): the canvas is the post as the site draws it (cover, Bodoni headline, intro, author line, key takeaways box, body, questions), in the site's light colours in both themes. The body (`admin.blog.body.tsx`) is TipTap, already used by the composer: select text for the format bar (bold, italic, link, heading, subheading, quote, code), press + on an empty line for an image or a block, Markdown shortcuts as you type. Images upload through `POST /media/upload-simple` with `preventSave` (the storage's public URL, no media library row) and need alt text. `@tiptap/react/menus` resolves through a `paths` entry in `tsconfig.base.json`, like `@animate-ui/react/*`.
+- **Side panel** (`admin.blog.settings.tsx`, a sheet below 1300px): SEO (Google result preview, web address, search title and description with counts, focus keyphrase, 13 advice checks that never block), Social (share card preview, share title and description, blog card text), Details (language, kind, the other-language version, sources, canonical link). "Before publishing" lists what the post needs to go live; the server checks the same list.
+- **States**: draft, scheduled or published. The server stores `DRAFT` or `PUBLISHED` with `publishAt`; a `PUBLISHED` post whose `publishAt` is ahead is scheduled, and the landing site's list (`GET /blog/posts`, public, `BlogController`) only returns posts whose time has passed, so a scheduled post goes live by itself on the site's next refresh (every 60 seconds). The web address and language are fixed once a post is live.
+- **Direction**: an Arabic post writes right to left; an English post keeps left to right inside the Arabic app through global.scss's `.lbox`, because that file flips `dir="ltr"`. The headline uses Bodoni Moda (`blogHeadlineFont` in `app/fonts.ts`), as on the site.
+- **Storage**: `BlogPost` (Tidlly block of the schema), unique per language and address. The body is TipTap JSON; `BlogService` keeps only the nodes and marks the site draws, http(s) / mailto / relative links and http(s) images. The other-language link is kept both ways.
 
 ## Provider keys
 
@@ -127,6 +138,11 @@ All in `AdminConsoleController` (`/admin/console`, `PlatformAdminGuard`) unless 
 | PUT | `/admin/console/users/:id/activation` | `{ activated }` | unchanged |
 | GET / PUT | `/admin/console/providers` | | now includes `credentials.fields`, and `focus` (in the focus list) |
 | PUT | `/admin/console/providers/:identifier/credentials` | `{ values }` | key status list |
+| GET | `/admin/console/blog` | | the posts written here, newest edit first, with `status` `DRAFT` / `SCHEDULED` / `PUBLISHED` |
+| GET | `/admin/console/blog/:id` | | one post |
+| POST / PUT | `/admin/console/blog`, `/admin/console/blog/:id` | `BlogPostDto` (`dtos/tidlly/blog.dto.ts`); `status` `DRAFT` (unpublish), `PUBLISHED` (now) or `SCHEDULED` with `publishAt`; without `status` only the content changes | the saved post |
+| DELETE | `/admin/console/blog/:id` | | `{ id }` |
+| public GET | `/blog/posts` | | the live posts for the landing site, no drafts, scheduled posts, keyphrases or authors |
 | Postiz GET | `/admin/errors` | `page`, `limit`, `platform`, `email`, `unknownFirst` | `{ items, total, page, limit, hasMore }` |
 
 Validation: `dtos/tidlly/admin.list.dto.ts` (class-validator through the global `ValidationPipe({ transform: true })`). `sort` must be letters only; an unknown sort key falls back to the list's default order (newest first) with `id` as tie-breaker, so pages never overlap. Paging, sorting and filtering happen in Prisma (`AdminConsoleRepository`); every query selects explicit fields.

@@ -843,3 +843,79 @@ export const onboardingAnswer = (
   const label = ONBOARDING_LABEL[question][value] || value;
   return other ? `${label}: ${other}` : label;
 };
+
+// ── Website: blog posts (GET /admin/console/blog) ───────────────────────────
+// What the landing site's post page needs (apps/landing lib/posts.ts and
+// PostCopy in content/types.ts), with the body as a rich-text document
+// written in the editor instead of fixed sections.
+export type BlogLang = 'en' | 'ar';
+export type BlogKind = 'news' | 'article';
+export type BlogCover = 'green' | 'gold' | 'ink';
+// SCHEDULED goes live by itself at publishAt: the site lists a post once its
+// time has passed
+export type BlogStatus = 'DRAFT' | 'SCHEDULED' | 'PUBLISHED';
+
+// The body: a TipTap (ProseMirror) document. Paragraphs, h2/h3 headings,
+// lists, quotes, code, dividers and images with alt text and a caption.
+export interface BlogNode {
+  type: string;
+  attrs?: Record<string, unknown>;
+  content?: BlogNode[];
+  text?: string;
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
+}
+
+export interface BlogImage {
+  url: string;
+  alt: string;
+  width?: number;
+  height?: number;
+}
+
+export interface BlogPostInput {
+  slug: string;
+  lang: BlogLang;
+  kind: BlogKind;
+  h1: string;
+  intro: string;
+  content: BlogNode;
+  takeaways: string[];
+  faq: { title: string; content: string }[];
+  sources: { label: string; url: string; checked: string }[];
+  // The cover: an uploaded image (also the share image), or else the site's
+  // drawn cover with a few words on one of three colours
+  coverImage: BlogImage | null;
+  cover: BlogCover;
+  coverText: string;
+  // Search
+  title: string;
+  description: string;
+  focusKeyphrase: string;
+  canonicalUrl: string;
+  // Sharing and the blog page
+  excerpt: string;
+  ogTitle: string;
+  ogDescription: string;
+  // The same post in the other language, linked both ways (hreflang)
+  translationId: string | null;
+}
+
+export interface AdminBlogPost extends BlogPostInput {
+  id: string;
+  status: BlogStatus;
+  // When it goes or went live (ISO), null while a draft
+  publishAt: string | null;
+  updatedAt: string;
+}
+
+// A row of the list: no body
+export type AdminBlogPostSummary = Pick<
+  AdminBlogPost,
+  'id' | 'slug' | 'lang' | 'kind' | 'status' | 'publishAt' | 'h1' | 'coverImage' | 'cover' | 'coverText' | 'translationId' | 'updatedAt'
+>;
+
+export const useAdminBlogPosts = () =>
+  useAdminQuery<AdminBlogPostSummary[]>('/admin/console/blog');
+
+export const useAdminBlogPost = (id: string | null) =>
+  useAdminQuery<AdminBlogPost>(id ? `/admin/console/blog/${id}` : null);
