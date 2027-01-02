@@ -27,7 +27,7 @@
     "paths": {
       "@langchain/langgraph/prebuilt": ["node_modules/@langchain/langgraph/dist/prebuilt/index.d.ts"],
       "@animate-ui/react/*": ["node_modules/@animate-ui/react/dist/*"],
-      "@tiptap/react/menus": ["node_modules/@tiptap/react/dist/menus/index.d.ts"],
+      "@tiptap/react/menus": ["node_modules/@tiptap/react/dist/menus/index"],
       "@gitroom/backend/*": ["apps/backend/src/*"],
       "@gitroom/frontend/*": ["apps/frontend/src/*"],
       "@gitroom/helpers/*": ["libraries/helpers/src/*"],
