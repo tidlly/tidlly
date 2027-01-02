@@ -588,10 +588,11 @@ body:has(.adm-root) .tdw-acct-menu {
 .tdw-blog-paper .tdw-blog-prose.ProseMirror {
   font-family: inherit;
 
-  // the page is the focus cue; the app's focus ring would box the whole body
+  // the caret is the focus cue; the app's ring (tidlly.scss body *:focus-visible,
+  // !important) would box the whole body while typing
   &:focus,
   &:focus-visible {
-    outline: none;
+    outline: none !important;
   }
 
   img {
